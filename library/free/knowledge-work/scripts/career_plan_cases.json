@@ -1,0 +1,323 @@
+{
+ "about": "Shared career-page decisions. Marginalia (test/careerPages.test.mjs: planBrag, claimsToBack, alignTimeline) and career_plan.py (test_kw_render.py: plan_brag, claims_to_back, align_timeline) must give exactly these answers.",
+ "brag": [
+  {
+   "name": "a goal quiet for five weeks earns the one question; copied entries never count",
+   "today": "2026-11-11",
+   "goals": [
+    {
+     "id": "G1"
+    },
+    {
+     "id": "G2",
+     "last_evidence": "2026-09-20"
+    },
+    {
+     "id": "G3",
+     "done": true
+    }
+   ],
+   "entries": [
+    {
+     "date": "2026-11-11",
+     "goal": "G1"
+    },
+    {
+     "date": "2026-11-04",
+     "goal": "G1",
+     "lane": "team"
+    },
+    {
+     "date": "2026-10-28",
+     "goal": "G1"
+    },
+    {
+     "date": "2026-10-06",
+     "goal": "G2"
+    },
+    {
+     "date": "2026-11-10",
+     "goal": "G2",
+     "lane": "copied"
+    },
+    {
+     "date": "2026-11-09"
+    }
+   ],
+   "expect": {
+    "weeks": [
+     "2026-09-20",
+     "2026-09-27",
+     "2026-10-04",
+     "2026-10-11",
+     "2026-10-18",
+     "2026-10-25",
+     "2026-11-01",
+     "2026-11-08"
+    ],
+    "goals": [
+     {
+      "goal": "G1",
+      "counts": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       1,
+       1
+      ],
+      "quiet_weeks": 0,
+      "quiet": false
+     },
+     {
+      "goal": "G2",
+      "counts": [
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "quiet_weeks": 5,
+      "quiet": true
+     }
+    ],
+    "quiet": [
+     "G2"
+    ],
+    "question": {
+     "goal": "G2",
+     "text": "G2 has been quiet for 5 weeks. What would count as evidence by the end of the quarter?"
+    },
+    "origin": {
+     "own": 4,
+     "team": 1,
+     "left_out_copied": 1
+    }
+   }
+  },
+  {
+   "name": "a quiet goal with a target is not asked about again",
+   "today": "2026-11-11",
+   "goals": [
+    {
+     "id": "G2",
+     "target": "lead one more brief"
+    }
+   ],
+   "entries": [],
+   "expect": {
+    "weeks": [
+     "2026-09-20",
+     "2026-09-27",
+     "2026-10-04",
+     "2026-10-11",
+     "2026-10-18",
+     "2026-10-25",
+     "2026-11-01",
+     "2026-11-08"
+    ],
+    "goals": [
+     {
+      "goal": "G2",
+      "counts": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "quiet_weeks": 8,
+      "quiet": true
+     }
+    ],
+    "quiet": [
+     "G2"
+    ],
+    "origin": {
+     "own": 0,
+     "team": 0,
+     "left_out_copied": 0
+    }
+   }
+  },
+  {
+   "name": "no goals: only where entries came from",
+   "today": "2026-11-11",
+   "goals": [],
+   "entries": [
+    {
+     "date": "2026-11-02"
+    },
+    {
+     "date": "2026-11-03",
+     "lane": "team"
+    }
+   ],
+   "expect": {
+    "weeks": [
+     "2026-09-20",
+     "2026-09-27",
+     "2026-10-04",
+     "2026-10-11",
+     "2026-10-18",
+     "2026-10-25",
+     "2026-11-01",
+     "2026-11-08"
+    ],
+    "goals": [],
+    "quiet": [],
+    "origin": {
+     "own": 1,
+     "team": 1,
+     "left_out_copied": 0
+    }
+   }
+  }
+ ],
+ "claims": [
+  {
+   "name": "a superlative and a size with no number are listed; a measured result is not",
+   "texts": [
+    "Worked with partners to read the bulletin board, an insight never before had by people in my position.",
+    "This gave the board more decision space.",
+    "The watch board had 8 days of warning."
+   ],
+   "listed": [],
+   "expect": {
+    "open": [
+     {
+      "claim": "Worked with partners to read the bulletin board, an insight never before had by people in my position.",
+      "needs": "a source that says so, or softer wording"
+     },
+     {
+      "claim": "This gave the board more decision space.",
+      "needs": "the number, or softer wording"
+     }
+    ],
+    "answered": []
+   }
+  },
+  {
+   "name": "an answered claim is kept but no longer open; the same claim is not listed twice",
+   "texts": [
+    "We were the only team to deliver on time."
+   ],
+   "listed": [
+    {
+     "claim": "We were the only team to deliver on time",
+     "needs": "a source",
+     "answer": "Use: delivered on time"
+    }
+   ],
+   "expect": {
+    "open": [],
+    "answered": [
+     {
+      "claim": "We were the only team to deliver on time",
+      "needs": "a source",
+      "answer": "Use: delivered on time"
+     }
+    ]
+   }
+  }
+ ],
+ "align": [
+  {
+   "name": "shown only when confirmed; unmatched items are listed, not stretched; copied never counts",
+   "goals": [
+    {
+     "id": "FY2027.G2"
+    }
+   ],
+   "competencies": [
+    {
+     "id": "analytic-rigor"
+    },
+    {
+     "id": "partnering"
+    }
+   ],
+   "items": [
+    {
+     "date": "2026-09-15",
+     "what": "Assessment started",
+     "goal": "FY2027.G2",
+     "competencies": [
+      "analytic-rigor"
+     ],
+     "confirmed": true
+    },
+    {
+     "date": "2026-09-22",
+     "what": "Partner thread",
+     "competencies": [
+      "partnering"
+     ]
+    },
+    {
+     "date": "2026-09-25",
+     "what": "Building maintenance thread"
+    },
+    {
+     "date": "2026-09-26",
+     "what": "Division announcement",
+     "lane": "copied",
+     "goal": "FY2027.G2",
+     "confirmed": true
+    }
+   ],
+   "expect": {
+    "rows": [
+     {
+      "id": "FY2027.G2",
+      "kind": "goal",
+      "shown": 1,
+      "to_confirm": 0,
+      "latest": "2026-09-15"
+     },
+     {
+      "id": "analytic-rigor",
+      "kind": "competency",
+      "shown": 1,
+      "to_confirm": 0,
+      "latest": "2026-09-15"
+     },
+     {
+      "id": "partnering",
+      "kind": "competency",
+      "shown": 0,
+      "to_confirm": 1,
+      "latest": "2026-09-22"
+     }
+    ],
+    "unmatched": 1,
+    "left_out_copied": 1
+   }
+  },
+  {
+   "name": "no goals or competencies given: nothing is aligned",
+   "goals": [],
+   "competencies": [],
+   "items": [
+    {
+     "date": "2026-10-01",
+     "what": "Sent the paper"
+    }
+   ],
+   "expect": {
+    "rows": [],
+    "unmatched": 1,
+    "left_out_copied": 0
+   }
+  }
+ ]
+}

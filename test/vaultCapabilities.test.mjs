@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { createRequire } from 'node:module';
+import esbuild from 'esbuild';
+const temporary = await mkdtemp(path.join(tmpdir(), 'marginalia-capability-registration-'));
+const bundle = path.join(temporary, 'capabilities.cjs');
+await esbuild.build({ entryPoints: [path.resolve('src/services/vaultCapabilities.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: bundle });
+const require = createRequire(import.meta.url);
+const { detectVaultCapabilities, capabilitySummaryForPrompt } = require(bundle);
+test.after(async () => { await rm(temporary, { recursive: true, force: true }); });
+test('general capabilities leave Python to the configured analysis runtime', () => {
+  const capabilities = detectVaultCapabilities({ plugins: { enabledPlugins: new Set() } });
+  assert.equal(capabilities.some(item => item.id === 'python'), false, 'PATH Python must not compete with the configured interpreter');
+  assert.equal(capabilities.some(item => item.id === 'node'), true);
+  assert.equal(capabilities.some(item => item.id === 'git'), true);
+  assert.doesNotMatch(capabilitySummaryForPrompt(capabilities), /Python 3:/);
+});

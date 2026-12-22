@@ -1,0 +1,78 @@
+{
+  "type": "calendar",
+  "title": "Your week of Oct 12",
+  "date": "2026-10-14",
+  "audience": "Me",
+  "data": {
+    "time_zone": "Eastern",
+    "items": [
+      {
+        "date": "2026-10-12",
+        "label": "Q4 planning",
+        "kind": "meeting",
+        "start": "10:00",
+        "end": "11:30"
+      },
+      {
+        "date": "2026-10-13",
+        "label": "Send revised headcount",
+        "kind": "due",
+        "note": "Asked by Dana, Oct 1"
+      },
+      {
+        "date": "2026-10-13",
+        "label": "Vendor review",
+        "kind": "meeting",
+        "start": "15:00",
+        "end": "16:00"
+      },
+      {
+        "date": "2026-10-14",
+        "label": "Budget review",
+        "kind": "meeting",
+        "start": "10:00",
+        "end": "11:00",
+        "note": "Decide: Q4 travel freeze"
+      },
+      {
+        "date": "2026-10-14",
+        "label": "Customer call",
+        "kind": "meeting",
+        "start": "10:30",
+        "end": "11:00"
+      },
+      {
+        "date": "2026-10-14",
+        "label": "Board pre-read",
+        "kind": "due",
+        "start": "17:00",
+        "flag": true,
+        "note": "Not arrived yet"
+      },
+      {
+        "date": "2026-10-15",
+        "label": "Read email from leave",
+        "kind": "email"
+      },
+      {
+        "date": "2026-10-16",
+        "label": "Out (afternoon)",
+        "kind": "away",
+        "start": "13:00",
+        "end": "17:00"
+      }
+    ]
+  },
+  "breadcrumbs": {
+    "skills": [
+      "plan-work"
+    ],
+    "sources": [
+      "Synthetic example fixture; no live calendar"
+    ],
+    "general_knowledge": 0,
+    "not_checked": [
+      "Live connectors"
+    ]
+  }
+}

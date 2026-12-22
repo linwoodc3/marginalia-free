@@ -1,0 +1,77 @@
+{
+ "type": "actions",
+ "title": "Service desk queue, Monday morning",
+ "date": "2026-10-05",
+ "based_on": "Service desk export, open tickets as of Oct 5 08:00 (31 tickets; 3 clusters merged). Service targets: first response 4 business hours.",
+ "data": {
+  "items": [
+   {
+    "text": "VPN outage: 9 people can't connect (cluster, first report 07:12)",
+    "owner": "You \u2192 Network on-call",
+    "due": "2026-10-05",
+    "status": "blocked",
+    "source": "#4471 and 8 others",
+    "priority": 1
+   },
+   {
+    "text": "New hire has no laptop for Monday start",
+    "owner": "You",
+    "due": "2026-10-05",
+    "source": "#4466, Ana (manager)",
+    "priority": 2
+   },
+   {
+    "text": "Payroll access error (details in ticket)",
+    "owner": "HR systems",
+    "due": "2026-10-05",
+    "source": "#4459",
+    "priority": 4
+   },
+   {
+    "text": "Password reset loop for Lee",
+    "owner": "You",
+    "due": "2026-10-03",
+    "source": "#4430",
+    "priority": 3
+   },
+   {
+    "text": "Monitor request: needs cost centre from requester",
+    "owner": "You",
+    "due": "2026-10-07",
+    "status": "waiting",
+    "source": "#4402"
+   },
+   {
+    "text": "Printer on floor 3 jams",
+    "owner": "Facilities",
+    "due": "2026-10-08",
+    "source": "#4398"
+   },
+   {
+    "text": "Software licence renewal question",
+    "owner": "You",
+    "due": "2026-10-09",
+    "source": "#4390"
+   },
+   {
+    "text": "Shared drive permissions for project Delta",
+    "owner": "You",
+    "due": "2026-10-06",
+    "source": "#4388"
+   }
+  ]
+ },
+ "breadcrumbs": {
+  "skills": [
+   "request-triage"
+  ],
+  "sources": [
+   "Service desk export, Oct 5 08:00 (31 open tickets)"
+  ],
+  "general_knowledge": 0,
+  "not_checked": [
+   "Whether the VPN cluster is one incident (network team to confirm)"
+  ]
+ },
+ "kicker": "Queue triage"
+}

@@ -1,0 +1,170 @@
+import { toText } from '../../services/toText';
+import { jobJarWire } from './jobJarWire';
+import { t } from '../../i18n/t';
+/**
+ * The shared job jar: where one person's day went, as layers in a jar,
+ * core tasks at the bottom, other work above, "not seen" as an empty dashed
+ * top. One renderer for Marginalia's pages and the knowledge-work suite's
+ * fallback pages (knowledge-work/assets/job-jar.js, built by
+ * `npm run calendar`). Pure strings, no imports: it runs in Node and in a
+ * browser, and the jar and its table draw without any script.
+ *
+ * Interactive when the page runs scripts: click or press Enter on a layer
+ * or a table row to see its detail (the rest fades); when the person's
+ * goals are given, filter the jar by goal to see the time tagged to each.
+ *
+ * Goals come only from the person (their career record, objectives they
+ * set or gave). A slice without a goal is shown as "No goal", never
+ * guessed. Time on a goal is not progress on it; the page says so.
+ * Never the accent: this is the person's own day, not a judgment of it.
+ *
+ * Colours come from the host page's tokens: --ink, --context, --muted,
+ * --grid, --wash, --panel.
+ */
+
+export interface JarGoal {
+  id: string;
+  text?: string;
+}
+
+export interface JarSliceInput {
+  label: string;
+  minutes: number;
+  core: boolean;
+  basis?: string;
+  /** Goal id(s) this work served, from the person's own goals. */
+  goal?: string | string[];
+}
+
+export interface JobJarBlock {
+  kind: 'jar';
+  title?: string;
+  slices: JarSliceInput[];
+  notSeen?: number;
+  goals?: JarGoal[];
+}
+
+export interface JarRow {
+  label: string;
+  minutes: number;
+  /** null: not seen. */
+  core: boolean | null;
+  basis: string;
+  goals: string[];
+  share: number;
+}
+
+const NO_GOAL = '__none';
+
+function esc(value: unknown): string {
+  return toText(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+export function hm(minutes: number): string {
+  const m = Math.round(minutes);
+  return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`;
+}
+
+const goalList = (g: string | string[] | undefined) => (Array.isArray(g) ? g : g ? [g] : []).map((x) => String(x).trim()).filter(Boolean);
+
+/** Slices bottom-up: core first, then other work, then "not seen"; shares to the nearest 5%. */
+export function jarRows(slices: JarSliceInput[], notSeen = 0): { rows: JarRow[]; total: number } {
+  const rows: JarRow[] = [...slices].sort((a, b) => Number(b.core) - Number(a.core))
+    .map((x) => ({ label: x.label, minutes: x.minutes, core: x.core, basis: x.basis ?? '', goals: goalList(x.goal), share: 0 }));
+  if (notSeen > 0) rows.push({ label: t('Not seen in email, chat, calendar or files'), minutes: notSeen, core: null, basis: '', goals: [], share: 0 });
+  const total = rows.reduce((n, r) => n + r.minutes, 0) || 1;
+  for (const r of rows) r.share = 5 * Math.round((100 * r.minutes) / total / 5);
+  return { rows, total };
+}
+
+/**
+ * Time tagged to each goal, as a share of the time seen. A slice tagged to
+ * two goals counts toward both (so shares can add past 100%); untagged seen
+ * time is "No goal".
+ */
+export function goalTime(slices: JarSliceInput[], goals: JarGoal[] = []): { id: string; text: string; minutes: number; share: number; tasks: string[] }[] {
+  const seen = slices.reduce((n, s) => n + s.minutes, 0) || 1;
+  const ids = [...new Set([...goals.map((g) => g.id), ...slices.flatMap((s) => goalList(s.goal))])];
+  const out = ids.map((id) => {
+    const mine = slices.filter((s) => goalList(s.goal).includes(id));
+    const minutes = mine.reduce((n, s) => n + s.minutes, 0);
+    return { id, text: goals.find((g) => g.id === id)?.text ?? '', minutes, share: 5 * Math.round((100 * minutes) / seen / 5), tasks: mine.map((s) => s.label) };
+  });
+  const none = slices.filter((s) => !goalList(s.goal).length);
+  if (none.length && ids.length) {
+    const minutes = none.reduce((n, s) => n + s.minutes, 0);
+    out.push({ id: NO_GOAL, text: t('Not tied to a goal'), minutes, share: 5 * Math.round((100 * minutes) / seen / 5), tasks: none.map((s) => s.label) });
+  }
+  return out;
+}
+
+export function renderJobJar(b: JobJarBlock): string {
+  const { rows, total } = jarRows(b.slices ?? [], Math.max(0, Number(b.notSeen) || 0));
+  const title = b.title ?? t('Where the day went');
+  const goals = b.goals ?? [];
+  const tagged = rows.some((r) => r.goals.length);
+  const goalName = (id: string) => {
+    const g = goals.find((x) => x.id === id);
+    return g?.text ? `${id} · ${g.text}` : id;
+  };
+  const goalAttr = (r: JarRow) => (r.core === null ? '' : r.goals.length ? r.goals.join(' ') : NO_GOAL);
+  const detail = (r: JarRow) => `${r.label}: ${hm(r.minutes)}, ${r.share}% of the jar${r.core ? ' · core' : r.core === false ? ' · other' : ''}${r.goals.length ? ` · ${r.goals.map(goalName).join('; ')}` : ''}${r.basis ? ` · ${r.basis}` : ''}`;
+
+  const x0 = 40, top = 46, w = 170, h = 300, bottom = top + h;
+  let y = bottom, coreI = 0, otherI = 0;
+  const layers: string[] = [];
+  const labels: [number, JarRow, number][] = [];
+  rows.forEach((r, n) => {
+    let lh = (h * r.minutes) / total;
+    y -= lh;
+    const mid = y + lh / 2;
+    if (n === 0) lh += 10; // fill the rounded base
+    const attrs = `class="mv-jar-layer" data-i="${n}" data-goal="${goalAttr(r)}" tabindex="0" role="button" aria-label="${esc(detail(r))}"`;
+    if (r.core === null) layers.push(`<rect ${attrs} x="${x0}" y="${y.toFixed(1)}" width="${w}" height="${lh.toFixed(1)}" style="fill:transparent;stroke:var(--muted);stroke-dasharray:4 4"><title>${esc(detail(r))}</title></rect>`);
+    else {
+      const op = r.core ? Math.max(0.35, 0.9 - 0.15 * coreI++) : Math.max(0.3, 0.75 - 0.15 * otherI++);
+      layers.push(`<rect ${attrs} x="${x0}" y="${y.toFixed(1)}" width="${w}" height="${lh.toFixed(1)}" style="fill:var(${r.core ? '--ink' : '--context'});fill-opacity:${op.toFixed(2)}"><title>${esc(detail(r))}</title></rect>`);
+    }
+    labels.push([mid, r, n]);
+  });
+  for (let k = 1; k < labels.length; k++) labels[k][0] = Math.min(labels[k][0], labels[k - 1][0] - 32);
+  const shift = labels.length ? Math.max(0, top + 10 - labels[labels.length - 1][0]) : 0;
+  const text = labels.map(([ly0, r, n]) => {
+    const ly = ly0 + shift;
+    const tag = r.core ? ' · core' : r.core === false ? ' · other' : '';
+    const g = r.goals.length ? ` · ${r.goals.join(', ')}` : '';
+    return `<g class="mv-jar-label" data-i="${n}" data-goal="${goalAttr(r)}"><line x1="${x0 + w + 4}" y1="${ly.toFixed(1)}" x2="${x0 + w + 22}" y2="${ly.toFixed(1)}" style="stroke:var(--grid)"/>`
+      + `<text x="${x0 + w + 28}" y="${(ly + 4).toFixed(1)}" style="font:${r.core ? 700 : 600} 13.5px var(--sans, system-ui);fill:var(--ink)">${esc(r.label)}</text>`
+      + `<text x="${x0 + w + 28}" y="${(ly + 18).toFixed(1)}" style="font:12.5px var(--sans, system-ui);fill:var(--muted)">${r.share}% · ${hm(r.minutes)}${tag}${esc(g)}</text></g>`;
+  }).join('');
+  const glass = `<path d="M${x0 - 6} ${top - 20} h${w + 12} M${x0 + 14} ${top - 20} v14 q0 6 -14 10 v${h - 4} q0 10 10 10 h${w - 20} q10 0 10 -10 v-${h - 4} q-14 -4 -14 -10 v-14" style="fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;pointer-events:none"/>`
+    + `<rect x="${x0 + 8}" y="${top - 34}" width="${w - 16}" height="12" rx="3" style="fill:var(--wash);stroke:var(--ink);stroke-width:1.5"/>`;
+  const clip = `jar-${Math.abs([...title].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, total | 0))}`;
+  const svg = `<svg viewBox="0 0 560 ${bottom + 24}" role="img" aria-label="${esc(title)}" style="width:100%;max-width:560px;display:block">`
+    + `<defs><clipPath id="${clip}"><path d="M${x0} ${top} v${h} q0 10 10 10 h${w - 20} q10 0 10 -10 v-${h}z"/></clipPath></defs>`
+    + `<g clip-path="url(#${clip})">${layers.join('')}</g>${glass}${text}</svg>`;
+
+  const byGoal = tagged ? goalTime(b.slices ?? [], goals) : [];
+  const filters = byGoal.length
+    ? `<div class="filters mv-jar-goals" role="group" aria-label="Show time for a goal"><button type="button" class="on" aria-pressed="true" data-jar-goal="">All</button>${byGoal.map((g) => `<button type="button" aria-pressed="false" data-jar-goal="${esc(g.id)}" title="${esc(g.text)}">${esc(g.id === NO_GOAL ? t('No goal') : g.id)} · ${hm(g.minutes)}</button>`).join('')}</div>`
+    : '';
+  const goalNotes = byGoal.map((g) => `<span hidden data-jar-goal-note="${esc(g.id)}">${esc(g.id === NO_GOAL ? t('Not tied to a goal') : goalName(g.id))}: ${hm(g.minutes)}, ${g.share}% of the time seen${g.tasks.length ? ` (${g.tasks.join(', ')})` : ''}.</span>`).join('');
+  const table = `<table class="mv-table mv-jar-table"><thead><tr><th>Task</th><th>Kind</th><th class="num">Time</th><th class="num">Share</th>${tagged ? '<th>Goal</th>' : ''}<th>Basis</th></tr></thead><tbody>${rows.map((r, n) => `<tr data-i="${n}" data-goal="${goalAttr(r)}" tabindex="0"><td>${esc(r.label)}</td><td>${r.core ? 'core' : r.core === false ? 'other' : 'not seen'}</td><td class="num">${hm(r.minutes)}</td><td class="num">${r.share}%</td>${tagged ? `<td>${esc(r.goals.map(goalName).join('; ') || (r.core === null ? '' : t('No goal')))}</td>` : ''}<td>${esc(r.basis)}</td></tr>`).join('')}</tbody></table>`;
+  return `<div class="mv-jar" data-jar>${filters}${svg}<p class="mv-jar-readout" aria-live="polite">Click a layer or a row to see it${byGoal.length ? '; choose a goal to see the time tagged to it' : ''}.</p>${goalNotes}${table}</div>`;
+}
+
+export const JOBJAR_CSS = `
+.mv-jar{max-width:760px}.mv-jar-goals{margin:0 0 8px}
+.mv-jar-goals button{font:inherit;font-size:14px;padding:3px 10px;border:1px solid var(--grid);background:var(--panel);color:var(--ink);border-radius:3px;cursor:pointer}.mv-jar-goals button.on{border-color:var(--ink);font-weight:700}
+.mv-jar-layer{cursor:pointer;transition:opacity .15s}.mv-jar-layer:focus{outline:none;stroke:var(--ink);stroke-width:2.5}
+.mv-jar svg .faded{opacity:.2}.mv-jar-layer.on{stroke:var(--ink);stroke-width:2.5}
+.mv-jar-readout{color:var(--muted);font-size:14px;margin:6px 0 8px;min-height:1.4em}.mv-jar-readout.set{color:var(--ink)}
+.mv-jar-table tr[data-i]{cursor:pointer}.mv-jar-table td:last-child{min-width:7em}.mv-jar-table td.num,.mv-jar-table th.num{white-space:nowrap;text-align:right}.mv-jar-table tr.on td{background:var(--wash)}.mv-jar-table tr.faded td{opacity:.35}
+@media (prefers-reduced-motion:reduce){.mv-jar-layer{transition:none}}
+`;
+
+/** Wires every jar under `root`: layer and row detail, goal filter. Idempotent. */
+export const JOBJAR_WIRE = jobJarWire.toString();
+
+/** Runs the wiring on the whole page; inline it in a <script>. */
+export const JOBJAR_SCRIPT = `(${JOBJAR_WIRE})(document);`;

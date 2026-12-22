@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModelRoleMap",
+  "type": "object",
+  "properties": {
+    "roles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effort": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fresh_context": {
+            "type": "boolean"
+          },
+          "must_differ_from": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "fallback": {
+      "type": "object",
+      "properties": {
+        "allow_same_model_fresh_context": {
+          "type": "boolean"
+        },
+        "allow_sequential_single_agent": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

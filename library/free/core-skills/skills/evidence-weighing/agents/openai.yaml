@@ -1,0 +1,4 @@
+interface:
+  display_name: "Evidence Weighing"
+  short_description: "Evaluate empirical evidence transparently"
+  default_prompt: "Use $evidence-weighing to evaluate the competing evidence and state how parameters affect the conclusion."

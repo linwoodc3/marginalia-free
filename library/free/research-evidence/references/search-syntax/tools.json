@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "tools": [
+    {
+      "id": "ebsco",
+      "name": "EBSCOhost",
+      "kind": "boolean",
+      "url": "https://search.ebscohost.com/",
+      "help": "https://connect.ebsco.com/s/article/How-do-I-create-a-proximity-search?language=en_US",
+      "notes": "Open through your library if the public link does not select your databases. Choose Boolean/Phrase search mode. AND joins concepts; OR joins alternatives; NOT excludes. N5 searches within five words in either order; W5 preserves order. Database coverage and field codes vary.",
+      "proximity": "N5",
+      "checked": "2026-10-05",
+      "basis": "Local publisher guide, published Oct 28, 2025, PDF pp. 1–2; captured May 6, 2026. Live documentation was not retrievable in this run."
+    },
+    {
+      "id": "proquest",
+      "name": "ProQuest",
+      "kind": "boolean",
+      "url": "https://www.proquest.com/",
+      "help": "https://www.proquest.com/help/academic/Command_Line_Search.html",
+      "notes": "Use Advanced or Command Line Search after choosing databases. AND joins concepts; OR joins alternatives; NOT excludes. NEAR/5 allows either order; PRE/5 preserves order. Field codes depend on the database; use its field picker.",
+      "proximity": "NEAR/5",
+      "checked": "2026-10-05",
+      "basis": "Local publisher Command Line Search guide, PDF pp. 13–18; captured May 6, 2026. Filename is ProQuest Advanced Search.pdf."
+    },
+    {
+      "id": "pubmed",
+      "name": "PubMed",
+      "kind": "simple",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "queryUrl": "https://pubmed.ncbi.nlm.nih.gov/?term=",
+      "help": "https://pubmed.ncbi.nlm.nih.gov/",
+      "notes": "Biomedical literature search endpoint. Enter plain terms, inspect the site's interpreted search, and refine there. This starter does not assert a verified Boolean or field-code grammar.",
+      "checked": "2026-10-05",
+      "basis": "Operational endpoint only; not a methodological source. Query behavior requires live verification."
+    },
+    {
+      "id": "scholar",
+      "name": "Google Scholar",
+      "kind": "simple",
+      "url": "https://scholar.google.com/",
+      "queryUrl": "https://scholar.google.com/scholar?q=",
+      "help": "https://scholar.google.com/intl/en/scholar/help.html",
+      "notes": "Use short searches and quoted phrases. This starter uses the first term from each group, rather than transferring database Boolean syntax. Use Advanced Search for authors, titles and dates; follow cited references to original evidence.",
+      "checked": "2026-10-05",
+      "basis": "Google Scholar Search Help, retrieved Oct 5, 2026."
+    },
+    {
+      "id": "google",
+      "name": "Google Search",
+      "kind": "simple",
+      "url": "https://www.google.com/",
+      "queryUrl": "https://www.google.com/search?q=",
+      "help": "https://support.google.com/websearch/answer/2466433",
+      "notes": "Use short searches and quoted phrases. Add site: followed by a known institution domain to locate original documents there. A site restriction does not establish source quality or complete coverage.",
+      "checked": "2026-10-05",
+      "basis": "Google publisher guidance on quoted searches, site search, and Advanced Search; retrieved Oct 5, 2026."
+    }
+  ]
+}

@@ -1,0 +1,477 @@
+Marginalia work log since November 25, 2026
+=========================================
+
+Source: committed history on feat/connections-tab through December 2, 2026.
+The first matching commit is dated November 29, 2026.
+Entries: 21 (chronological order).
+
+This is a readable guide for redoing the work. It contains descriptions and
+changed text-file paths, without Git identifiers, diffs, binary data, or
+generated patch content. Binary files are omitted from file lists.
+Uncommitted working-tree changes are not included.
+
+01. Localize Marginalia setup and core workflows across eight languages
+    Date: 2026-11-29T22:04:43-05:00
+    Changed text files:
+      .gitignore (+4/-0)
+      README.md (+17/-7)
+      assets/fonts/open/Geist-OFL.txt (+93/-0)
+      assets/fonts/open/Literata-OFL.txt (+93/-0)
+      dependency-profiles/current/assets.lock.json (+30/-0)
+      doc-tools.cjs (+4/-4)
+      docs/ANALYSIS_RUNTIME.md (+4/-3)
+      docs/LOCALIZATION.md (+56/-0)
+      esbuild.config.mjs (+34/-9)
+      installer/install.ts (+245/-0)
+      main.js (+738/-738)
+      marginalia-analysis-mcp.cjs (+161/-161)
+      package.json (+1/-0)
+      scripts/audit-localization.mjs (+115/-0)
+      scripts/build-installer.mjs (+48/-0)
+      scripts/bundle-knowledge-work.mjs (+38/-10)
+      scripts/check-movie-player.cjs (+12/-12)
+      scripts/export-public.mjs (+154/-0)
+      scripts/font-editions.mjs (+129/-0)
+      scripts/make-open-fonts.py (+53/-0)
+      scripts/public-export.json (+108/-0)
+      skills/marginalia-obsidian-sync/SKILL.md (+1/-1)
+      skills/marginalia-obsidian-sync/scripts/prepare_release_test.py (+1/-1)
+      skills/marginalia-obsidian-sync/scripts/release-zip.mjs (+2/-1)
+      skills/marginalia-obsidian-sync/scripts/sync.mjs (+4/-2)
+      skills/marginalia-obsidian-sync/scripts/sync.test.mjs (+1/-1)
+      src/agent/analysisRuntime.ts (+5/-5)
+      src/agent/permissionExplanation.ts (+16/-18)
+      src/agent/viz/viz.ts (+7/-7)
+      src/main.ts (+2/-0)
+      src/movie/movieTool.ts (+3/-2)
+      src/movie/offline.ts (+4/-2)
+      src/movie/player.tsx (+24/-22)
+      src/movie/playerLanguage.ts (+15/-0)
+      src/movie/scenes.tsx (+1/-1)
+      src/movie/spec.ts (+9/-1)
+      src/onboarding.ts (+35/-27)
+      src/previewView.ts (+53/-32)
+      src/services/approvalCopy.ts (+29/-0)
+      src/services/approvalExplanationCopy.ts (+21/-0)
+      src/services/approvalFlowCopy.ts (+33/-0)
+      src/services/approvalRiskCopy.ts (+33/-0)
+      src/services/chatChromeCopy.ts (+15/-0)
+      src/services/createPreviewCopy.ts (+15/-0)
+      src/services/designPreview.ts (+10/-6)
+      src/services/designUiCopy.ts (+96/-0)
+      src/services/documentResultCopy.ts (+20/-0)
+      src/services/journeyCopy.ts (+202/-0)
+      src/services/language.ts (+67/-0)
+      src/services/permissionUi.ts (+71/-0)
+      src/services/previewActionCopy.ts (+20/-0)
+      src/services/providerSetupCopy.ts (+22/-0)
+      src/services/runtimeStatusCopy.ts (+20/-0)
+      src/services/settingsSectionCopy.ts (+196/-0)
+      src/services/templateTheme.ts (+1/-1)
+      src/services/uiCore.ts (+266/-0)
+      src/services/visualStyles.ts (+2/-2)
+      src/services/workFormatUiCopy.ts (+110/-0)
+      src/settings.ts (+130/-71)
+      src/textAsset.d.ts (+6/-1)
+      src/types.ts (+2/-0)
+      src/ui/brandMark.ts (+3/-3)
+      src/ui/createChoicesModal.ts (+8/-3)
+      src/ui/movieRequestModal.ts (+29/-18)
+      src/ui/permissionExplanation.ts (+15/-10)
+      src/ui/styleSetting.ts (+20/-18)
+      src/ui/workProductModal.ts (+29/-18)
+      src/view.ts (+162/-91)
+      styles.css (+13/-14)
+      test/analysisMcp.test.mjs (+1/-1)
+      test/editorialDesign.test.mjs (+5/-0)
+      test/fileAnalysisTools.test.mjs (+3/-3)
+      test/language.test.mjs (+234/-0)
+      test/localizationAudit.test.mjs (+25/-0)
+      test/movie.test.mjs (+13/-0)
+      test/movieRequest.test.mjs (+4/-1)
+      test/publicExport.test.mjs (+45/-0)
+
+02. Localize history, header menus, chat actions and settings selectors
+    Date: 2026-12-01T01:23:31-05:00
+    Changed text files:
+      docs/LOCALIZATION.md (+2/-2)
+      main.js (+569/-569)
+      src/services/headerMenuCopy.ts (+15/-0)
+      src/services/historyMenuCopy.ts (+17/-0)
+      src/services/settingsSelectorCopy.ts (+14/-0)
+      src/services/viewMenuCopy.ts (+14/-0)
+      src/settings.ts (+18/-13)
+      src/view.ts (+75/-57)
+      test/language.test.mjs (+39/-0)
+
+03. Use one master language across Marginalia workspace controls
+    Date: 2026-12-01T01:42:01-05:00
+    Changed text files:
+      docs/LOCALIZATION.md (+3/-1)
+      src/main.ts (+2/-2)
+      src/services/composerStripCopy.ts (+14/-0)
+      src/services/language.ts (+29/-8)
+      src/services/pluginsPanelCopy.ts (+14/-0)
+      src/services/workspacePanelCopy.ts (+15/-0)
+      src/settings.ts (+21/-5)
+      src/types.ts (+1/-1)
+      src/ui/artifactsModal.ts (+20/-12)
+      src/ui/createChoicesModal.ts (+1/-1)
+      src/ui/movieRequestModal.ts (+8/-4)
+      src/ui/pluginsModal.ts (+21/-14)
+      src/ui/projectModal.ts (+15/-11)
+      src/view.ts (+27/-13)
+      test/language.test.mjs (+30/-1)
+
+04. Audit untranslated UI and localize access settings
+    Date: 2026-12-01T02:03:54-05:00
+    Changed text files:
+      docs/LOCALIZATION.md (+4/-2)
+      package.json (+1/-0)
+      scripts/audit-localization.mjs (+22/-9)
+      src/services/accessLocationCopy.ts (+55/-0)
+      src/services/accessSettingsCopy.ts (+56/-0)
+      src/services/wordTemplateCopy.ts (+20/-0)
+      src/settings.ts (+58/-49)
+      test/language.test.mjs (+40/-0)
+      test/localizationAudit.test.mjs (+17/-1)
+
+05. Translate Plugins panel controls across supported locales
+    Date: 2026-12-01T02:09:29-05:00
+    Changed text files:
+      docs/LOCALIZATION.md (+2/-2)
+      scripts/audit-localization.mjs (+4/-0)
+      src/services/pluginsDetailCopy.ts (+20/-0)
+      src/ui/pluginsModal.ts (+37/-34)
+      test/language.test.mjs (+14/-0)
+
+06. Read PDF, Word, Excel and PowerPoint with no Node.js installed
+    Date: 2026-12-01T02:11:46-05:00
+    Details:
+      Marginalia's bundled parsers (pdf.js, mammoth, SheetJS, JSZip) now run on
+      Obsidian's own Node through Electron utility processes. Obsidian's binary
+      cannot be started as Node (RunAsNode fuse off), which is why previews,
+      editors and agent reads used to require a separate Node install.
+      
+      - docToolsRun/docToolsUtility: one doc-tools runner. In Obsidian's window
+        each command runs in a short-lived utility process (--parent-port mode);
+        inside the tool server it runs in-process (runDocToolsCommand). doc-tools
+        ok()/fail() now end a call instead of exiting, and two un-awaited
+        Packer.toBuffer callbacks are awaited.
+      - toolHost + marginalia-tool-shim.cjs: Marginalia's own stdio tool servers
+        run in utility processes behind a localhost Streamable HTTP gateway
+        (per-server token, Origin/Host checks, idle stop with initialize replay).
+        OpenCode configs become remote servers, Claude Code and Codex get http
+        servers; Claude hooks use HTTP hooks when Node is missing.
+      - Children announce {ready:true} before receiving work: messages sent
+        earlier are dropped (seen live in Obsidian 1.15 / Electron 43).
+      - read_file gains detail "formulas" (Excel) and "review" (Word tracked
+        changes and comments).
+      - Setup copy updated in all eight languages; guard test
+        test/builtInNode.test.mjs reads all four formats with Node off PATH.
+      
+      Verified live in Obsidian with Claude Code, OpenCode and Codex reading
+      all four formats through the host. Creating or editing Office files from
+      chat still needs Node.js.
+      
+      Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Changed text files:
+      doc-tools.cjs (+350/-351)
+      esbuild.config.mjs (+8/-1)
+      main.js (+583/-575)
+      marginalia-analysis-mcp.cjs (+162/-162)
+      marginalia-research-mcp.cjs (+3/-3)
+      marginalia-tool-shim.cjs (+2/-0)
+      scripts/export-public.mjs (+1/-0)
+      scripts/package-handoff.mjs (+1/-1)
+      scripts/public-export.json (+1/-0)
+      skills/marginalia-obsidian-sync/SKILL.md (+1/-1)
+      skills/marginalia-obsidian-sync/scripts/release-zip.mjs (+1/-1)
+      skills/marginalia-obsidian-sync/scripts/sync.mjs (+1/-1)
+      skills/marginalia-obsidian-sync/scripts/sync.test.mjs (+1/-1)
+      src/agent/analysisMcpServer.ts (+18/-2)
+      src/agent/analysisRuntimeDescriptor.ts (+6/-3)
+      src/agent/claudeGuard.ts (+11/-4)
+      src/agent/codexBridge.ts (+11/-2)
+      src/agent/docToolsRun.ts (+80/-0)
+      src/agent/docToolsUtility.ts (+32/-0)
+      src/agent/electronUtility.ts (+53/-0)
+      src/agent/fileReader.ts (+8/-21)
+      src/agent/openCodeBridge.ts (+4/-1)
+      src/agent/protectedPaths.ts (+1/-1)
+      src/agent/rgCompat.ts (+9/-2)
+      src/agent/sourceCheck.ts (+1/-1)
+      src/agent/subscriptionRuntime.ts (+3/-1)
+      src/agent/toolHost.ts (+302/-0)
+      src/agent/toolHostShim.ts (+32/-0)
+      src/docTools/docTools.ts (+80/-22)
+      src/docxEditorView.ts (+5/-20)
+      src/main.ts (+32/-0)
+      src/research/sources.ts (+3/-5)
+      src/services/docxToolsRunner.ts (+9/-0)
+      src/services/runtimeStatusCopy.ts (+8/-8)
+      src/services/uiCore.ts (+8/-8)
+      src/settings.ts (+1/-1)
+      src/view.ts (+4/-3)
+      test/builtInNode.test.mjs (+172/-0)
+
+07. Test LibreOffice files read with no LibreOffice or Node installed
+    Date: 2026-12-01T02:17:28-05:00
+    Details:
+      Real ODT, ODS and ODP files made with LibreOffice, plus a .docx saved by
+      LibreOffice, read through the hosted tool server (Obsidian's own Node).
+      Marginalia never runs LibreOffice; the files are fixtures only.
+      
+      Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Changed text files:
+      test/builtInNode.test.mjs (+19/-0)
+
+08. Localize connector inspection safety and recovery controls
+    Date: 2026-12-01T02:27:20-05:00
+    Changed text files:
+      src/services/connectorInspectorSafetyCopy.ts (+20/-0)
+      src/settings.ts (+2/-1)
+      src/ui/connectorInspector.ts (+27/-23)
+      src/ui/pluginsModal.ts (+1/-1)
+      test/language.test.mjs (+17/-0)
+
+09. Offer templates in Create a file dialog
+    Date: 2026-12-01T02:36:23-05:00
+    Changed text files:
+      docs/CODEX_CLAUDE_COORDINATION.md (+13/-0)
+      src/services/blankOfficeFiles.ts (+13/-8)
+      src/services/templateStartCopy.ts (+23/-0)
+      src/ui/workProductModal.ts (+14/-1)
+      src/view.ts (+2/-2)
+      test/blankOfficeFiles.test.mjs (+14/-1)
+      test/language.test.mjs (+17/-0)
+
+10. Create ODT documents from LibreOffice templates
+    Date: 2026-12-01T02:45:26-05:00
+    Changed text files:
+      docs/CODEX_CLAUDE_COORDINATION.md (+14/-0)
+      src/services/blankOfficeFiles.ts (+75/-14)
+      src/services/templateStartCopy.ts (+9/-9)
+      test/blankOfficeFiles.test.mjs (+62/-3)
+
+11. Add built-in chat engine and no-Node document tools
+    Date: 2026-12-01T07:52:54-05:00
+    Changed text files:
+      doc-tools.cjs (+1/-1)
+      docs/CODEX_CLAUDE_COORDINATION.md (+6/-0)
+      main.js (+691/-683)
+      marginalia-analysis-mcp.cjs (+152/-152)
+      scripts/export-public.mjs (+1/-1)
+      src/agent/analysisMcpServer.ts (+39/-0)
+      src/agent/builtinRuntime.ts (+377/-0)
+      src/agent/codexBridge.ts (+18/-12)
+      src/agent/docToolsRun.ts (+8/-8)
+      src/agent/openCodeBridge.ts (+3/-0)
+      src/agent/openCodeRuntime.ts (+12/-5)
+      src/agent/subscriptionRuntime.ts (+8/-0)
+      src/main.ts (+66/-7)
+      src/onboarding.ts (+11/-8)
+      src/services/journeyCopy.ts (+9/-0)
+      src/settings.ts (+11/-4)
+      src/types.ts (+3/-1)
+      src/view.ts (+5/-3)
+      test/analysisMcp.test.mjs (+1/-0)
+      test/builtInNode.test.mjs (+30/-1)
+      test/builtinProvider.test.mjs (+58/-0)
+      test/chatDocumentContext.test.mjs (+1/-1)
+      test/subscriptionRuntime.test.mjs (+18/-2)
+
+12. Record isolated Office editor validation
+    Date: 2026-12-01T07:53:48-05:00
+    Changed text files:
+      docs/CODEX_CLAUDE_COORDINATION.md (+1/-1)
+
+13. Record live blank document test
+    Date: 2026-12-01T07:54:59-05:00
+    Changed text files:
+      docs/CODEX_CLAUDE_COORDINATION.md (+2/-0)
+
+14. Fix test stubs broken by the template picker; escape move-rewrite words
+    Date: 2026-12-02T18:10:58-05:00
+    Details:
+      4c927f7 pulled blankOfficeFiles.ts (TemplatePicker extends
+      FuzzySuggestModal) into four test bundles whose Obsidian stubs lacked
+      FuzzySuggestModal, so they failed at load. Each stub now provides it.
+      Escapes three words prep_move rewrites. Records the hand-off in the
+      Codex/Claude coordination log.
+      
+      Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Changed text files:
+      docs/CODEX_CLAUDE_COORDINATION.md (+8/-0)
+      src/agent/builtinRuntime.ts (+1/-1)
+      src/agent/toolHost.ts (+1/-1)
+      test/findingsPanel.test.mjs (+1/-1)
+      test/skillReports.test.mjs (+1/-1)
+      test/spreadsheetEditor.test.mjs (+2/-2)
+      test/summarizeCorpusFiles.test.mjs (+1/-1)
+
+15. Make Free and Pro builds self-contained for store installs
+    Date: 2026-12-02T19:35:51-05:00
+    Details:
+      Obsidian's Community plugins installer downloads only main.js,
+      manifest.json and styles.css. Free and Pro builds now pack the rest
+      (doc-tools, tool servers and shim, PDF worker, SQLite engine, fonts,
+      skills, the edition's library, philosophy and map data) into main.js as
+      one brotli archive; src/selfContained.ts unpacks it into the plugin
+      folder on first start and after updates, and removes files a newer
+      version no longer ships. Nothing is downloaded. Personal builds pack
+      nothing.
+      
+      Free build: 1,491 files, 47.1 MB packed into 8.5 MB; main.js 13.5 MB.
+      Verified in a sandboxed Obsidian 1.13.7 with only the three files and no
+      Node, Python, LibreOffice or engine CLIs: unpacked in 1.35 s (later
+      starts ~0.2 s), built-in engine chosen, ODT/ODS/ODP/DOCX read, Word,
+      Excel, PowerPoint and PDF created, Word editor opened the result.
+      
+      Also adds marginalia-tool-shim.cjs to prepare-release.py's required list
+      (the sync ZIP test failed without it).
+      
+      Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Changed text files:
+      docs/CODEX_CLAUDE_COORDINATION.md (+4/-0)
+      docs/STORE_INSTALL.md (+28/-0)
+      esbuild.config.mjs (+25/-4)
+      main.js (+556/-556)
+      scripts/self-contained-payload.mjs (+76/-0)
+      skills/marginalia-obsidian-sync/scripts/prepare-release.py (+1/-1)
+      src/main.ts (+9/-0)
+      src/payload.d.ts (+5/-0)
+      src/selfContained.ts (+77/-0)
+      test/selfContained.test.mjs (+82/-0)
+
+16. Recommend a full engine when only the built-in one is available
+    Date: 2026-12-02T19:58:06-05:00
+    Details:
+      With no engine installed, Marginalia works on its built-in engine and
+      keeps recommending Claude Code (your Claude plan), Codex (your ChatGPT
+      plan) or OpenCode (any API key): in first-run setup, a chat banner with
+      Remind me later (7 days), and Settings. Each offers Download (official
+      page), Sign in (a terminal running the vendor's own sign-in command,
+      clipboard fallback) and "I've installed one. Check again", which offers
+      Use <engine>. Choosing an engine yourself, built-in included, stops the
+      nudge. Copy in all eight languages.
+      
+      Fixes the chat model picker treating built-in as a CLI sign-in engine
+      (it looked for a "builtin" program and showed a notice).
+      
+      Verified in a sandboxed three-file Free install: nudge shown in setup
+      and chat; after OpenCode was placed in the empty home folder, Check
+      again found it and Use switched to it; Remind me later and a deliberate
+      built-in choice both hide the banner.
+      
+      Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Changed text files:
+      docs/CODEX_CLAUDE_COORDINATION.md (+4/-0)
+      main.js (+547/-547)
+      src/main.ts (+30/-1)
+      src/onboarding.ts (+4/-0)
+      src/services/engineUpgrade.ts (+148/-0)
+      src/services/journeyCopy.ts (+10/-0)
+      src/settings.ts (+5/-0)
+      src/types.ts (+4/-0)
+      src/view.ts (+45/-6)
+      styles.css (+11/-0)
+      test/engineUpgrade.test.mjs (+46/-0)
+
+17. Widen first-run setup; compact full-engine banner in the chat pane
+    Date: 2026-12-02T20:07:37-05:00
+    Details:
+      The setup dialog is 760px wide (content 680px) so the full-engine
+      recommendation fits without a long scroll. In the chat pane the nudge is
+      one compact block: the lead line, one button per engine (reason as a
+      tooltip), Check again and Remind me later; it no longer overflows a
+      narrow pane.
+      
+      Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Changed text files:
+      main.js (+291/-291)
+      src/services/engineUpgrade.ts (+24/-6)
+      src/view.ts (+2/-2)
+      styles.css (+11/-4)
+
+18. Find engines that come with desktop apps; download links need no terminal
+    Date: 2026-12-02T20:16:07-05:00
+    Details:
+      A person who installs only a vendor's desktop app now gets an engine
+      Marginalia uses. Verified on macOS: the Claude app keeps a signed-in
+      Claude Code (2.1.330) in its data folder, and the ChatGPT/Codex app
+      ships codex (0.169, "Logged in using ChatGPT"). OpenCode Desktop's
+      coming v2 engine (opencode-cli) is looked for too; its current release
+      runs the engine inside the app, so it is not found yet.
+      
+      Download buttons open the desktop-app pages (claude.com/download,
+      learn.chatgpt.com/codex/app, opencode.ai/download), and Sign in opens
+      the desktop app when that is where the engine lives, falling back to a
+      terminal otherwise. Windows and Linux locations follow the same layout
+      but are unconfirmed.
+      
+      Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Changed text files:
+      docs/CODEX_CLAUDE_COORDINATION.md (+4/-0)
+      main.js (+573/-573)
+      src/agent/desktopAppEngines.ts (+95/-0)
+      src/agent/runtimeDetector.ts (+10/-1)
+      src/agent/subscriptionRuntime.ts (+3/-0)
+      src/services/engineUpgrade.ts (+12/-4)
+      src/services/journeyCopy.ts (+9/-0)
+      src/settings.ts (+3/-3)
+      src/view.ts (+1/-0)
+      test/desktopAppEngines.test.mjs (+45/-0)
+      test/engineUpgrade.test.mjs (+2/-1)
+
+19. Rebuild doc-tools and analysis tool bundles from current source
+    Date: 2026-12-02T20:16:18-05:00
+    Details:
+      Regenerated by the personal build; no behaviour change intended.
+      
+      Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Changed text files:
+      doc-tools.cjs (+254/-254)
+      marginalia-analysis-mcp.cjs (+13/-13)
+
+20. Open OpenCode's desktop install docs from the OpenCode button
+    Date: 2026-12-02T20:33:23-05:00
+    Details:
+      Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Changed text files:
+      main.js (+2/-2)
+      src/agent/desktopAppEngines.ts (+1/-1)
+      src/services/engineUpgrade.ts (+1/-1)
+      src/settings.ts (+1/-1)
+      test/engineUpgrade.test.mjs (+1/-1)
+
+21. Ask one plain setup question and switch to the person's AI by itself
+    Date: 2026-12-02T21:33:51-05:00
+    Details:
+      First run with nothing connected now asks "How do you use AI today?":
+      I pay for Claude / I pay for ChatGPT (get the desktop app and sign in;
+      Marginalia checks every few seconds and switches by itself: "Ready:
+      using your Claude plan"), My organization gave me access / I have a key
+      (Settings, API providers), or Not yet. Plan requirements are said up
+      front: Claude Code needs Pro or higher; Codex is included with ChatGPT
+      Plus or higher, with a limited trial on Free and Go.
+      
+      Until setup is done the chat shows a single "Finish setup" call to
+      action (the empty-chat hero or one card, never both). The full-engine
+      panel uses plain words ("Use your Claude or ChatGPT subscription") and
+      switches by itself after a Download click. Copy in all eight languages.
+      
+      Verified in a sandboxed three-file install: the question, the plan
+      line, one call to action in the chat, Claude Code found inside the
+      Claude app's folder, and the switch within 3.5 s once signed in.
+      
+      Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Changed text files:
+      docs/CODEX_CLAUDE_COORDINATION.md (+4/-0)
+      main.js (+508/-508)
+      src/onboarding.ts (+24/-1)
+      src/services/engineUpgrade.ts (+23/-2)
+      src/services/journeyCopy.ts (+17/-8)
+      src/services/setupQuestion.ts (+103/-0)
+      src/view.ts (+23/-4)
+      styles.css (+13/-0)

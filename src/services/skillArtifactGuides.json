@@ -1,0 +1,423 @@
+{
+  "families": {
+    "frame": {
+      "type": "frame",
+      "fields": "purpose, audience, outcome, horizon, evidence_standard, constraints, authorities, definition_of_done, assumptions:[text], unknowns:[text], next_stage",
+      "form": "Purpose and definition of done first; facts and open questions underneath.",
+      "gallery": [
+        "text_block"
+      ]
+    },
+    "state": {
+      "type": "loop-state",
+      "fields": "stage:frame|make|test|refine|verify|judge|closed, next_action, done:[text], open:[text], stale:[text], specialist_work:[{what,by,status,source}]",
+      "form": "Next action first; done, open and stale work below. Use an existing workflow file when the skill requires one.",
+      "gallery": [
+        "text_block",
+        "flow"
+      ]
+    },
+    "decision": {
+      "type": "decision-record",
+      "fields": "question, state:open|decided|deferred|not_applicable, authority:{decision_owner}, proposal?, decision?, decided_by?, reasoning_summary?, alternatives_considered:[{option,why_not}], uncertainties:[text], evidence_refs:[text], revisit_trigger?",
+      "form": "Decision or pending choice first. Label proposals; only the human decision owner can decide. This native type auto-saves: use it only for a requested decision record, not ordinary advice.",
+      "gallery": [
+        "text_block",
+        "table"
+      ]
+    },
+    "actions": {
+      "type": "actions",
+      "fields": "items:[{text,owner?,due?:YYYY-MM-DD,status?,source,record_id?,updated_at?,counterparty?,basis?}]",
+      "form": "What needs doing first; one row per commitment. Owners and dates must come from the record, never guesses. Rows the person owns carry a verb in Marginalia (Done, Move date, Hand off, Add to my list), so for items already in their list read Marginalia/Work state/obligations.sqlite (marginalia_query_database: SELECT id, title, owner, due, updated_at FROM open_obligations) and send record_id and updated_at with each matching row; never invent a record_id. Give every row its source (who asked, where); a row without one is shown as unchecked. For what an executive has promised and is owed, use commitments-ledger.",
+      "gallery": [
+        "table",
+        "gantt",
+        "cal_week",
+        "cal_month"
+      ]
+    },
+    "evidence": {
+      "type": "evidence-ledger",
+      "fields": "question, claims:[{claim,basis_classes:[artifact|retrieved|user_context|memory|model_knowledge|inference|unknown],verification_status:verified|corroborated|user_asserted|unverified|provisional|unknown,source_refs:[text],confidence:{level,rationale},stance?:supports|contradicts|limits,quotes:[{text,cite,where?,href?,paraphrase?}]}], gaps:[{gap,status}]",
+      "form": "Material claims and gaps first; sources beside each claim. Verified requires a real source from this run. Separate evidence strength from outcome likelihood.",
+      "gallery": [
+        "table",
+        "text_block"
+      ]
+    },
+    "sources": {
+      "type": "source-set",
+      "fields": "question, sources:[{name,location,date?,supports?,limits?,independence?,checked?}], gaps:[text]",
+      "form": "Source table with availability, relevance and limitations. Group dependent sources; do not count copies as independent support.",
+      "gallery": [
+        "table"
+      ]
+    },
+    "hypotheses": {
+      "type": "hypothesis-matrix",
+      "fields": "question, hypotheses:[{claim,mechanism,evidence_for,evidence_against,what_would_test_it}], unknowns:[text]",
+      "form": "Side-by-side hypotheses with evidence for and against; include a narrow or null account when warranted. Use text/table unless actual measured values justify a chart.",
+      "gallery": [
+        "table",
+        "text_block"
+      ]
+    },
+    "assumptions": {
+      "type": "assumption-set",
+      "fields": "question, assumptions:[{assumption,basis,if_false,consequence,test,status}], unknowns:[text]",
+      "form": "Load-bearing assumptions and what changes if false. Only chart sensitivity when a real calculation and its inputs exist; no invented scores.",
+      "gallery": [
+        "table",
+        "bullet",
+        "bar"
+      ]
+    },
+    "contradictions": {
+      "type": "contradiction-ledger",
+      "fields": "question, items:[{claim_a,source_a,claim_b,source_b,scope_or_date_difference,disposition,unresolved}], next_check?",
+      "form": "Claims and their sources side by side; resolve definitions, scopes and dates before alleging a contradiction. Before/after charts need comparable numeric observations.",
+      "gallery": [
+        "table",
+        "slope"
+      ]
+    },
+    "findings": {
+      "type": "findings",
+      "fields": "question, findings:[{finding,basis,impact,status,fix_or_next_check}], checks_run:[text], not_checked:[text]",
+      "form": "Material defects or the clean result first, then evidence and the next correction. A skipped check is not a pass. No cosmetic issues to pad a review.",
+      "gallery": [
+        "table",
+        "text_block"
+      ]
+    },
+    "investigation": {
+      "type": "investigation",
+      "fields": "question, judgment, evidence:[{claim,source,limits}], alternatives:[text], unknowns:[text], next_check?",
+      "form": "Supported judgment first, with competing explanations, source limits and the remaining discriminating question.",
+      "gallery": [
+        "table",
+        "text_block"
+      ]
+    },
+    "review": {
+      "type": "review-case",
+      "fields": "case, stage, coverage, items:[{id,reviewer,source,location,request,author_decision?,rationale?,status}], application_checks:[{id,applied,verified,evidence}], unresolved:[text], next_action",
+      "form": "Use the skill's Author Workbench/template when supplied; preserve item IDs, source anchors and human adjudications. A generic preview is a companion, not a replacement for the interactive workbench.",
+      "gallery": [
+        "table",
+        "text_block"
+      ]
+    },
+    "meeting": {
+      "type": "meeting-prep",
+      "fields": "meeting, when?, where?, purpose?, decision_needed?:{ask,owner,by}, pre_reads:[{label,status:ready|not_arrived|none,href?}], open_items:[{text,owner?,due?,source,record_id?,updated_at?}] (what the person owes people in the room), bring:[text], ask_them:[text], with:[{name,role?,note?}], context:[text], unknowns:[{question,would_settle}]",
+      "form": "For someone with two minutes before the meeting: the decision or goal, a missing pre-read and anything they owe the room lead; talking points are a copyable draft. Three or four talking points, not a briefing book. Rows the person owns carry a verb in Marginalia (Done, Move date, Hand off, Add to my list), so for items already in their list read Marginalia/Work state/obligations.sqlite (marginalia_query_database: SELECT id, title, owner, due, updated_at FROM open_obligations) and send record_id and updated_at with each matching row; never invent a record_id. Give every row its source (who asked, where); a row without one is shown as unchecked. When preparing an executive you assist, use day-ahead-brief for a whole day or stakeholder-card before meeting one outside person.",
+      "gallery": [
+        "table",
+        "text_block",
+        "cal_day"
+      ]
+    },
+    "work-record": {
+      "type": "work-record",
+      "fields": "purpose, entries:[{situation,task,action,result,evidence,ownership,unknowns}], next_step?",
+      "form": "Evidence-backed contributions or development discussion. Preserve ownership and unknown outcomes. No rankings, trait judgments or AI ratings of people.",
+      "gallery": [
+        "text_block",
+        "table"
+      ]
+    },
+    "writing": {
+      "type": "draft-change",
+      "fields": "purpose, draft?, changes:[{before,after,why,source}], unresolved:[text], checks:[text]",
+      "form": "Deliver the actual text or requested document first. A companion review shows material before/after changes and why; preserve facts, citations, the author's voice and chosen template.",
+      "gallery": [
+        "text_block",
+        "table"
+      ]
+    },
+    "translation": {
+      "type": "translation",
+      "fields": "purpose, segments:[{source,translation,location,uncertainty}], terms:[{original,chosen,why}], unresolved:[text]",
+      "form": "Source and translation side by side; preserve segment anchors. Put consequential ambiguity beside the affected phrase, never invent certainty.",
+      "gallery": [
+        "table",
+        "text_block"
+      ]
+    },
+    "visual": {
+      "type": "visual-analysis",
+      "fields": "question, finding, data_source, method, results:[{label,value,unit,period,source}], limitations:[text]",
+      "form": "Use the native report/chart tool for actual figures, retaining its table twin. Choose the simplest supported form for the question; title states the finding, subtitle units/time, labels and source visible.",
+      "gallery": [
+        "bar",
+        "line",
+        "table",
+        "text_block"
+      ]
+    },
+    "file": {
+      "type": "deliverable",
+      "fields": "result, files:[{file,purpose}], checks:[text], limitations:[text]",
+      "form": "The real generated/edited file or page is the deliverable. Link it and briefly say what changed; do not replace it with a preview or claim a file exists before writing it. Follow the user's brand/template.",
+      "gallery": [
+        "text_block"
+      ]
+    },
+    "operational": {
+      "type": "loop-state",
+      "fields": "stage:frame|make|test|refine|verify|judge|closed, next_action, done:[text], open:[text], stale:[text]",
+      "form": "Normally return a brief outcome, actual checks and any blocker in chat. Only use a state preview for a multi-step operation the user must return to; never chart tool activity.",
+      "gallery": [
+        "text_block"
+      ]
+    },
+    "preferences": {
+      "type": "work-preferences",
+      "fields": "confirmed:[{preference,source}], proposals:[text], unknowns:[text]",
+      "form": "Usually acknowledge the preference in chat. Only make a requested review sheet; distinguish confirmed choices from offers. Do not infer personality or save new preferences without authorization.",
+      "gallery": [
+        "text_block"
+      ]
+    },
+    "coach": {
+      "type": "so-what-practice",
+      "fields": "event, audience?, question, options:[{claim,mechanism,test}], draft?, feedback?, revision?, evidence:[text], unknowns:[text], next_question?, takeaway?",
+      "form": "One next question first. Let the user reason before giving a finished answer; keep their draft separate from the coach suggestion. Reuse the same id for successive versions. No ability scores.",
+      "gallery": [
+        "text_block",
+        "table"
+      ]
+    },
+    "morning": {
+      "type": "morning-rollup",
+      "fields": "items:[{id,title,lane,lane_reason,routing,source:{label,href},due,done,done_on,blocking,goal,waiting_on,since,status,part,opportunity:{time,evidence},history:[{at,what}],action:{label,href},record_id,updated_at}], person:{emails,team_aliases,chain,name}, calendar, one_thing, first_line, tomorrow, declined, freshness, sources, not_checked; older layout: level, for, date, say_first:[text], asks:[{text,by,why}], escalations:[{text,impact,mitigation}], status:[{name,status,note,owner}], changes:[text], yesterday:[text], today_plan:[text], blockers:[text], due_outs:[{text,owner,due,status,source}], calendar:[{date,label,kind}]",
+      "form": "The person's own day on one grammar: the first thing to do naming the item, at most three of their own items in the focus band, lanes from routing facts, folded copied and team items with a reason, a folded calendar, actions on every row. What to say first, then asks, blockers and due outs. Keep to the superior's needs; no work counts or rankings per person.",
+      "gallery": [
+        "table",
+        "cal_day",
+        "cal_workweek",
+        "text_block"
+      ]
+    },
+    "email": {
+      "type": "email-catch-up",
+      "fields": "period, coverage:{searched,read,complete:boolean,gaps:[text]}, do_first:[], changes:[], follow_ups:[], read_next:[]; each item:{text,reason,owner?,due?,sources:[{href,subject,sender,date}]}",
+      "form": "Lead with the next action or decision, with the owner and deadline when stated and a source email. Adapt priorities to the supplied work level and keep urgent requests visible at every level. Cover the full selected scope and interval; incomplete reading is partial coverage, never nothing-needs-you. Suggestions are not obligations. When reading an executive’s inbox on their behalf, use delegated-inbox: what needs them personally, drafts for their OK, what you will handle.",
+      "gallery": [
+        "text_block",
+        "table"
+      ]
+    },
+    "manager": {
+      "type": "person-record",
+      "fields": "person, period, notes:[{date,text,original,category,tone}], objectives:[], categories:[], follow_ups:[], checks:[], suggestions:[]",
+      "form": "Use the existing manager artifact contract for the relevant type: person-record, team-overview, one-on-one, team-goals, production-tracker, upward-report, managers-overview or org-brief. A conversation to prepare (coaching, skip-level) is a meeting-prep. Human ratings only, source-grounded suggestions, no performance charts or work-count comparisons.",
+      "gallery": [
+        "text_block",
+        "table",
+        "cal_month",
+        "cal_quarter"
+      ]
+    },
+    "advice": {
+      "type": "options-brief",
+      "fields": "question, judgment, options:[{option,reason,evidence,tradeoff}], uncertainties:[text], next_step",
+      "form": "Answer first; a comparison preview only when the options need scanning. Advice is not a human decision or a durable decision record; do not auto-save it.",
+      "gallery": [
+        "text_block",
+        "table"
+      ]
+    },
+    "career": {
+      "type": "brag-sheet",
+      "fields": "person, manager, period, today, fiscal_year_start, goals:[{id,text,measure,last_evidence,last_evidence_text,done}], focus:[{text,goal,due,why}], entries:[{date,kind,goal,text,evidence:[text],private,new}], job_jar:[{text,goal,due,done,source}], training:[{date,type,name,detail}], suggested_training:[{name,why,source}], hours:[{week_start,hours,leave,note}], hours_source, days:[{date,hours,leave_hours,leave_type,category,note}], pay_period:{start,days,target_hours}, share:{cadence,to,period,bullets,ask,includes_hours}",
+      "form": "The person's own record, grouped by fiscal year. Outcomes first, evidence on every entry, praise in the giver's words. Goals and focus only when goals exist. Hours are workload context, never performance or a comparison. A share is a draft the person sends.",
+      "gallery": [
+        "table",
+        "cal_month",
+        "cal_year",
+        "text_block"
+      ]
+    },
+    "meeting-close": {
+      "type": "meeting-close",
+      "fields": "meeting, held_on?, decisions:[{decision,decided_by?,basis?}], actions:[{text,owner,due?,source,record_id?}], follow_up?:{to?,subject?,body}, open_questions:[text], parked:[text], not_captured:[text]",
+      "form": "Right after the meeting: decisions exactly as made (who decided), then actions the person can add to their list in one click, then a follow-up email they copy and send themselves. Suggestions are not decisions; an action without a named owner says owner not named. Name what the notes did not cover. The page is kept as the meeting record.",
+      "gallery": [
+        "table",
+        "text_block"
+      ]
+    },
+    "reading": {
+      "type": "reading-brief",
+      "fields": "document:{title,from?,from_email?,received?,version?,href?}, asks:[{text,owner?,due?,where}] (what it asks of the person, with the page or section), says:[{point,where}] at most 5, changed:[{what,where}] (against the version before, only when it was read), questions:[text], deadlines:[{date,label}], unclear:[text], coverage:{read,not_read?}, bottom_line?",
+      "form": "For someone who will not read the document: what it asks of them and by when leads, each with where it says so; then at most five points that change what they do; what changed since last time; questions to send back as a copyable draft. Say what was not read. \"It asks nothing of you\" is a valid result.",
+      "gallery": [
+        "text_block",
+        "table"
+      ]
+    },
+    "due-outs": {
+      "type": "due-outs",
+      "fields": "items:[{id,title,lane,lane_reason,routing,source:{label,href},due,done,done_on,blocking,goal,waiting_on,since,status,part,opportunity:{time,evidence},history:[{at,what}],action:{label,href},record_id,updated_at}], person:{emails,team_aliases,chain,name}, calendar, one_thing, first_line, tomorrow, declined, freshness, sources, not_checked",
+      "form": "Everything the person owes and is owed, one list in ladder order, each row with Done, Move date and Hand off reaching the ledger and a link that opens the original. Copied items never become due outs without the person's yes.",
+      "gallery": [
+        "table",
+        "cal_fortnight",
+        "cal_month"
+      ]
+    },
+    "episode": {
+      "type": "episode",
+      "fields": "id, title, status, started, ended, fiscal_years, bottom_line, numbers:[{value,label}], story:{shape,situation,task,action,frequency,result}, timeline:[{date,what,source,thread}], threads:[{id,subject,joined_because}], competencies:[{id,name}], shows:[{id,evidence,source,strength}], claims:[{claim,needs,answer}], recognition:[{date,giver,quote,source}], entries, gaps, seeds, links:[{label,href}]",
+      "form": "The story behind several brag entries: bottom line first, claims to back asked before anything is shared, competencies only with evidence, evidence linked not copied.",
+      "gallery": [
+        "table"
+      ]
+    }
+  },
+  "skills": {
+    "adaptive-proficiency-response": "operational",
+    "adjudication-coach": "review",
+    "alternative-explanations": "hypotheses",
+    "analysis-stop-check": "findings",
+    "apply-adjudications": "review",
+    "assumption-stress-test": "assumptions",
+    "brief-deliverable": "writing",
+    "browser-mtls-ui-qa": "operational",
+    "built-in-browser": "operational",
+    "capture-work": "work-record",
+    "chrome-browser": "operational",
+    "citation-grounding": "evidence",
+    "claim-calibration": "evidence",
+    "claim-consistency-audit": "contradictions",
+    "clear-eyed-advice": "advice",
+    "close-loop": "state",
+    "close-meeting": "meeting-close",
+    "closeout": "review",
+    "coach-person": "meeting",
+    "collect-reviews": "review",
+    "competing-hypotheses": "hypotheses",
+    "computer-use": "operational",
+    "confidence-calibration": "assumptions",
+    "conformance-test": "findings",
+    "consistency-check": "review",
+    "consolidate-reviews": "review",
+    "counterevidence-search": "sources",
+    "coverage-check": "review",
+    "cowork-plugin-customizer": "file",
+    "create-cowork-plugin": "file",
+    "cross-reviewer-reasoning": "review",
+    "cross-source-consistency": "contradictions",
+    "crs-report-search": "sources",
+    "decision-brief": "decision",
+    "deep-research": "sources",
+    "definition-scope-audit": "assumptions",
+    "delegate": "actions",
+    "design-with-plain-copy": "file",
+    "devstack-app-qa": "operational",
+    "diagnosticity-check": "hypotheses",
+    "docs": "file",
+    "documents": "file",
+    "docx": "file",
+    "draft-deliverable": "writing",
+    "economist-visualizations": "visual",
+    "edit-intent": "review",
+    "email-catch-up": "email",
+    "evidence-adjudicator": "evidence",
+    "evidence-gap": "sources",
+    "evidence-ledger": "evidence",
+    "evidence-weighing": "evidence",
+    "excel-live-control": "file",
+    "execution-test": "findings",
+    "extract-review-items": "review",
+    "finalize-deliverable": "writing",
+    "frame-work": "frame",
+    "freshness-check": "sources",
+    "google-workspace": "operational",
+    "graph-analysis-creator": "visual",
+    "grounded-implementation-plan": "frame",
+    "humpty-dumpty": "operational",
+    "imagegen": "file",
+    "import-memory": "operational",
+    "inquiry-test": "findings",
+    "investigate": "investigation",
+    "manage-obligations": "due-outs",
+    "marginalia-obsidian-sync": "operational",
+    "morning": "morning",
+    "morning-rollup": "morning",
+    "nobs-writing": "writing",
+    "one-on-one-prep": "manager",
+    "openai-docs": "sources",
+    "orchestrate-work": "state",
+    "org-brief": "manager",
+    "org-sensemaking": "work-record",
+    "pdf": "file",
+    "performance-input": "work-record",
+    "playwright-local-checks": "operational",
+    "plugin-creator": "file",
+    "pptx": "file",
+    "prepare-meeting": "meeting",
+    "present-results": "visual",
+    "presentations": "file",
+    "production-tracker": "manager",
+    "quantitative-reconciliation": "contradictions",
+    "ragamuffin-import-bundle": "operational",
+    "ragamuffin-playwright-mtls": "operational",
+    "rationale-ledger": "review",
+    "record-decision": "decision",
+    "regression-checker": "findings",
+    "report-up": "manager",
+    "research-plan": "frame",
+    "response-composer": "review",
+    "resume-loop": "state",
+    "resume-work": "state",
+    "review-agent": "findings",
+    "review-context-check": "review",
+    "review-intake": "review",
+    "review-lineage": "review",
+    "review-portfolio": "manager",
+    "review-status": "review",
+    "review-team": "manager",
+    "revise-deliverable": "writing",
+    "safe-edit-guardrails": "operational",
+    "sensitivity-test": "assumptions",
+    "signal-inference": "hypotheses",
+    "skill-creator": "operational",
+    "skill-installer": "operational",
+    "so-what-coach": "coach",
+    "source-discovery": "sources",
+    "source-independence": "sources",
+    "source-mining": "evidence",
+    "spreadsheets": "file",
+    "star-performance-vignettes": "work-record",
+    "storytelling-with-data": "visual",
+    "structure-deliverable": "writing",
+    "summarize-corpus": "evidence",
+    "task-based-ui-review": "findings",
+    "team-goals": "manager",
+    "team-journal": "manager",
+    "template-apply": "writing",
+    "template-creator": "file",
+    "temporal-reconciliation": "contradictions",
+    "terminology-control": "translation",
+    "theme-factory": "file",
+    "translate-for-understanding": "translation",
+    "translation-review": "translation",
+    "translation-transliteration": "translation",
+    "transliterate": "translation",
+    "verbatim-translation": "translation",
+    "visual-storytelling": "visual",
+    "visualize": "visual",
+    "work-preferences": "preferences",
+    "xlsx": "file",
+    "brag-sheet": "career",
+    "read-for-action": "reading",
+    "lead-managers": "manager",
+    "team-health": "meeting",
+    "find-vignettes": "episode",
+    "end-of-day-rollup": "morning"
+  }
+}

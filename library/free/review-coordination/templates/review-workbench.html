@@ -1,0 +1,1937 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Workbench</title>
+<!--
+  Review Coordination · Author Workbench template.
+  Contract: references/author-workbench.md. The assistant fills the JSON in
+  #case-data; everything else is rendered from it. No network, no markdown:
+  every string is shown as plain text via textContent.
+-->
+<style>
+/* Economist palette + Storytelling-with-Data discipline: everything is grey
+   until it needs the reader. Red (--accent) marks only: needs you now,
+   overdue, today, and the primary action. */
+:root{
+  --bg:#ECEAE3;--paper:#FAF9F5;--ink:#262626;--text:#333333;--muted:#6B6B6B;--context:#B3B3B3;--hair:#D9D9D9;--quiet:#F1EFE9;
+  --accent:#E3120B;--accent-2:#F6423C;--accent-soft:#FEE7E7;--on-accent:#FFFFFF;
+  --ai-bg:#EFEEE8;--ai:#4D4D4D;
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111111;--paper:#1B1B1B;--ink:#EDEDED;--text:#DADADA;--muted:#A0A0A0;--context:#5C5C5C;--hair:#323232;--quiet:#232323;
+  --accent:#FF4A42;--accent-2:#FF6B64;--accent-soft:#3B1614;--on-accent:#111111;--ai-bg:#242424;--ai:#BDBDBD;}}
+:root[data-theme="dark"]{
+  --bg:#111111;--paper:#1B1B1B;--ink:#EDEDED;--text:#DADADA;--muted:#A0A0A0;--context:#5C5C5C;--hair:#323232;--quiet:#232323;
+  --accent:#FF4A42;--accent-2:#FF6B64;--accent-soft:#3B1614;--on-accent:#111111;--ai-bg:#242424;--ai:#BDBDBD;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:15px/1.5 var(--sans);min-width:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button,a.btn{cursor:pointer;background:var(--paper);border:1px solid var(--hair);border-radius:3px;padding:.42rem .8rem;color:var(--ink);text-decoration:none;display:inline-block;line-height:1.3}
+button:hover,a.btn:hover{border-color:var(--muted)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+button.ink{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600}
+button.link{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--context);text-underline-offset:3px}
+button.link:hover{text-decoration-color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+textarea,input[type=text],select,input[type=date]{background:var(--paper);border:1px solid var(--hair);border-radius:3px;padding:.45rem .55rem;width:100%;color:var(--ink)}
+input[type=date]{width:auto;color-scheme:light dark}
+textarea{min-height:80px;resize:vertical;font:16px/1.5 var(--serif)}
+::placeholder{color:var(--context)}
+
+/* masthead */
+.top{background:var(--paper);border-bottom:1px solid var(--hair);padding:16px 32px;display:flex;gap:24px;align-items:flex-end;justify-content:space-between}
+.top .tag{width:36px;height:5px;background:var(--accent);margin-bottom:8px}
+.kicker{font:700 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.top h1{font:700 24px/1.15 var(--serif);color:var(--ink);margin:.15rem 0 .25rem}
+.meta{color:var(--muted);font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
+.meta b{color:var(--text);font-weight:600}
+.next{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-left:auto;margin-right:12px}
+.next button{font-size:15px;padding:.55rem 1rem;white-space:nowrap}
+.top-actions{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.saved{font-size:12px;color:var(--muted)}
+#theme{font-size:12px;padding:.32rem .6rem;color:var(--muted)}
+
+/* layout */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);max-width:1340px;margin:0 auto}
+.rail{padding:22px 12px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail .group{font:700 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:20px 10px 6px}
+#railCase .group{margin-top:0}
+.rail li button{width:100%;text-align:left;display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;border:0;background:none;padding:.5rem .55rem;border-radius:0;color:var(--muted)}
+.rail li button:hover{color:var(--ink)}
+.rail li button[aria-current]{background:var(--paper);color:var(--ink);box-shadow:inset 3px 0 var(--accent)}
+.dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--sans);border:1.5px solid var(--context);color:var(--muted)}
+.dot.done{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.dot.doing{border-color:var(--ink);color:var(--ink)}
+.dot.blocked{border-color:var(--ink);border-style:dashed;color:var(--ink)}
+.rail .ico{width:20px;text-align:center}
+.rail .t{font-size:14px;line-height:1.25}
+.rail .c{font:600 12px var(--sans);color:var(--muted)}
+.rail .c.hot{color:var(--accent)}
+.rail .help{margin:22px 10px 0;font-size:12.5px;line-height:1.5;color:var(--muted);border-top:1px solid var(--hair);padding-top:12px}
+main{background:var(--paper);min-height:100vh;padding:30px 48px 90px;border-left:1px solid var(--hair);outline:none}
+
+/* step head: the headline states the takeaway */
+.step-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.status select{width:auto;padding:.2rem .35rem;font-size:12px;color:var(--muted)}
+main h2{font:700 32px/1.12 var(--serif);color:var(--ink);margin:.35rem 0 .35rem;max-width:30ch;letter-spacing:-.005em}
+main h2 .hot{color:var(--accent)}
+.lede{color:var(--muted);font-size:15.5px;margin:0;max-width:62ch}
+.needs{margin:14px 0 0;padding:0;list-style:none}
+.needs li{margin:.2rem 0;padding-left:16px;position:relative;color:var(--text)}
+.needs li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;background:var(--muted);border-radius:50%}
+.report{margin:20px 0 8px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.report summary{cursor:pointer;padding:.55rem 0;font:600 13px var(--sans);color:var(--ink);list-style:none}
+.report summary::before{content:"+ ";color:var(--muted)}
+.report[open] summary::before{content:"– "}
+.report .sum-hint{font-weight:400;color:var(--muted)}
+.report-body{display:grid;grid-template-columns:1fr 1fr;gap:14px 32px;padding:4px 0 18px}
+.report-body .wide{grid-column:1/-1}
+.report h3,.label{font:700 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 .4rem}
+.report ul{margin:0;padding-left:1.1rem}.report li{margin:.2rem 0}
+.none{color:var(--muted);margin:0}
+.from-ai{background:var(--ai-bg);color:var(--ai);border-left:2px solid var(--context);padding:9px 12px;margin:10px 0;font-size:14px}
+.from-ai .label{color:var(--muted)}
+.notice{border-left:2px solid var(--context);padding:6px 12px;font-size:14px;color:var(--muted);margin:14px 0}
+.meta-line{font-size:13px;color:var(--muted);margin:2px 0 10px}
+h3.sec{font:700 18px var(--sans);color:var(--ink);margin:30px 0 8px}
+
+/* tables: exact lookup */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;border-bottom:1.5px solid var(--ink);padding:8px}
+td{border-bottom:1px solid var(--hair);padding:9px 8px;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--quiet)}
+.table-wrap{overflow-x:auto}
+
+/* status marks: grey unless it needs you */
+.pill{display:inline-block;font:600 11.5px var(--sans);padding:1px 8px;border-radius:2px;white-space:nowrap;color:var(--muted);border:1px solid var(--hair)}
+.pill.ok{border-color:transparent;color:var(--muted)}
+.pill.ok::before{content:"✓ ";color:var(--ink)}
+.pill.warn,.pill.focus{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.pill.open{color:var(--ink);border-color:var(--context)}
+.due-late{color:var(--accent);font-weight:600}.due-ok{color:var(--muted)}
+
+/* comment rows: progressive disclosure */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 10px;align-items:center;font-size:13px;color:var(--muted)}
+.filters select{width:auto}
+.filters button[aria-selected="true"],.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.list{border-top:1.5px solid var(--ink)}
+.rowitem{border-bottom:1px solid var(--hair)}
+.rowhead{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:34px 170px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:11px 8px;color:var(--muted)}
+.rowhead:hover{background:var(--quiet)}
+.rowhead:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.rowhead .n{font:600 13px var(--sans);font-variant-numeric:tabular-nums}
+.rowhead .w{font-weight:600;color:var(--text)}
+.rowhead .a{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowitem.open{background:var(--paper);box-shadow:inset 3px 0 var(--accent)}
+.rowitem.open .rowhead{color:var(--ink)}
+.rowitem.open .rowhead .a{white-space:normal}
+.rowitem.settled .rowhead .a,.rowitem.settled .rowhead .w{color:var(--muted)}
+.rowbody{padding:2px 20px 20px 54px;scroll-margin-top:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+.quote{font:16px/1.6 var(--serif);color:var(--ink);border-left:2px solid var(--hair);padding:0 0 0 14px;margin:4px 0 14px}
+.quote mark{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 -2px var(--accent);padding:0 1px}
+.ask{font:16px/1.55 var(--serif);color:var(--ink);margin:4px 0 12px}
+.change del,.diff del{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--muted);background:none}
+.change ins,.diff ins{color:var(--ink);text-decoration:none;background:var(--accent-soft);box-shadow:inset 0 -1.5px var(--accent)}
+.choices{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.choices button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:14px}
+.history{font-size:12px;color:var(--muted);margin-top:8px}
+.plan-flag{border-left:3px solid var(--accent);padding:6px 12px;margin:8px 0 12px;font-size:14px;color:var(--text)}
+.plan-flag .label{color:var(--accent)}
+.card{border-top:1.5px solid var(--ink);padding:14px 0 18px;margin:18px 0}
+.card-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:6px}
+.card-head b{font-size:15px;color:var(--ink)}
+
+/* document + margin notes */
+.doc{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 28px}
+.para{font:17px/1.7 var(--serif);color:var(--ink);padding:6px 12px;border-left:2px solid transparent;min-height:2em;white-space:pre-wrap}
+.para.heading{font-weight:700;font-size:20px}
+.para.changed{border-left-color:var(--ink)}
+.para[contenteditable]:hover{background:var(--quiet)}
+.para[contenteditable]:focus{background:var(--quiet);outline:none;border-left-color:var(--accent)}
+.para-num{font:600 11px var(--sans);color:var(--context);padding-left:14px;margin-top:12px}
+.margin{padding-top:26px}
+.mnote{border-left:2px solid var(--context);padding:4px 0 6px 10px;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.mnote.todo{border-left-color:var(--accent);color:var(--text)}
+.mnote.warn{border-left-color:var(--accent);color:var(--text)}
+.mnote .who{font-weight:600;color:var(--ink)}
+.mnote .w{font-family:var(--serif);font-size:14px;margin:3px 0;color:var(--ink)}
+.mnote.ok .w,.mnote.muted .w{color:var(--muted)}
+.mnote.ok ins,.mnote.muted ins{background:none;box-shadow:none;color:var(--muted)}
+
+/* replies, checklist, log */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.seg{display:inline-flex;border:1px solid var(--hair);border-radius:3px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--hair);padding:.35rem .7rem;font-size:13px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.email textarea{min-height:320px}
+.checklist{list-style:none;padding:0;margin:0;border-top:1.5px solid var(--ink)}
+.checklist li{padding:9px 4px;border-bottom:1px solid var(--hair);display:flex;gap:10px;color:var(--muted)}
+.checklist li.no{color:var(--ink)}
+.mark{font-weight:700;width:16px;flex:none}.mark.ok{color:var(--ink)}.mark.no{color:var(--accent)}
+.log{font-size:13px;color:var(--muted);padding-left:1.1rem}.log li{margin:.2rem 0}
+.copyline{display:flex;gap:10px;align-items:center;border-top:1px dotted var(--context);padding:10px 0 0;margin:22px 0 0;font-size:13px;color:var(--muted)}
+.copyline span{flex:1}
+.step-foot{display:flex;justify-content:space-between;gap:10px;margin-top:36px;padding-top:16px;border-top:1px solid var(--hair)}
+
+/* calendar + plan */
+.dates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0 6px}
+.dates label{font-size:12px;color:var(--muted);display:block}
+.dates input{display:block;margin-top:4px}
+.musts{list-style:none;padding:0;margin:6px 0}.musts li{display:flex;gap:10px;margin:6px 0;align-items:center}
+.pathrow{display:flex;gap:8px;align-items:center}.pathrow input{flex:1}
+.n-badge{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--paper);font:700 11px var(--sans)}
+.n-badge.hot{background:var(--accent);color:var(--on-accent)}
+.review-calendar{margin:10px 0 24px}
+.calendar-nav{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.calendar-nav .calendar-period{font-weight:700;color:var(--ink);flex:1;text-align:center}
+.calendar-nav button{font-size:13px}
+.calendar-scroll{overflow-x:auto;padding-bottom:4px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));border-top:1px solid var(--hair);border-left:1px solid var(--hair);min-width:760px}
+.calendar-grid.fortnight{grid-template-columns:repeat(7,minmax(125px,1fr))}
+.calendar-weekhead{background:var(--quiet);font-size:12px;font-weight:700;color:var(--muted);padding:8px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.calendar-cell{min-height:96px;padding:7px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);background:var(--paper)}
+.calendar-cell.muted{background:var(--quiet);color:var(--muted)}
+.calendar-cell.today{box-shadow:inset 0 3px 0 var(--accent)}
+.calendar-date{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px}
+.calendar-date button{border:0;background:transparent;padding:0;color:inherit;font:inherit;cursor:pointer}
+.calendar-date small{font-weight:400;color:var(--muted)}
+.calendar-filters{margin:0 0 14px}.calendar-filters summary{cursor:pointer;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}.calendar-filterbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--hair)}
+.calendar-filterbar .label{font-size:12px;color:var(--muted);margin-right:3px}
+.calendar-detail{border:1px solid var(--hair);border-left:3px solid var(--ink);border-radius:3px;padding:12px 14px;margin:12px 0 22px;background:var(--quiet)}
+.calendar-detail h4{margin:0;color:var(--ink);font-size:15px}
+.calendar-detail ul{margin:8px 0 0;padding-left:18px}.calendar-detail li{margin:4px 0;color:var(--text)}
+.calendar-detail .saved{display:block;margin-top:5px}
+
+.calendar-day .calendar-cell{min-height:160px}
+.calendar-year{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.calendar-mini h4{margin:0 0 6px;font-size:14px;color:var(--ink)}
+.calendar-mini .calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr));min-width:0}
+.calendar-mini .calendar-weekhead{padding:4px 2px;font-size:10px;text-align:center}
+.calendar-mini .calendar-cell{min-height:32px;padding:4px;font-size:11px}
+.calendar-mini .calendar-cell .calendar-date{font-size:11px;margin:0}
+@media (max-width:700px){.dates{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-year{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-nav .calendar-period{font-size:14px}}
+@media (max-width:460px){.calendar-year{grid-template-columns:1fr}}
+
+/* Economist chart block */
+.chart{margin:26px 0 8px}
+.chart .tag{width:36px;height:5px;background:var(--accent);margin-bottom:8px}
+.chart h4{font:700 18px/1.25 var(--sans);color:var(--ink);margin:0}
+.chart .sub{font-size:14px;color:var(--muted);margin:2px 0 10px}
+.chart .src{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font:12px var(--sans);fill:var(--muted)}
+.chart .rlabel{fill:var(--text);font-weight:600}
+.chart .axis path,.chart .axis line{stroke:var(--text)}
+.chart .axis text{fill:var(--muted)}
+.chart .lane{stroke:var(--hair)}
+
+.sr{position:absolute;left:-9999px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:3px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{
+  .report summary{display:none}.report-body{display:grid!important}
+  body{background:#fff;min-width:0}.rail,.top-actions,.step-foot,.seg,.filters,.choices,.row button,.copyline{display:none!important}
+  .shell{display:block}main{border:0;padding:0}
+}
+
+/* Compact date navigator and responsive action canvas. */
+.shell{max-width:1800px}.top{flex-wrap:wrap}.next button{white-space:normal}
+main{min-width:0}.calendar-layout{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:start;margin:24px 0 32px}
+.calendar-picker{min-width:0}.calendar-layout .calendar-nav{gap:8px;flex-wrap:wrap}
+.calendar-layout .calendar-period{order:-1;flex-basis:100%;text-align:left;font-size:16px}
+.calendar-layout .calendar-grid{min-width:0;grid-template-columns:repeat(7,minmax(0,1fr));border:0;gap:2px}
+.calendar-layout .calendar-weekhead{padding:5px 0;text-align:center;border:0;background:none;font-size:11px}
+.calendar-layout .calendar-cell{min-height:42px;padding:0;border:0;background:none}
+.calendar-layout .calendar-date{display:block;margin:0}
+.calendar-layout .calendar-date button{position:relative;display:block;width:100%;min-height:42px;border-radius:5px;font-size:13px}
+.calendar-layout .has-events .calendar-date button{background:var(--quiet);font-weight:700}
+.calendar-layout .has-events .calendar-date button::after{content:'';position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;background:var(--ink);border-radius:50%}
+.calendar-layout .late .calendar-date button::after{background:var(--accent)}
+.calendar-layout .selected .calendar-date button{background:var(--ink);color:var(--paper)}
+.calendar-layout .selected .calendar-date button::after{background:var(--paper)}
+.calendar-layout .muted{opacity:.45}.calendar-layout .today{box-shadow:none}
+.calendar-layout .today .calendar-date button{outline:1px solid var(--accent);outline-offset:-2px}
+.calendar-layout .calendar-detail{margin:0;padding:0 0 0 24px;border:0;border-left:1px solid var(--hair);background:none;min-height:180px}
+.calendar-detail ul{list-style:none;padding:0}.calendar-detail li{padding:14px 0;border-bottom:1px solid var(--hair)}
+.calendar-item-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.calendar-detail .calendar-item-actions button{font-size:13px}
+.calendar-layout .calendar-year{grid-template-columns:1fr}
+.calendar-legend{font-size:11px;color:var(--muted);margin-top:8px}
+.action-canvas{border-top:1px solid var(--hair);padding-top:24px}
+.doc-focus{outline:2px solid var(--accent);outline-offset:8px}
+@media(max-width:1000px){.shell{grid-template-columns:190px minmax(0,1fr)}main{padding:24px}.top{padding:18px 24px}.top-actions{white-space:normal;flex-wrap:wrap}.doc{grid-template-columns:1fr}}
+@media(max-width:700px){
+.shell{display:block}.rail{position:static;max-height:none;padding:10px 16px}.rail ol{display:flex;flex-wrap:wrap;gap:4px}.rail li{flex:0 1 auto}.rail .help,.rail .group{display:none}.rail li button{padding:8px;font-size:12px}.rail .t{font-size:12px}
+main{padding:18px 16px 50px;border-left:0}.top{padding:16px;gap:14px}.top h1{font-size:22px}.next{margin:0;width:100%}.top-actions{width:100%;gap:8px}.saved{overflow-wrap:anywhere}.meta{gap:8px}
+.calendar-layout{grid-template-columns:minmax(0,1fr);gap:22px}.calendar-picker{width:100%;max-width:320px}.calendar-layout .calendar-detail{border-left:0;padding:0;min-height:0}
+main h2{font-size:25px}.step-head,.row,.filters,.tabs,.choices{flex-wrap:wrap}.report-body,.doc{grid-template-columns:1fr}.table-wrap{max-width:100%;overflow:auto}input,select,textarea{max-width:100%}.dates{grid-template-columns:1fr 1fr}
+}
+
+
+/* Task-first workbench, adapted to the available panel width. */
+html{scroll-behavior:auto}body{overflow-wrap:anywhere}.shell{max-width:1920px}
+.top{gap:18px;padding:20px 28px;align-items:center}.top>div:first-child{flex:1 1 360px;min-width:0}.top h1{font-size:22px;max-width:44ch}
+.next{flex:1 1 340px;margin:0}.top-actions{flex:0 1 360px;flex-wrap:wrap;white-space:normal}.top-actions .saved{flex-basis:100%}
+.sample-label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
+.meta{font-size:12px;gap:4px 14px}main{padding:24px 36px 70px}.action-canvas{border-top:0;padding-top:16px}
+.review-signals{display:flex;gap:10px 20px;flex-wrap:wrap;padding:0 0 16px;font-size:13px}
+.calendar-fold{border-block:1px solid var(--hair);padding:10px 0}.calendar-fold>summary{cursor:pointer;font-size:13px;font-weight:600}
+.calendar-fold .calendar-layout{margin:16px 0}.calendar-fold .review-calendar{margin-bottom:8px}
+.calendar-fold .calendar-detail{max-height:390px;overflow:auto}
+main h2{max-width:42ch;font-size:30px;line-height:1.2}.lede{max-width:75ch;margin:10px 0 20px}
+.needs-detail{margin:16px 0;padding:10px 12px;border-left:2px solid var(--accent);background:var(--quiet)}
+.needs-detail summary{cursor:pointer;font-weight:600;font-size:13px}
+.report,.review-context,.supporting{margin:24px 0 0;border-top:1px solid var(--hair);padding-top:12px}
+.review-context>summary,.supporting>summary{font-size:13px;cursor:pointer;color:var(--muted)}
+.review-context section{max-width:85ch;margin:18px 0}.review-context h3{font-size:14px;margin-bottom:6px}.review-context p{font-size:13px;margin:0}
+.rowhead{grid-template-columns:30px minmax(120px,170px) minmax(0,1fr) auto;padding:16px 10px}
+.rowbody{padding:12px 20px 28px 50px}.cols{gap:32px}.cols>*{min-width:0}.rowhead .a{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rowitem.open .rowhead .a{-webkit-line-clamp:unset}
+.quote,.ask{max-width:75ch}.rowbody .label{margin-top:14px}
+button,a.btn{min-height:36px}button.link{min-height:28px;text-align:left}.rowhead{min-height:48px}
+.pill{white-space:normal}.step-foot{flex-wrap:wrap;justify-content:flex-start;gap:12px}.copyline{flex-wrap:wrap}
+input,textarea,select{min-width:0}.doc{grid-template-columns:minmax(0,1fr) minmax(240px,320px)}.doc .para{max-width:85ch}
+.mobile-nav{display:none}.tabs{gap:8px}.tabs button{max-width:100%}.email{max-width:1000px}.email textarea{min-height:360px}
+.card-head{flex-wrap:wrap}.chart .src{flex-wrap:wrap;gap:8px}.seg{flex-wrap:wrap}
+@media(min-width:1500px){.shell{grid-template-columns:250px minmax(0,1fr)}main{padding:32px 64px 90px}.cols{grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:48px}.doc{gap:0 48px}}
+@media(max-width:1100px){.shell{grid-template-columns:190px minmax(0,1fr)}main{padding:24px}.cols,.report-body,.doc{grid-template-columns:minmax(0,1fr)}.margin{padding:4px 12px 20px}.rowhead{grid-template-columns:26px minmax(0,1fr) auto}.rowhead .a{grid-column:2/-1;grid-row:2}.rowhead .pill{grid-column:3;grid-row:1}.rowbody{padding:14px}.dates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+.shell{display:block}.rail{display:none}.mobile-nav{display:flex;gap:12px;align-items:center;background:var(--paper);padding:12px 16px;border-bottom:1px solid var(--hair)}.mobile-nav label{flex:none;font-size:13px}.mobile-nav select{flex:1}
+.top{padding:16px;gap:14px}.top>div:first-child,.next,.top-actions{flex-basis:100%}.next button{width:100%;text-align:left}
+main{padding:18px 16px 50px}.top h1{font-size:21px}.top-actions #theme{margin-left:auto}
+.review-signals{gap:8px 16px}.review-signals button{font-size:12px}.step-head{align-items:start;flex-wrap:wrap}
+main h2{font-size:25px}.calendar-layout{grid-template-columns:minmax(0,1fr)}.calendar-layout .calendar-detail{border:0;padding:0}.calendar-picker{max-width:320px}
+.responsive-table,.responsive-table tbody,.responsive-table tr,.responsive-table td{display:block;width:100%}.responsive-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.responsive-table tr{padding:14px 0;border-bottom:1px solid var(--hair)}.responsive-table td{border:0;padding:5px 0;min-width:0}
+.responsive-table td::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:3px}
+.responsive-table td:empty{display:none}.responsive-table input,.responsive-table select{width:100%}.table-wrap{overflow:visible}
+.pathrow{flex-wrap:wrap}.pathrow input{flex-basis:100%}.status select{max-width:180px}.filters select{max-width:100%}.rowbody{padding:14px 10px 24px}
+button,a.btn{min-height:44px}button.link{min-height:36px}.quote{padding-left:10px}.rowhead{gap:6px 10px}.rowhead .pill{font-size:10px;max-width:100px}.supporting .copyline span{flex-basis:100%}
+.email textarea{min-height:320px;font-size:16px}.dates{gap:10px}.dates input{width:100%}
+}
+@media(max-width:380px){.rowhead{grid-template-columns:22px minmax(0,1fr)}.rowhead .pill{grid-column:2;grid-row:3;max-width:none;justify-self:start}.rowhead .a{grid-column:2}.dates{grid-template-columns:1fr}}
+@media print{.mobile-nav,.review-signals,.calendar-fold,.review-context{display:none!important}.rail{display:none!important}.shell{display:block}}
+
+
+.reviewer-cards{display:grid;gap:0;margin-top:24px}
+.reviewer-card{padding:20px 0;border-top:1px solid var(--hair)}
+.reviewer-main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(130px,.7fr) minmax(150px,1fr);gap:20px;align-items:center}
+.reviewer-main h3{font-size:15px;margin:0 0 4px}.reviewer-main .label{display:block}.reviewer-main>div:last-child{display:flex;flex-direction:column;align-items:start;gap:4px}
+.reviewer-details{margin-top:10px}.reviewer-details summary{font-size:12px;color:var(--muted);cursor:pointer}.reviewer-details textarea{font:14px/1.5 var(--sans);min-height:60px}
+.checklist li{align-items:center}.checklist li>span:nth-child(2){flex:1}
+@media(max-width:800px){.reviewer-main{grid-template-columns:minmax(0,1fr) minmax(120px,.7fr);gap:12px}.reviewer-main>div:last-child{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}.reviewer-card{padding:18px 0}}
+
+.news-brief{margin:0 0 20px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--quiet);font-size:14px}
+.news-brief summary{cursor:pointer;font-weight:600}.news-brief p{max-width:85ch}
+@media(max-width:800px){.top{gap:10px}.top h1{font-size:20px}.meta{font-size:11px}.review-signals{gap:4px 14px}.review-signals button{min-height:30px}.news-brief{font-size:13px;margin-bottom:16px}}
+
+.passage-draft{min-height:280px}.passage-comment{padding:14px 0;border-bottom:1px solid var(--hair)}
+.passage-comment summary{font-weight:600;cursor:pointer}.passage-comment p{max-width:75ch}
+.close-issue{padding:18px 0;border-bottom:1px solid var(--hair)}.close-issue .supporting{margin-top:8px}
+.close-issue input{max-width:320px;margin:8px 8px 8px 0}.close-issue textarea{margin-top:12px}
+.signoff{padding:24px 0}.signoff input{max-width:360px;display:block;margin-bottom:12px}
+#passage-picker{margin:8px 0 20px}#passage-kind{margin-bottom:18px}
+@media(max-width:800px){.close-issue input{max-width:100%}.passage-comment summary{font-size:14px}.signoff button{width:100%}}
+.close-group{margin:16px 0;border-top:1px solid var(--hair);padding:12px 0}.close-group>summary{cursor:pointer;font-weight:600;font-size:14px}
+
+/* ===== v11 layer: accessibility, sizing and signal (overrides earlier rules by order) =====
+   Contrast values computed against every background they sit on (WCAG 2.2 AA targets):
+   text >= 4.5:1, data marks and control edges >= 3:1. Red = needs you / overdue / primary action only. */
+:root{--muted:#636363;--mark:#808080;--control:#848484;--accent-ink:#B80C06}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--muted:#A0A0A0;--mark:#737373;--control:#6E6E6E;--accent-ink:var(--accent)}}
+:root[data-theme="dark"]{--muted:#A0A0A0;--mark:#737373;--control:#6E6E6E;--accent-ink:var(--accent)}
+/* Programmatic focus on the step container must not draw a red frame around the whole page. */
+#step:focus,#step:focus-visible,main:focus,main:focus-visible{outline:none}
+/* Signal: red only where the reader is needed. */
+.top .tag,.chart .tag{background:var(--ink)}
+.rail li button[aria-current],.rowitem.open{box-shadow:inset 3px 0 var(--ink)}
+.calendar-cell.today{box-shadow:inset 0 3px 0 var(--ink)}
+.calendar-layout .today .calendar-date button{outline-color:var(--ink)}
+.news-brief{border-left-color:var(--mark)}
+.news-brief.version-concern{border-left:4px solid var(--accent);background:var(--accent-soft)}
+.news-brief.version-concern>summary{color:var(--accent-ink)}
+.pill.warn,.pill.focus{color:var(--accent-ink)}
+.notice{border-left-color:var(--mark)}
+.para-num{color:var(--muted)}
+.dot{border-color:var(--mark)}
+/* Control edges visible (>= 3:1). */
+textarea,input[type=text],input[type=date],select{border-color:var(--control)}
+button:not(.link):not(.primary):not(.ink){border-color:var(--control)}
+/* Minimum text size 12px. */
+.kicker,.rail .group,.report h3,.label,th,.para-num,.calendar-legend,.calendar-weekhead,.calendar-layout .calendar-weekhead,
+.calendar-mini .calendar-weekhead,.calendar-mini .calendar-cell,.calendar-mini .calendar-cell .calendar-date,
+.responsive-table td::before,.meta,.chart .src,.pill,.rowhead .pill,.dot,.saved,.review-signals button{font-size:12px}
+/* Targets at least 24px. */
+.n-badge,.dot{width:24px;height:24px;font-size:12px}
+.review-signals button,button.link{min-height:24px}
+.rail li button{min-height:36px}
+.calendar-nav button,.calendar-nav select,.calendar-filterbar button{min-height:32px;min-width:32px}
+.calendar-layout .calendar-date button{min-height:40px}
+.tl-date:focus{outline:none}
+.tl-date:focus-visible circle{stroke:var(--ink);stroke-width:3px}
+.endbar-seg:focus{outline:none}
+.endbar-seg:focus-visible rect{stroke:var(--ink);stroke-width:3px}
+.timeline-toggle{margin:4px 0 12px}
+#step summary{min-height:28px;padding:4px 0;box-sizing:border-box;cursor:pointer}
+/* Wrap up: one compact row per check; details fold below the row. */
+.close-issue{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 14px;align-items:center;padding:8px 0}
+.close-issue .card-head{display:contents}
+.close-issue .card-head b{grid-column:1;grid-row:1;font-weight:600}
+.close-issue .card-head .pill{grid-column:2;grid-row:1}
+.close-issue>button.link{grid-column:3;grid-row:1}
+.close-issue>:not(.card-head):not(button.link){grid-column:1/-1}
+.close-issue .supporting{margin:0}
+.close-issue>details.supporting:not([open]){grid-column:4;grid-row:1}
+.close-issue .supporting:not([open])>summary{white-space:nowrap}
+/* Connected review copy (Edit step). */
+.copy-lede{max-width:75ch}.copy-lede ul,.copy-todo{padding-left:20px;margin:8px 0 16px}.copy-lede li,.copy-todo li{margin:4px 0}
+.copy-actions{gap:10px;margin:8px 0 20px}
+.copy-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 24px;margin:0 0 20px;padding:14px 0;border-block:1px solid var(--hair)}
+.copy-counts div{min-width:0}.copy-counts dt{font:700 26px/1.1 var(--sans);color:var(--ink)}.copy-counts dd{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.copy-warn{color:var(--accent-ink)}.copy-missing{margin:12px 0;padding:10px 12px;border-left:2px solid var(--mark);background:var(--quiet)}
+.copy-missing summary{cursor:pointer;font-weight:600;font-size:14px}.copy-missing ul{padding-left:20px;margin:8px 0 0}
+.copy-visual{margin:16px 0;padding:12px 0;border-top:1px solid var(--hair)}.copy-visual p{max-width:75ch;margin:0 0 10px}
+@media(max-width:800px){.copy-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.close-issue .supporting[open]{grid-column:1/-1;grid-row:auto}
+@media(max-width:760px){.close-issue{grid-template-columns:minmax(0,1fr) auto}.close-issue>button.link{grid-column:2;grid-row:2;justify-self:end}.close-issue .supporting:not([open]){grid-column:1;grid-row:2}}
+/* Calendar page dates table: compact rows at narrow widths instead of tall stacked cards. */
+@media(max-width:700px){
+ .dates-table,.dates-table tbody{display:block;width:100%}
+ .dates-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .dates-table tr{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair)}
+ .dates-table td{border:0;padding:0;min-width:0}
+ .dates-table td:nth-child(1){grid-column:1;grid-row:1/3}
+ .dates-table td:nth-child(2){grid-column:2;grid-row:1}
+ .dates-table td:nth-child(3){grid-column:2;grid-row:2;overflow-wrap:anywhere}
+ .dates-table td:nth-child(4){grid-column:3;grid-row:1;text-align:right}
+ .dates-table td:nth-child(5){grid-column:3;grid-row:2;text-align:right}
+ .dates-table td:empty{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="tag"></div>
+    <div class="kicker">Review workbench</div>
+    <h1 id="caseTitle"></h1>
+    <div class="meta" id="caseMeta"></div>
+  </div>
+  <div class="next" id="nextUp" aria-live="polite"></div>
+  <div class="top-actions">
+    <span class="saved" id="savedState" aria-live="polite"></span>
+    <button id="theme" aria-label="Change light or dark theme"></button>
+    <button id="saveFile" title="Saves this whole workbench, with your decisions, as one file you can reopen later or hand to the assistant.">Save progress file</button>
+  </div>
+</header>
+<div class="mobile-nav"><label for="mobile-step">Work on</label><select id="mobile-step" aria-label="Workbench step"></select></div>
+<div class="shell">
+  <nav class="rail" aria-label="Workflow steps">
+    <div id="railCase"></div>
+    <div class="group">Steps</div>
+    <ol id="rail"></ol>
+    <div class="help">
+      Work through the steps in order, or jump around. Your work saves on this computer as you go.
+      Use <b>Save progress file</b> to keep a copy you can reopen or give to the assistant.
+    </div>
+  </nav>
+  <main id="step" tabindex="-1"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- The assistant replaces this JSON with the real Review Case. Shape: references/author-workbench.md -->
+<script type="application/json" id="case-data">{}</script>
+
+<script src="vendor/d3.v7.min.js"></script>
+<script>
+(() => {
+'use strict';
+const PRISTINE = '<!doctype html>\n' + document.documentElement.outerHTML;
+const STEPS = [
+  {id:'responses', title:'Who answered', lede:'Confirm who replied, and chase anyone who hasn’t before the suspense.'},
+  {id:'comments',  title:'What they asked for', lede:'See every comment and suggested change in one list. Click a row to open it.'},
+  {id:'compare',   title:'Where they agree or disagree', lede:'See where reviewers overlap, agree, or pull in different directions, before you decide.'},
+  {id:'decide',    title:'Your decisions', lede:'Work through one comment at a time. Accept it, change it, or keep your original, and say why in your own words.'},
+  {id:'edit',      title:'Edit the document', lede:'Edit a copy with your decisions in the margin. Your original stays exactly as it was.'},
+  {id:'check',     title:'Check your edits', lede:'Confirm that each decision made it into the new version and answers the reviewer.'},
+  {id:'reply',     title:'Reply to reviewers', lede:'Send each reviewer one email that tells them what you did and why. You edit it; you send it.'},
+  {id:'finish',    title:'Wrap up', lede:'Clear what’s left, save the record, and close the review.'}
+];
+const STATUS = [['todo','Not started'],['doing','In progress'],['blocked','Waiting on someone'],['done','Done']];
+const DECISIONS = [
+  ['accept','Accept as written'],['modify','Accept with my changes'],['decline','Keep the original'],
+  ['defer','Decide later'],['discuss','Ask the reviewer']];
+const DECISION_LABEL = Object.fromEntries(DECISIONS);
+const RESPONDED = [['yes','Replied'],['not_yet','Not yet'],['declined','Declined to review'],['unsure','Not sure']];
+
+/* ---------- state ---------- */
+const dataEl = document.getElementById('case-data');
+let state = JSON.parse(dataEl.textContent);
+const storeKey = 'review-workbench:' + (state.case_id || 'case');
+let restored = false;
+// Author work saved in this browser after the page was built wins over the
+// embedded copy; new assistant data (replies, comments) is kept. Same rules as
+// scripts/build_workbench.py.
+function overlayAuthor(base, mine){
+  for (const k of ['decisions','checks','emails','versions','working','log','ui','reminders','saved_at','reviewControl']) if (mine[k] != null) base[k] = mine[k];
+  base.steps = base.steps || {};
+  for (const [sid, st] of Object.entries(mine.steps || {})) { base.steps[sid] = base.steps[sid] || {}; for (const k of ['status','note','reportOpen']) if (st[k] != null) base.steps[sid][k] = st[k]; }
+  const old = Object.fromEntries((mine.reviewers || []).map(r => [r.id, r]));
+  for (const r of base.reviewers || []) { const o = old[r.id]; if (!o) continue;
+    for (const k of ['note','due','reminded_at']) if (o[k] != null) r[k] = o[k];
+    if (['yes','declined'].includes(o.responded) && !['yes','declined'].includes(r.responded)) { r.responded = o.responded; r.received = o.received || r.received; } }
+  for (const [key, fields] of [['plan',['purpose','audience','must_keep','folder','outline']],['schedule',['sent','suspense','reply_by','target','events']]]) {
+    base[key] = base[key] || {}; for (const k of fields) { const v = (mine[key] || {})[k]; if (v != null && v !== '' && !(Array.isArray(v) && !v.length)) base[key][k] = v; } }
+  if (mine.whats_new?.seen && base.whats_new && base.whats_new.at === mine.whats_new.at) base.whats_new.seen = true;
+  return base;
+}
+try {
+  const local = JSON.parse(localStorage.getItem(storeKey) || 'null');
+  if (local && local.case_id === state.case_id && (local.saved_at || '') > (state.saved_at || '')) {
+    state = overlayAuthor(state, local); restored = true;
+  }
+} catch (e) { /* storage unavailable: run from embedded data */ }
+for (const k of ['decisions','checks','emails','working','steps','schedule','plan','reminders']) state[k] = state[k] || {};
+state.schedule.events = state.schedule.events || []; state.plan.must_keep = state.plan.must_keep || [];
+for (const k of ['versions','log','relations','items','reviewers']) state[k] = state[k] || [];
+state.ui = state.ui || {step:'responses', decideFilter:'open', reviewer:'all', replyTo:null, showDiff:false};
+state.ui.calendarView = state.ui.calendarView || 'month';
+state.ui.calendarAnchor = state.ui.calendarAnchor || null;
+state.ui.calendarSelectedDate = state.ui.calendarSelectedDate || null;
+state.ui.calendarKinds = state.ui.calendarKinds || {};
+const PARAS = state.manuscript.paragraphs;
+for (const p of PARAS) if (state.working[p.id] == null) state.working[p.id] = p.text;
+
+state.reviewControl ||= {};
+for(const k of ['passages','exceptions','anchors','waivers','textRevisions'])state.reviewControl[k] ||= {};
+state.reviewControl.editHistory ||= [];
+let saveTimer = null;
+function flush(){ if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; writeLocal(); } }
+window.addEventListener('pagehide', flush);
+function persist(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(writeLocal, 350);
+}
+function writeLocal(){
+  saveTimer = null;
+  state.saved_at = new Date().toISOString();
+  try { localStorage.setItem(storeKey, JSON.stringify(state)); setSaved('Saved on this computer at ' + time(state.saved_at)); }
+  catch (e) { setSaved('Not saved on this computer — use Save progress file'); }
+  renderRail();
+}
+function log(text){ const cur = state.steps[state.ui.step] = state.steps[state.ui.step] || {}; if (!cur.status || cur.status === 'todo') cur.status = 'doing'; state.log.unshift({at:new Date().toISOString(), text}); if (state.log.length > 300) state.log.length = 300; }
+
+/* ---------- helpers ---------- */
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+// Plain text only: strip markdown the assistant might leave in strings.
+function plain(s){
+  return String(s ?? '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/(\*\*|__)(.+?)\1/g,'$2')
+    .replace(/(^|\s)[*_](\S[^*_]*?)[*_](?=\s|$|[.,;:!?])/g,'$1$2').replace(/`([^`]+)`/g,'$1')
+    .replace(/^\s{0,3}#{1,6}\s+/gm,'').replace(/^\s{0,3}>\s?/gm,'').replace(/^\s*[-*+]\s+/gm,'• ');
+}
+const norm = s => String(s || '').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim().toLowerCase();
+const time = iso => { try { return new Date(iso).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); } catch (e) { return ''; } };
+const day = iso => { try { return new Date(iso).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}); } catch (e) { return iso; } };
+const reviewer = id => state.reviewers.find(r => r.id === id) || {name:'Unknown reviewer', organization:''};
+const who = id => { const r = reviewer(id); return r.organization ? `${r.name} (${r.organization})` : r.name; };
+const firstName = r => (r.name || '').split(/\s+/)[0] || 'there';
+const paraIndex = id => PARAS.findIndex(p => p.id === id);
+const paraLabel = id => { const i = paraIndex(id); return i < 0 ? 'Location unclear' : (PARAS[i].heading ? `Heading “${PARAS[i].text}”` : `Paragraph ${PARAS.slice(0, i + 1).filter(p => !p.heading).length}`); };
+const original = id => (PARAS.find(p => p.id === id) || {}).text || '';
+const itemNo = it => state.items.indexOf(it) + 1;
+const dec = id => state.decisions[id];
+const trunc = (s, n) => (s = plain(s)).length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+function setSaved(msg){ document.getElementById('savedState').textContent = msg; }
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); toast('Copied'); }
+  catch (e) { const ta = h('textarea', null, text); document.body.append(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch (_) { toast('Copy failed — select the text and copy it'); } ta.remove(); }
+}
+function quoteWithMark(text, phrase){
+  const i = phrase ? text.indexOf(phrase) : -1;
+  if (i < 0) return h('p', {class:'quote'}, text);
+  return h('p', {class:'quote'}, text.slice(0, i), h('mark', null, phrase), text.slice(i + phrase.length));
+}
+function changeView(from, to){
+  if (!from && to) return h('span', {class:'change'}, 'Add ', h('ins', null, to));
+  if (from && !to) return h('span', {class:'change'}, 'Remove ', h('del', null, from));
+  return h('span', {class:'change'}, h('del', null, from), ' → ', h('ins', null, to));
+}
+// Word-level diff (LCS) for showing what changed in a paragraph.
+function diff(a, b){
+  const A = a.split(/(\s+)/), B = b.split(/(\s+)/), n = A.length, m = B.length;
+  const L = Array.from({length:n + 1}, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
+  const out = []; let i = 0, j = 0;
+  const push = (t, s) => { const last = out[out.length - 1]; if (last && last.t === t) last.s += s; else out.push({t, s}); };
+  while (i < n && j < m) { if (A[i] === B[j]) { push('=', A[i]); i++; j++; } else if (L[i+1][j] >= L[i][j+1]) push('-', A[i++]); else push('+', B[j++]); }
+  while (i < n) push('-', A[i++]); while (j < m) push('+', B[j++]);
+  return h('span', {class:'diff'}, out.map(o => o.t === '=' ? o.s : h(o.t === '-' ? 'del' : 'ins', null, o.s)));
+}
+
+
+/* Review evidence stays attached to the text and decision it describes. */
+function sourceKey(it){return JSON.stringify([it.id,it.reviewer_id,it.comment_text,it.original_text,it.suggested_text]);}
+function decisionKey(it){const d=dec(it.id);return JSON.stringify(d?[d.decision,d.wording||'',d.why||'',d.at||'']:null);}
+function itemSnapshot(it){return JSON.stringify([sourceKey(it),it.paragraph_id,state.working[it.paragraph_id]??null,state.reviewControl.textRevisions[it.paragraph_id]||0,decisionKey(it)]);}
+function checkCurrent(it){const c=state.checks[it.id];return !!c && c.snapshot===itemSnapshot(it);}
+function verified(it){return checkCurrent(it)&&state.checks[it.id].author_verdict==='yes';}
+function finalDecision(it){return ['accept','modify','decline'].includes(dec(it.id)?.decision);}
+function reviewCorpus(){return JSON.stringify([state.manuscript,state.reviewers.map(r=>[r.id,r.how,r.received]),state.items.map(i=>[sourceKey(i),i.paragraph_id])]);}
+function passageItems(pid){return state.items.filter(i=>i.paragraph_id===pid);}
+function passageSnapshot(pid){return JSON.stringify([state.working[pid],state.reviewControl.textRevisions[pid]||0,passageItems(pid).map(i=>[sourceKey(i),decisionKey(i)])]);}
+function passageReviewed(pid){const r=state.reviewControl.passages[pid];return !!r?.resolution&&r.confirmed===passageSnapshot(pid)&&r.kind&&r.kind!=='unknown'&&r.kind!=='version';}
+function replySnapshot(rid){return JSON.stringify(state.items.filter(i=>i.reviewer_id===rid).map(i=>[itemSnapshot(i),verified(i)]));}
+function replyCurrent(r){const e=state.emails[r.id];return e?.status==='sent'&&e.sent_snapshot===replySnapshot(r.id)&&e.sent_content===JSON.stringify([e.subject,e.body]);}
+function waiverFor(r){const w=state.reviewControl.waivers[r.id];return !!w?.reason?.trim();}
+function reviewerAccounted(r){return ['yes','declined'].includes(r.responded)||waiverFor(r);}
+function coverageCurrent(kind){const a=state.reviewControl[kind];return !!a?.note?.trim()&&a.signature===reviewCorpus();}
+function issueKey(issue){return JSON.stringify([issue.id,issue.text,issue.context]);}
+function reviewIssues(){
+  const out=[],push=(id,text,step,context,ref,waivable=true)=>out.push({id,text,step,context,ref,waivable});
+  if(!coverageCurrent('coverage'))push('coverage','Reconcile expected reviews and returned artifacts','responses',reviewCorpus());
+  if(!coverageCurrent('lineage'))push('lineage','Confirm which document version the comments address','comments',reviewCorpus());
+  for(const r of state.reviewers)if(!reviewerAccounted(r))push('reviewer:'+r.id,'Account for '+r.name+'’s review','responses',JSON.stringify([r.responded,r.how,r.due]),r.id);
+  for(const it of state.items){
+    const n='comment '+itemNo(it);
+    if(paraIndex(it.paragraph_id)<0)push('anchor:'+it.id,'Match '+n+' to a passage or explicitly carry it forward','comments',sourceKey(it),it.id);
+    if(!finalDecision(it))push('decision:'+it.id,'Decide '+n+' — '+reviewer(it.reviewer_id).name,'decide',itemSnapshot(it),it.id);
+    else{
+      const d=dec(it.id);
+      if(['modify','decline'].includes(d.decision)&&!d.why?.trim())push('reason:'+it.id,'Explain your decision on '+n,'decide',itemSnapshot(it),it.id);
+      if(!verified(it))push('verify:'+it.id,'Verify '+n+' against the latest passage and decision','check',itemSnapshot(it),it.id);
+    }
+  }
+  for(const g of groups())if(!passageReviewed(g.pid))push('passage:'+g.pid,'Resolve the shared comments on '+paraLabel(g.pid),'compare',passageSnapshot(g.pid),g.pid);
+  if(!lastVersion()||unsaved())push('saved','Save the current document as an identifiable version','edit',JSON.stringify(state.working),null,false);
+  for(const r of state.reviewers.filter(r=>r.responded==='yes'))if(!replyCurrent(r))push('reply:'+r.id,'Record a current reply to '+r.name,'reply',replySnapshot(r.id),r.id);
+  // The review copy must not go out with reviewers' changes still undecided, or with a change that contradicts a decision.
+  const rc=state.review_copy;
+  if(rc?.pending?.length)push('copy-pending',plural(rc.pending.length,'suggested edit is','suggested edits are')+' still pending in the review copy','edit',JSON.stringify(rc.pending.map(p=>p.item)),null,false);
+  for(const m of rc?.mismatches||[])push('copy-mismatch:'+m.item,m.label.charAt(0).toUpperCase()+m.label.slice(1)+': the decision and the review copy disagree','check',JSON.stringify(m),m.item,false);
+  return out;
+}
+function validException(issue){
+  const e=state.reviewControl.exceptions[issue.id];
+  return issue.waivable&&e?.snapshot===issueKey(issue)&&e.reason?.trim()&&e.owner?.trim()&&/^\d{4}-\d{2}-\d{2}$/.test(e.due||'');
+}
+function closureSnapshot(){
+  const c=state.reviewControl;
+  return JSON.stringify([reviewCorpus(),state.working,state.items.map(i=>[decisionKey(i),state.checks[i.id]]),state.reviewers.map(r=>[r.id,r.responded]),state.emails,lastVersion(),c.coverage,c.lineage,c.waivers,c.passages,c.exceptions,c.anchors,c.textRevisions]);
+}
+function closureStatus(){
+  const issues=reviewIssues(),uncovered=issues.filter(i=>!validException(i)),exceptions=issues.filter(validException);
+  const sign=state.reviewControl.signoff;
+  if(sign&&sign.snapshot===closureSnapshot()&&!uncovered.length)return {label:exceptions.length?'Closed with exceptions':'Closed',closed:true,issues,uncovered,exceptions};
+  if(!issues.length)return {label:'Ready for your final sign-off',issues,uncovered,exceptions};
+  if(!uncovered.length)return {label:'Ready to sign off with '+exceptions.length+' explicit exceptions',issues,uncovered,exceptions};
+  if(uncovered.every(i=>i.id.startsWith('reviewer:')))return {label:'Your work is done; waiting on reviewers',issues,uncovered,exceptions};
+  return {label:'Not ready — '+uncovered.length+' unresolved checks',issues,uncovered,exceptions};
+}
+function resolveIssue(i){
+  if(i.step==='decide')return openItem(i.ref);
+  if(i.step==='check')state.ui.openCheck=i.ref;
+  if(i.step==='compare')state.ui.passage=i.ref;
+  if(i.step==='reply')state.ui.replyTo=i.ref;
+  if(i.step==='responses')state.ui.reviewer=i.ref||'all';
+  if(i.step==='comments')state.ui.reviewer='all';
+  go(i.step);
+}
+function confirmReviewItem(it, verdict){
+  if(!finalDecision(it)){toast('Make a final decision first.');return;}
+  if(paraIndex(it.paragraph_id)<0){toast('Match this comment to a passage first, or carry it forward at closeout.');return;}
+  const ck=state.checks[it.id] ||= {};
+  ck.history=[...(ck.history||[]),...(ck.at?[{at:ck.at,verdict:ck.author_verdict,snapshot:ck.snapshot}]:[])];
+  ck.author_verdict=verdict;ck.snapshot=itemSnapshot(it);ck.at=new Date().toISOString();
+  log(it.id+': author checked current passage — '+verdict);persist();render();
+}
+function applyWorkingText(pid,text,label){
+  if(paraIndex(pid)<0){toast('No matching passage.');return false;}
+  if(state.working[pid]===text){toast('This wording is already in the document. Confirm each related comment.');return false;}
+  const record={at:new Date().toISOString(),paragraph_id:pid,before:state.working[pid],after:text,label};
+  state.reviewControl.editHistory.push(record);
+  state.reviewControl.textRevisions[pid]=(state.reviewControl.textRevisions[pid]||0)+1;
+  state.working[pid]=text;
+  log(label+'; related confirmations and replies require rechecking.');persist();return true;
+}
+function jumpToCheck(it){state.ui.openCheck=it.id;go('check');}
+function draftQuestion(it){
+  const r=reviewer(it.reviewer_id),text='Hi '+firstName(r)+',\n\nFor '+paraLabel(it.paragraph_id)+', you asked:\n“'+(it.comment_text||it.suggested_text||'')+'”\n\nCould you clarify the outcome you want and which document version you reviewed?\n\nThank you.';
+  return h('details',{class:'supporting'},h('summary',null,'Draft a question to this reviewer'),h('textarea',{'aria-label':'Question for '+r.name},text),h('p',{class:'saved'},'Draft only. Review and send yourself.'));
+}
+function intakeAudit(kind,title,description){
+  const ctl=state.reviewControl,entry=ctl[kind] ||= {note:''};
+  const ta=h('textarea',{'aria-label':title,placeholder:'Name the files/version checked and explain any differences.',oninput:e=>{entry.note=e.target.value;entry.signature=null;persist();}},entry.note||'');
+  return h('details',{class:'supporting'},h('summary',null,(coverageCurrent(kind)?'Author confirmed: ':'Needs confirmation: ')+title),
+    h('p',null,description),
+    h('ul',null,state.reviewers.map(r=>h('li',null,r.name+' — '+(r.how||'Return artifact not recorded')))),
+    ta,h('button',{onclick:()=>{if(!entry.note.trim()){toast('Record what you checked.');return;}entry.signature=reviewCorpus();entry.at=new Date().toISOString();log(title+' confirmed by author');persist();render();}},'Confirm '+title.toLowerCase()),
+    h('p',{class:'saved'},'This records your check; it does not independently inspect the source files. New inputs invalidate it.'));
+}
+function anchorEditor(it){
+  const current=paraIndex(it.paragraph_id)>=0;
+  let pid=current?it.paragraph_id:'',reason='';
+  return h('details',{class:'supporting'},h('summary',null,current?'Check or correct passage mapping':'Match this comment to a passage'),
+    h('p',null,'Reviewer quoted: '+(it.original_text||'No exact quote supplied')),
+    h('select',{'aria-label':'Passage for '+it.id,onchange:e=>pid=e.target.value},h('option',{value:''},'Choose passage'),PARAS.map(p=>h('option',{value:p.id,selected:p.id===pid},paraLabel(p.id)))),
+    h('textarea',{'aria-label':'Mapping reason for '+it.id,placeholder:'Why this is the correct passage, including any version difference.',oninput:e=>reason=e.target.value}),
+    h('button',{onclick:()=>{if(!pid||!reason.trim()){toast('Choose a passage and explain the match.');return;}state.reviewControl.anchors[it.id]={paragraph_id:pid,reason,source:sourceKey(it)};it.paragraph_id=pid;log(it.id+': passage mapped by author');persist();render();}},'Save passage mapping'));
+}
+
+/* ---------- derived facts ---------- */
+function autoCheck(it){
+  const d = dec(it.id), now = state.working[it.paragraph_id] ?? '', orig = original(it.paragraph_id), changed = norm(now) !== norm(orig);
+  if (!d) return {k:'open', t:'No decision yet.'};
+  if (d.decision === 'defer' || d.decision === 'discuss') return {k:'open', t:'Parked. No edit expected yet.'};
+  if (d.decision === 'decline') {
+    const sib = state.items.find(o => o !== it && o.paragraph_id === it.paragraph_id && ['accept','modify'].includes(dec(o.id)?.decision));
+    if (changed && sib) return {k:'ok', t:`Their change is not in. The paragraph changed because of your decision on comment ${itemNo(sib)}.`};
+  }
+  if (d.decision === 'decline') return changed ? {k:'warn', t:'You kept the original, but this paragraph has changed. Make sure that was on purpose.'} : {k:'ok', t:'Left as is, as you decided.'};
+  const target = d.decision === 'accept' ? it.suggested_text : d.wording;
+  if (target) {
+    if (norm(now).includes(norm(target))) return {k:'ok', t:'Your approved wording is in the document.'};
+    return changed ? {k:'warn', t:'The paragraph changed, but not to the wording you approved. Check it.'} : {k:'todo', t:'Not in the document yet.'};
+  }
+  if (it.kind === 'delete' && it.original_text) return norm(now).includes(norm(it.original_text)) ? {k:'todo', t:'The words they flagged are still there.'} : {k:'ok', t:'The flagged words have been removed.'};
+  return changed ? {k:'warn', t:'The paragraph changed. Confirm it answers the comment.'} : {k:'todo', t:'The paragraph has not been changed yet.'};
+}
+function itemState(it){
+  const d = dec(it.id);
+  if (!d) return ['open','To decide'];
+  if (d.decision === 'defer') return ['','Decide later'];
+  if (d.decision === 'discuss') return ['','Ask the reviewer'];
+  return ['ok', DECISION_LABEL[d.decision]];
+}
+function needs(stepId){
+  const out = [];
+  const acted = state.items.filter(i => { const d = dec(i.id); return d && ['accept','modify','decline'].includes(d.decision); });
+  switch (stepId) {
+    case 'responses': state.reviewers.filter(owes).forEach(r => out.push(`${r.name}: ${r.responded === 'unsure' ? 'not sure whether they replied' : 'no reply yet'}${dueFor(r) ? ' — ' + dueText(dueFor(r)).toLowerCase() : ''}`)); break;
+    case 'comments': state.items.filter(i => paraIndex(i.paragraph_id) < 0).forEach(i => out.push(`Comment ${itemNo(i)} isn't tied to a place in the document`)); break;
+    case 'compare': groups().filter(g => g.rel && g.rel.kind === 'conflict' && g.items.some(i => !dec(i.id))).forEach(g => out.push(`${paraLabel(g.pid)}: reviewers disagree and you haven't decided`)); break;
+    case 'decide': {
+      const open = state.items.filter(i => !dec(i.id)).length, park = state.items.filter(i => ['defer','discuss'].includes(dec(i.id)?.decision)).length;
+      const noWhy = state.items.filter(i => ['modify','decline'].includes(dec(i.id)?.decision) && !dec(i.id).why?.trim()).length;
+      if (open) out.push(`${open} comment${open > 1 ? 's' : ''} without a decision`);
+      if (park) out.push(`${park} parked for later or to discuss`);
+      if (noWhy) out.push(`${noWhy} decision${noWhy > 1 ? 's' : ''} with no reason written — reviewers will want one`);
+      break; }
+    case 'edit': {
+      const todo = acted.filter(i => autoCheck(i).k === 'todo').length;
+      if (todo) out.push(`${todo} approved change${todo > 1 ? 's' : ''} not in the document yet`);
+      if (unsaved()) out.push('You have edits not yet saved as a new version');
+      break; }
+    case 'check': { const c = acted.filter(i => !verified(i)).length; if (c) out.push(`${c} change${c > 1 ? 's' : ''} for you to confirm`);
+      const no = acted.filter(i => ['partly','no'].includes(state.checks[i.id]?.author_verdict)).length; if (no) out.push(`${no} marked partly or not addressed`); break; }
+    case 'reply': state.reviewers.filter(r => r.responded === 'yes' && !replyCurrent(r)).forEach(r => out.push(`Reply to ${r.name}: not recorded as sent, or needs a follow-up`)); break;
+    case 'finish': break; // the checklist on the page lists every blocker
+  }
+  return out;
+}
+function groups(){
+  const by = {};
+  for (const it of state.items) (by[it.paragraph_id] = by[it.paragraph_id] || []).push(it);
+  return Object.entries(by).filter(([pid, its]) => paraIndex(pid)>=0 && new Set(its.map(i => i.reviewer_id)).size > 1)
+    .map(([pid, its]) => ({pid, items:its, rel:state.relations.find(r => r.paragraph_id === pid)}))
+    .sort((a, b) => paraIndex(a.pid) - paraIndex(b.pid));
+}
+const stepStatus = id => id==='finish' ? (closureStatus().closed?'done':'todo') : state.steps[id]?.status || 'todo';
+const lastVersion = () => state.versions[state.versions.length - 1];
+function unsaved(){ const base = lastVersion()?.texts; return PARAS.some(p => (state.working[p.id] ?? '') !== (base ? base[p.id] ?? '' : p.text)); }
+
+/* ---------- facts per step report ---------- */
+function facts(stepId){
+  const n = state.items.length, rs = state.reviewers;
+  const decided = state.items.filter(i => dec(i.id)).length;
+  switch (stepId) {
+    case 'responses': return [`${rs.length} reviewers expected`, `${rs.filter(r => r.responded === 'yes').length} replied`, `${rs.filter(r => r.responded !== 'yes').length} not replied or unclear`];
+    case 'comments': return [`${n} comments and changes`, `${state.items.filter(i => i.substantive).length} about substance, ${state.items.filter(i => !i.substantive).length} about wording`];
+    case 'compare': { const g = groups(); return [`${g.length} passage${g.length === 1 ? '' : 's'} with more than one reviewer`, `${g.filter(x => x.rel?.kind === 'conflict').length} where they disagree`]; }
+    case 'decide': return [`${decided} of ${n} decided`, ...DECISIONS.map(([k, l]) => [l, state.items.filter(i => dec(i.id)?.decision === k).length]).filter(x => x[1]).map(([l, c]) => `${l}: ${c}`)];
+    case 'edit': { const ch = PARAS.filter(p => norm(state.working[p.id]) !== norm(p.text)).length; const v = lastVersion();
+      return [`${ch} paragraph${ch === 1 ? '' : 's'} changed from the original`, v ? `Last saved as “${v.label}” on ${day(v.saved_at)}` : 'No new version saved yet']; }
+    case 'check': { const acted = state.items.filter(i => ['accept','modify','decline'].includes(dec(i.id)?.decision));
+      return [`${acted.filter(i => autoCheck(i).k === 'ok').length} of ${acted.length} look done`, `${acted.filter(i => verified(i)).length} confirmed by you`]; }
+    case 'reply': { const r = rs.filter(x => x.responded === 'yes'); const st = k => r.filter(x => (state.emails[x.id]?.status || 'none') === k).length;
+      return [`${r.length} reviewers to reply to`, `${st('ready')} ready, ${st('sent')} sent`]; }
+    case 'finish': return [closureStatus().label, reviewIssues().length+' checks still open',state.versions.length+' saved versions'];
+  }
+  return [];
+}
+
+/* ---------- rail ---------- */
+// The sidebar number is the same count the step's headline leads with.
+function railCount(id){
+  const items = state.items, acted = items.filter(i => ['accept','modify','decline'].includes(dec(i.id)?.decision));
+  switch (id) {
+    case 'responses': return state.reviewers.filter(owes).length;
+    case 'comments': return items.filter(i => paraIndex(i.paragraph_id) < 0).length;
+    case 'compare': return groups().filter(g => g.rel?.kind === 'conflict').length;
+    case 'decide': return items.filter(i => !dec(i.id)).length || items.filter(i => ['defer','discuss'].includes(dec(i.id)?.decision)).length;
+    case 'edit': return acted.filter(i => autoCheck(i).k === 'todo').length;
+    case 'check': return acted.filter(i => !verified(i)).length;
+    case 'reply': return state.reviewers.filter(r => r.responded === 'yes' && !replyCurrent(r)).length;
+  }
+  return 0;
+}
+function renderRail(){
+  const owing = state.reviewers.filter(r => owes(r) && dueFor(r) && daysLeft(dueFor(r)) < 0).length;
+  document.getElementById('railCase').replaceChildren(h('div', {class:'group'}, 'This review'), h('ol', null, CASE_PAGES.map(c => h('li', null,
+    h('button', {'aria-current': state.ui.step === c.id ? 'page' : null, onclick:() => go(c.id)},
+      h('span', {class:'ico', 'aria-hidden':'true'}, c.ico), h('span', {class:'t'}, c.title),
+      h('span', {class:'c hot'}, c.id === 'calendar' && owing ? `${owing} late` : ''))))));
+  const rail = document.getElementById('rail');
+  rail.replaceChildren(...STEPS.map((s, i) => {
+    const st = stepStatus(s.id), n = railCount(s.id);
+    return h('li', null, h('button', {'aria-current': state.ui.step === s.id ? 'step' : null, onclick:() => go(s.id)},
+      h('span', {class:'dot ' + st, 'aria-hidden':'true'}, st === 'done' ? '✓' : String(i + 1)),
+      h('span', {class:'t'}, s.title, h('span', {class:'sr'}, ` — ${STATUS.find(x => x[0] === st)[1]}`)),
+      h('span', {class:'c'}, n && st !== 'done' && s.id !== 'finish' ? String(n) : '', n && st !== 'done' && s.id !== 'finish' ? h('span', {class:'sr'}, ' open') : null)));
+  }));
+}
+const keepVisible = new Set(); // cards decided this visit stay on screen under "Still open"
+function go(id){ keepVisible.clear(); state.ui.step = id; persist(); render(); document.getElementById('step').focus({preventScroll:true}); document.getElementById('action-canvas')?.scrollIntoView({block:'start'}); }
+
+/* ---------- step frame ---------- */
+function frame(stepId, body){
+  const i = STEPS.findIndex(s => s.id === stepId), s = STEPS[i], info = state.steps[s.id] = state.steps[s.id] || {};
+  const n = needs(s.id), st = stepStatus(s.id);
+  const status = s.id==='finish' ? h('span',{class:'saved'},'Author sign-off required') : h('label', {class:'status'}, 'Status ',
+    h('select', {onchange:e => { info.status = e.target.value; log(`Step “${s.title}” marked ${STATUS.find(x => x[0] === info.status)[1].toLowerCase()}`); persist(); render(); }},
+      STATUS.map(([k, l]) => h('option', {value:k, selected:st === k}, l))));
+  const open = info.reportOpen ?? REPORT_OPEN.has(s.id);
+  const report = h('details', {class:'report', open:open || null, ontoggle:e => { info.reportOpen = e.target.open; persist(); }},
+    h('summary', null, 'Step report', h('span', {class:'sum-hint'}, ' — what happened, what came out, your notes')),
+    h('div', {class:'report-body'},
+      h('div', null, h('h3', null, 'Where things stand'), h('ul', null, facts(s.id).map(f => h('li', null, f)))),
+      h('div', null, h('h3', null, 'What came out of it'),
+        (info.outputs || []).length ? h('ul', null, info.outputs.map(o => h('li', null, plain(o)))) : h('p', {class:'none'}, outputsFallback(s.id))),
+      info.summary ? h('div', {class:'from-ai wide'}, h('div', {class:'label'}, 'What the assistant did'), plain(info.summary)) : null,
+      h('div', {class:'wide'}, h('label', {class:'label', for:'stepnote'}, 'Your notes on this step'),
+        h('textarea', {id:'stepnote', placeholder:'Anything to remember — who you are waiting on, what to raise with someone…', style:'min-height:56px',
+          oninput:e => { info.note = e.target.value; persist(); }}, info.note || ''))));
+  const next = STEPS[i + 1];
+  const foot = s.id==='finish' ? null : h('div', {class:'step-foot'},
+    st !== 'done' ? h('button', {class: n.length ? '' : 'primary', onclick:() => { info.status = 'done'; log(`Step “${s.title}” marked done`); persist(); next ? go(next.id) : render(); }}, n.length ? 'Mark done anyway' : 'Mark this step done') : h('span', {class:'pill ok'}, 'Step done'),
+    next ? h('button', {onclick:() => go(next.id)}, `Next: ${next.title} →`) : null);
+  return [
+    h('div', {class:'step-head'}, h('div', {class:'kicker'}, `Step ${i + 1} of ${STEPS.length} · ${s.title}`), status),
+    h('h2', null, headline(s.id)),
+    h('p', {class:'lede'}, s.id === 'edit' && window.__nativeReviewHost ? 'Work in one Word copy that starts from the version you sent and holds every reviewer’s suggestions and comments. Your original file never changes.' : s.lede),
+    n.length ? h('details', {class:'needs-detail'}, h('summary',null,`${n.length} issue${n.length===1?'':'s'} to resolve in this step`),h('ul', {class:'needs', 'aria-label':'Needs you'}, n.map(x => h('li', null, x)))) : null,
+    body, foot, report];
+}
+const REPORT_OPEN = new Set();
+const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+// SWD: the title states the takeaway, not the topic.
+const hot = t => h('span', {class:'hot'}, t);
+function headline(id){
+  const items = state.items, rs = state.reviewers;
+  const acted = items.filter(i => ['accept','modify','decline'].includes(dec(i.id)?.decision));
+  switch (id) {
+    case 'responses': { const k = rs.filter(r => !['yes','declined'].includes(r.responded)).length;
+      const late = rs.filter(r => owes(r) && dueFor(r) && daysLeft(dueFor(r)) < 0).length;
+      return late ? [hot(plural(late, 'reviewer is', 'reviewers are')), ' past due'] : k ? `${plural(k, 'reviewer hasn’t', 'reviewers haven’t')} replied yet${state.schedule.suspense ? ` — ${dueText(state.schedule.suspense).replace(/ \(.+\)$/, '').toLowerCase()}` : ''}` : 'Every reviewer is accounted for'; }
+    case 'comments': return `${plural(items.length, 'comment', 'comments')} from ${plural(new Set(items.map(i => i.reviewer_id)).size, 'reviewer', 'reviewers')}, ${items.filter(i => i.substantive).length} about substance`;
+    case 'compare': { const g = groups(), c = g.filter(x => x.rel?.kind === 'conflict').length;
+      return c ? ['Reviewers disagree on ', hot(plural(c, 'passage', 'passages'))] : g.length ? `${plural(g.length, 'passage drew', 'passages drew')} more than one reviewer, with no direct disagreement` : 'No passage drew more than one reviewer'; }
+    case 'decide': { const o = items.filter(i => !dec(i.id)).length, p = items.filter(i => ['defer','discuss'].includes(dec(i.id)?.decision)).length;
+      return o ? [hot(plural(o, 'comment needs', 'comments need')), ' your decision'] : p ? `Everything is decided except ${p} parked` : 'Every comment has a decision'; }
+    case 'edit': { const t = acted.filter(i => autoCheck(i).k === 'todo').length;
+      if (window.__nativeReviewHost) { const rc = state.review_copy;
+        return !rc ? 'Put every reviewer’s input into one Word copy' : rc.pending.length ? [hot(plural(rc.pending.length, 'reviewer suggestion', 'reviewer suggestions')), ' waiting in the review copy'] : 'Every suggestion in the review copy is decided'; }
+      return t ? [hot(plural(t, 'approved change', 'approved changes')), ' still to make'] : unsaved() ? 'Your changes are in. Save them as a new version' : state.versions.length ? `“${lastVersion().label}” is saved` : 'Nothing to change yet'; }
+    case 'check': { const c = acted.filter(i => !verified(i)).length, x = acted.filter(i => ['partly','no'].includes(state.checks[i.id]?.author_verdict)).length;
+      return c ? [hot(plural(c, 'change', 'changes')), ' to confirm'] : x ? [hot(plural(x, 'comment isn’t', 'comments aren’t')), ' fully addressed'] : acted.length ? 'Every change is confirmed' : 'Nothing to check yet'; }
+    case 'reply': { const u = rs.filter(r => r.responded === 'yes' && !replyCurrent(r)).length;
+      return u ? [hot(plural(u, 'reply', 'replies')), ' still to send'] : 'Every reviewer has been answered'; }
+    case 'finish': return closureStatus().label;
+  }
+  return '';
+}
+function outputsFallback(id){
+  return ({edit:'Saved versions appear here once you save one.', reply:'Your email drafts, below.', decide:'Your decisions, below.', check:'The check results, below.'})[id] || 'Nothing recorded yet.';
+}
+function askLine(text){ return h('div', {class:'copyline'}, h('span', null, 'Want the assistant to help? Copy this request into the chat: “', text, '”'), h('button', {onclick:() => copy(text)}, 'Copy')); }
+
+/* ---------- step 1: responses ---------- */
+function reviewerWaiver(r){
+  let reason=state.reviewControl.waivers[r.id]?.reason||'';
+  return h('details',{class:'supporting'},h('summary',null,waiverFor(r)?'Review explicitly waived':'Waive an expected review'),
+    h('textarea',{'aria-label':'Waiver reason for '+r.name,placeholder:'Why can this review proceed without this response?',oninput:e=>reason=e.target.value},reason),
+    h('button',{onclick:()=>{if(!reason.trim()){toast('Record a reason for the waiver.');return;}state.reviewControl.waivers[r.id]={reason,at:new Date().toISOString()};log(r.name+': review requirement waived by author');persist();render();}},'Record waiver'),
+    waiverFor(r)?h('button',{class:'link',onclick:()=>{delete state.reviewControl.waivers[r.id];persist();render();}},'Remove waiver'):null);
+}
+function stepResponses(){
+  const late = state.reviewers.filter(r => owes(r) && daysLeft(dueFor(r)) < 0);
+  const shown=state.ui.reviewer && state.ui.reviewer!=='all' ? state.reviewers.filter(r=>r.id===state.ui.reviewer) : state.reviewers;
+  return [
+    intakeAudit('coverage','Review completeness','Reconcile the expected reviewers and all returned files against the imported comments. Record missing, duplicate, unreadable or unexpected material.'),
+    h('div',{class:'row'},h('label',{for:'susp'},'Reviewer deadline'),
+      h('input',{type:'date',id:'susp',value:state.schedule.suspense||'',onchange:e=>setDate('suspense',e.target.value)}),
+      h('span',{class:'saved'},state.schedule.suspense ? state.reviewers.some(owes) ? dueText(state.schedule.suspense) : 'All reviewer responses accounted for' : 'No deadline set')),
+    shown.length < state.reviewers.length ? h('button',{class:'link',onclick:()=>{state.ui.reviewer='all';persist();render();}},'Show all reviewers') : null,
+    h('div',{class:'reviewer-cards'},shown.map(r=>h('section',{class:'reviewer-card'},
+      h('div',{class:'reviewer-main'},
+        h('div',null,h('h3',null,r.name),h('span',{class:'saved'},r.organization||'')),
+        h('label',null,h('span',{class:'label'},'Response'),
+          h('select',{'aria-label':'Did '+r.name+' reply?',onchange:e=>{r.responded=e.target.value;if(r.responded==='yes'&&!r.received)r.received=today();log(r.name+': '+r.responded);persist();render();}},
+            RESPONDED.map(([k,l])=>h('option',{value:k,selected:r.responded===k},l)))),
+        h('div',null,owes(r)&&dueFor(r)?h('span',{class:daysLeft(dueFor(r))<0?'due-late':'due-ok'},dueText(dueFor(r))):h('span',{class:'saved'},r.received?'Received '+fmtDate(r.received):r.responded==='declined'?'Declined':'No date recorded'),
+          owes(r)?h('button',{class:'link',onclick:()=>{state.ui.remind=r.id;render();}},'Draft reminder'):h('button',{class:'link',onclick:()=>{state.ui.reviewer=r.id;go('comments');}},'Review comments'))),
+      h('details',{class:'reviewer-details'},h('summary',null,'Source, dates and notes'),
+        h('p',{class:'saved'},r.how||'Return source not recorded'),
+        h('div',{class:'row'},h('label',null,'Individual deadline',h('input',{type:'date','aria-label':'Due date for '+r.name,value:r.due||'',onchange:e=>{r.due=e.target.value||null;log(r.name+': deadline updated');persist();render();}}))),
+        reviewerWaiver(r),h('label',null,'Notes',h('textarea',{'aria-label':'Notes on '+r.name,oninput:e=>{r.note=e.target.value;persist();}},r.note||'')))))),
+    state.ui.remind ? reminderPanel(state.reviewers.find(r=>r.id===state.ui.remind)) : null,
+    askLine('Check my email and review folder for new replies on '+state.title+' and update the workbench.')];
+}
+function reminderPanel(r){
+  if (!r) return null;
+  const rm = state.reminders[r.id] = state.reminders[r.id] || {};
+  const due = dueFor(r);
+  if (!rm.body) rm.body = `Hi ${firstName(r)},\n\nA quick reminder that your comments on ${state.title} ${due ? (daysLeft(due) < 0 ? `were due ${fmtDate(due)}` : `are due ${fmtDate(due)}`) : 'are still outstanding'}. If you need more time, just let me know when to expect them.\n\nThank you,\n${state.author_name || ''}`;
+  const subject = `Reminder: your review of ${state.title}`;
+  const late = state.reviewers.filter(x => owes(x) && dueFor(x) && daysLeft(dueFor(x)) <= 2);
+  const nextLate = late[(late.findIndex(x => x.id === r.id) + 1) % late.length];
+  const mark = () => { rm.sent_at = new Date().toISOString(); r.reminded_at = rm.sent_at; log(`Reminder to ${r.name} prepared`); persist(); };
+  return h('div', {class:'card email'},
+    h('div', {class:'card-head'}, h('b', null, `Reminder to ${r.name}`), h('button', {class:'link', onclick:() => { state.ui.remind = null; render(); }}, 'Close')),
+    r.reminded_at ? h('div', {class:'meta-line'}, `Last reminder prepared ${day(r.reminded_at)}`) : null,
+    h('textarea', {'aria-label':'Reminder text', style:'min-height:170px', oninput:e => { rm.body = e.target.value; persist(); }}, rm.body),
+    h('div', {class:'row'},
+      h('button', {onclick:() => { copy(`${subject}\n\n${rm.body}`); mark(); }}, 'Copy'),
+      r.email ? h('a', {class:'btn', href:'#', onclick:ev => { ev.currentTarget.href = `mailto:${r.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(rm.body)}`; mark(); }}, 'Open in my email app') : null,
+      late.length > 1 ? h('button', {onclick:() => { state.ui.remind = nextLate.id; render(); }}, `Next: ${nextLate.name}`) : null));
+}
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const toUTC = iso => { const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const daysLeft = iso => Math.round((toUTC(iso) - toUTC(today())) / 864e5);
+const fmtDate = iso => { try { return new Date(toUTC(iso)).toLocaleDateString([], {timeZone:'UTC', weekday:'short', month:'short', day:'numeric'}); } catch (e) { return iso; } };
+function dueText(iso){ const n = daysLeft(iso); return n < 0 ? `${plural(-n, 'day', 'days')} overdue` : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : `Due in ${n} days (${fmtDate(iso)})`; }
+const owes = r => !reviewerAccounted(r);
+const dueFor = r => r.due || state.schedule.suspense || null;
+const DATE_FIELDS = [['sent','Sent for review'],['suspense','Reviewers’ replies due'],['reply_by','My replies to reviewers due'],['target','Finished by']];
+function setDate(k, v){ state.schedule[k] = v || null; log(`${DATE_FIELDS.find(x => x[0] === k)[1]}: ${v ? fmtDate(v) : 'cleared'}`); persist(); render(); }
+function calendarEvents(){
+  const ev = [], sch = state.schedule;
+  for (const [k, l] of DATE_FIELDS) if (sch[k]) ev.push({date:sch[k], title:l, kind:k, done: k === 'suspense' ? !state.reviewers.some(owes) : k === 'reply_by' ? state.reviewers.filter(r => r.responded === 'yes').every(r => replyCurrent(r)) : k === 'target' ? stepStatus('finish') === 'done' : true});
+  for (const r of state.reviewers) if (r.due && r.due !== sch.suspense) ev.push({date:r.due, title:`${r.name}’s reply due`, kind:'reviewer', reviewer_id:r.id, done:!owes(r)});
+  sch.events.forEach((e, idx) => ev.push({date:e.date, title:e.title, kind:'custom', idx, done:!!e.done}));
+  return ev.filter(e => e.date).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function isoFromUTC(d){ return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`; }
+function shiftDate(iso, amount){ const d = new Date(toUTC(iso)); d.setUTCDate(d.getUTCDate() + amount); return isoFromUTC(d); }
+function startWeek(iso){ const d = new Date(toUTC(iso)); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return isoFromUTC(d); }
+function startMonth(iso){ return String(iso).slice(0, 7) + '-01'; }
+function startYear(iso){ return String(iso).slice(0, 4) + '-01-01'; }
+function monthLabel(iso){ return new Date(toUTC(iso)).toLocaleDateString([], {timeZone:'UTC', month:'long', year:'numeric'}); }
+function fullDateLabel(iso){ return new Date(toUTC(iso)).toLocaleDateString([], {timeZone:'UTC', weekday:'long', month:'long', day:'numeric', year:'numeric'}); }
+function periodLabel(view, anchor){
+  if (view === 'day') return fullDateLabel(anchor);
+  if (view === 'week') return `${fmtDate(startWeek(anchor))} – ${fmtDate(shiftDate(startWeek(anchor), 6))}`;
+  if (view === 'fortnight') return `${fmtDate(anchor)} – ${fmtDate(shiftDate(anchor, 13))}`;
+  if (view === 'month') return monthLabel(startMonth(anchor));
+  return String(anchor).slice(0, 4);
+}
+function calendarActionLabel(e){ return ({reviewer:'Open response tracker',sent:'Open response tracker',suspense:'Open response tracker',reply_by:'Open reply workflow',target:'Open closeout checks',custom:'Open date details'})[e.kind] || 'Open details'; }
+// Any date anywhere (timeline marker, dates table) selects it in the month calendar on the Calendar page.
+function selectCalendarDate(iso){
+  state.ui.calendarSelectedDate = iso; state.ui.calendarAnchor = iso;
+  persist();
+  refreshCalendar({focus:'d-' + iso});
+  // The timeline and dates table sit below the calendar: bring the selected date's details into view.
+  const target = document.querySelector('#review-calendar .calendar-detail') || document.getElementById('review-calendar');
+  if (target) target.scrollIntoView({block:'nearest', behavior: motion() ? 'smooth' : 'auto'});
+}
+function openCalendarAction(e){
+  state.ui.calendarSelectedDate = e.date;
+  if (['reviewer','sent','suspense'].includes(e.kind)) { state.ui.reviewer = e.reviewer_id || 'all'; go('responses'); return; }
+  if (e.kind === 'reply_by') { go('reply'); return; }
+  if (e.kind === 'target') { go('finish'); return; }
+  persist(); refreshCalendar({focus:'d-' + e.date, reveal:true});
+}
+function calendarCell(iso, by, opts = {}){
+  const events = by[iso] || [];
+  return h('div', {class:'calendar-cell' + (opts.muted ? ' muted' : '') + (iso === today() ? ' today' : '') + (events.length ? ' has-events' : '') + (events.some(e => !e.done && daysLeft(e.date)<0) ? ' late' : '') + (state.ui.calendarSelectedDate === iso ? ' selected' : '')},
+    h('div', {class:'calendar-date'}, h('button', {type:'button', 'aria-pressed':String(state.ui.calendarSelectedDate === iso), 'data-cal-focus':'d-'+iso, 'aria-label':fullDateLabel(iso) + ': ' + events.length + ' items', onclick:() => { state.ui.calendarSelectedDate=iso; persist(); refreshCalendar({focus:'d-'+iso, reveal:true}); }}, String(Number(iso.slice(-2))))));
+}
+function calendarGrid(dates, by, opts = {}){
+  return h('div', {class:'calendar-grid' + (opts.fortnight ? ' fortnight' : '')},
+    opts.headers ? opts.headers.map(x => h('div', {class:'calendar-weekhead'}, x)) : [],
+    dates.map(x => calendarCell(x.iso, by, x)));
+}
+function renderCalendarView(view, anchor, by){
+  const weekdays = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  if (view === 'day') return h('div', {class:'calendar-day'}, calendarGrid([{iso:anchor}], by, {headers:['Day']}));
+  if (view === 'week') {
+    const start = startWeek(anchor);
+    return h('div', {class:'calendar-scroll'}, calendarGrid(Array.from({length:7}, (_,i) => ({iso:shiftDate(start,i)})), by, {headers:weekdays}));
+  }
+  if (view === 'fortnight') {
+    return h('div', {class:'calendar-scroll'}, calendarGrid(Array.from({length:14}, (_,i) => ({iso:shiftDate(anchor,i)})), by, {headers:weekdays.concat(weekdays), fortnight:true}));
+  }
+  if (view === 'month') {
+    const first = startMonth(anchor), d = new Date(toUTC(first)), offset = d.getUTCDay();
+    const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+1, 0)).getUTCDate();
+    const total = Math.ceil((offset + last) / 7) * 7;
+    const cells = Array.from({length:total}, (_,i) => { const day = i - offset + 1; const iso = day < 1 ? shiftDate(first, day-1) : day > last ? shiftDate(first, day-1) : `${first.slice(0,7)}-${pad(day)}`; return {iso, muted:day < 1 || day > last}; });
+    return h('div', {class:'calendar-scroll'}, calendarGrid(cells, by, {headers:weekdays}));
+  }
+  const year = startYear(anchor), months = Array.from({length:12}, (_,i) => {
+    const iso = `${year.slice(0,4)}-${pad(i+1)}-01`, first = new Date(toUTC(iso)), offset = first.getUTCDay();
+    const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth()+1, 0)).getUTCDate();
+    const total = Math.ceil((offset + last) / 7) * 7;
+    const cells = Array.from({length:total}, (_,j) => { const day=j-offset+1; const cellIso=day<1?shiftDate(iso,day-1):day>last?shiftDate(iso,day-1):`${iso.slice(0,7)}-${pad(day)}`; return {iso:cellIso, muted:day<1||day>last, compact:true}; });
+    return h('div', {class:'calendar-mini'}, h('h4', null, monthLabel(iso)), calendarGrid(cells, by, {headers:weekdays}));
+  });
+  return h('div', {class:'calendar-year'}, months);
+}
+function calendarKindLabel(kind){ return ({sent:'Review sent', suspense:'Replies due', reply_by:'Your replies due', target:'Finished by', reviewer:'Reviewer dates', custom:'Review dates'})[kind] || kind; }
+function showCalendarDocument(e){
+  const related = e.reviewer_id ? state.items.find(i => i.reviewer_id === e.reviewer_id && paraIndex(i.paragraph_id)>=0) : null;
+  go('edit');
+  const el = related ? document.getElementById('m-' + related.paragraph_id)?.previousElementSibling : document.querySelector('.doc');
+  if(el){el.classList.add('doc-focus');el.scrollIntoView({block:'center'});}
+}
+function renderCalendarDetail(iso, by){
+  if (!iso) return h('section',{class:'calendar-detail'},h('h4',null,'Choose a date'),h('p',{class:'saved'},'Marked dates have review items. Select one to see what needs action.'));
+  const events = by[iso] || [];
+  return h('section', {class:'calendar-detail', 'aria-live':'polite'},
+    h('h4', null, fullDateLabel(iso)),
+    h('span',{class:'saved'},events.length + ' review items'),
+    events.length ? h('ul',null,events.map(e => h('li',null,
+      h('b',null,e.title),h('span',{class:'saved'},e.done ? 'Done' : daysLeft(e.date)<0 ? 'Overdue' : 'Open'),
+      h('div',{class:'calendar-item-actions'},
+        e.kind !== 'custom' ? h('button',{class:'link',onclick:()=>openCalendarAction(e)},calendarActionLabel(e)) : h('button',{class:'link',onclick:()=>go('calendar')},'Manage this date'),
+        h('button',{class:'link',onclick:()=>showCalendarDocument(e)},e.reviewer_id ? 'Show reviewer’s first passage' : 'Show document'))))) :
+      h('p',{class:'none'},'No review items on this date.'));
+}
+// Calendar controls update the calendar in place: no page rebuild, the fold stays open,
+// focus returns to the clicked control, and the selected date's details are scrolled into view.
+let calendarRootEl = null;
+function refreshCalendar(opts = {}){
+  if (!calendarRootEl || !calendarRootEl.isConnected) { render(); return; }
+  renderReviewCalendar(calendarRootEl);
+  const fold = calendarRootEl.closest('details'); if (fold && !fold.open) fold.open = true;
+  if (opts.focus) calendarRootEl.querySelector(`[data-cal-focus="${opts.focus}"]`)?.focus({preventScroll:true});
+  if (opts.reveal) {
+    const d = calendarRootEl.querySelector('.calendar-detail');
+    if (d) { const r = d.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight - 80) d.scrollIntoView({block:'nearest', behavior: motion() ? 'smooth' : 'auto'}); }
+  }
+  // Keep the timeline's selected-date emphasis in step without redrawing the whole page.
+  if (state.ui.step === 'calendar') drawTimeline();
+}
+function renderReviewCalendar(root){
+  if (!root) throw new Error('Calendar container is missing');
+  calendarRootEl = root;
+  // Marginalia can restore a ui saved by an older workbench that lacks newer calendar fields.
+  state.ui.calendarKinds = state.ui.calendarKinds || {};
+  const view=state.ui.calendarView || 'month', all=calendarEvents(), anchor=state.ui.calendarAnchor || all[0]?.date || today();
+  const kinds=[...new Set(all.map(e=>e.kind))],by={};
+  for(const e of all) if(state.ui.calendarKinds[e.kind] !== false) (by[e.date] ||= []).push(e);
+  const shift=direction=>{
+    const d=new Date(toUTC(anchor));
+    if(view==='month'){d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+direction);}
+    else if(view==='year'){d.setUTCDate(1);d.setUTCMonth(0);d.setUTCFullYear(d.getUTCFullYear()+direction);}
+    else d.setUTCDate(d.getUTCDate()+direction*(view==='day'?1:view==='week'?7:14));
+    state.ui.calendarAnchor=isoFromUTC(d);persist();refreshCalendar({focus:direction<0?'prev':'next'});
+  };
+  root.replaceChildren(h('div',{class:'calendar-layout'},
+    h('div',{class:'calendar-picker'},
+      h('div',{class:'calendar-nav'},
+        h('span',{class:'calendar-period'},periodLabel(view,anchor)),
+        h('button',{'aria-label':'Previous period','data-cal-focus':'prev',onclick:()=>shift(-1)},'‹'),
+        h('button',{'data-cal-focus':'today',onclick:()=>{state.ui.calendarAnchor=today();state.ui.calendarSelectedDate=today();persist();refreshCalendar({focus:'today',reveal:true});}},'Today'),
+        h('button',{'aria-label':'Next period','data-cal-focus':'next',onclick:()=>shift(1)},'›'),
+        h('select',{'aria-label':'Calendar view','data-cal-focus':'view',style:'width:auto',onchange:e=>{state.ui.calendarView=e.target.value;persist();refreshCalendar({focus:'view'});}},
+          [['day','Day'],['week','Week'],['fortnight','Two weeks'],['month','Month'],['year','Year']].map(([v,t])=>h('option',{value:v,selected:v===view},t)))),
+      renderCalendarView(view,anchor,by),
+      h('p',{class:'calendar-legend'},'Filled dates have items · red dot: overdue'),
+      h('details',{class:'calendar-filters',open:Object.values(state.ui.calendarKinds).some(x=>x===false)||null},h('summary',null,'Filter dates'),
+        h('div',{class:'calendar-filterbar'},kinds.map(k=>h('button',{'aria-pressed':String(state.ui.calendarKinds[k]!==false),'data-cal-focus':'kind-'+k,onclick:()=>{state.ui.calendarKinds[k]=state.ui.calendarKinds[k]===false;persist();refreshCalendar({focus:'kind-'+k});}},calendarKindLabel(k)))))),
+    renderCalendarDetail(state.ui.calendarSelectedDate,by)));
+}
+
+/* ---------- case pages: calendar and original plan ---------- */
+const CASE_PAGES = [{id:'calendar', title:'Calendar', ico:'▦'}, {id:'plan', title:'Your original plan', ico:'◎'}];
+function caseFrame(id, headlineText, lede, body){
+  return [h('div', {class:'kicker'}, CASE_PAGES.find(c => c.id === id).title), h('h2', null, headlineText), h('p', {class:'lede'}, lede), body];
+}
+function chart(id, title, sub, foot){
+  return h('figure', {class:'chart', style:'margin-left:0;margin-right:0'}, h('div', {class:'tag'}), h('h4', null, title), h('div', {class:'sub'}, sub),
+    h('div', {id, role:'img', 'aria-label':`${title}. ${sub}`}),
+    h('figcaption', {class:'src'}, h('span', null, `Source: review workbench, as of ${fmtDate(today())}`), foot ? h('span', null, foot) : null));
+}
+function timelineTitle(){
+  const owing = state.reviewers.filter(owes), late = owing.filter(r => dueFor(r) && daysLeft(dueFor(r)) < 0);
+  if (late.length === 1) return `${late[0].name} is ${dueText(dueFor(late[0])).toLowerCase()}`;
+  if (late.length) return `${late.length} reviewers have missed their deadline`;
+  if (owing.length) return `${plural(owing.length, 'reply is', 'replies are')} still out${state.schedule.suspense ? `, due ${fmtDate(state.schedule.suspense)}` : ''}`;
+  return 'Every reviewer has replied';
+}
+function stepCalendar(){
+  const sch = state.schedule, owing = state.reviewers.filter(owes);
+  let head = 'Set a suspense to start the clock';
+  if (sch.suspense) { const n = daysLeft(sch.suspense);
+    head = !owing.length ? (sch.reply_by && state.reviewers.some(r => r.responded === 'yes' && !replyCurrent(r)) ? `Every reviewer has replied. Your replies are ${dueText(sch.reply_by).replace(/ \(.+\)$/, '').toLowerCase()}` : 'Every reviewer has replied') : n < 0 ? `The suspense passed ${plural(-n, 'day', 'days')} ago — ${plural(owing.length, 'reviewer still owes', 'reviewers still owe')} a reply` : `Replies are due ${n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`} — ${plural(owing.length, 'reviewer has', 'reviewers have')} not replied`; }
+  const upcoming = calendarEvents();
+  const custom = {title:'', date:''};
+  return caseFrame('calendar', head, 'Your review’s own calendar: who owes what, by when, and what has happened so far. It updates as replies arrive and as you work.', [
+    h('div', {class:'dates'}, DATE_FIELDS.map(([k, l]) => h('label', null, l, h('input', {type:'date', value:sch[k] || '', onchange:e => setDate(k, e.target.value)})))),
+    chart('timeline', timelineTitle(), 'Reviewer replies, deadlines and your working days', 'Dot: replied · grey bar: waiting · red: overdue · numbered marker: items on that date (click to show)'),
+    state.reviewers.length > 1 && state.reviewers.every(r => r.responded === 'yes' && r.received) ? h('button', {class:'link timeline-toggle', 'aria-expanded':String(!!state.ui.timelineEach), onclick:() => { state.ui.timelineEach = !state.ui.timelineEach; persist(); drawTimeline(); const b = document.querySelector('.timeline-toggle'); if (b) { b.textContent = state.ui.timelineEach ? 'Show one summary row' : 'Show each reviewer'; b.setAttribute('aria-expanded', String(!!state.ui.timelineEach)); } }}, state.ui.timelineEach ? 'Show one summary row' : 'Show each reviewer') : null,
+    h('h3', {class:'sec'}, 'Dates'),
+    upcoming.length ? h('div', {class:'table-wrap'}, h('table', {class:'dates-table'},
+      h('thead', null, h('tr', null, ['','Date','What','Where it stands',''].map(t => h('th', null, t)))),
+      h('tbody', null, upcoming.map((e, n) => h('tr', null, h('td', null, h('span', {class:'n-badge' + (!e.done && daysLeft(e.date) < 0 ? ' hot' : '')}, n + 1)), h('td', null, h('button', {type:'button', class:'link cal-date-link', 'aria-label':`${fullDateLabel(e.date)}: show in calendar`, onclick:() => selectCalendarDate(e.date)}, fmtDate(e.date))), h('td', null, e.title),
+        h('td', {class: !e.done && daysLeft(e.date) < 0 ? 'due-late' : 'due-ok'}, e.done ? 'Done' : dueText(e.date)),
+        h('td', null, e.kind === 'custom' ? h('button', {class:'link', onclick:() => { sch.events.splice(e.idx, 1); log(`Removed date “${e.title}”`); persist(); render(); }}, 'Remove') : '')))))) : h('p', {class:'none'}, 'No dates yet.'),
+    h('div', {class:'row', style:'margin-top:12px'}, 'Add a date:',
+      h('input', {type:'text', placeholder:'e.g. Brief the director', style:'width:260px', oninput:e => { custom.title = e.target.value; }}),
+      h('input', {type:'date', onchange:e => { custom.date = e.target.value; }}),
+      h('button', {onclick:() => { if (!custom.title.trim() || !custom.date) { toast('Give the date a name and a day'); return; } sch.events.push({title:custom.title.trim(), date:custom.date}); log(`Added date “${custom.title.trim()}” on ${fmtDate(custom.date)}`); persist(); render(); }}, 'Add')),
+    h('div', {class:'row'}, h('button', {onclick:downloadICS, disabled: upcoming.length ? null : true}, 'Add these dates to my calendar'), h('span', {class:'saved'}, 'Works with Outlook, Google, Apple and most calendar apps.')),
+    askLine(`Check my email for new replies on ${state.title}, update the workbench, and tell me who is still late.`)]);
+}
+function stepPlan(){
+  const pl = state.plan, set = (k, v) => { pl[k] = v; persist(); };
+  const touching = state.items.filter(i => i.plan_note);
+  const pathRow = (k, label, ph) => h('div', null, h('label', {class:'label', style:'display:block;margin-top:14px'}, label),
+    h('div', {class:'pathrow'}, h('input', {type:'text', value:pl[k] || '', placeholder:ph, oninput:e => set(k, e.target.value.trim())}),
+      pl[k] ? h('a', {class:'btn', href:toHref(pl[k]), target:'_blank', rel:'noopener'}, 'Open') : null,
+      pl[k] ? h('button', {onclick:() => copy(pl[k])}, 'Copy') : null));
+  return caseFrame('plan', touching.length ? `${plural(touching.length, 'comment touches', 'comments touch')} what you set out to do` : 'What you set out to do',
+    'Keep this in view while you decide. Comments are weighed against it, so review improves the piece without pulling it away from your purpose.', [
+    pl.assistant_summary ? h('div', {class:'from-ai'}, h('div', {class:'label'}, 'What the assistant took from your outline'), plain(pl.assistant_summary)) : null,
+    h('label', {class:'label', style:'display:block;margin-top:14px'}, 'The purpose, in a sentence or two'),
+    h('textarea', {oninput:e => set('purpose', e.target.value)}, pl.purpose || ''),
+    h('label', {class:'label', style:'display:block;margin-top:14px'}, 'Who it is for'),
+    h('input', {type:'text', value:pl.audience || '', oninput:e => set('audience', e.target.value)}),
+    h('div', {class:'label', style:'margin-top:14px'}, 'Points that must survive review'),
+    h('ul', {class:'musts'}, pl.must_keep.map((m, k) => h('li', null,
+      h('input', {type:'text', value:m, 'aria-label':`Point ${k + 1}`, oninput:e => { pl.must_keep[k] = e.target.value; persist(); }}),
+      h('button', {class:'link', onclick:() => { pl.must_keep.splice(k, 1); persist(); render(); }}, 'Remove')))),
+    h('button', {onclick:() => { pl.must_keep.push(''); persist(); render(); }}, 'Add a point'),
+    pathRow('folder', 'Original folder', 'Folder path or link, e.g. /Users/me/Projects/Water assessment'),
+    pathRow('outline', 'Original outline or concept', 'File path or link to the outline'),
+    touching.length ? [h('h3', {class:'sec'}, 'Comments that touch your plan'), h('div', {class:'table-wrap'}, h('table', null,
+      h('thead', null, h('tr', null, ['#','Reviewer','How it touches your plan','Status'].map(t => h('th', null, t)))),
+      h('tbody', null, touching.map(it => h('tr', {class:'click', tabindex:'0', onclick:() => openItem(it.id), onkeydown:e => { if (e.key === 'Enter') openItem(it.id); }},
+        h('td', null, itemNo(it)), h('td', null, who(it.reviewer_id)), h('td', null, plain(it.plan_note)), h('td', null, h('span', {class:'pill ' + itemState(it)[0]}, itemState(it)[1]))))))) ] : null]);
+}
+function toHref(v){ return /^(https?|file|obsidian):/i.test(v) ? v : 'file://' + encodeURI(v.replace(/^~(?=\/)/, '')); }
+function downloadICS(){
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const esc = t => String(t).replace(/[\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const next = iso => { const d = new Date(toUTC(iso) + 864e5); return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`; };
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Review Coordination//Workbench//EN', 'CALSCALE:GREGORIAN'];
+  for (const e of calendarEvents()) lines.push('BEGIN:VEVENT', `UID:${state.case_id}-${e.kind}-${e.date}-${(e.title).replace(/\W+/g, '')}@review-workbench`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${next(e.date)}`, `SUMMARY:${esc(`${e.title} — ${state.title}`)}`, 'END:VEVENT');
+  lines.push('END:VCALENDAR');
+  saveFile(`${state.title} – review dates.ics`.replace(/[\\/:*?"<>|]/g, '-'), new Blob([lines.join('\r\n') + '\r\n'], {type:'text/calendar'}));
+  log('Saved review dates for a calendar app'); persist();
+}
+
+/* ---------- D3 (animated, offline): timeline and decision bar ---------- */
+const motion = () => !window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function drawTimeline(){
+  const box = document.getElementById('timeline'); if (!box) return;
+  if (!window.d3) { box.replaceChildren(h('p', {class:'none'}, 'The timeline needs its charting library, which isn’t loaded here. Every date is listed below.')); return; }
+  const d3 = window.d3, sch = state.schedule, dur = motion() ? 250 : 0, C = v => css(v);
+  const t = iso => new Date(toUTC(iso)), T = t(today());
+  const evs = calendarEvents();
+  const dates = [today(), sch.sent, state.generated_at && state.generated_at.slice(0, 10), ...state.reviewers.flatMap(r => [r.received, r.due]), ...evs.map(e => e.date), ...state.log.map(l => l.at.slice(0, 10))].filter(Boolean).map(x => String(x).slice(0, 10));
+  // Narrow panels (split-screen preview, phones): tighter margins and taller rows so wrapped names fit.
+  const W = box.clientWidth || 900, narrow = W < 560, M = {l: narrow ? 108 : 140, r: narrow ? 78 : 110, t:30, b:26}, rowH = narrow ? 44 : 36;
+  const allIn = state.reviewers.length > 1 && state.reviewers.every(r => r.responded === 'yes' && r.received);
+  const summary = allIn && !state.ui.timelineEach;
+  const rows = [...(summary ? [{kind:'all', label:`All ${state.reviewers.length} replied`}] : state.reviewers.map(r => ({kind:'rev', r, label:r.name}))), {kind:'dates', label:'Deadlines'}, {kind:'work', label:'Your work'}];
+  const H = M.t + rows.length * rowH + M.b, y = k => M.t + k * rowH + rowH / 2;
+  const x = d3.scaleUtc().domain([d3.utcDay.offset(d3.min(dates, t), -1), d3.utcDay.offset(d3.max(dates, t), 2)]).range([M.l, W - M.r]);
+  const svg = d3.select(box).selectAll('svg').data([0]).join('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  svg.selectAll('*').remove();
+  // horizontal lanes only (Economist: no vertical gridlines)
+  svg.append('g').selectAll('line').data(rows).join('line').attr('class', 'lane').attr('x1', M.l).attr('x2', W - M.r).attr('y1', (d, k) => y(k) + rowH / 2).attr('y2', (d, k) => y(k) + rowH / 2);
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - M.l - M.r) / 110))).tickFormat(d3.utcFormat('%b %-d')).tickSizeOuter(0).tickSize(5));
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class', d => d.kind === 'rev' ? 'rlabel' : null).attr('x', 0).attr('y', (d, k) => y(k)).attr('dy', '0.32em').text(d => d.label)
+    .each(function(d){ // wrap long names onto up to three lines inside the label column: never truncate
+      const el = this, max = M.l - 12; if (!el.getComputedTextLength || el.getComputedTextLength() <= max) return;
+      const words = String(d.label).split(/\s+/), lines = []; let cur = '';
+      el.textContent = '';
+      const probe = d3.select(el).append('tspan');
+      for (const w of words) { const next = cur ? cur + ' ' + w : w; probe.text(next); if (probe.node().getComputedTextLength() > max && cur) { lines.push(cur); cur = w; } else cur = next; }
+      lines.push(cur); probe.remove();
+      const lh = 1.1, first = -((lines.length - 1) * lh) / 2;
+      lines.forEach((ln, n) => d3.select(el).append('tspan').attr('x', 0).attr('dy', (n === 0 ? first + 0.32 : lh) + 'em').text(ln));
+      d3.select(el).attr('dy', null);
+    });
+  const start = sch.sent ? t(sch.sent) : x.domain()[0];
+  rows.forEach((row, k) => {
+    const g = svg.append('g'), yy = y(k), delay = 0;
+    if (row.kind === 'all') {
+      const got = d3.groups(state.reviewers, r => r.received).sort((a, b) => a[0] < b[0] ? -1 : 1);
+      g.append('line').attr('x1', x(start)).attr('x2', x(start)).attr('y1', yy).attr('y2', yy).attr('stroke', C('--mark')).attr('stroke-width', 2).attr('stroke-linecap', 'round')
+        .transition().duration(dur).ease(d3.easeCubicOut).attr('x2', x(t(got[got.length - 1][0])));
+      for (const [date, list] of got) {
+        const c = g.append('circle').attr('cx', x(t(date))).attr('cy', yy).attr('r', 0).attr('fill', C('--muted'));
+        c.transition().delay(dur).duration(dur / 2).attr('r', 5.5);
+        c.append('title').text(`${fmtDate(date)}: ${list.map(r => r.name).join(', ')}`);
+      }
+      const first = got[0][0], last = got[got.length - 1][0];
+      g.append('text').attr('x', x(t(last)) + 10).attr('y', yy).attr('dy', '0.32em').text(first === last ? `Replied ${fmtDate(first)}` : `Replied ${fmtDate(first)} – ${fmtDate(last)}`);
+    } else if (row.kind === 'rev') {
+      const r = row.r, due = dueFor(r) ? t(dueFor(r)) : null, got = r.responded === 'yes' && r.received ? t(r.received) : null;
+      if (r.responded === 'declined') { g.append('text').attr('x', x(start)).attr('y', yy).attr('dy', '0.32em').text('Declined to review'); return; }
+      const segs = got ? [{a:start, b:got, c:C('--mark'), w:2}] : due && T > due ? [{a:start, b:due, c:C('--mark'), w:6}, {a:due, b:T, c:C('--accent'), w:6}] : [{a:start, b:T, c:C('--mark'), w:6}];
+      g.selectAll('line.seg').data(segs).join('line').attr('class', 'seg').attr('x1', d => x(d.a)).attr('x2', d => x(d.a)).attr('y1', yy).attr('y2', yy)
+        .attr('stroke', d => d.c).attr('stroke-width', d => d.w).attr('stroke-linecap', 'round')
+        .transition().delay((d, n) => delay + n * dur).duration(dur).ease(d3.easeCubicOut).attr('x2', d => x(d.b));
+      if (due && !got) g.append('line').attr('x1', x(due)).attr('x2', x(due)).attr('y1', yy - 8).attr('y2', yy + 8).attr('stroke', got ? C('--mark') : C('--ink')).attr('stroke-width', 1.5);
+      if (got) g.append('circle').attr('cx', x(got)).attr('cy', yy).attr('r', 0).attr('fill', C('--muted')).transition().delay(delay + dur).duration(dur / 2).attr('r', 5.5);
+      const lateNow = !got && due && T > due;
+      g.append('text').attr('x', got ? x(got) + 10 : x(T) + 10).attr('y', yy).attr('dy', '0.32em')
+        .text(got ? `Replied ${d3.utcFormat('%b %-d')(got)}` : due ? dueText(dueFor(r)).replace(/ \(.+\)$/, '') : 'Waiting')
+        .style('fill', lateNow ? C('--accent') : null).style('font-weight', lateNow ? 700 : null)
+        .attr('opacity', 0).transition().delay(delay + dur).duration(dur / 2).attr('opacity', 1);
+      g.append('title').text(`${r.name}: ${got ? 'replied ' + fmtDate(r.received) : dueFor(r) ? dueText(dueFor(r)) : 'no due date'}`);
+    } else if (row.kind === 'dates') {
+      // One marker per date (several items often share a day); click or Enter selects that date in the month calendar.
+      // Merge dates whose markers would overlap at this width; the marker opens the earliest date and lists all of them.
+      const days = [];
+      for (const [date, list] of d3.groups(evs, e => e.date).sort((a, b) => a[0] < b[0] ? -1 : 1)) {
+        const px = x(t(date)), last = days[days.length - 1];
+        if (last && px - last.px < 22) { last.list.push(...list); last.dates.push(date); }
+        else days.push({date, px, dates:[date], list:[...list]});
+      }
+      days.forEach(d => { d.late = d.list.some(e => !e.done && daysLeft(e.date) < 0); d.done = d.list.every(e => e.done); });
+      const span = d => d.dates.length > 1 ? `${fmtDate(d.dates[0])} to ${fmtDate(d.dates[d.dates.length - 1])}` : fullDateLabel(d.date);
+      const m = g.selectAll('g').data(days).join('g').attr('class', 'tl-date').attr('transform', d => `translate(${d.px},${yy})`).attr('opacity', 0)
+        .style('cursor', 'pointer').attr('tabindex', 0).attr('role', 'button').attr('aria-label', d => `${span(d)}: ${d.list.length} items. Show in calendar`)
+        .on('click', (e, d) => selectCalendarDate(d.date)).on('keydown', (e, d) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCalendarDate(d.date); } })
+        .on('mouseenter focus', function(){ d3.select(this).select('circle').attr('stroke', C('--ink')).attr('stroke-width', 2); })
+        .on('mouseleave blur', function(){ d3.select(this).select('circle').attr('stroke', null); });
+      m.transition().delay((d, n) => delay + n * (dur ? 90 : 0)).duration(dur / 2).attr('opacity', 1);
+      m.append('rect').attr('class', 'hit').attr('x', -12).attr('y', -12).attr('width', 24).attr('height', 24).attr('fill', 'transparent'); // 24px target
+      m.append('circle').attr('r', 9).attr('fill', d => d.late ? C('--accent') : d.done ? C('--mark') : C('--ink')).attr('opacity', d => state.ui.calendarSelectedDate && !d.dates.includes(state.ui.calendarSelectedDate) ? .55 : 1);
+      m.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em').style('fill', C('--paper')).style('font-weight', 700).style('font-size', '10.5px').style('pointer-events', 'none').text(d => d.list.length);
+      m.append('title').text(d => `${fmtDate(d.date)} — ${d.list.map(e => e.title + (e.done ? ' (done)' : '')).join('; ')} · click to show`);
+    } else {
+      const byDay = d3.rollups(state.log, v => v.length, l => l.at.slice(0, 10)).map(([d, n]) => ({d:t(d), n}));
+      const hmax = d3.max(byDay, b => b.n) || 1;
+      g.selectAll('rect').data(byDay).join('rect').attr('x', b => x(b.d) - 2.5).attr('width', 5).attr('fill', C('--mark'))
+        .attr('y', yy + 9).attr('height', 0).transition().delay(delay).duration(dur).attr('y', b => yy + 9 - 18 * b.n / hmax).attr('height', b => 18 * b.n / hmax);
+      if (!byDay.length) g.append('text').attr('x', x(start)).attr('y', yy).attr('dy', '0.32em').text('Nothing yet');
+      g.append('title').text('Each bar is a day you worked on the review. Taller means more decisions and edits.');
+    }
+  });
+  const tl = svg.append('g');
+  tl.append('line').attr('x1', x(T)).attr('x2', x(T)).attr('y1', M.t - 10).attr('y2', M.t - 10).attr('stroke', C('--ink')).attr('stroke-width', 1.5)
+    .transition().duration(dur).attr('y2', H - M.b);
+  tl.append('text').attr('x', x(T)).attr('y', M.t - 16).attr('text-anchor', 'middle').style('fill', C('--ink')).style('font-weight', 700).text('Today');
+  if (!dur) settleNow(svg);
+}
+function endBarTitle(){
+  const open = state.items.filter(i => !dec(i.id) || ['defer','discuss'].includes(dec(i.id).decision)).length;
+  return open ? `${state.items.length - open} of ${state.items.length} comments are settled; ${open} still need you` : `All ${state.items.length} comments are settled`;
+}
+function drawEndBar(){
+  const box = document.getElementById('endbar'); if (!box || !window.d3) return;
+  const d3 = window.d3, dur = motion() ? 700 : 0, W = box.clientWidth || 800, H = 62;
+  const cats = [['accept','Accepted','--ink'],['modify','Changed your way','--muted'],['decline','Kept original','--mark'],['defer','Later','--accent'],['discuss','To discuss','--accent'],['none','Undecided','--accent']]
+    .map(([k, l, c]) => ({k, l, c:css(c), n: state.items.filter(i => (dec(i.id)?.decision || 'none') === k).length})).filter(c => c.n);
+  const total = d3.sum(cats, c => c.n) || 1; let acc = 0; cats.forEach(c => { c.x0 = acc; acc += c.n; });
+  const x = d3.scaleLinear().domain([0, total]).range([0, W]);
+  const svg = d3.select(box).selectAll('svg').data([0]).join('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  svg.selectAll('*').remove();
+  const step = dur ? 110 : 0;
+  // Interactive: each segment has a tooltip and opens the matching decision list (click, Enter or Space).
+  const openSeg = c => { state.ui.decideFilter = ['accept','modify','decline'].includes(c.k) ? 'decided' : 'open'; go('decide'); };
+  const g = svg.selectAll('g').data(cats).join('g').attr('class', 'endbar-seg').style('cursor', 'pointer')
+    .attr('tabindex', 0).attr('role', 'button').attr('aria-label', c => `${c.l}: ${c.n} of ${total}. Open these comments`)
+    .on('click', (e, c) => openSeg(c)).on('keydown', (e, c) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSeg(c); } })
+    .on('mouseenter focus', function(){ d3.select(this).select('rect').attr('stroke', css('--ink')); })
+    .on('mouseleave blur', function(){ d3.select(this).select('rect').attr('stroke', css('--paper')); });
+  g.append('title').text(c => `${c.l}: ${c.n} of ${total} (${Math.round(100 * c.n / total)}%) — click to open`);
+  g.append('rect').attr('y', 0).attr('height', 24).attr('x', c => x(c.x0)).attr('width', 0).attr('fill', c => c.c).attr('opacity', c => c.k === 'defer' || c.k === 'discuss' ? .55 : 1)
+    .attr('stroke', css('--paper')).attr('stroke-width', 2).transition().duration(dur).delay((c, n) => n * step).attr('width', c => x(c.n) - x(0));
+  g.append('text').attr('x', c => x(c.x0) + 2).attr('y', 44).style('fill', c => c.c === css('--accent') ? css('--accent') : null).style('font-weight', c => c.c === css('--accent') ? 700 : null)
+    .text(c => x(c.n) - x(0) > 90 ? `${c.l} ${c.n}` : c.n).attr('opacity', 0).transition().duration(dur ? 250 : 0).delay((c, n) => n * step + dur).attr('opacity', 1);
+  if (!dur) settleNow(svg);
+}
+// Reduced motion: jump every pending transition to its end state immediately.
+function settleNow(svg){
+  window.d3.timerFlush(); window.d3.timerFlush();
+  svg.selectAll('*').each(function(){ if (this.__transition) window.d3.select(this).interrupt(); });
+}
+let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { drawTimeline(); drawEndBar(); }, 150); });
+
+/* ---------- step 2: comments ---------- */
+function stepComments(){
+  const f = state.ui.reviewer || 'all';
+  const rows = state.items.filter(i => f === 'all' || i.reviewer_id === f);
+  return [intakeAudit('lineage','Document version','Compare the returned review artifacts with the canonical draft. Explain any version mismatch and how it was reconciled.'),
+      h('details',{class:'supporting',open:rows.some(i=>paraIndex(i.paragraph_id)<0)?true:null},h('summary',null,'Passage mappings — '+rows.filter(i=>paraIndex(i.paragraph_id)<0).length+' unmatched'),rows.map(it=>h('div',null,h('b',null,it.id+' · '+reviewer(it.reviewer_id).name),anchorEditor(it)))),
+      h('div', {class:'filters'}, h('label', {for:'rf'}, 'Show'),
+      h('select', {id:'rf', onchange:e => { state.ui.reviewer = e.target.value; persist(); render(); }},
+        h('option', {value:'all'}, 'All reviewers'), state.reviewers.filter(r => state.items.some(i => i.reviewer_id === r.id)).map(r => h('option', {value:r.id, selected:f === r.id}, r.name)))),
+    h('div', {class:'table-wrap'}, h('table', null,
+      h('thead', null, h('tr', null, ['#','Reviewer','Where','What they asked for','Kind','Status'].map(t => h('th', null, t)))),
+      h('tbody', null, rows.map(it => { const [k, l] = itemState(it);
+        return h('tr', {class:'click', tabindex:'0', title:'Open this comment in Your decisions', onclick:() => openItem(it.id), onkeydown:e => { if (e.key === 'Enter') openItem(it.id); }},
+          h('td', null, itemNo(it)), h('td', null, who(it.reviewer_id)), h('td', null, paraLabel(it.paragraph_id)),
+          h('td', null, it.suggested_text || (it.kind === 'replace' && it.original_text) ? h('div', null, changeView(it.original_text, it.suggested_text)) : null, h('div', null, trunc(it.comment_text, 220))),
+          h('td', null, it.substantive ? 'Substance' : 'Wording'), h('td', null, h('span', {class:'pill ' + k}, l))); }))))];
+}
+function openItem(id){ state.ui.decideFilter = 'all'; state.ui.openItem = id; state.ui.scrollTo = id; go('decide'); }
+
+/* ---------- step 3: compare ---------- */
+
+function stepCompare(){
+  const gs=groups();
+  if(!gs.length)return [h('p',null,'No passages have comments from multiple reviewers.')];
+  const g=gs.find(x=>x.pid===state.ui.passage)||gs[0];state.ui.passage=g.pid;
+  const pr=state.reviewControl.passages[g.pid] ||= {kind:'unknown',resolution:'',draft:state.working[g.pid],base:state.working[g.pid]};
+  const kinds=[['unknown','Not classified'],['duplicate','Same request'],['compatible','Compatible concerns'],['conflict','Contradictory requests'],['version','Possible version mismatch'],['different','Different concerns on this passage']];
+  const source=state.relations.find(r=>r.paragraph_id===g.pid);
+  const draft=h('textarea',{'aria-label':'Proposed passage revision',class:'passage-draft',oninput:e=>{pr.draft=e.target.value;persist();}},pr.draft);
+  return [
+    h('label',{class:'label',for:'passage-picker'},'Passage to resolve'),
+    h('select',{id:'passage-picker',onchange:e=>{state.ui.passage=e.target.value;persist();render();}},gs.map(x=>h('option',{value:x.pid,selected:x.pid===g.pid},paraLabel(x.pid)+' · '+x.items.length+' comments'+(passageReviewed(x.pid)?' · checked':'')))),
+    h('div',{class:'notice'},'Shared text does not establish agreement. Keep each reviewer’s request and outcome distinct.'),
+    h('div',{class:'cols'},
+      h('div',null,h('h3',null,'Current passage'),h('p',{class:'quote'},state.working[g.pid]),
+        g.items.map(it=>h('details',{class:'passage-comment',open:!finalDecision(it)?true:null},
+          h('summary',null,it.id+' · '+reviewer(it.reviewer_id).name+' · '+itemState(it)[1]),
+          h('p',{class:'quote'},it.original_text||'No exact span supplied'),
+          h('p',null,it.comment_text||'None identified'),it.suggested_text?h('div',{class:'change'},changeView(it.original_text,it.suggested_text)):null,
+          it.reviewer_reason?h('p',null,'Reviewer’s reason: '+it.reviewer_reason):null,
+          h('details',null,h('summary',null,'Source and import notes'),h('p',null,reviewer(it.reviewer_id).how||'Source not recorded'),h('p',null,it.assistant_note||'None identified')),
+          h('p',{class:'saved'},verified(it)?'Author verified against current text':state.checks[it.id]?.author_verdict?'Earlier check needs review':'Not yet verified'),
+          h('div',{class:'row'},h('button',{onclick:()=>openItem(it.id)},'Decide '+it.id),finalDecision(it)?h('button',{onclick:()=>jumpToCheck(it)},'Verify '+it.id):null),
+          draftQuestion(it)))),
+      h('div',null,
+        source?h('details',{class:'from-ai'},h('summary',null,'Imported interpretation — not author confirmation'),h('p',null,(source.kind||'')+': '+(source.note||''))):null,
+        h('label',{class:'label',for:'passage-kind'},'How the requests relate'),
+        h('select',{id:'passage-kind',onchange:e=>{pr.kind=e.target.value;pr.confirmed=null;persist();render();}},kinds.map(([k,l])=>h('option',{value:k,selected:k===pr.kind},l))),
+        pr.kind==='version'?h('div',{class:'notice'},'Check the reviewed version and correct passage mappings before classifying this as a disagreement.'):null,
+        h('label',{class:'label',for:'passage-resolution'},'Your resolution and remaining disagreement'),
+        h('textarea',{id:'passage-resolution',placeholder:'Which concerns can be combined? Which request are you declining, and why?',oninput:e=>{pr.resolution=e.target.value;pr.confirmed=null;persist();}},pr.resolution||''),
+        h('h3',null,'One proposed passage revision'),draft,
+        h('div',{class:'row'},
+          h('button',{onclick:()=>{if(pr.draft!==pr.base&&!confirm('Replace this draft with the current passage?'))return;pr.draft=state.working[g.pid];pr.base=state.working[g.pid];persist();render();}},'Start from current passage'),
+          h('button',{onclick:()=>{
+            if(pr.base!==state.working[g.pid]){toast('The passage changed after this draft began. Start from the current passage and reconcile it.');return;}
+            if(applyWorkingText(g.pid,pr.draft,'Applied shared revision to '+paraLabel(g.pid))){pr.base=pr.draft;render();}
+          }},'Apply passage revision once'),
+          h('button',{class:'link',onclick:()=>showPassage(g.pid)},'Show in document')),
+        pr.draft!==state.working[g.pid]?h('details',{class:'supporting'},h('summary',null,'Preview proposed changes'),h('div',null,diff(state.working[g.pid],pr.draft))):h('p',{class:'saved'},'Draft matches the current passage.'),
+        h('button',{onclick:()=>{
+          if(!pr.resolution.trim()||['unknown','version'].includes(pr.kind)){toast('Classify the relationship and record your resolution first.');return;}
+          if(g.items.some(i=>!finalDecision(i))){toast('Decide each linked comment before confirming the resolution.');return;}
+          if(pr.draft!==state.working[g.pid]){toast('Apply or reconcile the proposed revision first.');return;}
+          pr.confirmed=passageSnapshot(g.pid);pr.at=new Date().toISOString();log(paraLabel(g.pid)+': shared-comment resolution confirmed');persist();render();
+        }},passageReviewed(g.pid)?'Resolution confirmed — reconfirm':'Confirm shared-comment resolution'),
+        h('p',{class:'saved'},'This confirms how the requests were reconciled. Each comment still needs its own author verification.')))
+  ];
+}
+
+/* ---------- step 4: decide (one comment open at a time) ---------- */
+function decideList(){
+  const f = state.ui.decideFilter || 'open';
+  return state.items.filter(it => f === 'all' ? true : f === 'open' ? (keepVisible.has(it.id) || !dec(it.id) || ['defer','discuss'].includes(dec(it.id).decision)) : f === 'decided' ? !!dec(it.id) : f.startsWith('p:') ? it.paragraph_id === f.slice(2) : true);
+}
+function stepDecide(){
+  const f = state.ui.decideFilter || 'open', list = decideList();
+  if (!list.some(it => it.id === state.ui.openItem)) state.ui.openItem = (list.find(it => !dec(it.id)) || list[0] || {}).id || null;
+  const opts = [['open','Still open'],['decided','Decided'],['all','All']];
+  if (f.startsWith('p:')) opts.push([f, paraLabel(f.slice(2))]);
+  const out = [h('div', {class:'filters', role:'tablist'}, 'Show', opts.map(([k, l]) => h('button', {role:'tab', 'aria-selected':String(f === k), onclick:() => { state.ui.decideFilter = k; keepVisible.clear(); state.ui.openItem = null; persist(); render(); }}, l)))];
+  if (!list.length) out.push(h('p', {class:'notice'}, f === 'open' ? 'Every comment has a decision. Next: edit the document.' : 'Nothing here.'));
+  else out.push(h('div', {class:'list'}, list.map(itemRow)));
+  scrollToOpen();
+  return out;
+}
+function scrollToOpen(){
+  if (!state.ui.scrollTo) return;
+  const id = state.ui.scrollTo; state.ui.scrollTo = null;
+  setTimeout(() => { const el = document.getElementById('row-' + id); if (el) el.scrollIntoView({block:'start', behavior: motion() ? 'smooth' : 'auto'}); });
+}
+function toggleOpen(key, id){ state.ui[key] = state.ui[key] === id ? null : id; state.ui.scrollTo = state.ui[key]; persist(); render(); }
+function setDecision(it, decision){
+  const prev = dec(it.id), now = new Date().toISOString();
+  const d = prev ? {...prev} : {why:'', wording:''};
+  if (prev && prev.decision !== decision) d.history = [...(prev.history || []), {decision:prev.decision, why:prev.why, at:prev.at}];
+  d.decision = decision; d.at = now; d.decided_by = state.author_name || 'author';
+  if (decision === 'modify' && !d.wording) d.wording = it.suggested_fix || it.suggested_text || it.original_text || '';
+  state.decisions[it.id] = d;
+  keepVisible.add(it.id);
+  log(`Comment ${itemNo(it)} (${reviewer(it.reviewer_id).name}): ${DECISION_LABEL[decision]}${prev && prev.decision !== decision ? ` — changed from ${DECISION_LABEL[prev.decision]}` : ''}`);
+  persist(); render();
+}
+function askSummary(it){ return it.suggested_text && it.original_text ? `“${it.original_text}” → “${it.suggested_text}”` : trunc(it.comment_text, 140); }
+function itemRow(it){
+  const isOpen = state.ui.openItem === it.id, d = dec(it.id), [k, l] = itemState(it);
+  const head = h('button', {class:'rowhead', 'aria-expanded':String(isOpen), onclick:() => toggleOpen('openItem', it.id)},
+    h('span', {class:'n'}, itemNo(it)), h('span', {class:'w'}, reviewer(it.reviewer_id).name), h('span', {class:'a'}, askSummary(it)), h('span', {class:'pill ' + k}, l));
+  return h('div', {class:'rowitem' + (isOpen ? ' open' : '') + (d && !['defer','discuss'].includes(d.decision) ? ' settled' : ''), id:'row-' + it.id}, head, isOpen ? itemBody(it) : null);
+}
+function itemBody(it){
+  const d = dec(it.id), others = state.items.filter(o => o !== it && o.paragraph_id === it.paragraph_id && o.reviewer_id !== it.reviewer_id);
+  const left = h('div', null,
+    anchorEditor(it),
+    h('div', {class:'meta-line'}, `${who(it.reviewer_id)} · ${paraLabel(it.paragraph_id)} · ${it.substantive ? 'about substance' : 'about wording'}`),
+    h('button', {class:'link',disabled:paraIndex(it.paragraph_id)<0?true:null,onclick:()=>showPassage(it.paragraph_id)}, paraIndex(it.paragraph_id)<0?'Passage not matched — check source':'Show this passage in document'),
+    h('div', {class:'label',style:'margin-top:14px'}, 'Your document says'), quoteWithMark(original(it.paragraph_id), it.original_text),
+    h('div', {class:'label'}, 'They asked'),
+    it.suggested_text || it.kind === 'delete' ? h('div', {class:'ask'}, changeView(it.original_text, it.suggested_text)) : null,
+    it.comment_text ? h('div', {class:'ask'}, plain(it.comment_text)) : null,
+    it.reviewer_reason ? h('div', {class:'meta-line'}, 'Their reason: ', plain(it.reviewer_reason)) : null,
+    others.length ? h('div', {class:'meta-line'}, 'Also on this passage: ', others.map((o, n) => [n ? ', ' : '', h('button', {class:'link', onclick:() => openItem(o.id)}, `${reviewer(o.reviewer_id).name} (${itemNo(o)})`)])) : null,
+    it.plan_note ? h('div', {class:'plan-flag'}, h('div', {class:'label'}, 'Touches your original plan'), plain(it.plan_note), ' ', h('button', {class:'link', onclick:() => go('plan')}, 'See your plan')) : null,
+    it.assistant_note ? h('details', {class:'from-ai'}, h('summary', {class:'label', style:'cursor:pointer'}, 'Assistant’s read — a suggestion, not your decision'), plain(it.assistant_note)) : null);
+  const right = h('div', null, h('div', {class:'label'}, 'Your decision'),
+    h('div', {class:'choices', role:'group', 'aria-label':'Decision'}, DECISIONS.filter(([k]) => k !== 'accept' || it.suggested_text || it.kind === 'delete').map(([k, l]) =>
+      h('button', {'aria-pressed':String(d?.decision === k), onclick:() => setDecision(it, k)}, l))));
+  if (d?.decision === 'accept' && (it.suggested_text || it.kind === 'delete')) right.append(h('div', {class:'meta-line'}, 'Decision saved. Apply the wording in the document, then confirm it answers the comment.'));
+  if (d?.decision === 'modify') {
+    const ta = h('textarea', {'aria-label':'Your wording', oninput:e => { d.wording = e.target.value; d.at=new Date().toISOString(); persist(); }}, d.wording || '');
+    const start = (txt, from) => () => { d.wording = txt; d.at=new Date().toISOString(); ta.value = txt; log(`Comment ${itemNo(it)}: wording started from ${from}`); persist(); };
+    right.append(h('div', {class:'label', style:'margin-top:6px'}, it.original_text ? 'Your wording (replaces the highlighted words)' : 'Your wording'), ta,
+      h('div', {class:'row', style:'font-size:13px;color:var(--muted)'}, 'Start from',
+        it.suggested_fix ? h('button', {class:'link', onclick:start(it.suggested_fix, 'assistant’s draft')}, 'assistant’s draft') : null,
+        it.suggested_text ? h('button', {class:'link', onclick:start(it.suggested_text, 'reviewer’s wording')}, 'their wording') : null,
+        it.original_text ? h('button', {class:'link', onclick:start(it.original_text, 'the current text')}, 'current text') : null));
+  }
+  const needWhy = d && (d.decision === 'decline' || d.decision === 'modify' || d.why || state.ui.whyOpen === it.id);
+  if (d && !needWhy) right.append(h('button', {class:'link', onclick:() => { state.ui.whyOpen = it.id; render(); }}, 'Add a reason'));
+  if (needWhy) right.append(h('label', {class:'label', style:'display:block;margin-top:10px'}, 'Why, in your own words'),
+    h('textarea', {placeholder: d.decision === 'decline' ? 'e.g. The sources overlap, so the higher confidence isn’t supported.' : 'This goes into your reply to the reviewer.', oninput:e => { d.why = e.target.value; d.at=new Date().toISOString(); persist(); }}, d.why || ''));
+  if (d?.history?.length) right.append(h('div', {class:'history'}, 'Earlier: ', d.history.map((x, n) => `${n ? '; ' : ''}${DECISION_LABEL[x.decision]} (${day(x.at)})`).join('')));
+  right.append(h('div',{class:'row'},
+    d&&['accept','modify'].includes(d.decision)?h('button',{onclick:()=>putWording(it,dec(it.id).decision==='accept'?it.suggested_text:dec(it.id).wording)},'Apply approved wording'):null,
+    finalDecision(it)?h('button',{onclick:()=>jumpToCheck(it)},'Verify result'):null,
+    others.length?h('button',{onclick:()=>{state.ui.passage=it.paragraph_id;go('compare');}},'Resolve this passage together'):null),draftQuestion(it));
+  const list = decideList(), idx = list.indexOf(it), next = list.slice(idx + 1).find(o => !dec(o.id)) || list[idx + 1];
+  if (d && next) right.append(h('div', {class:'row', style:'margin-top:14px'}, h('button', {class: !dec(next.id) ? 'ink' : '', onclick:() => { state.ui.openItem = next.id; state.ui.scrollTo = next.id; persist(); render(); }}, `Next comment (${itemNo(next)}) →`)));
+  return h('div', {class:'rowbody'}, h('div', {class:'cols'}, left, right));
+}
+
+/* ---------- step 5: edit ---------- */
+function stepEdit(){
+  if (window.__nativeReviewHost) return reviewCopyPanel();
+  const show = !!state.ui.showDiff;
+  const v = lastVersion();
+  const out = [h('div', {class:'notice'}, `You are editing a copy. “${state.manuscript.name}” stays exactly as it was. Click into any paragraph to type. Notes in the margin show your decisions; “Put my wording in” makes the change for you.`),
+    h('div', {class:'filters'},
+      h('button', {'aria-pressed':String(show), onclick:() => { state.ui.showDiff = !show; persist(); render(); }}, show ? 'Hide changes' : 'Show changes'),
+      h('button', {class: unsaved() ? 'primary' : '', onclick:saveVersion}, 'Save as new version'),
+      v ? h('span', {class:'saved'}, `Last saved: ${v.label}, ${day(v.saved_at)}${unsaved() ? ' · you have newer edits' : ''}`) : h('span', {class:'saved'}, 'Not saved as a version yet'))];
+  const doc = h('div', {class:'doc'});
+  PARAS.forEach((p, idx) => {
+    const now = state.working[p.id] ?? '', changed = norm(now) !== norm(p.text);
+    const left = h('div', {id:'passage-' + p.id}, h('div', {class:'para-num'}, paraLabel(p.id), changed ? ' · edited' : ''));
+    if (show && changed) left.append(h('div', {class:'para' + (p.heading ? ' heading' : '')}, diff(p.text, now)));
+    else {
+      const el = h('div', {class:'para' + (p.heading ? ' heading' : '') + (changed ? ' changed' : ''), contenteditable:'plaintext-only', role:'textbox', 'aria-multiline':'true', 'aria-label':paraLabel(p.id), spellcheck:'true'}, now);
+      if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true';
+      el.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
+      el.addEventListener('input', () => { const updated=el.innerText.replace(/\n+$/, ''); if(updated!==state.working[p.id])state.reviewControl.textRevisions[p.id]=(state.reviewControl.textRevisions[p.id]||0)+1;state.working[p.id]=updated; el.classList.toggle('changed', norm(state.working[p.id]) !== norm(p.text)); persist(); });
+      el.addEventListener('blur', () => { renderMargins(); renderNext(); });
+      left.append(el);
+    }
+    doc.append(left, h('div', {class:'margin', id:'m-' + p.id}));
+  });
+  out.push(doc);
+  if (state.versions.length) out.push(h('h3', {class:'sec'}, 'Saved versions'), h('div', {class:'table-wrap'}, h('table', null,
+    h('thead', null, h('tr', null, ['Version','Saved','Paragraphs changed','Download'].map(t => h('th', null, t)))),
+    h('tbody', null, state.versions.map(ver => h('tr', null, h('td', null, ver.label), h('td', null, day(ver.saved_at)),
+      h('td', null, PARAS.filter(p => norm(ver.texts[p.id]) !== norm(p.text)).length),
+      h('td', null, h('button', {onclick:() => downloadVersion(ver, 'docx')}, 'Word'), ' ', h('button', {onclick:() => downloadVersion(ver, 'txt')}, 'Plain text'))))))));
+  return out;
+}
+function renderMargins(){
+  for (const p of PARAS) {
+    const box = document.getElementById('m-' + p.id); if (!box) continue;
+    box.replaceChildren(...state.items.filter(i => i.paragraph_id === p.id).map(it => {
+      const d = dec(it.id), c = autoCheck(it);
+      const cls = !d ? 'mnote' : c.k === 'ok' ? 'mnote ok' : c.k === 'warn' ? 'mnote warn' : c.k === 'todo' ? 'mnote todo' : 'mnote muted';
+      const target = d?.decision === 'accept' ? it.suggested_text : d?.decision === 'modify' ? d.wording : null;
+      return h('div', {class:cls},
+        h('div', null, h('span', {class:'who'}, reviewer(it.reviewer_id).name), ` · comment ${itemNo(it)} · `, d ? DECISION_LABEL[d.decision] : h('button', {class:'link', onclick:() => openItem(it.id)}, 'decide')),
+        h('div', {class:'w'}, target ? changeView(it.original_text, target) : trunc(it.comment_text, 140)),
+        d ? h('div', {class:'saved'}, c.t) : null,
+        target != null && c.k !== 'ok' ? h('button', {style:'margin-top:6px', onclick:() => putWording(it, target)}, 'Put my wording in') : null);
+    }));
+  }
+}
+function putWording(it, target){
+  target=target??'';
+  const now = state.working[it.paragraph_id] ?? '';
+  if (!it.original_text) { copy(target); toast("This comment isn't tied to exact words — your wording is copied; paste it where it belongs."); return; }
+  const i = now.indexOf(it.original_text);
+  if(i>=0 && now.indexOf(it.original_text,i+it.original_text.length)>=0){toast('These words occur more than once. Use the passage workspace to choose the edit.');return;}
+  if (i < 0) { copy(target); toast('The original words are no longer there — your wording is copied; paste it where it belongs.'); return; }
+  applyWorkingText(it.paragraph_id,now.slice(0,i)+target+now.slice(i+it.original_text.length),'Applied '+it.id);
+  log(`Comment ${itemNo(it)}: wording put into ${paraLabel(it.paragraph_id).toLowerCase()}`);
+  persist(); render();
+}
+function saveVersion(){
+  const n = state.versions.length + 2;
+  const label = (prompt('Name this version', `Version ${n} — after review`) || '').trim();
+  if (!label) return;
+  const ver = {label, saved_at:new Date().toISOString(), texts:{...state.working}};
+  state.versions.push(ver); log(`Saved new version “${label}”`); persist(); render();
+  downloadVersion(ver, 'docx');
+}
+function versionFileName(ver, ext){
+  const base = state.manuscript.name.replace(/\.(docx?|txt|md|rtf)$/i, '');
+  return `${base} – ${ver.label}.${ext}`.replace(/[\\/:*?"<>|]/g, '-');
+}
+function downloadVersion(ver, ext){
+  const paras = PARAS.map(p => ({text:ver.texts[p.id] ?? p.text, bold:!!p.heading, size:p.heading ? 28 : null}));
+  if (ext === 'txt') saveFile(versionFileName(ver, 'txt'), new Blob([paras.map(p => p.text).join('\n\n')], {type:'text/plain'}));
+  else saveFile(versionFileName(ver, 'docx'), docx(paras));
+}
+
+/* ---------- step 6: check (one at a time) ---------- */
+const VERDICT = {yes:'Outcome verified', partly:'Partly', no:'Not verified'};
+function stepCheck(){
+  const acted = state.items.filter(i => ['accept','modify','decline'].includes(dec(i.id)?.decision));
+  const v = lastVersion();
+  if (!acted.some(i => i.id === state.ui.openCheck)) state.ui.openCheck = (acted.find(i => !verified(i)) || {}).id || null;
+  const out = [h('p', {class:'notice'}, `Checking your current edits${v ? ` (last saved as “${v.label}”${unsaved() ? ', plus newer unsaved edits' : ''})` : ' (not yet saved as a version)'}. The automatic check sees only whether the words changed. Whether the reviewer’s point is answered is your call.`)];
+  if (!acted.length) { out.push(h('p', {class:'none'}, 'Nothing to check yet. Make decisions first.')); return out; }
+  out.push(h('div', {class:'list'}, acted.map(it => {
+    const d = dec(it.id), c = autoCheck(it), ck = state.checks[it.id] = state.checks[it.id] || {}, isOpen = state.ui.openCheck === it.id;
+    const pill = checkCurrent(it) && ck.author_verdict ? h('span', {class:'pill ' + (ck.author_verdict === 'yes' ? 'ok' : 'warn')}, VERDICT[ck.author_verdict]) : h('span', {class:'pill open'}, ck.author_verdict ? 'Recheck — text or decision changed' : 'To confirm');
+    const head = h('button', {class:'rowhead', 'aria-expanded':String(isOpen), onclick:() => toggleOpen('openCheck', it.id)},
+      h('span', {class:'n'}, itemNo(it)), h('span', {class:'w'}, reviewer(it.reviewer_id).name), h('span', {class:'a'}, (c.k === 'ok' ? '✓ ' : c.k === 'todo' || c.k === 'warn' ? '! ' : '') + c.t), pill);
+    let body = null;
+    if (isOpen) {
+      const now = state.working[it.paragraph_id] ?? '', orig = original(it.paragraph_id), changed = norm(now) !== norm(orig);
+      const nextOpen = acted.find(o => o !== it && !verified(o));
+      body = h('div', {class:'rowbody'}, h('div', {class:'cols'},
+        h('div', null, h('div', {class:'meta-line'}, `${who(it.reviewer_id)} · you chose “${DECISION_LABEL[d.decision]}”`),
+          h('div', {class:'label'}, 'They asked'), h('div', {class:'ask'}, plain(it.comment_text) || changeView(it.original_text, it.suggested_text)),
+          h('div', {class:'label'}, changed ? 'What changed in the paragraph' : 'The paragraph, unchanged'),
+          h('p', {class:'quote'}, changed ? diff(orig, now) : orig)),
+        h('div', null,
+          ck.assistant_verdict ? h('div', {class:'from-ai'}, h('div', {class:'label'}, `Assistant’s check: ${(VERDICT[ck.assistant_verdict] || ck.assistant_verdict).toLowerCase()}`), plain(ck.assistant_reason || '')) : null,
+          h('div', {class:'label'}, 'Does the current passage match your decision and its rationale?'),
+          h('div', {class:'choices', role:'group'}, Object.entries(VERDICT).map(([k, l]) =>
+            h('button', {'aria-pressed':String(checkCurrent(it)&&ck.author_verdict === k), onclick:() => confirmReviewItem(it,k)}, l))),
+          ck.author_verdict ? h('textarea', {'aria-label':'Why', placeholder: ck.author_verdict === 'yes' ? 'Optional note' : 'What is still missing?', style:'min-height:60px', oninput:e => { ck.author_why = e.target.value; persist(); }}, ck.author_why || '') : null,
+          ck.author_verdict && ck.author_verdict !== 'yes' ? h('div', {class:'row'}, h('button', {class:'link', onclick:() => go('edit')}, 'Back to the document'), h('button', {class:'link', onclick:() => openItem(it.id)}, 'Revisit the decision')) : null,
+          ck.author_verdict && nextOpen ? h('div', {class:'row', style:'margin-top:14px'}, h('button', {class:'ink', onclick:() => { state.ui.openCheck = nextOpen.id; state.ui.scrollTo = nextOpen.id; persist(); render(); }}, `Next to confirm (${itemNo(nextOpen)}) →`)) : null)));
+    }
+    return h('div', {class:'rowitem' + (isOpen ? ' open' : '') + (verified(it) ? ' settled' : ''), id:'row-' + it.id}, head, body);
+  })));
+  scrollToOpen();
+  out.push(askLine(`Check my edits in the review workbench for ${state.title} and tell me, for each comment, whether it is really addressed and why.`));
+  return out;
+}
+
+/* ---------- step 7: reply ---------- */
+const ACTION = {
+  accept:() => 'I made the change you suggested.',
+  modify:d => `I made a change based on your comment.${d.wording ? ` The passage now reads: “${d.wording}”.` : ''}`,
+  decline:() => 'I kept the original wording.',
+  defer:() => "I haven't decided on this one yet and will follow up.",
+  discuss:() => "I'd like to talk this one through with you."
+};
+function buildEmail(r){
+  const its = state.items.filter(i => i.reviewer_id === r.id);
+  const lines = [`Hi ${firstName(r)},`, '', `Thank you for reviewing ${state.title}. Here is what I did with each of your comments.`, ''];
+  its.forEach((it, k) => {
+    const d = dec(it.id);
+    const ask = it.comment_text ? trunc(it.comment_text, 160) : it.suggested_text ? `Change “${it.original_text}” to “${it.suggested_text}”` : 'Your comment';
+    lines.push(`${k + 1}. You said: “${ask}”`);
+    const applied = d && ['accept','modify'].includes(d.decision);
+    const confirmed = verified(it);
+    const replyAction = applied && !confirmed ? (autoCheck(it).k === 'todo' ? 'I approved a change; it has not yet been applied.' : 'I approved a change; I still need to confirm it addresses your point.') : d ? ACTION[d.decision](d) : 'Still under review.';
+    lines.push(`   ${replyAction}${d?.why?.trim() ? ' ' + d.why.trim() : ''}`, '');
+  });
+  lines.push('Thanks again for your time.', '', state.author_name || '');
+  return {subject:`Your review of ${state.title}`, body:lines.join('\n')};
+}
+function otherNamesIn(r, text){
+  const t = norm(text);
+  return state.reviewers.filter(o => o.id !== r.id).flatMap(o => [o.name, o.organization]).filter(x => x && t.includes(norm(x)));
+}
+function stepReply(){
+  const rs = state.reviewers.filter(r => r.responded === 'yes');
+  if (!rs.length) return [h('p', {class:'notice'}, 'No one has replied yet.')];
+  const cur = rs.find(r => r.id === state.ui.replyTo) || rs[0];
+  let e = state.emails[cur.id];
+  if (!e) { e = state.emails[cur.id] = {...buildEmail(cur), status:'draft', edited:false}; persist(); }
+  else if (!e.edited && e.status !== 'sent') Object.assign(e, buildEmail(cur));
+  const staleSince = (e.status==='sent'&&!replyCurrent(cur)) || (e.edited && state.items.some(i => i.reviewer_id === cur.id && dec(i.id) && dec(i.id).at > (e.edited_at || '')));
+  const stLabel = {draft:'Draft', ready:'Ready to send', sent:'Sent (recorded by you)'};
+  const body = h('textarea', {'aria-label':'Email text', oninput:ev => { e.body = ev.target.value; e.edited = true; e.edited_at = new Date().toISOString(); persist(); warn(); }}, e.body);
+  const subj = h('input', {type:'text', 'aria-label':'Subject', value:e.subject, oninput:ev => { e.subject = ev.target.value; e.edited = true; e.edited_at = new Date().toISOString(); persist(); }});
+  const warnBox = h('div');
+  const warn = () => { const names = otherNamesIn(cur, e.body); warnBox.replaceChildren(names.length ? h('div', {class:'notice'}, `This email mentions ${[...new Set(names)].join(', ')} — another reviewer. Take it out unless you mean to share it.`) : ''); };
+  warn();
+  const open = state.items.filter(i => i.reviewer_id === cur.id && (!dec(i.id) || ['defer','discuss'].includes(dec(i.id).decision))).length;
+  return [
+    h('div', {class:'tabs', role:'tablist'}, rs.map(r => h('button', {role:'tab', 'aria-selected':String(r.id === cur.id), onclick:() => { state.ui.replyTo = r.id; persist(); render(); }},
+      r.name, ' · ', stLabel[state.emails[r.id]?.status] || 'Not started'))),
+    staleSince ? h('div', {class:'notice'}, 'This reply may not match the latest passage, decision or verification. Review it and record any follow-up you send.') : null,
+    open ? h('div', {class:'notice'}, `${open} of ${cur.name}'s comments ${open > 1 ? 'are' : 'is'} still open. The email says so; you may want to decide first.`) : null,
+    h('div', {class:'email'},
+      h('div', {class:'label'}, `To: ${cur.name}${cur.email ? ' <' + cur.email + '>' : ''}`),
+      h('label', {class:'label', style:'display:block;margin-top:8px'}, 'Subject'), subj,
+      h('label', {class:'label', style:'display:block;margin-top:8px'}, 'Message'), body, warnBox,
+      h('div', {class:'row'},
+        h('button', {onclick:() => { if (e.edited && !confirm('Rebuild from your decisions? Your edits to this email will be replaced.')) return; Object.assign(e, buildEmail(cur), {edited:false}); log(`Reply to ${cur.name} rebuilt from decisions`); persist(); render(); }}, 'Rebuild from my decisions'),
+        h('button', {onclick:() => copy(`${e.subject}\n\n${e.body}`)}, 'Copy'),
+        cur.email ? h('a', {class:'btn', href:'#', onclick:ev => { ev.currentTarget.href = `mailto:${cur.email}?subject=${encodeURIComponent(e.subject)}&body=${encodeURIComponent(e.body)}`; }}, 'Open in my email app') : null),
+      h('div', {class:'row'}, 'Status:', h('div', {class:'seg', role:'group', 'aria-label':'Email status'}, Object.entries(stLabel).map(([k, l]) =>
+        h('button', {'aria-pressed':String(e.status === k), onclick:() => { e.status = k; if(k==='sent'){e.sent_snapshot=replySnapshot(cur.id);e.sent_content=JSON.stringify([e.subject,e.body]);e.sent_at=new Date().toISOString();} log(`Reply to ${cur.name}: ${l.toLowerCase()} (recorded by author)`); persist(); render(); }}, l))))),
+    askLine(`Put my reply to ${cur.name} from the review workbench into my email drafts.`)];
+}
+
+/* ---------- step 8: finish ---------- */
+
+function closeChecks(){return reviewIssues().map(i=>[false,i.text]);}
+/* ---------- connected review copy: one Word document that holds every reviewer's input ----------
+   The host (Marginalia) builds it from the sent original and writes a summary to state.review_copy.
+   This panel only reports mechanical facts; decisions stay in the workbench and stay the author's. */
+function reviewCopyPanel(){
+  const rc = state.review_copy, host = window.__nativeReviewHost, cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const actions = h('div', {class:'row copy-actions'},
+    h('button', {class:'primary', onclick:() => host.open()}, rc ? 'Open the review copy' : 'Create the review copy'),
+    host.openInDefaultApp ? h('button', {onclick:() => host.openInDefaultApp()}, 'Open in Word') : null);
+  const how = [h('p', null, h('b', null, 'Edit one Word copy that already holds every reviewer’s input.'), ' It starts from the version you sent, and your original file never changes.'),
+    h('ul', null,
+      h('li', null, 'Suggested wording appears as tracked changes in each reviewer’s name. Accept or reject them in the document.'),
+      h('li', null, 'Comments sit in the margin, numbered to match this workbench.'),
+      h('li', null, 'Where reviewers disagree, a note shows every version and none is applied for you.'))];
+  if (!rc) return [h('div', {class:'copy-lede'}, ...how), actions];
+  const counts = [[rc.tracked, 'suggested edits tracked'], [rc.margin, 'comments in the margin'], [rc.disagreements, 'passages where reviewers disagree'], [rc.not_placed.length, 'not placed in the copy']];
+  const todo = [];
+  if (rc.pending.length) todo.push(h('li', null, h('b', null, `${plural(rc.pending.length, 'suggested edit is', 'suggested edits are')} still waiting in the document.`), ' Accept or reject each one in the review copy.'));
+  else if (rc.tracked) todo.push(h('li', null, 'Every tracked suggestion has been accepted or rejected.'));
+  for (const m of rc.mismatches) todo.push(h('li', {class:'copy-warn'}, `${cap(m.label)}: your decision says “${m.decision}”, but the change was ${m.status}. `, h('button', {class:'link', onclick:() => openItem(m.item)}, 'Open the comment')));
+  const visuals = state.items.filter(i => i.needs_visual);
+  return [actions,
+    todo.length ? h('ul', {class:'copy-todo', 'aria-label':'Still to do in the document'}, todo) : null,
+    h('dl', {class:'copy-counts'}, counts.map(([n, label]) => h('div', null, h('dt', null, String(n)), h('dd', null, label)))),
+    rc.not_placed.length ? h('details', {class:'copy-missing', open:true}, h('summary', null, `${plural(rc.not_placed.length, 'comment', 'comments')} could not be placed in the copy`),
+      h('ul', null, rc.not_placed.map(n => h('li', null, `${cap(n.label)} from ${n.reviewer}: ${n.reason.charAt(0).toLowerCase() + n.reason.slice(1)} `, h('button', {class:'link', onclick:() => openItem(n.item)}, 'Open the comment'))))) : null,
+    visuals.length ? h('div', {class:'copy-visual'}, h('p', null, h('b', null, `${plural(visuals.length, 'comment asks', 'comments ask')} for a change to a figure.`), ' Draft a new version with the assistant, pick a style, then place the approved image in the review copy.'),
+      h('div', {class:'row'}, visuals.map(i => h('button', {onclick:() => host.draftVisual ? host.draftVisual(i.id) : openItem(i.id)}, `Redraw the figure (comment ${itemNo(i)})`)))) : null,
+    h('details', {class:'supporting'}, h('summary', null, 'How the review copy stays honest'), ...how),
+    h('p', {class:'saved'}, `Updated ${day(rc.at)} · ${rc.name}`)];
+}
+function stepFinish(){
+  const status=closureStatus(),ctl=state.reviewControl;
+  const old=ctl.signoff;
+  let name=state.author_name||'';
+  const issueCards=status.issues.map(issue=>{
+    const saved=ctl.exceptions[issue.id],accepted=validException(issue);
+    let reason=saved?.reason||'',owner=saved?.owner||'',due=saved?.due||'';
+    return h('section',{class:'close-issue'},
+      h('div',{class:'card-head'},h('b',null,issue.text),h('span',{class:'pill '+(accepted?'':'warn')},accepted?'Carried forward':'Unresolved')),
+      h('button',{class:'link',onclick:()=>resolveIssue(issue)},'Resolve'),
+      accepted?h('p',null,reason+' · '+owner+' · follow up '+due):null,
+      issue.waivable?h('details',{class:'supporting'},h('summary',null,accepted?'Change or remove this exception':'Carry forward explicitly'),
+        h('textarea',{'aria-label':'Exception reason '+issue.id,placeholder:'Why is closure acceptable with this unresolved?',oninput:e=>reason=e.target.value},reason),
+        h('input',{type:'text','aria-label':'Exception owner '+issue.id,placeholder:'Owner',value:owner,oninput:e=>owner=e.target.value}),
+        h('input',{type:'date','aria-label':'Exception date '+issue.id,value:due,onchange:e=>due=e.target.value}),
+        h('button',{onclick:()=>{if(!reason.trim()||!owner.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(due)){toast('Give a reason, owner and follow-up date.');return;}ctl.exceptions[issue.id]={reason,owner,due,snapshot:issueKey(issue),at:new Date().toISOString()};log('Carried forward: '+issue.text);persist();render();}},'Record exception'),
+        saved?h('button',{class:'link',onclick:()=>{delete ctl.exceptions[issue.id];persist();render();}},'Remove exception'):null):h('p',{class:'saved'},({saved:'A saved final document version is required.','copy-pending':'Accept or reject each suggested edit in the review copy.'}[issue.id]||(issue.id.startsWith('copy-mismatch:')?'Change the decision or the document so they agree.':''))+' This check cannot be waived.'));
+  });
+  const categories=[['Sources and versions',i=>['coverage','lineage'].includes(i.id)||i.id.startsWith('anchor:')],['Expected reviews',i=>i.id.startsWith('reviewer:')],['Comment decisions and reasons',i=>/^(decision|reason):/.test(i.id)],['Passage resolutions',i=>i.id.startsWith('passage:')],['Author verification',i=>i.id.startsWith('verify:')],['Final document',i=>i.id==='saved'||i.id.startsWith('copy-')],['Reviewer replies',i=>i.id.startsWith('reply:')]];
+  // Every check must be visible somewhere: anything no category claims goes to “Other checks”.
+  const named=categories.slice();categories.push(['Other checks',i=>!named.some(([,test])=>test(i))]);
+  const grouped=categories.map(([title,test])=>{
+    const entries=status.issues.map((issue,index)=>({issue,index})).filter(x=>test(x.issue));
+    return entries.length?h('details',{class:'close-group',open:title==='Sources and versions'?true:null},
+      h('summary',null,title+' · '+entries.length+(entries.length===1?' check':' checks')+' · '+entries.filter(x=>!validException(x.issue)).length+' unresolved'),entries.map(x=>issueCards[x.index])):null;
+  });
+  // Next stage: once coordination is closed, the document still needs its pre-send check (finish).
+  const host=window.__nativeReviewHost;
+  const nextStage=status.closed?h('div',{class:'copy-visual next-stage'},
+    h('p',null,h('b',null,'Next: check the draft before it goes out.'),' Coordination is closed. The draft review looks for review leftovers, unsupported claims and missing sign-offs, then records your release decision.'),
+    host?.startDraftReview?h('button',{class:'primary',onclick:()=>host.startDraftReview()},'Start the draft review')
+      :h('p',{class:'saved'},'Ask your assistant to run the draft review (writing-deliverables: finalize-deliverable) on your final file.')):null;
+  return [
+    nextStage,
+    chart('endbar', endBarTitle(), 'Your decisions on every comment, by outcome', 'Red: still needs you'),
+    old&&!status.closed?h('div',{class:'notice'},'Earlier sign-off by '+old.by+' on '+day(old.at)+' is no longer current. Review what changed before closing again.'):null,
+    h('p',null,lastVersion()?'Document version: '+lastVersion().label+' · saved '+day(lastVersion().saved_at)+(unsaved()?' · newer edits remain':''):'No final document version saved yet.'),
+    h('p',{class:'saved'},'Closure uses recorded source checks, per-comment author confirmations, current reply records, and explicit exceptions. It does not independently verify email delivery.'),
+    issueCards.length?grouped:h('p',null,'All review items accounted for, author checks current, and required replies recorded.'),
+    status.closed?h('p',null,'Signed off by '+old.by+' on '+day(old.at)+'. '+(status.exceptions.length?'Exceptions remain listed above.':'No unresolved exceptions.')):
+      h('section',{class:'signoff'},h('h3',null,'Author sign-off'),
+        h('input',{type:'text','aria-label':'Author signing off',value:name,placeholder:'Your name',oninput:e=>name=e.target.value}),
+        h('button',{class:'primary',disabled:status.uncovered.length?true:null,onclick:()=>{
+          const fresh=closureStatus();
+          if(fresh.uncovered.length||!name.trim()){toast('Resolve remaining checks and enter your name.');return;}
+          ctl.signoff={by:name.trim(),at:new Date().toISOString(),snapshot:closureSnapshot(),exceptions:fresh.exceptions.map(i=>({id:i.id,...ctl.exceptions[i.id]})),version:lastVersion()?.label};
+          state.steps.finish ||= {};state.steps.finish.status='done';
+          log('Author signed off: '+(fresh.exceptions.length?'closed with exceptions':'closed'));persist();render();
+        }},status.exceptions.length?'Sign off with listed exceptions':'Sign off and close review')),
+    h('div',{class:'row'},h('button',{onclick:downloadRecord},'Save decision record (Word)'),h('button',{onclick:()=>window.print()},'Print this page')),
+    h('details',{class:'supporting'},h('summary',null,'Activity history'),h('ul',{class:'log'},state.log.slice(0,80).map(l=>h('li',null,day(l.at)+' — '+l.text))))
+  ];
+}
+
+function downloadRecord(){
+  const P = (text, o) => ({text, ...o});
+  const paras = [P(`Decision record — ${state.title}`, {bold:true, size:32}), P(`Prepared ${day(new Date().toISOString())}`)];
+  const status=closureStatus();paras.push(P(status.label,{bold:true}));if(state.reviewControl.signoff)paras.push(P('Recorded sign-off: '+state.reviewControl.signoff.by+' — '+state.reviewControl.signoff.at+(status.closed?'':' (no longer current)')));
+  for(const issue of status.issues){const e=state.reviewControl.exceptions[issue.id];paras.push(P(issue.text+(validException(issue)?' — carried forward: '+e.reason+'; owner '+e.owner+'; follow up '+e.due:' — unresolved')));}
+  for (const it of state.items) {
+    const d = dec(it.id), ck = state.checks[it.id];
+    paras.push(P(`Comment ${itemNo(it)} — ${who(it.reviewer_id)} — ${paraLabel(it.paragraph_id)}`, {bold:true, size:24}));
+    if (it.suggested_text || it.original_text) paras.push(P(`Change asked for: “${it.original_text || ''}” → “${it.suggested_text || ''}”`));
+    if (it.comment_text) paras.push(P(`Their comment: ${plain(it.comment_text)}`));
+    paras.push(P(`Decision: ${d ? DECISION_LABEL[d.decision] : 'None yet'}${d?.decision === 'modify' && d.wording ? ` — new wording: “${d.wording}”` : ''}`));
+    if (d?.why) paras.push(P(`Why: ${d.why}`));
+    if (ck?.author_verdict) paras.push(P(`${checkCurrent(it)?'Current author check':'STALE — recheck required'}: ${({yes:'addressed', partly:'partly addressed', no:'not addressed'})[ck.author_verdict]}${ck.author_why ? ' — ' + ck.author_why : ''}`));
+  }
+  saveFile(`${state.title} – decision record.docx`.replace(/[\\/:*?"<>|]/g, '-'), docx(paras));
+}
+
+/* ---------- files ---------- */
+async function saveFile(name, blob){
+  try { window.parent !== window && window.parent.postMessage({type:'review-workbench:file', name, mime:blob.type}, '*'); } catch (e) {}
+  if (window.showSaveFilePicker) {
+    try {
+      const ext = name.split('.').pop();
+      const handle = await window.showSaveFilePicker({suggestedName:name, types:[{description:ext.toUpperCase() + ' file', accept:{[blob.type || 'application/octet-stream']:['.' + ext]}}]});
+      const w = await handle.createWritable(); await w.write(blob); await w.close(); toast(`Saved ${handle.name}`); return;
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const a = h('a', {href:URL.createObjectURL(blob), download:name}); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(`Saved ${name} to your downloads`);
+}
+document.getElementById('saveFile').addEventListener('click', () => {
+  state.saved_at = new Date().toISOString();
+  const json = JSON.stringify(state, null, 1).replace(/</g, '\\u003c');
+  const html = PRISTINE.replace(/(<script type="application\/json" id="case-data">)[\s\S]*?(<\/script>)/, (_, a, b) => a + '\n' + json + '\n' + b);
+  saveFile(`${state.title} – review workbench.html`.replace(/[\\/:*?"<>|]/g, '-'), new Blob([html], {type:'text/html'}));
+  log('Saved a progress file'); persist();
+});
+// Minimal real .docx (stored zip, no compression): Word, Pages and Google Docs open it.
+function docx(paras){
+  const esc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const run = p => `<w:r>${p.bold || p.size ? `<w:rPr>${p.bold ? '<w:b/>' : ''}${p.size ? `<w:sz w:val="${p.size}"/>` : ''}</w:rPr>` : ''}${String(p.text).split('\n').map((t, i) => `${i ? '<w:br/>' : ''}<w:t xml:space="preserve">${esc(t)}</w:t>`).join('')}</w:r>`;
+  const body = paras.map(p => `<w:p><w:pPr><w:spacing w:after="160"/></w:pPr>${run(p)}</w:p>`).join('');
+  const files = [
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`]];
+  return new Blob([zip(files)], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+function zip(files){
+  const enc = new TextEncoder(), table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; }
+  const crc = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = table[(c ^ d[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const chunks = [], central = []; let offset = 0;
+  for (const [name, text] of files) {
+    const nb = enc.encode(name), data = enc.encode(text), c = crc(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    [[0,0x04034b50,4],[4,20,2],[6,0,2],[8,0,2],[10,0,2],[12,33,2],[14,c,4],[18,data.length,4],[22,data.length,4],[26,nb.length,2],[28,0,2]]
+      .forEach(([o, v, s]) => s === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true));
+    const ch = new DataView(new ArrayBuffer(46));
+    [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0,2],[10,0,2],[12,0,2],[14,33,2],[16,c,4],[20,data.length,4],[24,data.length,4],[28,nb.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,offset,4]]
+      .forEach(([o, v, s]) => s === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
+    chunks.push(new Uint8Array(lh.buffer), nb, data); central.push(new Uint8Array(ch.buffer), nb);
+    offset += 30 + nb.length + data.length;
+  }
+  const cdSize = central.reduce((s, c) => s + c.length, 0), end = new DataView(new ArrayBuffer(22));
+  [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,files.length,2],[10,files.length,2],[12,cdSize,4],[16,offset,4],[20,0,2]]
+    .forEach(([o, v, s]) => s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)]);
+}
+window.__reviewWorkbench = {docx, zip, autoCheck:id => autoCheck(state.items.find(i => i.id === id)), state:() => state, issues:reviewIssues, closure:closureStatus, verified:id=>verified(state.items.find(i=>i.id===id))};
+
+/* ---------- next action: the single most important thing, across the whole review ---------- */
+function nextAction(){
+  const status=closureStatus();
+  if(status.closed)return {wait:true,text:status.label,run:()=>go('finish')};
+  if(!status.uncovered.length)return {text:status.label,run:()=>go('finish')};
+  if(status.label==='Your work is done; waiting on reviewers')return {wait:true,text:status.label,run:()=>go('responses')};
+  const important=status.uncovered.find(i=>['coverage','lineage'].includes(i.id)||i.id.startsWith('anchor:'));
+  if(important)return {text:important.text,run:()=>resolveIssue(important)};
+  const conflict=status.uncovered.find(i=>i.id.startsWith('passage:'));
+  if(conflict)return {text:conflict.text,run:()=>resolveIssue(conflict)};
+  const issue=status.uncovered[0];
+  return {text:issue.text,run:()=>resolveIssue(issue)};
+}
+function renderNext(){
+  const a = nextAction(), box = document.getElementById('nextUp');
+  box.replaceChildren(h('span', {class:'kicker'}, a.wait ? 'Nothing for you right now' : 'Next for you'),
+    h('button', {class: a.wait ? '' : 'primary', onclick:a.run}, a.text, ' →'));
+}
+
+/* ---------- what's new since the last update ---------- */
+function newsBanner(){
+  const w=state.whats_new;if(!w||w.seen)return null;
+  const parts=[];
+  if(w.items?.length)parts.push(plural(w.items.length,'new comment','new comments'));
+  if(w.reviewers?.length)parts.push(plural(w.reviewers.length,'new reviewer reply','new reviewer replies'));
+  if(w.note)parts.push(/version|draft you circulated/i.test(w.note)?'Version concern flagged':'Review note to check');
+  if(!parts.length)return null;
+  const versionConcern=!!w.note&&/version|draft you circulated/i.test(w.note);
+  return h('details',{class:'news-brief'+(versionConcern?' version-concern':''),open:versionConcern||null},
+    h('summary',null,parts.join(' · ')),
+    h('div',null,h('p',{class:'saved'},'Update recorded '+day(w.at)),
+      w.note?h('p',null,plain(w.note)):null,
+      w.reviewers?.length?h('p',null,w.reviewers.map(id=>reviewer(id).name).join(', ')):null,
+      h('div',{class:'row'},
+        w.items?.length?h('button',{onclick:()=>{state.ui.decideFilter='open';go('decide');}},'Review open comments'):null,
+        h('button',{class:'link',onclick:()=>{w.seen=true;persist();render();}},'Dismiss update'))));
+}
+
+function showPassage(id){
+  go('edit');
+  const el=document.getElementById('passage-'+id);
+  if(el){el.classList.add('doc-focus');el.scrollIntoView({block:'center'});el.querySelector('[contenteditable]')?.focus({preventScroll:true});}
+}
+function reviewSignals(){
+  const items=state.items;
+  const unsettled=items.filter(i=>!finalDecision(i)).length;
+  const status=closureStatus();
+  // Checks covered by a valid carry-forward exception are not outstanding; show them separately.
+  const carried=new Set(status.exceptions.map(i=>i.id));
+  const unchecked=items.filter(i=>['accept','modify','decline'].includes(dec(i.id)?.decision)&&!verified(i));
+  const carriedChecks=unchecked.filter(i=>carried.has('verify:'+i.id)).length;
+  const checks=unchecked.length-carriedChecks;
+  const waiting=state.reviewers.filter(owes).length;
+  const missing=items.filter(i=>paraIndex(i.paragraph_id)<0).length;
+  return h('div',{class:'review-signals','aria-label':'Open review work'},
+    h('button',{class:'link',onclick:()=>go('finish')},status.label),
+    unsettled?h('button',{class:'link',onclick:()=>{state.ui.decideFilter='open';go('decide');}},unsettled+' decisions open'):null,
+    checks?h('button',{class:'link',onclick:()=>go('check')},checks+(checks===1?' check outstanding':' checks outstanding')):null,
+    carriedChecks?h('button',{class:'link',onclick:()=>go('finish')},carriedChecks+' carried forward'):null,    waiting?h('button',{class:'link',onclick:()=>go('responses')},waiting+' reviewer replies outstanding'):null,
+    missing ? h('button',{class:'link',onclick:()=>go('comments')},missing+' unanchored comment'+(missing===1?'':'s')) : null,
+    unsaved() ? h('button',{class:'link',onclick:()=>go('edit')},'Document edits need a version') : null);
+}
+function reviewContext(){
+  const missing=state.items.filter(i=>paraIndex(i.paragraph_id)<0);
+  const section=(title,...content)=>h('section',null,h('h3',null,title),...content);
+  return h('details',{class:'review-context'},h('summary',null,'Review basis and coverage — '+(coverageCurrent('coverage')?'author-confirmed':'source completeness unverified')),
+    section('Review case',h('p',null,state.title)),
+    section('Canonical version',h('p',null,state.manuscript.name+' — '+(coverageCurrent('lineage')?'version checked by author: '+state.reviewControl.lineage.note:'embedded text; version not confirmed'))),
+    section('Reviewers and expected inputs',h('ul',null,state.reviewers.map(r=>h('li',null,r.name+' — '+(RESPONDED.find(x=>x[0]===r.responded)?.[1]||r.responded))))),
+    section('Returned artifacts',h('ul',null,state.reviewers.map(r=>h('li',null,r.name+': '+(r.how||'None identified'))))),
+    section('Coverage and gaps',h('p',null,state.items.length+' imported items. '+missing.length+' without a recognized paragraph. Completeness: '+(coverageCurrent('coverage')?'confirmed by author — '+state.reviewControl.coverage.note:'not confirmed'))),
+    section('Consolidated review items',h('button',{class:'link',onclick:()=>go('comments')},'Open every imported review item')),
+    section('Decisions needed from the author',h('button',{class:'link',onclick:()=>{state.ui.decideFilter='open';go('decide');}},'Open unresolved decisions')),
+    section('Next step',h('button',{class:'link',onclick:nextAction().run},nextAction().text)),
+    section('Evidence and uncertainty',state.whats_new?.note ? h('p',null,'Recorded review note: '+plain(state.whats_new.note)) : null,h('p',null,'Evidence shown: imported comments and embedded manuscript. Assistant interpretations are labeled suggestions. Missing evidence: independent confirmation of source completeness and document version.')),
+    section('Approval boundary',h('p',null,'You decide, apply, and confirm changes. Email drafts require your review and sending. This workbench does not update the canonical Word file.')));
+}
+function enhanceWorkbench(){
+  const canvas=document.getElementById('action-canvas');
+  // Readable card layouts on narrow screens retain each column heading.
+  canvas.querySelectorAll('table:not(.dates-table)').forEach(table=>{
+    const heads=[...table.querySelectorAll('thead th')].map(th=>th.textContent);
+    table.querySelectorAll('tbody tr').forEach(row=>[...row.children].forEach((td,i)=>td.dataset.label=heads[i]||''));
+    table.classList.add('responsive-table');
+  });
+  // Fold supporting material, retaining the full contents.
+  canvas.querySelectorAll('.copyline,.log,.history').forEach(el=>{
+    const fold=h('details',{class:'supporting'},h('summary',null,el.matches('.copyline')?'Ask AI for help':el.matches('.log')?'Activity history':'Earlier decisions'));
+    el.replaceWith(fold);fold.append(el);
+  });
+  canvas.querySelectorAll('h3.sec').forEach(heading=>{
+    if(heading.textContent==='Saved versions' && heading.nextElementSibling?.classList.contains('table-wrap')){
+      const table=heading.nextElementSibling;
+      const fold=h('details',{class:'supporting'},h('summary',null,'Saved versions and downloads'));
+      heading.replaceWith(fold);fold.append(table);
+    }
+  });
+  const select=document.getElementById('mobile-step');
+  select.replaceChildren(...[...CASE_PAGES,...STEPS].map(x=>h('option',{value:x.id,selected:x.id===state.ui.step},x.title+(railCount(x.id)?' ('+railCount(x.id)+' open)':''))));
+}
+
+/* ---------- render ---------- */
+const PAGES = {calendar:stepCalendar, plan:stepPlan};
+const VIEWS = {responses:stepResponses, comments:stepComments, compare:stepCompare, decide:stepDecide, edit:stepEdit, check:stepCheck, reply:stepReply, finish:stepFinish};
+function render(){
+  if (!VIEWS[state.ui.step] && !PAGES[state.ui.step]) state.ui.step = 'responses';
+  const body = PAGES[state.ui.step] ? PAGES[state.ui.step]() : frame(state.ui.step, VIEWS[state.ui.step]());
+  // Review calendar fold (as in v9): on every step, open by default on the Calendar page.
+  const calendarRoot=h('div',{id:'review-calendar',class:'review-calendar',role:'region','aria-label':'Review calendar'});
+  renderReviewCalendar(calendarRoot);
+  const calendarOpen=state.ui.step==='calendar'||!!state.ui.calendarExpanded;
+  const lateDates=calendarEvents().filter(e=>!e.done&&daysLeft(e.date)<0).length;
+  document.getElementById('step').replaceChildren(
+    reviewSignals(),
+    h('details',{class:'calendar-fold',open:calendarOpen||null,ontoggle:e=>{
+      const fold=e.currentTarget;
+      if(!fold.isConnected)return;
+      if(state.ui.step!=='calendar'&&state.ui.calendarExpanded!==fold.open){state.ui.calendarExpanded=fold.open;persist();}
+    }},
+      h('summary',null,'Review calendar',h('span',{class:'saved'},lateDates ? ' · '+lateDates+' overdue dates' : ' · dates and actions')),
+      calendarRoot),
+    h('div',{id:'action-canvas',class:'action-canvas'}, ...[newsBanner(), body].flat(Infinity).filter(Boolean)),reviewContext());
+  if (state.ui.step === 'edit') renderMargins();
+  if (state.ui.step === 'calendar') drawTimeline();
+  if (state.ui.step === 'finish') drawEndBar();
+  renderRail();
+  renderNext();
+  enhanceWorkbench();
+}
+const THEMES = [['auto','Theme: match system'],['light','Theme: light'],['dark','Theme: dark']];
+let theme = 'auto'; try { theme = localStorage.getItem('review-workbench:theme') || 'auto'; } catch (e) {}
+function applyTheme(){
+  if (theme === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('theme').textContent = THEMES.find(t => t[0] === theme)[1];
+}
+document.getElementById('theme').addEventListener('click', () => {
+  theme = THEMES[(THEMES.findIndex(t => t[0] === theme) + 1) % THEMES.length][0];
+  try { localStorage.setItem('review-workbench:theme', theme); } catch (e) {}
+  applyTheme();
+});
+document.getElementById('mobile-step').addEventListener('change',e=>go(e.target.value));
+for(const it of state.items){const m=state.reviewControl.anchors[it.id];if(m?.source===sourceKey(it)&&paraIndex(m.paragraph_id)>=0)it.paragraph_id=m.paragraph_id;}
+applyTheme();
+document.title = `${state.title} · Review Workbench`;
+document.getElementById('caseTitle').textContent = state.title;
+if(PARAS.some(p=>/SIMULATED TRAINING|comments in this dataset are synthetic/i.test(p.text))){document.getElementById('caseTitle').before(h('span',{class:'sample-label'},'Simulated review · synthetic comments'));}
+document.getElementById('caseMeta').replaceChildren(
+  h('span', null, 'Document: ', h('b', null, state.manuscript.name)),
+  h('span', null, `${state.reviewers.length} reviewers · ${state.items.length} comments`),
+  state.generated_at ? h('span', null, `Prepared ${day(state.generated_at)}`) : null);
+setSaved(restored ? `Picked up where you left off (${day(state.saved_at)})` : 'Changes save on this computer as you go');
+render();
+})();
+</script>
+</body>
+</html>

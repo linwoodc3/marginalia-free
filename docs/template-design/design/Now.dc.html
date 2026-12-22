@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Now: morning roll-up as specified</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1A1A1A;background:#F2F2F2}
+a{color:#1F2328;text-decoration:underline;text-underline-offset:2px}a:hover{color:#000000}
+</style>
+</helmet>
+<div style="max-width: 1180px; margin: 0 auto; padding: 40px 32px 64px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif">
+  <div style="font-size: 13px; color: #4D4D4D; margin-bottom: 20px; max-width: 900px; line-height: 1.5">Reconstructed from the v1.9.3 page spec (status page type) filled with the suite's own sample, ic-morning-rollup.json. Not a screenshot of kw_render.py or Marginalia's renderer: check it against a real render before relying on the details.</div>
+  <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+    <div style="flex: 1 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; padding: 32px 32px 24px">
+      <div style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #4D4D4D">Status · Team lead</div>
+      <div style="font-size: 26px; font-weight: 700; margin-top: 6px; line-height: 1.25">My update for the 9:00 team stand-up</div>
+      <div style="font-size: 16px; margin-top: 10px; line-height: 1.45">The pricing analysis is ready for review; I need 20 minutes with finance before it goes out.</div>
+
+      <div style="margin-top: 24px; font-size: 14px; font-weight: 700">Asks <span style="font-weight: 400; color: #4D4D4D">· 1</span></div>
+      <div style="margin-top: 6px; font-size: 15px; line-height: 1.45">Can you introduce me to the finance analyst who owns the pricing data? <span style="color: #4D4D4D">By Oct 6 · two figures don't match their dashboard</span></div>
+
+      <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; font-size: 14px; line-height: 1.5">
+        <div><div style="font-weight: 700">Yesterday</div><div>Finished the pricing analysis draft</div><div>Answered the vendor's security questionnaire</div></div>
+        <div><div style="font-weight: 700">Today</div><div>Reconcile the two pricing figures</div><div>Start the Q4 planning inputs</div></div>
+        <div><div style="font-weight: 700">Blockers</div><div>Waiting on the finance data owner for the October export</div></div>
+      </div>
+
+      <div style="margin-top: 22px; font-size: 14px; font-weight: 700">Due outs <span style="font-weight: 400; color: #4D4D4D">· 2</span></div>
+      <div style="margin-top: 6px; border-top: 1px solid #E6E6E6">
+        <div style="display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #E6E6E6; font-size: 14px; align-items: center"><span style="flex: 1">Pricing analysis to team lead <span style="color: #4D4D4D">· Me · Team lead, Sep 30</span></span><span style="font-weight: 600">Oct 7</span><button style="font: 500 12px Inter, sans-serif; padding: 6px 10px; border: 1px solid #CCCCCC; border-radius: 6px; background: #FFFFFF">Done</button><button style="font: 500 12px Inter, sans-serif; padding: 6px 10px; border: 1px solid #CCCCCC; border-radius: 6px; background: #FFFFFF">Move date</button></div>
+        <div style="display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #E6E6E6; font-size: 14px; align-items: center"><span style="flex: 1">Q4 planning inputs <span style="color: #4D4D4D">· Me · source not recorded</span></span><span style="font-weight: 600">Oct 10</span><button style="font: 500 12px Inter, sans-serif; padding: 6px 10px; border: 1px solid #CCCCCC; border-radius: 6px; background: #FFFFFF">Done</button><button style="font: 500 12px Inter, sans-serif; padding: 6px 10px; border: 1px solid #CCCCCC; border-radius: 6px; background: #FFFFFF">Move date</button></div>
+      </div>
+
+      <div style="margin-top: 16px; padding: 12px 0; border-top: 1px solid #E6E6E6; border-bottom: 1px solid #E6E6E6; font-size: 14px; display: flex; justify-content: space-between"><span>On the calendar</span><span style="color: #4D4D4D">3 items · folded</span></div>
+
+      <div style="margin-top: 24px; font-size: 13px; color: #4D4D4D; line-height: 1.6"><div style="font-weight: 600; color: #1A1A1A">How this was made</div>Skills: morning-rollup, manage-obligations · Sources: My task list, Oct 5 · Inbox, Oct 1 to 5 (23 emails) · Calendar, Oct 5 to 12 · General knowledge used: 0</div>
+    </div>
+
+    <div style="flex: 1 1 400px; min-width: 0">
+      <div style="font-size: 18px; font-weight: 700; margin-bottom: 12px">What gets in the way of a busy reader</div>
+      <ol style="margin: 0; padding-left: 22px; font-size: 15px; line-height: 1.55; display: flex; flex-direction: column; gap: 14px">
+        <li><strong>Two jobs on one page.</strong> It is written to the team lead; the personal morning view is "the same layout addressed to the person." My plan and my report to my boss compete for the top.</li>
+        <li><strong>No shape of the day.</strong> Meetings are folded into a calendar section by rule, so the page does not say when I have time to do the work it lists.</li>
+        <li><strong>Sources are labels, not doors.</strong> In the sample data a due out's source is the text "Team lead, Sep 30." I cannot open that message from the row. The skill asks for links on the item; the data contract does not require one.</li>
+        <li><strong>History is hidden by design.</strong> Unchanged items "stay quiet until due." Useful for noise, but a due out moved three times looks identical to a new one.</li>
+        <li><strong>Every job has its own layout.</strong> Morning and end of day share the status page; due outs use the actions page; the brag sheet uses a work-record page; and the bundle also ships a separate terrain-style morning brief. Five looks for one person's day.</li>
+        <li><strong>No thread across pages.</strong> Record IDs exist (record_id, jar:, brag: ids, goal ids) but no page shows "this came from that ask and became this entry."</li>
+      </ol>
+      <div style="margin-top: 20px; font-size: 14px; color: #4D4D4D; line-height: 1.5">What already works and is kept: one-line lead, the 3-item cap on say-first, the status words, Done and Move date on my own rows, the "How this was made" footer, and "Nothing needs you" as a valid page.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

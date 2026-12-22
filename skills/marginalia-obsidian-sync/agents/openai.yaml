@@ -1,0 +1,4 @@
+interface:
+  display_name: "Marginalia Update and Sync"
+  short_description: "Install a downloaded update without losing your settings"
+  default_prompt: "Use $marginalia-obsidian-sync to update my Marginalia from a downloaded release; ask where I saved it."

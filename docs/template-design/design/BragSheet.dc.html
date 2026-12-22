@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brag sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1A1A1A;background:#F2F2F2}
+a{color:#1F2328;text-decoration:underline;text-underline-offset:2px}a:hover{color:#000000}
+.btn{font:500 13px Inter,system-ui,sans-serif;padding:0 14px;min-height:44px;border-radius:3px;border:1px solid #CCCCCC;background:#FFFFFF;color:#1A1A1A;cursor:pointer;display:inline-flex;align-items:center}
+.btn.p{background:#1F2328;border-color:#1F2328;color:#FFFFFF}
+.btn.q{border-color:#1F2328;color:#1F2328;font-weight:600}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:36px 0 10px}
+.sh h2{font-size:16px;font-weight:700;margin:0}
+.c{font-size:13px;color:#4D4D4D}
+.goal{background:#FFFFFF;border:1px solid #E6E6E6;border-radius:12px;padding:18px 20px}
+.ent{padding:18px 20px;border-top:1px solid #E6E6E6}
+.ent.first{border-top:0}
+.kind{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4D4D4D}
+.ev{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 10px;border:1px solid #E6E6E6;border-radius:6px;color:#1F2328;text-decoration:none;background:#FFFFFF}
+.trail{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#4D4D4D;margin-top:10px}
+.lane{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.lane.to{background:#1A1A1A;color:#FFFFFF}
+.lane.tm{background:#FFFFFF;color:#1A1A1A;border:1px solid #808080}
+.lane.cc{background:#FFFFFF;color:#4D4D4D;border:1px dashed #808080}
+.vbtn{font:500 13px Inter,system-ui,sans-serif;min-height:40px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:#4D4D4D;cursor:pointer}
+.vbtn.on{background:#FFFFFF;color:#1A1A1A;font-weight:600;box-shadow:0 0 0 1px #CCCCCC}
+.cell{height:26px;border-radius:4px;background:#F2F2F2;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.cell.y{background:#4D4D4D;color:#FFFFFF}
+.cell.gap{background:#FDECEB;border:1px solid #E3120B;color:#B00D08}
+.dc{background:#FFFFFF;border:1px solid #E6E6E6;border-radius:8px;padding:6px 8px;min-height:64px}
+.dc.out{background:#F2F2F2;border-color:#F2F2F2}
+.dc.today{border:2px solid #1F2328}
+.di{font-size:11px;line-height:1.3;padding:3px 6px;border-radius:5px;margin-top:4px;background:#4D4D4D;color:#FFFFFF}
+.di.due{background:#FDECEB;color:#B00D08;font-weight:600}
+</style>
+</helmet>
+<div style="max-width: 980px; margin: 0 auto; padding: 40px 32px 64px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: baseline">
+    <div style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #4D4D4D">Brag sheet · FY2027 · Oct 1 to today</div>
+    <div style="font-size: 13px; color: #4D4D4D">Last swept Nov 10 · 14 entries · 2 shares sent</div>
+  </div>
+  <h1 style="font-size: 30px; font-weight: 700; line-height: 1.25; margin: 10px 0 0; max-width: 820px">Goal G2 has no new evidence in 5 weeks. Two open chances would change that: Friday's course and Priya's Nov 20 brief.</h1>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px">
+    <button class="btn p">Draft this week's share to Sam</button>
+    <a class="btn" href="#" style="text-decoration: none">Open the file in Obsidian</a>
+    <button class="btn">Export a range to Word</button>
+  </div>
+
+  <div style="margin-top: 26px; background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; padding: 16px 18px">
+    <div style="font-size: 14px"><strong>Evidence by week</strong> <span class="c">· Oct 1 to Nov 13 · a red cell is a week with nothing for that goal</span></div>
+    <div style="display: grid; grid-template-columns: 56px repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 14px; align-items: center; font-size: 12px">
+      <span></span><span class="c">Oct 1</span><span class="c">Oct 6</span><span class="c">Oct 13</span><span class="c">Oct 20</span><span class="c">Oct 27</span><span class="c">Nov 3</span><span class="c">Nov 10</span>
+      <strong>G1</strong><div class="cell y">1</div><div class="cell"></div><div class="cell y">2</div><div class="cell"></div><div class="cell y">1</div><div class="cell y">1</div><div class="cell y">1</div>
+      <strong>G2</strong><div class="cell y">1</div><div class="cell gap">0</div><div class="cell gap">0</div><div class="cell gap">0</div><div class="cell gap">0</div><div class="cell gap">0</div><div class="cell gap">0</div>
+      <strong>G3</strong><div class="cell"></div><div class="cell y">1</div><div class="cell"></div><div class="cell y">1</div><div class="cell"></div><div class="cell y">1</div><div class="cell"></div>
+    </div>
+  </div>
+  <div style="margin-top: 12px"><dc-import name="Calendar" items="{{ cal.items }}" views="{{ cal.views }}" today="2026-11-11" anchor="2026-11-11" strip="week" title="Entries and chances" summary="5 entries this month · 2 chances ahead that serve G2" app-label="Open the file in Obsidian" hint-size="100%,190px"></dc-import></div>
+
+  <div class="sh"><h2>Goals, with what backs them</h2><span class="c">goals from Sam, Oct 15</span></div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+    <div class="goal"><div style="font-size: 13px; font-weight: 700; color: #4D4D4D">G1</div><div style="font-size: 16px; font-weight: 600; margin-top: 4px; line-height: 1.35">Cut vendor-risk review time to two weeks</div><div style="font-size: 28px; font-weight: 700; margin-top: 14px">7 <span style="font-size: 14px; font-weight: 500; color: #4D4D4D">entries</span></div><div style="font-size: 13px; color: #4D4D4D; margin-top: 4px">Latest: today</div></div>
+    <div class="goal" style="border: 2px solid #1F2328; background: #FDECEB"><div style="font-size: 13px; font-weight: 700; color: #B00D08">G2</div><div style="font-size: 16px; font-weight: 600; margin-top: 4px; line-height: 1.35">Brief senior leaders in fewer, clearer pages</div><div style="font-size: 28px; font-weight: 700; margin-top: 14px">1 <span style="font-size: 14px; font-weight: 500; color: #B00D08">entry</span></div><div style="font-size: 13px; color: #B00D08; margin-top: 4px; font-weight: 600">Quiet 5 weeks</div></div>
+    <div class="goal"><div style="font-size: 13px; font-weight: 700; color: #4D4D4D">G3</div><div style="font-size: 16px; font-weight: 600; margin-top: 4px; line-height: 1.35">Mentor one new analyst</div><div style="font-size: 28px; font-weight: 700; margin-top: 14px">3 <span style="font-size: 14px; font-weight: 500; color: #4D4D4D">entries</span></div><div style="font-size: 13px; color: #4D4D4D; margin-top: 4px">Latest: Nov 4</div></div>
+  </div>
+
+  <div class="sh"><h2>Growth: G2</h2><span class="c">the page asks; you decide</span></div>
+  <div style="background: #FFFFFF; border: 1.5px solid #1F2328; border-radius: 12px; padding: 18px 20px">
+    <div style="font-size: 15px; font-weight: 600">What would count as G2 evidence by the end of December?</div>
+    <div style="font-size: 13px; color: #4D4D4D; margin-top: 4px">Sam's measure is "lead three program briefs." One is done. Your answer sets which opportunities the morning page watches for.</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="btn q">Lead one more brief</button><button class="btn">Finish the course and apply it</button><button class="btn">Write my own target</button></div>
+    <div style="margin-top: 18px; border-top: 1px solid #E6E6E6; padding-top: 14px">
+      <div style="font-size: 13px; font-weight: 700; margin-bottom: 10px">Chances in view that serve G2</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; padding: 8px 0">
+        <div style="flex: 1 1 380px"><div style="font-size: 15px; font-weight: 600">Give the director a 10-minute pricing brief, Nov 20</div><div style="display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; font-size: 13px; color: #4D4D4D; align-items: center"><span class="lane cc">Found in: copied · division list</span><a href="#">Priya, email, Nov 10</a><span>About 2 h to prepare</span></div></div>
+        <button class="btn q">Raise my hand: draft reply</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; padding: 8px 0; border-top: 1px solid #E6E6E6">
+        <div style="flex: 1 1 380px"><div style="font-size: 15px; font-weight: 600">Data storytelling course · registration closes Fri</div><div style="display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; font-size: 13px; color: #4D4D4D; align-items: center"><span class="lane to">In your due outs</span><span>Suggested Oct 6, from Sam's feedback on shorter briefs</span></div></div>
+        <a class="btn" href="#" style="text-decoration: none">Open registration page</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="sh"><h2>This week</h2><span class="c">kept from your close outs · edit any line</span></div>
+  <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; overflow: hidden">
+    <div class="ent first">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline"><span class="kind">Delivered · G1</span><span class="c">Nov 11</span></div>
+      <div style="font-size: 16px; margin-top: 6px; line-height: 1.45">Delivered the vendor-risk assessment a day after the data arrived, giving Marcus what he needed for the renewal decision.</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px"><a class="ev" href="#">Email to Marcus, Nov 11</a><a class="ev" href="#">Vendor risk v2.docx</a></div>
+      <div class="trail"><span>Trail:</span><a href="#">Promised in 1:1, Nov 6</a><span aria-hidden="true">›</span><a href="#">Due out, moved once</a><span aria-hidden="true">›</span><a href="#">Close out, Nov 11</a></div>
+    </div>
+    <div class="ent">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline"><span class="kind">Praise · none</span><span class="c">Nov 11</span></div>
+      <div style="font-size: 16px; margin-top: 6px; line-height: 1.45">Dana: "That closes the gap, thank you." (email, Nov 11)</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px"><a class="ev" href="#">Re: Q1 budget figure</a></div>
+    </div>
+    <div class="ent">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline"><span class="kind">Enabled · none</span><span class="c">Nov 10 · told by you</span></div>
+      <div style="font-size: 16px; margin-top: 6px; line-height: 1.45">Fixed the broken link in the team's intake form, which had been bouncing requests for a week.</div>
+      <div style="font-size: 13px; color: #4D4D4D; margin-top: 8px">From "What did you do that nobody asked for?" Unasked work counts.</div>
+    </div>
+  </div>
+  <div style="font-size: 13px; color: #4D4D4D; margin-top: 8px">Where this year's entries came from: your own work 10, your part of team work 4. Threads you were only copied on never count as accomplishment.</div>
+
+  <div class="sh"><h2>Share with Sam</h2><span class="c">weekly · Nov 9 to 13 · not sent</span></div>
+  <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; padding: 18px 20px">
+    <ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.7">
+      <li>G1: vendor-risk assessment delivered to Marcus for the renewal decision.</li>
+      <li>Answered finance's Q1 budget question the morning it arrived; Dana confirmed it closed the gap.</li>
+      <li>Next for G2: registering for the data storytelling course and offering to brief the director on pricing.</li>
+    </ul>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px"><button class="btn p">Open in Outlook</button><button class="btn">Copy</button><button class="btn">Edit here</button></div>
+  </div>
+
+  <div style="margin-top: 28px; background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; overflow: hidden; font-size: 15px">
+    <div style="display: flex; justify-content: space-between; padding: 16px 20px; flex-wrap: wrap; gap: 6px"><span>Episodes behind these entries · <a href="Episode.dc.html">Pest-control closure warning</a> and 3 more</span><span class="c">4 · 1 crosses into FY2027</span></div>
+    <div style="display: flex; justify-content: space-between; padding: 16px 20px; border-top: 1px solid #E6E6E6"><span>Earlier entries this year</span><span class="c">11</span></div>
+    <div style="display: flex; justify-content: space-between; padding: 16px 20px; border-top: 1px solid #E6E6E6"><span>Feedback, private</span><span class="c">1 · out of shares unless you include it</span></div>
+    <div style="display: flex; justify-content: space-between; padding: 16px 20px; border-top: 1px solid #E6E6E6"><span>Training and certifications</span><span class="c">2</span></div>
+    <div style="display: flex; justify-content: space-between; padding: 16px 20px; border-top: 1px solid #E6E6E6"><span>Hours</span><span class="c">only when you ask</span></div>
+  </div>
+
+  <div style="margin-top: 36px; padding-top: 16px; border-top: 1px solid #CCCCCC; font-size: 13px; color: #4D4D4D; line-height: 1.6">
+    <strong style="color: #1A1A1A">Sources.</strong> <a href="#">Career/Brag sheet FY2027.md</a> · <a href="#">Close outs, Nov 9 to 11</a> · <a href="#">Sent mail and calendar since Nov 10</a>. Only entries you approved are here.
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = '2026-11-';
+    const cal = { views: ['month', 'quarter'], items: [
+      { date: d + '03', label: 'G1 Delivered: intake rules', kind: 'other' },
+      { date: d + '04', label: 'G3 Enabled: paired with new analyst', kind: 'other' },
+      { date: d + '10', label: 'Enabled: fixed intake form link', kind: 'other' },
+      { date: d + '11', label: 'G1 Delivered: vendor-risk assessment', kind: 'other' },
+      { date: d + '11', label: 'Praise from Dana', kind: 'other' },
+      { date: d + '13', label: 'Course registration closes (G2)', kind: 'due' },
+      { date: d + '20', label: 'Director pricing brief (G2 chance)', kind: 'other', flag: true },
+      { date: '2026-10-02', label: 'G2 Led: program brief', kind: 'other' },
+      { date: '2026-10-14', label: 'G1 Delivered: review checklist', kind: 'other' },
+      { date: '2026-10-15', label: 'G1 Milestone: data access', kind: 'other' },
+      { date: '2026-10-21', label: 'G3 Enabled: walkthrough', kind: 'other' },
+      { date: '2026-10-29', label: 'G1 Delivered: vendor scoring', kind: 'other' }
+    ] };
+    return { cal: cal };
+  }
+}
+</script>
+</body>
+</html>

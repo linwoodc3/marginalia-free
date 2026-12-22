@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
+import test from 'node:test';
+import esbuild from 'esbuild';
+
+const root = await mkdtemp(path.join(os.tmpdir(), 'marginalia-opencode-file-'));
+const bundle = path.join(root, 'guard.cjs');
+await esbuild.build({ stdin: { contents: "export { createClaudeGuard } from './src/agent/claudeGuard'; export { openCodeFileGuardSource } from './src/agent/openCodeFileGuard';", resolveDir: process.cwd() }, bundle: true, platform: 'node', format: 'cjs', outfile: bundle });
+const { createClaudeGuard, openCodeFileGuardSource } = createRequire(import.meta.url)(bundle);
+test.after(() => rm(root, { recursive: true, force: true }));
+
+test('OpenCode edits ask where to save, keep a vault copy, and back up originals', async () => {
+  const vault = path.join(root, 'vault');
+  await mkdir(vault);
+  const original = path.join(root, 'source.csv');
+  await writeFile(original, 'old');
+  const config = { marginaliaSessionId: 'oc-file-test', vaultPath: vault, sessionDir: path.join(vault, '.obsidian', 'sessions'), permissionProfile: 'fullComputer', keepOriginals: true, organizeFiles: false };
+  let guard;
+  let choice = 'destination:vault_copy:once';
+  const cards = [];
+  const readTools = new Set(['mcp__mail__get_messages']);
+  guard = await createClaudeGuard(config, 'fullComputer', event => { if (event.type === 'permissionRequested') { cards.push(event.permission); guard.respond(event.requestId, ['unbounded_command', 'risky_database_change', 'risky_connected_action'].includes(event.permission) ? 'once' : choice); } }, { rules: { '*': 'allow' }, connectorReadTools: readTools, connectorAccessHandled: true });
+  const pluginPath = path.join(root, 'file-guard.mjs');
+  await writeFile(pluginPath, openCodeFileGuardSource(guard.endpoint, vault, ['mail']));
+  const hooks = await (await import(pathToFileURL(pluginPath).href)).default();
+  try {
+    const copy = { args: { filePath: original, content: 'copy' } };
+    await hooks['tool.execute.before']({ tool: 'write', callID: 'copy' }, copy);
+    assert.notEqual(copy.args.filePath, original);
+    assert.equal(await readFile(copy.args.filePath, 'utf8'), 'old');
+    await writeFile(copy.args.filePath, copy.args.content);
+    await hooks['tool.execute.after']({ tool: 'write', callID: 'copy' }, {});
+    assert.equal(await readFile(original, 'utf8'), 'old');
+    choice = 'destination:original:once';
+    const change = { args: { filePath: original, content: 'changed' } };
+    await hooks['tool.execute.before']({ tool: 'write', callID: 'change' }, change);
+    assert.equal(change.args.filePath, original);
+    const backups = await readdir(path.join(vault, 'Marginalia', 'Outside files', 'Backups'));
+    assert.equal(backups.length, 1);
+    assert.equal(await readFile(path.join(vault, 'Marginalia', 'Outside files', 'Backups', backups[0]), 'utf8'), 'old');
+    await writeFile(change.args.filePath, change.args.content);
+    await hooks['tool.execute.after']({ tool: 'write', callID: 'change' }, {});
+    assert.equal(await readFile(original, 'utf8'), 'changed');
+    assert.deepEqual(cards, ['outside_edit_destination', 'outside_edit_destination']);
+    await assert.rejects(hooks['tool.execute.before']({ tool: 'apply_patch', callID: 'patch' }, { args: { patchText: `*** Update File: ${original}` } }), /several files/);
+    const command = { args: { command: 'printf ok' } };
+    await hooks['tool.execute.before']({ tool: 'bash', callID: 'command' }, command);
+    assert.equal(command.args.run_in_background, false);
+    assert.equal(cards.at(-1), 'unbounded_command');
+    await hooks['tool.execute.before']({ tool: 'marginalia_run_python', callID: 'db' }, { args: { script: 'print(1)', databases: ['state.sqlite'] } });
+    assert.equal(cards.at(-1), 'risky_database_change');
+    const beforeRead = cards.length;
+    await hooks['tool.execute.before']({ tool: 'mail_get_messages', callID: 'mail-read' }, { args: { query: 'today' } });
+    assert.equal(cards.length, beforeRead, 'a connected read does not prompt');
+    await hooks['tool.execute.before']({ tool: 'mail_send_message', callID: 'mail-change' }, { args: { to: 'example@example.invalid' } });
+    assert.equal(cards.at(-1), 'risky_connected_action');
+  } finally { await guard.close(); }
+});

@@ -1,0 +1,16 @@
+{
+ "access-menu.png": "3f223642e15737beca52b5647eb923487fe1b0f175a9637dd796b3d423ef01fb",
+ "add-menu.png": "58cbecd42130d4a34a4c66d24b7c434e6ae2b36c766c8f5f9e60509fde499d46",
+ "chat-options-manager.png": "75a60a223164fbb7dc697df71d722e8f0bf763d608d45eafa020fbc6208b500e",
+ "chat-options.png": "658e19da0ed5483eff8700ccd67d80049ce0b2215012ac36dae0091ee3c0ef17",
+ "chat-preferences.png": "e3ff1ea0aed20fe5a32900cd3cf3c4ea9aa8eb6808da1d04730876ec3b45cdbc",
+ "chat.png": "8acd95d15395be619cf5df24183895d806875303eaa9b0dd2c5df514149f47c6",
+ "connections-panel.png": "8edb3581387d027f23b26023cf7881313e57ab670285cafd0634f47425d7a834",
+ "connectors-check.png": "14ad210e687186c84865a3f73716153c8a888614a8562df25a83a3e73e1cb0ab",
+ "first-run.png": "0f3435e55f02acd2954e1088fc27d35e887dd710f7edf4baf69504a4e38029e7",
+ "save-menu.png": "4963313e1478a0581646fb1beb5054738d7448670a47147ff6c67c4cfc6ee9fc",
+ "scheduled-job-form.png": "92af9bc45ce439b3185ffa34bf3e0b2d8e9a4e139cff8c4363d65096f80e87f1",
+ "settings.png": "a0dfff058cec0dd7dcaaf81a51f0d5817157b2c9bde30f89290098e697a325e8",
+ "setup-free-key.png": "f4c0862e6fa352a97d287da18bdd3acdb7002002e241089035316d86b5298475",
+ "setup-local-model.png": "f0eaf2aa3367d9f9413c0e49bae769f040603861a9551490c377ba00755ea012"
+}

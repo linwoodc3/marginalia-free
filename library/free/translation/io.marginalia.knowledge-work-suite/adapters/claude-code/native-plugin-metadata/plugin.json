@@ -1,0 +1,18 @@
+{
+  "name": "translation",
+  "version": "1.10.0",
+  "description": "Portable translation and transliteration plugin with explicit literal/interpretive boundaries.",
+  "author": {
+    "name": "Linwood Creekmore"
+  },
+  "keywords": [
+    "translation",
+    "transliteration",
+    "language",
+    "terminology",
+    "review"
+  ],
+  "agents": [
+    "./io.marginalia.knowledge-work-suite/agents/translation-reviewer.md"
+  ]
+}

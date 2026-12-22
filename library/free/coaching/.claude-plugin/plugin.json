@@ -1,0 +1,16 @@
+{
+  "name": "coaching",
+  "version": "1.10.0",
+  "description": "Coaches that walk a person through one task step by step (skills, plugins, graphics, analysis, writing, presentations, so-what, gisting), skip what is already answered, steer away from bad choices, and end when the task is done.",
+  "author": {
+    "name": "Linwood Creekmore"
+  },
+  "keywords": [
+    "coaching",
+    "learning",
+    "skills",
+    "graphics",
+    "analysis",
+    "writing"
+  ]
+}

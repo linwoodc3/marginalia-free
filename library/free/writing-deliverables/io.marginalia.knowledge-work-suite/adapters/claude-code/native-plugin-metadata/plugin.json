@@ -1,0 +1,18 @@
+{
+  "name": "writing-deliverables",
+  "version": "1.10.0",
+  "description": "Portable knowledge-work writing and artifact production plugin.",
+  "author": {
+    "name": "Linwood Creekmore"
+  },
+  "keywords": [
+    "writing",
+    "documents",
+    "briefing",
+    "revision",
+    "visualization"
+  ],
+  "agents": [
+    "./io.marginalia.knowledge-work-suite/agents/deliverable-reviewer.md"
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Marginalia Shared Editorial Design Manifest",
+  "type": "object",
+  "required": [
+    "schema",
+    "profile",
+    "target",
+    "requirements"
+  ],
+  "properties": {
+    "schema": {
+      "const": "marginalia.editorial/1"
+    },
+    "profile": {
+      "enum": [
+        "economist-inspired",
+        "reuters-inspired",
+        "nyt-inspired",
+        "custom",
+        "choose-for-me"
+      ]
+    },
+    "target": {
+      "enum": [
+        "pptx",
+        "docx",
+        "pdf",
+        "html",
+        "html-graphic",
+        "movie",
+        "mp4"
+      ]
+    },
+    "overrides": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "exactRequest",
+          "priority",
+          "acceptanceTest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "exactRequest": {
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "hard",
+              "preference",
+              "default"
+            ]
+          },
+          "acceptanceTest": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "passed",
+              "failed",
+              "unverified"
+            ]
+          }
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "properties": {
+        "semantic": {
+          "enum": [
+            "pending",
+            "passed",
+            "failed",
+            "unverified"
+          ]
+        },
+        "render": {
+          "enum": [
+            "pending",
+            "passed",
+            "failed",
+            "unverified"
+          ]
+        },
+        "accessibility": {
+          "enum": [
+            "pending",
+            "passed",
+            "failed",
+            "unverified"
+          ]
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,11 @@
+{
+  "_about": "High or critical npm advisories accepted on purpose, each with its reason and a date to look again. scripts/audit-check.mjs fails CI on any other high or critical advisory, and on these once review_by has passed.",
+  "accepted": [
+    {
+      "advisory": "GHSA-mrhx-c7xc-m3w5",
+      "package": "zod",
+      "why": "Only @anthropic-ai/sandbox-runtime uses zod, to validate the sandbox config Marginalia builds itself; no outside content reaches it. Every zod 3 release is affected and sandbox-runtime 0.0.83 (newest on 2026-12-05) still requires zod 3.",
+      "review_by": "2027-03-01"
+    }
+  ]
+}

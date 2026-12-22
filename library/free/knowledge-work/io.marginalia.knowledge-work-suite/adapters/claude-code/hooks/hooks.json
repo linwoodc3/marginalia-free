@@ -1,0 +1,29 @@
+{
+  "description": "Knowledge Work suite: (1) SessionStart gives the model the guard, profile, autonomy tiers, transparency rules and skill map, and shows a one-line banner; (2) PreToolUse on outbound mail and chat tools checks the person's AI-assistance line is present, silent when it is.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/io.marginalia.knowledge-work-suite/adapters/claude-code/hooks/scripts/kw-session.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*__(send_message|send_email|send_mail|reply|reply_all|forward|create_draft|update_draft|post_message|chat_postMessage|create_message)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/io.marginalia.knowledge-work-suite/adapters/claude-code/hooks/scripts/kw-outbound.mjs\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

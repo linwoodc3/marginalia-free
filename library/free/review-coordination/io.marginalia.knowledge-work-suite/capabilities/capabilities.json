@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "provided": {},
+  "consumed": {},
+  "optional_plugins": [],
+  "resolution_rule": "Resolve by capability ID to an explicit implementing skill/tool/adapter. Never infer that a capability exists merely because a model can describe how it might work.",
+  "failure_rule": "If required capability resolution fails, return unavailable/unknown or a clearly lower-standard result; do not simulate execution."
+}

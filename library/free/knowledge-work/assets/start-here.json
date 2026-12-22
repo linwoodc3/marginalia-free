@@ -1,0 +1,30 @@
+{"type":"generic","kicker":"Knowledge Work","title":"Start here: say what you need in your own words",
+ "lead":"Ask for the result you want, the way you'd ask a colleague: \"catch me up on email\", \"prep my 1:1 with Sam\", \"sort my ticket queue\". You don't need to know any skill names.",
+ "based_on":"the knowledge-work suite v1.6.0 skill map and your profile settings. This guide contains no data about you.",
+ "sections":[
+  {"heading":"Try one of these today","open":true,"blocks":[{"kind":"table","columns":["If you are…","Say this","You get"],"rows":[
+   ["Any knowledge worker","Catch me up on email since Friday","What to do first, what changed, and replies to consider, each linked to its email"],
+   ["An individual contributor","Prep my update for tomorrow's stand-up","Your headline, asks, due dates and calendar, ready to read out"],
+   ["In support, service or operations","Triage my queue (attach the export)","Who's blocked first, what to route, what's missing, and draft replies to approve together"],
+   ["A manager","Prep my 1:1 with Sam","What to raise, what you owe each other, and open questions"],
+   ["A manager of managers","What's waiting on me across my teams?","Approvals, decisions and cross-team risks, oldest first"],
+   ["An executive","Brief me on whether to renew the vendor contract","A one-page decision brief: recommendation, options, risks and the ask"],
+   ["Going on leave","Write my handoff for Sam","Open items, promises you made, who to ask, and what to watch for"]]}]},
+  {"heading":"What happens when you ask","blocks":[{"kind":"list","items":[
+   "**It just does the work** for reading, drafting, checking and laying out results. It doesn't ask permission to think.",
+   "**It asks once** before anything leaves your hands: sending, inviting, sharing or deleting. Several messages go in one list, and you approve them together.",
+   "**It never decides for you** on people, money, policy or legal matters. It prepares the evidence; you decide.",
+   "**Longer results open as a page** like this one: the important part first, everything else folded away. Short answers stay in chat."]}]},
+  {"heading":"How you'll know what it rests on","blocks":[{"kind":"list","items":[
+   "Substantive answers end with a **Basis** line: what was read, what wasn't checked, and how many points come from general knowledge rather than your sources.",
+   "Pages end with **How this was made**.",
+   "Ask \"how did you get that?\" at any time for the full trail.",
+   "Messages you send to others end with **\"Drafted with AI assistance.\"** unless you turn that off. If your organization requires the line, it stays."]}]},
+  {"heading":"Make it work your way","blocks":[{"kind":"table","columns":["Say…","What changes"],"rows":[
+   ["Set up knowledge work","About a minute: your role, what fills your week, who you report to, three switches"],
+   ["Don't open pages automatically","Results are offered, not opened"],
+   ["Stop adding the AI line to my emails","The disclosure line is turned off, unless your organization requires it"],
+   ["Don't ask before saving drafts","Drafts save to your mailbox without asking. Sending still asks."],
+   ["Keep answers short","Shorter drafts and briefs by default"]]}]},
+  {"heading":"When it says \"not known\"","blocks":[{"kind":"text","text":"\"Not known\", \"can't do this to the standard you need\" and \"nothing needs you\" are real answers. It says what would settle the question instead of guessing. It won't agree just because you asked it to, and it won't invent problems to look careful."}]}],
+ "breadcrumbs":{"skills":["kw"],"sources":["Suite skill map and customization reference (v1.6.0)"],"general_knowledge":0,"not_checked":[]}}

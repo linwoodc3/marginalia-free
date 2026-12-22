@@ -1,0 +1,10 @@
+{"type":"handoff","title":"Coverage handoff while I'm on leave","date":"2026-10-05",
+ "data":{"from":"Pat","to":"Sam","period":"Oct 6 to 17",
+  "decisions_pending":["Vendor renewal term (one year recommended): COO decides by Oct 8. My recommendation, not a decision."],
+  "open_items":[{"text":"Send legal the redlined vendor terms","owner":"Sam","due":"2026-10-06","source":"Promised to Legal, email Oct 2"},
+   {"text":"Call Lee about badge access for the move","owner":"Sam","due":"2026-10-09","source":"Facilities thread, Oct 3"},
+   {"text":"Approve November rota","owner":"Sam","due":"2026-10-10"}],
+  "watch":["If legal misses Oct 8, request the 30-day extension: template in Contracts/Vendor/extension.docx"],
+  "contacts":[{"name":"Dana (Legal)","for":"Vendor terms","how":"Email, replies same day"},{"name":"Lee (Facilities)","for":"Move and badges","how":"Phone"}]},
+ "breadcrumbs":{"skills":["handoff-note","manage-obligations"],"sources":["Sent mail, Sep 28 to Oct 5 (promises)","Team tracker","Calendar Oct 6 to 17"],"general_knowledge":0,"not_checked":[]},
+ "for_sharing":true}

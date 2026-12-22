@@ -1,0 +1,11 @@
+{
+  "name": "@marginalia/knowledge-work-guard",
+  "version": "1.5.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  }
+}

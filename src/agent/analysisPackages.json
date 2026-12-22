@@ -1,0 +1,26 @@
+{
+  "$comment": "Single source of truth for the analysis Python environment. `name` is the installed distribution name (what importlib.metadata.version() looks up). `imports` are the modules Marginalia's tools actually use; each is imported during a deep runtime check so a package that is installed but broken (bad binary build, missing dependency) is reported as broken rather than present. Versions are reported, not enforced. Read by src/agent/analysisRuntimeDescriptor.ts, src/agent/analysisRuntime.ts, and scripts/setup-analysis-python.mjs.",
+  "packages": [
+    { "name": "numpy", "imports": ["numpy", "numpy.linalg"], "usedFor": "arrays and arithmetic" },
+    { "name": "pandas", "imports": ["pandas"], "usedFor": "tables, CSV and Excel reading" },
+    { "name": "scipy", "imports": ["scipy.stats", "scipy.optimize"], "usedFor": "statistics" },
+    { "name": "statsmodels", "imports": ["statsmodels.api", "statsmodels.formula.api"], "usedFor": "regression and trend models" },
+    { "name": "matplotlib", "imports": ["matplotlib", "matplotlib.pyplot"], "usedFor": "charts" },
+    { "name": "networkx", "imports": ["networkx"], "usedFor": "relationship and network analysis" },
+    { "name": "igraph", "imports": ["igraph"], "usedFor": "fast network metrics and Leiden communities on large graphs" },
+    { "name": "leidenalg", "imports": ["leidenalg"], "usedFor": "Leiden communities on directed networks" },
+    { "name": "openpyxl", "imports": ["openpyxl"], "usedFor": "reading and writing .xlsx, chart source data" },
+    { "name": "xlsxwriter", "imports": ["xlsxwriter"], "usedFor": "writing formatted .xlsx" },
+    { "name": "xlrd", "imports": ["xlrd"], "usedFor": "reading legacy .xls" },
+    { "name": "pyxlsb", "imports": ["pyxlsb"], "usedFor": "reading .xlsb" },
+    { "name": "python-docx", "imports": ["docx", "docx.oxml"], "usedFor": "reading and writing Word files" },
+    { "name": "python-pptx", "imports": ["pptx", "pptx.util"], "usedFor": "reading and writing PowerPoint files" },
+    { "name": "lxml", "imports": ["lxml.etree"], "usedFor": "tracked changes, comments, images and charts inside Office files" },
+    { "name": "pillow", "imports": ["PIL.Image", "PIL.ExifTags"], "usedFor": "image size, format and photo metadata" },
+    { "name": "rapidfuzz", "imports": ["rapidfuzz.fuzz", "rapidfuzz.process"], "usedFor": "near-matching names when reconciling lists" },
+    { "name": "pdfplumber", "imports": ["pdfplumber"], "usedFor": "tables, comments and positioned text from PDFs" },
+    { "name": "pypdfium2", "imports": ["pypdfium2"], "usedFor": "turning PDF pages into images (installed with pdfplumber)" },
+    { "name": "charset-normalizer", "imports": ["charset_normalizer"], "usedFor": "reading CSV files saved in unknown text encodings" },
+    { "name": "textstat", "imports": ["textstat"], "usedFor": "reading-level scores" }
+  ]
+}

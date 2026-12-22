@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "claim-basis.schema.json",
+  "title": "ClaimBasis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim",
+    "basis_classes",
+    "verification_status",
+    "confidence"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 1
+    },
+    "basis_classes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "artifact",
+          "retrieved",
+          "user_context",
+          "memory",
+          "model_knowledge",
+          "inference",
+          "unknown"
+        ]
+      }
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "inference_from": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "verification_status": {
+      "enum": [
+        "verified",
+        "corroborated",
+        "user_asserted",
+        "unverified",
+        "provisional",
+        "unknown"
+      ]
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "as_of": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checked_in_current_run": {
+          "type": "boolean"
+        }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "rationale"
+      ],
+      "properties": {
+        "level": {
+          "enum": [
+            "high",
+            "medium",
+            "low",
+            "unknown"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "principal_error_risk": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verification_status": {
+            "enum": [
+              "verified",
+              "corroborated"
+            ]
+          }
+        },
+        "required": [
+          "verification_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "basis_classes": {
+            "contains": {
+              "enum": [
+                "artifact",
+                "retrieved"
+              ]
+            }
+          },
+          "source_refs": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "source_refs"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "basis_classes": {
+            "contains": {
+              "const": "unknown"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verification_status": {
+            "enum": [
+              "unknown",
+              "unverified",
+              "provisional"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

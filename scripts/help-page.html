@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Marginalia help</title>
+<style>
+:root{--bg:#fff;--fg:#1d1d1f;--muted:#66666e;--line:#e2e2e6;--side:#f6f6f8;--link:#2457c5}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1c1e;--fg:#ececee;--muted:#a0a0a8;--line:#38383c;--side:#242427;--link:#8fb0ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif;display:flex;align-items:flex-start}
+nav{width:290px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;padding:18px;background:var(--side);border-inline-end:1px solid var(--line)}
+nav h2{font-size:12px;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+nav a{display:block;padding:3px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav a[aria-current]{background:var(--line);font-weight:600}
+input,select{width:100%;font:inherit;padding:6px 8px;margin-bottom:8px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+main{flex:1;min-width:0;max-width:820px;padding:28px 36px 80px;overflow-wrap:break-word}
+a{color:var(--link)}
+img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+table{display:block;overflow-x:auto;border-collapse:collapse;margin:12px 0}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:start;vertical-align:top}
+pre{overflow:auto;background:var(--side);padding:12px;border-radius:8px}
+@media (max-width:720px){body{display:block}nav{position:static;width:auto;height:auto;max-height:45vh}main{padding:20px}}
+</style>
+</head>
+<body>
+<nav>
+  <select id="lang"></select>
+  <input id="search" type="search">
+  <div id="topics"></div>
+</nav>
+<main id="page"></main>
+<script>
+/*__START__*/
+const data = "__HELP_DATA__";
+const start = window.marginaliaStart || {};
+const el = (id) => document.getElementById(id);
+let lang = data.langs[start.lang] ? start.lang : 'en';
+
+function route() {
+  const [, slug, anchor] = decodeURIComponent(location.hash).split('/');
+  return data.langs[lang].pages[slug] ? { slug, anchor } : { slug: data.groups[0][1][0] };
+}
+
+function link(slug) {
+  const a = document.createElement('a');
+  a.href = '#/' + slug;
+  a.textContent = data.langs[lang].pages[slug].title;
+  if (slug === route().slug) a.setAttribute('aria-current', 'page');
+  return a;
+}
+
+function topics() {
+  const { ui, pages } = data.langs[lang];
+  const words = el('search').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const box = el('topics');
+  box.textContent = '';
+  data.groups.forEach(([, slugs], i) => {
+    const found = slugs.filter((slug) => {
+      const scratch = new DOMParser().parseFromString(pages[slug].html, 'text/html');
+      const text = (pages[slug].title + ' ' + scratch.body.textContent).toLowerCase();
+      return words.every((word) => text.includes(word));
+    });
+    if (!found.length) return;
+    const heading = document.createElement('h2');
+    heading.textContent = ui[i];
+    box.append(heading, ...found.map(link));
+  });
+  if (!box.children.length) box.textContent = ui[5];
+}
+
+function show() {
+  const { slug, anchor } = route();
+  const { ui, pages } = data.langs[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  el('search').placeholder = ui[3];
+  el('search').setAttribute('aria-label', ui[3]);
+  el('lang').setAttribute('aria-label', ui[6]);
+  const page = el('page');
+  page.innerHTML = pages[slug].html;
+  page.dir = pages[slug].english ? 'ltr' : '';
+  page.querySelectorAll('img[data-image]').forEach((img) => { img.src = data.images[img.dataset.image]; });
+  document.title = pages[slug].title + ' · Marginalia';
+  topics();
+  const target = anchor && document.getElementById(anchor);
+  if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+}
+
+for (const [code, { name }] of Object.entries(data.langs)) el('lang').add(new Option(name, code, false, code === lang));
+el('lang').onchange = () => { lang = el('lang').value; show(); };
+el('search').oninput = topics;
+window.onhashchange = show;
+if (!location.hash && start.page) history.replaceState(null, '', '#/' + start.page + (start.anchor ? '/' + start.anchor : ''));
+show();
+</script>
+</body>
+</html>

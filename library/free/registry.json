@@ -1,0 +1,48 @@
+{
+  "suite": "knowledge-work-plugin-suite",
+  "version": "1.10.0",
+  "plugins": [
+    {
+      "id": "knowledge-work",
+      "path": "knowledge-work"
+    },
+    {
+      "id": "productivity",
+      "path": "productivity"
+    },
+    {
+      "id": "review-coordination",
+      "path": "review-coordination"
+    },
+    {
+      "id": "research-evidence",
+      "path": "research-evidence"
+    },
+    {
+      "id": "analytic-rigor",
+      "path": "analytic-rigor"
+    },
+    {
+      "id": "writing-deliverables",
+      "path": "writing-deliverables"
+    },
+    {
+      "id": "translation",
+      "path": "translation"
+    },
+    {
+      "id": "core-skills",
+      "path": "core-skills"
+    },
+    {
+      "id": "coaching",
+      "path": "coaching"
+    },
+    {
+      "id": "marginalia-extras",
+      "path": "marginalia-extras"
+    }
+  ],
+  "released": "2026-11-13",
+  "edition": "free"
+}

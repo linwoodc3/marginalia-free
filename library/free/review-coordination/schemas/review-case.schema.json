@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReviewCase",
+  "type": "object",
+  "required": [
+    "case_id",
+    "canonical_manuscript",
+    "review_items",
+    "adjudications",
+    "coverage"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "canonical_manuscript": {
+      "type": "object"
+    },
+    "reviewers": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "source_emails": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "returned_documents": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "confirmed_complete",
+            "likely_complete",
+            "partial",
+            "ambiguous",
+            "unknown"
+          ]
+        },
+        "searched": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "expected_missing": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "ambiguities": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "user_confirmations": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "review_items": {
+      "type": "array",
+      "items": {
+        "$ref": "review-item.schema.json"
+      }
+    },
+    "adjudications": {
+      "type": "array",
+      "items": {
+        "$ref": "adjudication.schema.json"
+      }
+    },
+    "author_context": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

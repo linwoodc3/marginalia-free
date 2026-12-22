@@ -1,0 +1,20 @@
+{
+  "name": "research-evidence",
+  "version": "1.10.0",
+  "description": "Portable research and evidence plugin for discovery, provenance, counterevidence, gaps, and citations.",
+  "author": {
+    "name": "Linwood Creekmore"
+  },
+  "keywords": [
+    "research",
+    "evidence",
+    "citations",
+    "grounding",
+    "sources"
+  ],
+  "agents": [
+    "./io.marginalia.knowledge-work-suite/agents/counterevidence-seeker.md",
+    "./io.marginalia.knowledge-work-suite/agents/source-finder.md",
+    "./io.marginalia.knowledge-work-suite/agents/source-miner.md"
+  ]
+}

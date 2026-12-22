@@ -1,0 +1,82 @@
+[
+  {
+    "file": "SMM_Global_Dataset_2026_codebook.csv",
+    "url": "https://zenodo.org/api/records/23863495/files/SMM_Global_Dataset_2026_codebook.csv/content",
+    "provider": "MJRC / State Media Monitor",
+    "license_note": "CC BY 4.0",
+    "retrieved_utc": "2026-11-04T10:40:40.179418+00:00",
+    "bytes": 4927,
+    "sha256": "c8aa7aeb7f0f90d32c6bb6f6f9c3e1201b4b879799283be6f7b4060c1c232f62",
+    "provider_checksum": "md5:e957141d55e632ccd571012933572c37",
+    "rows": 28,
+    "columns": [
+      "variable",
+      "type",
+      "description",
+      "values"
+    ]
+  },
+  {
+    "file": "SMM_Global_Dataset_2026.xlsx",
+    "url": "https://zenodo.org/api/records/23863495/files/SMM_Global_Dataset_2026.xlsx/content",
+    "provider": "MJRC / State Media Monitor",
+    "license_note": "CC BY 4.0",
+    "retrieved_utc": "2026-11-04T10:40:40.451858+00:00",
+    "bytes": 125032,
+    "sha256": "0ccca0a8da92bf3bba898ec4d17ac6df36fd8f952f405cbf5090046fc1cbf2c2",
+    "provider_checksum": "md5:1471dc2f1437c89352760e6d1b6cc7b1"
+  },
+  {
+    "file": "SMM_Global_Dataset_2026.csv",
+    "url": "https://zenodo.org/api/records/23863495/files/SMM_Global_Dataset_2026.csv/content",
+    "provider": "MJRC / State Media Monitor",
+    "license_note": "CC BY 4.0",
+    "retrieved_utc": "2026-11-04T10:40:40.250392+00:00",
+    "bytes": 228684,
+    "sha256": "114dac43054e7cc70576e7597583262a4daa08fe31ece171fa767d9b3540578d",
+    "provider_checksum": "md5:52e87d03452b302df8297b60f715b302",
+    "rows": 649,
+    "columns": [
+      "smm_id",
+      "region",
+      "subregion",
+      "country",
+      "iso3",
+      "entity",
+      "former_names",
+      "main_assets",
+      "class_2022",
+      "class_2023",
+      "class_2024",
+      "class_2025",
+      "class_2026",
+      "status_2026",
+      "first_cycle",
+      "year_removed",
+      "removal_reason",
+      "removal_detail",
+      "note",
+      "profile_url"
+    ]
+  },
+  {
+    "file": "SMM_Global_Dataset_2026_README.pdf",
+    "url": "https://zenodo.org/api/records/23863495/files/SMM_Global_Dataset_2026_README.pdf/content",
+    "provider": "MJRC / State Media Monitor",
+    "license_note": "CC BY 4.0",
+    "retrieved_utc": "2026-11-04T10:40:40.187363+00:00",
+    "bytes": 32554,
+    "sha256": "6b69a8fee9094c90979628df0b7d5976daab4b11442fd08034b5c72b9221f983",
+    "provider_checksum": "md5:a55d2f7a017c3ea40719ef5bd42066e5"
+  },
+  {
+    "file": "SMM_Global_Dataset_2026_README.md",
+    "url": "https://zenodo.org/api/records/23863495/files/SMM_Global_Dataset_2026_README.md/content",
+    "provider": "MJRC / State Media Monitor",
+    "license_note": "CC BY 4.0",
+    "retrieved_utc": "2026-11-04T10:40:40.103486+00:00",
+    "bytes": 6651,
+    "sha256": "b3ced48103d2e5fd3551967daf37d9b5564779e9fc3a05b889cd9d04d75dd919",
+    "provider_checksum": "md5:13bcfe7fbc064dc629fde0fa1af1bed5"
+  }
+]

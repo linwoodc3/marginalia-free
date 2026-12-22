@@ -1,0 +1,4 @@
+interface:
+  display_name: "Claim Calibration"
+  short_description: "Test claims, update judgments, show reasoning"
+  default_prompt: "Use $claim-calibration to test these claims and revise the judgment only where evidence warrants it."

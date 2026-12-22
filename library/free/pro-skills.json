@@ -1,0 +1,365 @@
+{
+  "version": "1.10.0",
+  "skills": [
+    {
+      "plugin": "knowledge-work",
+      "skill": "orchestrate-work",
+      "description": "Coordinate a knowledge-work task that needs multiple specialist outputs, shared state, or a cross-session handoff. Use when coordination adds value; straightforward tasks go directly to the skill owning the result."
+    },
+    {
+      "plugin": "knowledge-work",
+      "skill": "record-decision",
+      "description": "Record a human decision, evidence, uncertainty, rationale summary, and revisit trigger without making the decision for the user. Use when someone decides something worth remembering: 'let's go with B', 'log this decision', or to separate a proposal from a decision."
+    },
+    {
+      "plugin": "knowledge-work",
+      "skill": "resume-loop",
+      "description": "Recover shared state and next actions for an interrupted multi-step knowledge-work suite task. Use for resuming an existing loop; resume-work handles broader personal work recovery from files, notes, and messages."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "brag-sheet",
+      "description": "Maintain the user’s ongoing personal career record, including accomplishments, feedback, learning, goals, hours, and period summaries. Use for updating or drawing from that record; capture-work handles a standalone event and performance-input prepares appraisal evidence."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "coach-person",
+      "description": "Prepare a coaching or development conversation from grounded evidence while leaving people judgment to the manager. Use when a manager prepares a development or difficult conversation: feedback (Situation-Behavior-Impact), growth plans, performance concerns."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "decision-brief",
+      "description": "Prepare options, tradeoffs, evidence, and a recommendation for a specific decision owner. Use when a concrete decision needs a brief; brief-deliverable compresses existing material without assuming a new decision analysis."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "delegate",
+      "description": "Structure and track delegation without turning it into micromanagement. Use when handing work to someone: 'assign this to Sam', writing a clear request with outcome, deadline and check-ins, then tracking it."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "email-catch-up",
+      "description": "Catch someone up on email after time away: what to do first, what changed, follow-ups to consider and emails worth reading, each linked to its email, with coverage stated. Use after time away or a busy stretch: 'catch me up on email', 'what did I miss?', inbox triage by what needs action."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "find-vignettes",
+      "description": "Search notes and correspondence for overlooked evidence against the user’s performance objectives and propose attributable STAR candidates. Use for retrospective discovery of missing examples; brag-sheet owns the career record and performance-input owns the review packet."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "lead-managers",
+      "description": "Support a leader who manages managers with supervisory coaching, skip-level preparation, cross-team rating consistency, and succession evidence. Use for management-of-managers questions; review-portfolio owns cross-team delivery dependencies."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "manage-up",
+      "description": "Work with the person above you, at any level from individual contributor up: decide what they need to hear from you, then write the update, ask, escalation, pushback or expectations check around their decisions and their job, not around your activity. Use for 'what should I tell my boss', 'update my manager', 'ask my supervisor for…', 'I disagree with my manager', 'should I escalate this', 'what does my boss expect'; report-up owns a manager's periodic team report and morning-rollup the daily meeting update."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "one-on-one-prep",
+      "description": "Prepare either participant for a manager–employee one-on-one using prior commitments, discussion topics, and questions. Use for that relationship-specific conversation; prepare-meeting handles other meetings."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "org-brief",
+      "description": "Prepare an executive brief on organization-wide change, capability gaps, risks, and choices across units. Use for steering organizational change; decision-brief owns a specific decision and report-up owns a manager’s periodic upward update."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "org-sensemaking",
+      "description": "Preserve and test grounded observations about how the organization actually works. Use when trying to understand how the organization really works: recurring friction, informal decision paths, patterns across teams."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "performance-input",
+      "description": "Prepare evidence-backed appraisal or development input from contributions, outcomes, feedback, and learning. Use for review-period evidence summaries without generating ratings; year-notes-drafts owns drafting inside native Year Notes."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "production-tracker",
+      "description": "Track team deliverables, due dates, and approvals or decisions waiting on the manager. Use for the production queue; manage-obligations owns broader commitments and review-team owns the overall team picture."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "report-up",
+      "description": "Draft a manager’s periodic report to their own manager, with asks, risks, outcomes, and next priorities. Use for upward weekly or monthly reporting; morning-rollup owns daily meeting updates and org-brief owns organization-wide executive change briefs; manage-up owns an individual contributor's update and any one-to-one ask, escalation or disagreement with the person above."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "review-portfolio",
+      "description": "Examine dependencies, bottlenecks, and delivery risks across several teams or portfolios. Use for cross-team work oversight; review-team handles one team’s operating picture and lead-managers handles leadership of managers."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "review-team",
+      "description": "Assemble a manager’s operating picture of team obligations, blockers, and matters needing attention. Use for the overall team review; production-tracker owns deliverable queues and team-health examines how the team works together."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "team-goals",
+      "description": "Plan a team's goals and what the manager must do to enable each one: status, measure, contributors, the manager's enabling actions with due dates, and risks. Use for setting or reviewing team goals and OKRs, linking them to organizational goals, and the manager's enabling actions."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "team-health",
+      "description": "Help a leader look at how a team, or a team of teams, works together: plan a team debrief, run a team self-check on trust, conflict, commitment, accountability and results, or check direction, alignment and commitment across teams. The team answers; the leader decides what to change. Use when a leader asks 'how is my team working together', 'run a retro or debrief', 'my teams aren't aligned', or 'my leadership team avoids conflict'."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "team-journal",
+      "description": "Capture a manager's observation about a team member as a dated, approved note in their long-term record, with their career, training and development over the years; record ratings only as the manager gives them; export any range. Use when a manager notes something about a team member ('note that Ana handled the outage well', 'Ana finished her PMP'), files a brag sheet share, or wants a person's record for a period."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "workload-time-prioritization",
+      "description": "Audit calendar overload, deadline collisions and uncertain meeting duties with selective preference learning. Use for too many meetings, what can I decline, or workload trade-offs; use plan-work for constructing a schedule."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "year-notes",
+      "description": "Route native Marginalia Year Notes requests to daily attention, one-on-one preparation, people notes, review drafting, or employee preparation. Use when Year Notes is the requested workspace; specialist skills own their methods and outputs."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "year-notes-award",
+      "description": "Use when a manager asks whether someone's work merits an award, which award fits, whether a nomination holds up, or to check a Pulse recognition suggestion, against the person's objectives, expected performance and the award's criteria. Saves criteria, the fit check, open questions, the decision and the deadline as records. Never ranks people."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "year-notes-drafts",
+      "description": "Draft or revise appraisals, self-assessments, team accomplishments, or recognition write-ups inside Marginalia Year Notes, retaining source links and local approval. Use for native Year Notes drafting; performance-input prepares general appraisal evidence."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "year-notes-evidence",
+      "description": "Inspect claim support, source coverage, draft evidence selection, and conflicting notes inside Marginalia Year Notes. Use for native evidence clarification; general source assessment belongs to evidence methods."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "year-notes-prep",
+      "description": "Help an employee prepare or share selected material for a manager conversation inside Marginalia Year Notes. Use for the native preparation workflow; one-on-one-prep handles general preparation outside that workspace."
+    },
+    {
+      "plugin": "productivity",
+      "skill": "year-notes-pulse",
+      "description": "Surface recognition, clarification, and follow-up suggestions from saved Marginalia Year Notes records. Use for Manager Pulse or saved-record follow-ups; review-team handles the broader operating picture."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "adjudication-coach",
+      "description": "Guide the author through accept, modify, decline, defer, or discuss by surfacing evidence, rules, precedent, competing reviewer views, consequences, and the author's own reasoning. Use when an author decides what to do with reviewer comments: accept, modify, decline, defer or discuss, one item at a time."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "apply-adjudications",
+      "description": "Apply only explicit author-approved changes to a derived working copy through the highest-fidelity backend; preserve originals and produce an application ledger. Use after the author has decided on review items: apply only approved changes to a working copy of the Word document."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "closeout",
+      "description": "Verify coverage state, dispositions, unresolved items, applied changes, source immutability, response obligations, and final output completeness before calling the case closed. Use when finishing a multi-reviewer review: 'can we close this out?', checking every comment has a disposition and response."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "collect-reviews",
+      "description": "Assemble relevant review artifacts. If email access exists, retrieve candidate threads/messages/attachments using multiple signals, then present a coverage inventory for user confirmation. Never claim completeness from a single search. Use when gathering reviewer feedback from email and files for a document under review, with a coverage inventory."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "consistency-check",
+      "description": "Compare adjudications across the case for inconsistent standards, contradictory rationales, or unexplained changes in decision criteria. Use when many review decisions have been made: checking the author applied the same standards throughout."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "consolidate-reviews",
+      "description": "Combine normalized review items into an attributable review workspace while preserving reviewer wording, source links, and uncertainty. Use when several reviewers commented on one document: combine their comments into one attributable workspace."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "context-finder",
+      "description": "Retrieve background evidence relevant to a specific reviewer comment or adjudication question. Use for a review-case question; source-discovery owns general evidence discovery."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "coverage-check",
+      "description": "Assess whether the discovered review set is confirmed complete, likely complete, partial, ambiguous, or unknown. Surface missing expected reviewers, duplicate/late attachments, off-thread replies, email-only comments, and unresolved identity/version issues. Use to answer 'do we have every review back?': missing reviewers, late attachments, email-only comments, version confusion."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "cross-reviewer-reasoning",
+      "description": "Identify agreement, partial overlap, different underlying concerns, and direct contradictions across reviewers without forcing false consensus. Use when reviewers agree, overlap or conflict on the same passage and the author needs to see where they really differ."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "edit-intent",
+      "description": "Help infer what problem the reviewer is trying to solve while labeling inferred intent separately from explicitly stated rationale. Use when a reviewer's edit or comment is unclear: 'what is this reviewer trying to fix?', inferred intent labelled as inference."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "precedent-check",
+      "description": "Find materially similar past adjudications or published treatments to inform a current reviewer-response decision. Use for a review-case question; precedent supplies context rather than authority over the author."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "rationale-ledger",
+      "description": "Persist reviewer request, evidence/rules considered, competing views, author reasoning, decision, applied change, follow-up, and response implications as a first-class record. Use to record why each review decision was made, so responses, audits and later reviews can rely on it."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "response-composer",
+      "description": "Draft reviewer-specific responses from the rationale ledger, explaining what was accepted, modified, declined, or deferred and why, without exposing another reviewer's identity unless authorized. Use when replying to reviewers: per-reviewer responses explaining what was accepted, changed or declined and why."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "review-intake",
+      "description": "Start a review case by identifying the canonical manuscript, known reviewers, circulated versions, available returned files, governing rules, and material gaps. Probe the user only for information that materially improves reliability. Use to start coordinating reviews of a document: which version is canonical, who reviews, what rules apply, what's missing."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "review-lineage",
+      "description": "Determine which canonical draft each returned review derives from and detect obsolete/duplicate review copies. Do not merge anchors across versions without evidence. Use when returned reviews may be based on different drafts: matching each to its version before merging comments."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "review-status",
+      "description": "Report changes and outstanding items in active multi-reviewer document cases. Use for review-case status or its contribution to a rollup; production-tracker handles general deliverable status."
+    },
+    {
+      "plugin": "review-coordination",
+      "skill": "rule-check",
+      "description": "Check disputed or proposed text against cited governing rules during document review or adjudication. Use for a review item requiring a rule-based answer; conformance-test handles general product compliance checks."
+    },
+    {
+      "plugin": "research-evidence",
+      "skill": "counterevidence-search",
+      "description": "Test a current claim by specifying what observable evidence would weaken or materially qualify it, then searching available sources without manufacturing an opposing case. Use when a claim matters and only supporting evidence has been gathered: 'what argues against this?', disconfirming search."
+    },
+    {
+      "plugin": "research-evidence",
+      "skill": "evidence-gap",
+      "description": "Identify only missing evidence that could materially change an assessment, confidence, scope, or decision, and convert resolvable gaps into targeted retrieval needs. Use when deciding what else to find: 'what would change our answer?', targeted collection instead of more general search."
+    },
+    {
+      "plugin": "research-evidence",
+      "skill": "evidence-ledger",
+      "description": "Maintain a structured ledger linking claims, supporting/contradicting evidence, provenance, uncertainty, and gaps. Use to keep claims and their sources straight across a research task: what supports or contradicts each claim, and what is unknown."
+    },
+    {
+      "plugin": "research-evidence",
+      "skill": "research-plan",
+      "description": "Plan evidence retrieval for an established research question: scope, source classes, searches, and stopping criteria. Use before a substantial search when the retrieval approach needs design; research-prep handles an unclear question."
+    },
+    {
+      "plugin": "research-evidence",
+      "skill": "source-discovery",
+      "description": "Find candidate evidence for a bounded question across whatever search, browse, list, query, MCP, file, or retrieval capabilities are actually available; preserve search scope and limitations. Use to find sources for a bounded question across the search, file, database and connector tools actually available."
+    },
+    {
+      "plugin": "research-evidence",
+      "skill": "source-independence",
+      "description": "Assess whether multiple sources provide genuinely independent evidence or derive from a common origin, returning unknown when lineage cannot be established. Use when several sources agree: 'is this really confirmed, or are they all citing the same report?'."
+    },
+    {
+      "plugin": "research-evidence",
+      "skill": "summarize-corpus",
+      "description": "Synthesize a document collection too large for a reliable single-pass reading, preserving source identity, coverage, and grounded citations. Use for corpus-scale summaries; source-mining handles bounded extraction and evidence-adjudicator resolves conflicting accounts."
+    },
+    {
+      "plugin": "analytic-rigor",
+      "skill": "competing-hypotheses",
+      "description": "Compare plausible hypotheses against diagnostic evidence, contradictions, dependencies, and gaps without turning a matrix or model score into the judgment. Use when several explanations fit and the stakes are real: analysis of competing hypotheses (ACH), root cause between rival theories, possible deception or bad data."
+    },
+    {
+      "plugin": "analytic-rigor",
+      "skill": "confidence-calibration",
+      "description": "Assess confidence in an existing judgment from evidence quality, coverage, independence, and unresolved gaps. Use when asked how sure to be; distinguish confidence in support from the estimated likelihood of an event."
+    },
+    {
+      "plugin": "analytic-rigor",
+      "skill": "cross-source-consistency",
+      "description": "Reconcile conflicting accounts across sources, checking scope, definitions, dates, methods, and evidence quality. Use when sources appear to disagree; quantitative-reconciliation and temporal-reconciliation support number-specific or time-specific conflicts."
+    },
+    {
+      "plugin": "analytic-rigor",
+      "skill": "definition-scope-audit",
+      "description": "Detect definition drift, scope drift, denominator changes, and category mismatches that make analyses compare different things. Use when numbers or claims might be comparing different things: changed definitions, scope, denominators or categories between periods, teams or sources."
+    },
+    {
+      "plugin": "analytic-rigor",
+      "skill": "diagnosticity-check",
+      "description": "Assess whether a piece of evidence distinguishes rival explanations rather than fitting all of them. Use when the evidential value of a specific observation is in question; general claim review belongs to claim-calibration."
+    },
+    {
+      "plugin": "analytic-rigor",
+      "skill": "execution-test",
+      "description": "Check a specific claim by computation, query, script, formula, or another deterministic operation. Use when execution can resolve the claim; the task-specific implementation or QA workflow retains ownership."
+    },
+    {
+      "plugin": "analytic-rigor",
+      "skill": "investigate",
+      "description": "Resolve an open evidence question through bounded rounds of retrieval, disconfirming checks, and explicit stopping criteria. Use when several investigation rounds are warranted; source-discovery handles a bounded source search and research-plan defines the search approach."
+    },
+    {
+      "plugin": "analytic-rigor",
+      "skill": "quantitative-reconciliation",
+      "description": "Reconcile conflicting numbers by testing units, denominators, populations, periods, revisions, rounding, and calculation logic before declaring a quantitative contradiction. Use when two numbers that should match don't: 'why do these totals differ?', revised figures, conflicting dashboards or reports."
+    },
+    {
+      "plugin": "analytic-rigor",
+      "skill": "sensitivity-test",
+      "description": "Test whether a conclusion survives reasonable changes to assumptions, thresholds, data subsets, model choices, or parameters. Use when a conclusion depends on choices: 'what if the assumption is off by 20%?', thresholds, weights, models, data subsets, forecasts."
+    },
+    {
+      "plugin": "analytic-rigor",
+      "skill": "temporal-reconciliation",
+      "description": "Reconcile claims across time, versions, forecasts, and updates so change, supersession, and revision are not mistaken for contradiction. Use when claims from different dates seem to conflict: superseded guidance, revised forecasts, version changes, 'what changed since last time?'."
+    },
+    {
+      "plugin": "writing-deliverables",
+      "skill": "template-apply",
+      "description": "Apply an organizational/product template while preserving required semantic roles and identifying missing inputs. Use when work must go into a required template or format (organizational, journal, government, client)."
+    },
+    {
+      "plugin": "translation",
+      "skill": "terminology-control",
+      "description": "Maintain a consistent glossary for names, technical terms, organization vocabulary, and recurring translation choices. Use when a translation project needs consistent terms, names and organizational vocabulary across documents or translators."
+    },
+    {
+      "plugin": "translation",
+      "skill": "translation-review",
+      "description": "Review a translation against the source for omissions, additions, meaning shifts, terminology drift, and unsupported interpretation. Use to check someone's translation against the source: omissions, additions, meaning shifts, terminology drift."
+    },
+    {
+      "plugin": "core-skills",
+      "skill": "evidence-adjudicator",
+      "description": "Resolve conflicting source accounts into an attributable synthesis with provenance and duplication checks. Use when sources disagree or their lineage changes the conclusion; use evidence-weighing for study quality and confidence-calibration for confidence alone."
+    },
+    {
+      "plugin": "coaching",
+      "skill": "analysis-coach",
+      "description": "Teach the user to answer a question with their data through collaborative analysis, interpretation, and stated limits. Use when learning or guided practice is part of the request; routine analysis does not automatically require coaching."
+    },
+    {
+      "plugin": "coaching",
+      "skill": "graphic-coach",
+      "description": "Coach the user through making or improving a chart, table, or graphic. Use when the user wants guided practice or explanation of visual choices; chart production alone belongs to the relevant visualization method."
+    },
+    {
+      "plugin": "coaching",
+      "skill": "plugin-coach",
+      "description": "Teach the user to group skills and capabilities into a coherent plugin. Use for guided plugin-design decisions; plugin-creator owns scaffolding, manifests, and installation preparation."
+    },
+    {
+      "plugin": "coaching",
+      "skill": "presentation-coach",
+      "description": "Coach the user through a presentation message, narrative, and slide choices. Use when the user wants to learn or collaborate on presentation decisions; file creation and editing belong to the presentation-format workflow."
+    },
+    {
+      "plugin": "coaching",
+      "skill": "skill-coach",
+      "description": "Teach the user to design a reusable skill through guided choices and examples. Use when learning skill design is part of the task; skill-creator owns direct creation, editing, and validation."
+    }
+  ]
+}

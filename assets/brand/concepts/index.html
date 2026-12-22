@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marginalia logo concepts</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eae7e0; color: #20262b; font-family: system-ui, sans-serif; }
+    main { max-width: 1140px; margin: 0 auto; padding: 56px 28px 72px; }
+    h1 { margin: 0 0 8px; font: 600 clamp(32px, 5vw, 56px)/1.1 Georgia, serif; letter-spacing: -.03em; }
+    p { margin: 0 0 36px; color: #566069; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    article { padding: 30px; background: #fffdf8; border: 1px solid #d7d3ca; border-radius: 20px; min-height: 360px; }
+    article:nth-child(1) { background: #1f2937; color: #f7f3e9; border-color: #1f2937; }
+    article:nth-child(1) small { color: #c8cbd0; }
+    .logo { display: flex; align-items: center; gap: 17px; min-height: 112px; white-space: nowrap; }
+    .logo img { width: 78px; height: 78px; }
+    .wordmark { font: 700 clamp(23px, 3vw, 31px)/1 Georgia, serif; letter-spacing: -.055em; }
+    h2 { margin: 40px 0 8px; font-size: 17px; }
+    small { color: #616a6c; line-height: 1.5; }
+    .sizes { display: flex; align-items: center; gap: 18px; margin-top: 30px; padding-top: 24px; border-top: 1px solid #d7d3ca; }
+    article:nth-child(1) .sizes { border-color: #48535e; }
+    .sizes img:nth-child(1) { width: 48px; height: 48px; }
+    .sizes img:nth-child(2) { width: 24px; height: 24px; }
+    .sizes img:nth-child(3) { width: 16px; height: 16px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Marginalia</h1>
+    <p>Three identity directions. Each mark is a standalone SVG and remains readable at app-icon size.</p>
+    <div class="grid">
+      <article>
+        <div class="logo"><img src="01-editorial-m.svg" alt="Editorial M mark"><span class="wordmark">marginalia</span></div>
+        <h2>01 · Editorial M</h2>
+        <small>The current monogram, sharpened into a distinctive symbol. The red stroke is the note in the margin.</small>
+        <div class="sizes"><img src="01-editorial-m.svg" alt=""><img src="01-editorial-m.svg" alt=""><img src="01-editorial-m.svg" alt=""></div>
+      </article>
+      <article>
+        <div class="logo"><img src="02-margin-note.svg" alt="Margin note mark"><span class="wordmark">marginalia</span></div>
+        <h2>02 · Margin note</h2>
+        <small>A page rule, annotation pointer and M in one tight mark. More editorial and architectural.</small>
+        <div class="sizes"><img src="02-margin-note.svg" alt=""><img src="02-margin-note.svg" alt=""><img src="02-margin-note.svg" alt=""></div>
+      </article>
+      <article>
+        <div class="logo"><img src="03-reader-mark.svg" alt="Reader mark"><span class="wordmark">marginalia</span></div>
+        <h2>03 · Reader mark</h2>
+        <small>A looser handwritten gesture with a quiet gold margin. Warmer and more personal.</small>
+        <div class="sizes"><img src="03-reader-mark.svg" alt=""><img src="03-reader-mark.svg" alt=""><img src="03-reader-mark.svg" alt=""></div>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

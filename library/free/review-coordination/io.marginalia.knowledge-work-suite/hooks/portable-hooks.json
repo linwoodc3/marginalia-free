@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "kind": "portable-semantic-hooks",
+  "description": "Host-neutral hook intents. Adapters bind these only when a host exposes a sufficiently narrow event/capability; do not emulate them with broad surprising automation.",
+  "hooks": [
+    {
+      "id": "adjudication-before-mutation",
+      "semantic_event": "before_document_or_review_state_mutation",
+      "condition": "Applying, rejecting, or otherwise mutating an adjudicated review item.",
+      "action": "Re-open the exact review item, adjudication decision, target artifact/version, and lineage before mutation.",
+      "effect": "block_if_decision_or_target_lineage_is_not_grounded"
+    },
+    {
+      "id": "review-lineage-after-write",
+      "semantic_event": "after_document_mutation",
+      "condition": "A review-driven document mutation completed.",
+      "action": "Record the item/decision/output lineage and verify that the intended artifact changed.",
+      "effect": "warn_if_mutation_cannot_be_tied_back_to_a_review_item_and_decision"
+    }
+  ],
+  "uncertainty_policy": "Hooks may preserve an unknown, block a claim/action that cannot meet the required standard, or permit an explicitly labeled low-confidence provisional result; they must not force unsupported completion."
+}

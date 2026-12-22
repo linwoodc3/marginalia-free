@@ -1,0 +1,41 @@
+{
+  "type": "generic",
+  "date": "2026-10-12",
+  "audience": "Me",
+  "breadcrumbs": {
+    "skills": [
+      "handle-correspondence",
+      "manage-obligations"
+    ],
+    "sources": [
+      "Synthetic example fixture; no live mailbox or calendar"
+    ],
+    "general_knowledge": 0,
+    "not_checked": [
+      "Live connectors"
+    ]
+  },
+  "title": "Reply to Sam",
+  "lead": "A reply is prepared. It has not been saved or sent.",
+  "sections": [
+    {
+      "heading": "Reply",
+      "open": true,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Hi Sam,\n\nThanks for confirming Monday. I\u2019ll send the agreed draft then.\n\nDrafted with AI assistance."
+        }
+      ]
+    },
+    {
+      "heading": "Commitment behind this reply",
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Monday was proposed in message M2 and accepted in M3. The earlier Friday request in M1 was replaced by that agreement. No new promise is added by this draft."
+        }
+      ]
+    }
+  ]
+}

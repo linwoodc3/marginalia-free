@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How the templates fit together</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1A1A1A;background:#F2F2F2}
+a{color:#1F2328;text-decoration:underline;text-underline-offset:2px}a:hover{color:#000000}
+</style>
+</helmet>
+<div style="max-width: 1120px; margin: 0 auto; padding: 48px 32px 64px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; color: #1A1A1A">
+  <div style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #4D4D4D">Marginalia · daily work templates</div>
+  <h1 style="font-size: 32px; font-weight: 700; line-height: 1.2; margin: 8px 0 0; max-width: 820px">One page grammar, four daily jobs, one shared list of items</h1>
+  <p style="font-size: 18px; line-height: 1.5; margin: 14px 0 0; max-width: 800px">Every template is the same skeleton reading the same item list. An item keeps its ID from the moment someone asks for it until it lands on your brag sheet, so any page can show where it came from, what happened to it, and open the original in its own app. Every item also carries a lane (To you, Your team, Copied), so your own work leads and the rest folds.</p>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; margin-top: 36px">
+    <div style="flex: 1 1 220px; background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; padding: 20px">
+      <div style="font-size: 13px; color: #4D4D4D">Start of day</div>
+      <div style="font-size: 20px; font-weight: 700; margin-top: 4px">Good morning</div>
+      <div style="font-size: 15px; margin-top: 8px; line-height: 1.45">What needs me today, and when I can do it.</div>
+      <div style="font-size: 13px; color: #4D4D4D; margin-top: 14px; line-height: 1.55">Reads: inbox, calendar, due outs, last close out<br>Writes: new due outs you approve</div>
+    </div>
+    <div style="flex: 0 0 auto; align-self: center; color: #808080" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></div>
+    <div style="flex: 1 1 220px; background: #FFFFFF; border: 2px solid #1F2328; border-radius: 12px; padding: 20px">
+      <div style="font-size: 13px; color: #4D4D4D">Any time · the list itself</div>
+      <div style="font-size: 20px; font-weight: 700; margin-top: 4px">Due outs</div>
+      <div style="font-size: 15px; margin-top: 8px; line-height: 1.45">Everything I owe, and what is owed to me.</div>
+      <div style="font-size: 13px; color: #4D4D4D; margin-top: 14px; line-height: 1.55">Reads and writes the item ledger<br>Done, move date, hand off, history</div>
+    </div>
+    <div style="flex: 0 0 auto; align-self: center; color: #808080" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></div>
+    <div style="flex: 1 1 220px; background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; padding: 20px">
+      <div style="font-size: 13px; color: #4D4D4D">End of day</div>
+      <div style="font-size: 20px; font-weight: 700; margin-top: 4px">Close out</div>
+      <div style="font-size: 15px; margin-top: 8px; line-height: 1.45">What got done, what carries, what tomorrow starts with.</div>
+      <div style="font-size: 13px; color: #4D4D4D; margin-top: 14px; line-height: 1.55">Writes: carry-overs, tomorrow's first thing,<br>brag candidates</div>
+    </div>
+    <div style="flex: 0 0 auto; align-self: center; color: #808080" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></div>
+    <div style="flex: 1 1 220px; background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; padding: 20px">
+      <div style="font-size: 13px; color: #4D4D4D">Weekly sweep</div>
+      <div style="font-size: 20px; font-weight: 700; margin-top: 4px">Brag sheet</div>
+      <div style="font-size: 15px; margin-top: 8px; line-height: 1.45">What I accomplished, with proof I can open.</div>
+      <div style="font-size: 13px; color: #4D4D4D; margin-top: 14px; line-height: 1.55">Writes: approved entries,<br>shares to my manager</div>
+    </div>
+  </div>
+  <div style="margin-top: 12px; background: #F3F4F6; border: 1px solid #E3E5E8; border-radius: 12px; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; font-size: 14px">
+    <strong style="font-weight: 700">Shared record</strong>
+    <span>Item ledger (obligations.sqlite)</span>
+    <span>Career record and brag sheet files</span>
+    <span>Vault notes, one per item when you want one</span>
+    <span style="color: #1A1A1A">Every change is appended to the item's history: what, when, from which page</span>
+  </div>
+  <p style="font-size: 14px; color: #4D4D4D; margin: 10px 0 0">The loop closes: Close out's "tomorrow starts with" becomes the next Good morning's first line.</p>
+
+  <h2 style="font-size: 20px; font-weight: 700; margin: 48px 0 6px">The skeleton every page shares</h2>
+  <p style="font-size: 15px; color: #4D4D4D; margin: 0 0 16px">Learn it once; every template reads top to bottom the same way.</p>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+    <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 10px; padding: 16px"><div style="font-size: 13px; font-weight: 700; color: #1F2328">1 · Header</div><div style="font-size: 15px; margin-top: 6px; line-height: 1.45">Page, date, who it's for, how fresh, lane counts, and a one-line calendar that expands to the gallery views.</div></div>
+    <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 10px; padding: 16px"><div style="font-size: 13px; font-weight: 700; color: #1F2328">2 · One line</div><div style="font-size: 15px; margin-top: 6px; line-height: 1.45">The first thing to do, naming the item. Never a topic.</div></div>
+    <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 10px; padding: 16px"><div style="font-size: 13px; font-weight: 700; color: #1F2328">3 · Focus band</div><div style="font-size: 15px; margin-top: 6px; line-height: 1.45">At most three items that are yours (To you), on the only tinted surface. Your mark picks your one thing.</div></div>
+    <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 10px; padding: 16px"><div style="font-size: 13px; font-weight: 700; color: #1F2328">4 · Working list</div><div style="font-size: 15px; margin-top: 6px; line-height: 1.45">The same item row on every page: source link, due, history, one main action.</div></div>
+    <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 10px; padding: 16px"><div style="font-size: 13px; font-weight: 700; color: #1F2328">5 · Folded</div><div style="font-size: 15px; margin-top: 6px; line-height: 1.45">Copied, team items on track, waiting, done: one line each with a count and the reason.</div></div>
+    <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 10px; padding: 16px"><div style="font-size: 13px; font-weight: 700; color: #1F2328">6 · Sources</div><div style="font-size: 15px; margin-top: 6px; line-height: 1.45">What was read, linked; what was not checked, named.</div></div>
+  </div>
+
+  <h2 style="font-size: 20px; font-weight: 700; margin: 48px 0 6px">Same page, different altitude</h2>
+  <p style="font-size: 15px; color: #4D4D4D; margin: 0 0 16px">The level changes what fills the slots, not the layout. Levels follow the morning-rollup skill's table.</p>
+  <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 10px; overflow-x: auto">
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 720px">
+      <thead><tr style="text-align: left; color: #4D4D4D"><th style="padding: 12px 16px; font-weight: 600">Level</th><th style="padding: 12px 16px; font-weight: 600">Focus band holds</th><th style="padding: 12px 16px; font-weight: 600">Status rows</th><th style="padding: 12px 16px; font-weight: 600">Adds</th></tr></thead>
+      <tbody>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="padding: 12px 16px; font-weight: 600">Individual contributor</td><td style="padding: 12px 16px">People blocked on me; due today</td><td style="padding: 12px 16px">My work</td><td style="padding: 12px 16px">Done yesterday, blocked by</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="padding: 12px 16px; font-weight: 600">Manager</td><td style="padding: 12px 16px">Direct-report asks; my due outs</td><td style="padding: 12px 16px">Workstreams</td><td style="padding: 12px 16px">People matters as headlines; upward due outs</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="padding: 12px 16px; font-weight: 600">Manager of managers</td><td style="padding: 12px 16px">Escalations; decisions due</td><td style="padding: 12px 16px">Teams</td><td style="padding: 12px 16px">Cross-team dependencies</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="padding: 12px 16px; font-weight: 600">Executive</td><td style="padding: 12px 16px">Choices; top risks</td><td style="padding: 12px 16px">Organizations and initiatives</td><td style="padding: 12px 16px">Outcomes against strategy</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top: 32px; background: #FFFFFF; border: 1px solid #CCCCCC; border-radius: 10px; padding: 16px 20px; display: flex; gap: 12px; align-items: flex-start">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2328" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6"></path><path d="M12 16.5v.5"></path></svg>
+    <div style="font-size: 15px; line-height: 1.5"><strong>Name clash to fix.</strong> "closeout" is already the Review Coordination skill (closing a multi-reviewer review). The daily page is the end-of-day roll-up. Use "Close out" for the daily page and "Close the review" for the other, or the reverse, but not the same word for both.</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1250}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

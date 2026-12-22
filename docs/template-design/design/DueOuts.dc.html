@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Due outs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1A1A1A;background:#F2F2F2}
+a{color:#1F2328;text-decoration:underline;text-underline-offset:2px}a:hover{color:#000000}
+.row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;padding:16px 20px;border-top:1px solid #E6E6E6}
+.cb{width:20px;height:20px;border:1.5px solid #808080;border-radius:6px;flex:none;margin-top:2px;background:#FFFFFF}
+.body{flex:1 1 380px;min-width:0}
+.t{font-size:16px;font-weight:600;line-height:1.35}
+.m{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:#4D4D4D;align-items:center}
+.src{display:inline-flex;align-items:center;gap:6px;color:#1F2328;text-decoration:underline;text-underline-offset:2px}
+.due{flex:0 0 110px;font-size:14px;font-weight:600;text-align:right;padding-top:1px}
+.btn{font:500 13px Inter,system-ui,sans-serif;padding:0 14px;min-height:44px;border-radius:3px;border:1px solid #CCCCCC;background:#FFFFFF;color:#1A1A1A;cursor:pointer;display:inline-flex;align-items:center}
+.btn.p{background:#1F2328;border-color:#1F2328;color:#FFFFFF}
+.btn.q{border-color:#1F2328;color:#1F2328;font-weight:600}
+.grp{display:flex;justify-content:space-between;align-items:baseline;padding:12px 20px;background:#F2F2F2;border-top:1px solid #E6E6E6;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4D4D4D}
+.tab{font:600 14px Inter,system-ui,sans-serif;padding:0 4px;min-height:44px;border:0;background:transparent;border-bottom:2px solid transparent;color:#4D4D4D;cursor:pointer}
+.tab.on{color:#1A1A1A;border-bottom-color:#1F2328}
+.vbtn{font:500 13px Inter,system-ui,sans-serif;min-height:40px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:#4D4D4D;cursor:pointer}
+.vbtn.on{background:#FFFFFF;color:#1A1A1A;font-weight:600;box-shadow:0 0 0 1px #CCCCCC}
+.lane{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.lane.to{background:#1A1A1A;color:#FFFFFF}
+.lane.tm{background:#FFFFFF;color:#1A1A1A;border:1px solid #808080}
+.lane.cc{background:#FFFFFF;color:#4D4D4D;border:1px dashed #808080}
+.ev{display:flex;gap:14px;align-items:flex-start;font-size:14px;line-height:1.45}
+.dot{width:10px;height:10px;border-radius:50%;background:#808080;flex:none;margin-top:5px}
+.dc{background:#FFFFFF;border:1px solid #E6E6E6;border-radius:8px;padding:8px;min-height:92px}
+.dc.today{border:2px solid #1F2328}
+.dc.wkend{background:#F2F2F2}
+.di{font-size:11px;line-height:1.3;padding:4px 6px;border-radius:5px;margin-top:5px;background:#FDECEB;color:#B00D08;font-weight:600}
+.di.tm{background:#FFFFFF;border:1px solid #808080;color:#1A1A1A;font-weight:500}
+</style>
+</helmet>
+<div style="max-width: 1040px; margin: 0 auto; padding: 40px 32px 64px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: baseline">
+    <div style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #4D4D4D">Due outs · Wednesday, Nov 11</div>
+    <div style="font-size: 13px; color: #4D4D4D">Ledger updated 8:41 · 2 changes from yesterday's close out applied</div>
+  </div>
+  <h1 style="font-size: 30px; font-weight: 700; line-height: 1.25; margin: 10px 0 0; max-width: 820px">2 due today, nothing overdue. First: Dana's budget answer; she is blocked on you.</h1>
+  <div style="font-size: 14px; color: #4D4D4D; margin-top: 10px; max-width: 820px">Only items that are yours are on this list. Something you were copied on becomes a due out only when you say it is yours.</div>
+
+  <div style="margin-top: 22px"><dc-import name="Calendar" items="{{ cal.items }}" views="{{ cal.views }}" today="2026-11-11" anchor="2026-11-11" strip="week" title="This week" summary="Today 2 · Thu 1 · Fri 1 · next week 2" app-label="Add due dates to Outlook" hint-size="100%,190px"></dc-import></div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 24px; border-bottom: 1px solid #CCCCCC" role="tablist">
+    <button class="{{ t1 }}" role="tab" onClick="{{ tab1 }}">Yours · 7</button>
+    <button class="{{ t2 }}" role="tab" onClick="{{ tab2 }}">Your part of team work · 2</button>
+    <button class="{{ t3 }}" role="tab" onClick="{{ tab3 }}">Owed to you · 3</button>
+  </div>
+
+  <sc-if value="{{ onYours }}" hint-placeholder-val="{{ true }}">
+    <div style="margin-top: 16px; background: #FFFFFF; border: 1.5px solid #1F2328; border-radius: 12px; padding: 16px 20px">
+      <div style="font-size: 15px; font-weight: 600">"Draft the onboarding checklist for new analysts" has moved twice. Is it still yours, and still worth doing?</div>
+      <div style="font-size: 13px; color: #4D4D4D; margin-top: 4px">Repeated moves usually mean a stalled or unwanted promise. Either answer is fine; leaving it to drift is the costly one.</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="btn q">Yes: block 30 min tomorrow</button><button class="btn">Hand it off</button><button class="btn">Drop it: draft a note to whoever asked</button></div>
+    </div>
+
+    <div style="margin-top: 16px; background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; overflow: hidden">
+      <div class="grp" style="border-top: 0"><span>Today</span><span>2</span></div>
+      <div class="row" style="border-top: 0">
+        <div class="cb" role="img" aria-label="Not done"></div>
+        <div class="body"><div class="t">Answer Dana's question on the Q1 budget figure</div>
+          <div class="m"><span class="lane to">To you · asked by name</span><a class="src" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>Email, Nov 10</a><strong style="color: #1A1A1A">She is blocked on you</strong></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="btn p">Draft reply in Outlook</button><button class="btn">Done</button></div></div>
+        <div class="due">Today</div>
+      </div>
+      <div class="row" style="background: #FDECEB; border-top-color: #F4C9C5">
+        <div class="cb" role="img" aria-label="Not done"></div>
+        <div class="body">
+          <div class="t">Send the vendor-risk assessment to Marcus</div>
+          <div class="m"><span class="lane to">To you · you promised it</span><a class="src" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"></path><path d="M8 9h8M8 13h8M8 17h5"></path></svg>1:1 notes, Nov 6</a><span>Your one thing today</span><span>Goal G1</span></div>
+          <div style="margin-top: 14px; background: #FFFFFF; border: 1px solid #F4C9C5; border-radius: 10px; padding: 14px 16px">
+            <div style="font-size: 13px; font-weight: 700; margin-bottom: 10px">History</div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div class="ev"><span class="dot"></span><span style="flex: 0 0 60px; color: #4D4D4D">Nov 6</span><span>Promised to Marcus in your one-on-one, due Nov 9. <a href="#">Open note in Obsidian</a></span></div>
+              <div class="ev"><span class="dot"></span><span style="flex: 0 0 60px; color: #4D4D4D">Nov 9</span><span>Moved to Nov 11: "waiting on the October export." <a href="#">Close out, Nov 9</a></span></div>
+              <div class="ev"><span class="dot"></span><span style="flex: 0 0 60px; color: #4D4D4D">Nov 10</span><span>Export arrived; draft started. <a href="#">Vendor risk v1.docx</a></span></div>
+              <div class="ev"><span class="dot" style="background: #1F2328"></span><span style="flex: 0 0 60px; color: #B00D08; font-weight: 600">Nov 11</span><span style="font-weight: 600">Marked as your one thing in Good morning.</span></div>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="btn p">Open draft in Word</button><button class="btn">Done</button><button class="btn">Move date</button><button class="btn">Hand off</button><button class="btn">Edit as note</button></div>
+        </div>
+        <div class="due">Today<div style="font-size: 12px; font-weight: 500; color: #4D4D4D">moved once</div></div>
+      </div>
+      <div class="grp"><span>This week</span><span>2</span></div>
+      <div class="row">
+        <div class="cb" role="img" aria-label="Not done"></div>
+        <div class="body"><div class="t" style="font-weight: 500">Comments on the Q4 planning draft to Priya</div><div class="m"><span class="lane to">To you · your section</span><a class="src" href="#">Q4 plan v3.docx</a></div></div>
+        <div class="due">Thu</div>
+      </div>
+      <div class="row">
+        <div class="cb" role="img" aria-label="Not done"></div>
+        <div class="body"><div class="t" style="font-weight: 500">Register for the data storytelling course</div><div class="m"><span class="lane to">To you · your goal G2</span><a class="src" href="#">Training office email, Nov 3</a></div></div>
+        <div class="due">Fri</div>
+      </div>
+      <div class="grp"><span>Later and someday</span><span>3 · folded</span></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ onTeam }}" hint-placeholder-val="{{ false }}">
+    <div style="margin-top: 16px; background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; overflow: hidden">
+      <div class="row" style="border-top: 0"><div class="body"><div class="t" style="font-weight: 500">Pricing section of the Q4 plan</div><div class="m"><span class="lane tm">Your team · Priya owns the plan</span><a class="src" href="#">Q4 plan v3.docx</a><span>Plan is a day behind</span></div></div><div class="due">Thu</div></div>
+      <div class="row"><div class="body"><div class="t" style="font-weight: 500">Two slides for the team's quarterly review</div><div class="m"><span class="lane tm">Your team · Sam owns the deck</span><a class="src" href="#">Team chat, Nov 4</a></div></div><div class="due">Nov 19</div></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ onOwed }}" hint-placeholder-val="{{ false }}">
+    <div style="margin-top: 16px; background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; overflow: hidden">
+      <div class="row" style="border-top: 0"><div class="body"><div class="t" style="font-weight: 500">Badge access list from Facilities</div><div class="m"><a class="src" href="#">Your email, Nov 5</a><span>6 days</span></div></div><button class="btn">Draft a nudge in Outlook</button></div>
+      <div class="row"><div class="body"><div class="t" style="font-weight: 500">Priya's slide on Q4 staffing</div><div class="m"><a class="src" href="#">Chat, Nov 9</a><span>2 days</span></div></div><button class="btn">Draft a nudge</button></div>
+      <div class="row"><div class="body"><div class="t" style="font-weight: 500">Marcus's sign-off on the risk criteria</div><div class="m"><a class="src" href="#">1:1 notes, Nov 6</a><span>5 days</span></div></div><button class="btn">Draft a nudge</button></div>
+    </div>
+  </sc-if>
+
+  <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px"><button class="btn">Add a due out</button><button class="btn">Copy list for chat</button></div>
+
+  <div style="margin-top: 36px; padding-top: 16px; border-top: 1px solid #CCCCCC; font-size: 13px; color: #4D4D4D; line-height: 1.6">
+    <strong style="color: #1A1A1A">Sources.</strong> <a href="#">Due outs ledger</a>; every row links to where it was asked or promised. Rows without a source say "source not recorded" until you add one.
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2200}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 1 }; }
+  renderVals() {
+    const tab = this.state.tab;
+    const d = '2026-11-';
+    const cal = { views: ['fortnight', 'month'], items: [
+      { date: d + '11', label: 'Answer Dana on the Q1 budget', kind: 'due', flag: true },
+      { date: d + '11', label: 'Vendor-risk assessment to Marcus', kind: 'due' },
+      { date: d + '12', label: 'Q4 comments to Priya', kind: 'due' },
+      { date: d + '12', label: 'Pricing section (team plan)', kind: 'due', lane: 'team', note: 'Priya owns the plan' },
+      { date: d + '13', label: 'Course registration', kind: 'due' },
+      { date: d + '18', label: 'Onboarding checklist', kind: 'due', note: 'moved twice' },
+      { date: d + '19', label: 'Review slides (team deck)', kind: 'due', lane: 'team' },
+      { date: d + '30', label: 'Year-end inputs', kind: 'due' },
+      { date: d + '06', label: 'Status inputs to Sam', kind: 'due', done: true }
+    ] };
+    return {
+      cal: cal,
+      onYours: tab === 1, onTeam: tab === 2, onOwed: tab === 3,
+      tab1: () => this.setState({ tab: 1 }), tab2: () => this.setState({ tab: 2 }), tab3: () => this.setState({ tab: 3 }),
+      t1: tab === 1 ? 'tab on' : 'tab', t2: tab === 2 ? 'tab on' : 'tab', t3: tab === 3 ? 'tab on' : 'tab'
+    };
+  }
+}
+</script>
+</body>
+</html>

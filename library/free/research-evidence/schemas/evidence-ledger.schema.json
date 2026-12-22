@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EvidenceLedger",
+  "type": "object",
+  "required": [
+    "id",
+    "question",
+    "claims"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "question": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      },
+      "description": "Every source the evidence cites, by id."
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "claim-basis.schema.json"
+      }
+    },
+    "claim_evidence": {
+      "type": "array",
+      "description": "Supporting and contradicting evidence for each claim, kept in separate lists. A claim with no entry here has no recorded evidence.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim_id",
+          "supporting",
+          "contradicting"
+        ],
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The id of an entry in claims."
+          },
+          "supporting": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/evidence_ref"
+            }
+          },
+          "contradicting": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/evidence_ref"
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "search_log": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "gap",
+          "status"
+        ],
+        "properties": {
+          "gap": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "unknown",
+              "unverified",
+              "retrieval_required",
+              "accepted_limitation"
+            ]
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "description": "File the agent opened (vault-relative or absolute)."
+        },
+        "url": {
+          "type": "string",
+          "description": "Web address a tool opened or returned in this run."
+        },
+        "date": {
+          "type": "string",
+          "description": "Publication or version date as the source states it."
+        },
+        "origin": {
+          "type": "string",
+          "description": "The underlying origin when this source repeats another (a press release, a wire story). Sources sharing an origin are not independent."
+        }
+      }
+    },
+    "evidence_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "quote"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The source's exact words. Never a paraphrase."
+        },
+        "locator": {
+          "type": "string",
+          "description": "Page, section, sheet or row."
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

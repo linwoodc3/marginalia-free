@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "competing-hypotheses.schema.json",
+  "title": "CompetingHypotheses",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "question",
+    "hypotheses",
+    "evidence",
+    "ratings"
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "description": "File the agent opened (vault-relative or absolute)."
+        },
+        "url": {
+          "type": "string",
+          "description": "Web address a tool opened or returned in this run."
+        },
+        "date": {
+          "type": "string",
+          "description": "Publication or version date as the source states it."
+        },
+        "origin": {
+          "type": "string",
+          "description": "The underlying origin when this source repeats another (a press release, a wire story). Sources sharing an origin are not independent."
+        }
+      }
+    }
+  },
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "question": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "basis"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "basis": {
+            "enum": [
+              "evidence",
+              "inference",
+              "assumption",
+              "absence"
+            ],
+            "description": "evidence needs source_id and quote; absence counts only when the evidence would be expected and observable."
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "locator": {
+            "type": "string"
+          },
+          "credibility": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "relevance": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "basis": {
+                  "const": "evidence"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "source_id",
+                "quote"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ratings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "hypothesis_id",
+          "rating"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string"
+          },
+          "hypothesis_id": {
+            "type": "string"
+          },
+          "rating": {
+            "enum": [
+              "CC",
+              "C",
+              "N",
+              "I",
+              "II",
+              "NA"
+            ],
+            "description": "Very consistent, consistent, neutral, inconsistent, very inconsistent, not applicable (Heuer)."
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "leading_hypothesis_id": {
+          "type": "string"
+        },
+        "strongest_disconfirmation": {
+          "type": "string"
+        },
+        "sensitivity": {
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "what_would_change_it": {
+          "type": "string"
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

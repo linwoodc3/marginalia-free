@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "provided": {
+    "conformance-test": {
+      "skills": [
+        "conformance-test"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "inquiry-test": {
+      "skills": [
+        "inquiry-test"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "assumption-stress-test": {
+      "skills": [
+        "assumption-stress-test"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "alternative-explanations": {
+      "skills": [
+        "alternative-explanations"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "analysis-stop-check": {
+      "skills": [
+        "analysis-stop-check"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "model-orchestration": {
+      "skills": [],
+      "implementation": "host_or_extension",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "claim-consistency-audit": {
+      "skills": [
+        "claim-consistency-audit"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    }
+  },
+  "consumed": {
+    "artifact-render": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    }
+  },
+  "optional_plugins": [
+    {
+      "id": "research-evidence",
+      "capabilities": [
+        "source-discovery",
+        "counterevidence-search",
+        "evidence-ledger",
+        "citation-grounding"
+      ]
+    }
+  ],
+  "resolution_rule": "Resolve by capability ID to an explicit implementing skill/tool/adapter. Never infer that a capability exists merely because a model can describe how it might work.",
+  "failure_rule": "If required capability resolution fails, return unavailable/unknown or a clearly lower-standard result; do not simulate execution."
+}

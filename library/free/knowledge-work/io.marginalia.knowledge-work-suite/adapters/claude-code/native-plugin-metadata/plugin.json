@@ -1,0 +1,20 @@
+{
+  "name": "knowledge-work",
+  "version": "1.10.0",
+  "description": "Front door, profile and house style for the suite: routes any knowledge-work request to the right skill, learns each person's role and preferences, renders results as plain, accessible pages, and shows how every result was made.",
+  "author": {
+    "name": "Linwood Creekmore"
+  },
+  "keywords": [
+    "knowledge-work",
+    "orchestration",
+    "analysis",
+    "writing",
+    "productivity"
+  ],
+  "agents": [
+    "./io.marginalia.knowledge-work-suite/agents/basis-auditor.md",
+    "./io.marginalia.knowledge-work-suite/agents/specialist-planner.md"
+  ],
+  "hooks": "./io.marginalia.knowledge-work-suite/adapters/claude-code/hooks/hooks.json"
+}

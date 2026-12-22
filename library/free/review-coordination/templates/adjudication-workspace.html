@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adjudication workspace</title><style>
+:root{--bg:#f3f1eb;--paper:#fffefb;--ink:#222;--muted:#6d6a64;--hair:#dedad1;--focus:#b12b26;--quiet:#f2efe8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;line-height:1.5}
+main{max-width:1060px;margin:auto;background:var(--paper);min-height:100vh;padding:52px 64px 80px}
+.kicker{font:600 12px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:40px;line-height:1.08;margin:.4rem 0 .7rem}.dek{font-size:19px;color:var(--muted);max-width:58ch}
+.meta{font:13px Arial,sans-serif;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;margin:1rem 0 1.5rem}
+.notice{border-left:3px solid var(--focus);background:var(--quiet);padding:12px 14px;font:14px Arial,sans-serif;margin:1.4rem 0}
+h2{font-size:24px;margin-top:2.6rem}.standfirst{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font:14px/1.45 Arial,sans-serif;margin-top:1rem}
+th{color:var(--muted);font-size:12px;text-align:left;border-bottom:1px solid #aaa;padding:9px 8px}
+td{border-bottom:1px solid var(--hair);padding:10px 8px;vertical-align:top}tr[data-focus="true"]{background:var(--quiet)}
+details{border-top:1px solid var(--hair);padding:.65rem 0}summary{cursor:pointer;font:600 14px Arial,sans-serif}
+.controls{position:sticky;top:0;background:color-mix(in srgb,var(--paper) 94%,transparent);padding:.6rem 0;display:flex;gap:.5rem;z-index:2}
+button{font:12px Arial,sans-serif;padding:.45rem .65rem;background:white;border:1px solid #ccc;cursor:pointer}
+[contenteditable="true"]{outline:none}[contenteditable="true"]:focus{box-shadow:inset 0 -2px var(--focus)}
+.source{font:12px Arial,sans-serif;color:var(--muted);margin-top:.6rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{body{background:white}main{max-width:none;padding:0}.controls{display:none}details{break-inside:avoid}table{font-size:10pt}thead{display:table-header-group}}
+
+.block{border-top:1px solid var(--hair);padding:1rem 0} .label{font:700 11px Arial,sans-serif;text-transform:uppercase;color:var(--muted)} textarea{width:100%;min-height:120px;border:1px solid var(--hair);padding:12px;font:16px Georgia,serif}
+</style></head><body><main>
+<div class="controls"><button id="exportDocx">Export adjudication report DOCX</button></div>
+<p class="kicker">Review coordination · adjudication workspace</p><h1>Section 3 · Judgment 2</h1>
+<div class="block"><div class="label">Current manuscript</div><p data-bind="current-text">We assess this is likely...</p></div>
+<div class="block"><div class="label">RAND</div><p data-bind="reviewer-1">Change “likely” to “very likely.”</p></div>
+<div class="block"><div class="label">CSIS</div><p data-bind="reviewer-2">Retain “likely”; reporting is not sufficiently independent.</p></div>
+<div class="block"><div class="label">Author decision</div><p data-bind="decision">Modify</p></div>
+<div class="block"><div class="label">Why?</div><textarea data-author-editable="true" data-bind="author-rationale">Evidence volume increased, but independence remains limited. Retain "likely" and clarify the evidentiary basis.</textarea></div>
+<details><summary>Rules, evidence, precedent, and source verification</summary><div data-bind="supporting-context"></div></details>
+<script>document.getElementById('exportDocx').onclick=()=>window.dispatchEvent(new CustomEvent('marginalia:export-docx',{detail:{template:'adjudication-workspace'}}));</script>
+</main></body></html>

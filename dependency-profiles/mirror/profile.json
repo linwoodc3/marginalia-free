@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "name": "mirror",
+  "status": "blocked",
+  "cutoff": null,
+  "blockers": [
+    "Mirror endpoints are not available in this environment.",
+    "No compatible audited full-tree Mirror resolution exists yet; Current locks are never substituted.",
+    "Default cutoff on 2026-10-17 is 2026-04-17; marked 18.0.14 and pdfjs-dist 6.3.289 verified exceptions postdate it. Older alternatives require demonstrated security and functional compatibility.",
+    "Python interpreter/wheel, Node/npm and vendored/native/browser asset availability must be established independently."
+  ]
+}

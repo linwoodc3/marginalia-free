@@ -1,0 +1,215 @@
+[
+ {
+  "file": "src/movie/playerLanguage.ts",
+  "line": 11,
+  "done": [],
+  "source": "['Play', 'Pause', 'Previous scene', 'Next scene', 'Restart', 'Playback speed', 'Captions', 'Scroll mode', 'Reduce motion', 'Scenes and transcript', 'Full screen', 'Transcript', 'Sources', 'Start over', 'Resume', 'Close', 'Scenes', 'Details']"
+ },
+ {
+  "file": "src/services/accessLocationCopy.ts",
+  "line": 46,
+  "done": [],
+  "source": "[\n  'Ignored drives and network folders',\n  'No locations are hidden by default. If you hide one, new chats cannot open or change it. Shell commands (Ba\\u0073h, PowerShell or cmd) and local connectors will be unavailable because they could reach hidden files. Marginalia’s guarded file search, file reading and analysis still work.',\n  'Ignore this location',\n  'Enter a full drive or folder path that does not contain this vault.',\n  'This location is already hidden.',\n  'Allow access to this location',\n  'Drive change history',\n  'No changes recorded yet.',\n  'The change history could not be read. Check the plugin folder in this vault.',\n  'Private files and folders',\n  'If you hide a file or folder, new chats cannot open or change it. Shell commands (Ba\\u0073h, PowerShell or cmd) and local connectors will be unavailable because they could reach it. Marginalia’s guarded file search, file reading and analysis still work. Start a new chat after changing this list.',\n  'Hide file or folder',\n  'Enter a full file or folder path that does not contain the whole vault.',\n  'This file or folder is already hidden.',\n  'Location hidden from new chats. Commands and local connectors will be unavailable in those chats.',\n  'Allow access again',\n  'Keep originals',\n  'When the agent changes a Word, Excel, PowerPoint, PDF, CSV, email or calendar file already in this vault, it saves a new version beside it and leaves the original untouched. For outside files, your choice on the approval card decides where the change goes. Applies to new conversations.',\n  'Keep Marginalia files in one folder',\n  'New documents, exports, research and working copies go in a \"Marginalia\" folder, sorted by kind. When the agent would drop a new document in the vault root, it goes to Marginalia/Documents. Files you already have are never moved.',\n]"
+ },
+ {
+  "file": "src/services/accessSettingsCopy.ts",
+  "line": 48,
+  "done": [],
+  "source": "{\n  why: 'Why Marginalia asks or blocks an action',\n  levels: 'Vault only keeps local file work inside this vault. Ask me first lets you approve vault changes and outside-file access. Full access lets the agent read outside files and change vault files without an access prompt.',\n  outside: 'For outside-file edits, choose a vault copy or a backed-up change to the outside file. You can remember that choice for this chat, a project, or future chats in this vault.',\n  services: 'Connected services follow their own connection permissions. Reads proceed when the service marks them read-only. Changes ask, and actions that may send or remove information need a separate answer.',\n  commands: 'Commands need a separate answer because Marginalia cannot see every file they might change or make a complete backup. If a command is blocked, ask the agent to use a file tool. To reverse a hidden location, find it under Ignored drives and network folders or Private files and folders, then start a new chat.',\n  saved: 'Saved approvals',\n  savedHelp: 'Approvals for future chats in this vault or one project. Earlier approvals need a fresh decision before they can be used. Removing one takes effect in your next chat.',\n  noneSaved: 'None saved. When Marginalia asks, you can allow an action for this chat, this project, or future chats in this vault.',\n  removeAll: 'Remove all',\n  project: 'Project:',\n  futureVault: 'Future chats in this vault',\n  priorInactive: 'Earlier approval — inactive; approve again to use it',\n  everything: 'Everything of this kind',\n  notApplied: 'Not applied.',\n  remove: 'Remove',\n  outsideChanges: 'Outside file changes',\n  vaultCopy: 'Save a copy in the vault',\n  changeOutside: 'Change the outside file',\n  futureProject: 'Future chats in',\n  removeChoice: 'Remove choice',\n}"
+ },
+ {
+  "file": "src/services/approvalCopy.ts",
+  "line": 18,
+  "done": [],
+  "source": "['Approval needed', 'Allow this?', 'Waiting for your approval', 'Allow once', 'Allow for this conversation', 'Always allow in this vault', 'Deny', 'Only “Allow once” is offered. {value}', 'Standing approval covers: {value}', 'everything of this kind', 'Could not apply saved approval: {value}', 'Could not send your answer: {value}', 'A command can change files without Marginalia seeing which ones. Marginalia cannot make a complete backup first. Review this command before allowing it once, or ask the agent to use a file tool instead.', 'Connecting a service allows Marginalia to read what the connection permits. This action may change or send information there, so it needs your approval each time.', 'This changes a database in your vault. Marginalia will save a backup before replacing the file. Review the database paths before allowing this once.', 'This change affects a large file or many places in one file. Marginalia asks separately, even in Full access. It keeps the outside original untouched or saves a backup before changing a file.']"
+ },
+ {
+  "file": "src/services/approvalExplanationCopy.ts",
+  "line": 13,
+  "done": [],
+  "source": "['The request: {value}. The exact targets or command are shown on this card.', 'What to consider: {value}', 'Files outside the vault may contain private information. Content read may be sent to the model provider. This request alone does not edit or delete a file.', 'The agent may read private content and send relevant parts to the model provider.', 'This operation may create, replace or change files. Check the exact paths and proposed change.', 'A command may read or change files, start programs, or send data over the network. Its effects depend on the full command and what it runs; this summary cannot prove it is harmless.', 'This contacts an outside website. The site may receive request information, and its response may be sent to the model provider.', 'Another agent will work on part of the task with inherited permissions. This may use more model credits.', 'The tool may access data or act. Its name alone does not show every effect. Check the inputs above; ask for detail if unclear.', 'Allow once: approves only this request. Other actions may still ask.', 'Allow for this conversation: also approves matching future requests in this chat.', 'Always allow in this vault: saves the matching rule for future chats until you remove it in Settings. It may cover more than this request.', 'Deny: stops this request. Earlier work is not undone. The agent may find another way, or this part may stay blocked.', 'An explanation does not answer the request or extend its deadline. If it expires, ask for a fresh request.', 'Explain this request', 'Optional: ask {value} for more detail. This sends the request details and uses model credits. The approval remains open.', 'This explanation works offline and uses no model credits.', 'Ask the model to explain', 'Getting an explanation. Your approval is still pending.', 'Review the model explanation against the exact request above. It has not changed your permissions.', 'The model explanation is unavailable. The local explanation is still available, and your approval has not been answered.', 'The explanation could not be opened. You can still allow or deny this request.']"
+ },
+ {
+  "file": "src/services/approvalFlowCopy.ts",
+  "line": 17,
+  "done": [],
+  "source": "['Run a command', 'Change a file', 'Use files outside the vault', 'Fetch a web page', 'Delegate work to an agent', 'Change a large file or many matches', 'Run a command that may change files', 'Change something in a connected service', 'Change a vault database', 'Use {value}', 'Choose where to save', 'Where should this change go?', 'A copy in the vault keeps the outside file unchanged. Changing the outside file saves a backup in the vault first.', 'A vault copy keeps the new file in your vault. Choosing the outside location creates it there.', 'Save a copy in the vault', 'Change the outside file', 'Remember this choice', 'This change only', 'Rest of this chat', 'Future chats in {value}', 'Future chats in this vault', 'Allow this file change', 'Cancel this change', 'Change cancelled.', 'Could not send your choice: {value}', 'This request expired. Ask the agent to try again.', 'This request was not answered.', 'Read a file']"
+ },
+ {
+  "file": "src/services/approvalRiskCopy.ts",
+  "line": 13,
+  "done": [],
+  "source": "['This would allow every command.', '“{value}” can run other programs or send data over the internet, so Marginalia asks each time.', 'This would cover your whole home folder or drive, so Marginalia asks each time.', 'This folder holds sign-in keys for other apps, so Marginalia asks each time.', 'This touches Obsidian’s settings folder, where files can run as code and Marginalia keeps access rules and provider keys. Allow only if you asked for exactly this.', 'This touches the agent forum file directly. Agents normally write it through forum tools that record who wrote each post.']"
+ },
+ {
+  "file": "src/services/chatChromeCopy.ts",
+  "line": 13,
+  "done": [],
+  "source": "['Hide conversations', 'Save every conversation in this vault as Word (.docx)', 'Start a new conversation. This one stays in the list.', 'Save this conversation or its latest table', 'More', 'Ask anything. Type / for commands.', 'Message to Marginalia', 'Send', 'Stop', 'Create a file', 'More formats']"
+ },
+ {
+  "file": "src/services/composerStripCopy.ts",
+  "line": 12,
+  "done": [],
+  "source": "['Projects', 'Plugins', 'Artifacts', 'Manager', 'Choose or start a project', 'Plugins and their skills', 'Files Marginalia made', 'Open the manager start page', 'More: scheduled jobs, connections and chat options', 'Change Permissions…']"
+ },
+ {
+  "file": "src/services/connectorInspectorSafetyCopy.ts",
+  "line": 13,
+  "done": [],
+  "source": "['Inspect {name}', 'Connecting…', 'Couldn’t open {name}. {error}', 'Try again', 'Only reads', 'Can change things', 'Can delete or overwrite', 'Doesn’t say', 'This tool doesn’t say whether it changes anything. Run it for real in {name} anyway.', 'This tool can change things in {name}. Run it for real.', 'Run tool', 'Tick the box above to run a tool that may change things.', 'Running…', 'It failed after {ms} ms: {error}', 'Sent:', 'Done in {ms} ms.', 'The tool reported an error in {ms} ms.', 'The connection closed. Close this window and inspect again.']"
+ },
+ {
+  "file": "src/services/createPreviewCopy.ts",
+  "line": 11,
+  "done": [],
+  "source": "{ hints: ['Interactive HTML or SVG', 'Interactive HTML or MP4', 'Interactive HTML · key numbers and trends'], sample: ['North drove the rise in claims', 'North', 'East', 'South', 'West', 'Source: weekly claims register'] }"
+ },
+ {
+  "file": "src/services/designUiCopy.ts",
+  "line": 16,
+  "done": [],
+  "source": "['Design', 'How it looks. This choice works for slides, documents, pages and movies, and is remembered for next time.', 'Preview of the same sample chart', 'chosen from your content', 'Accent', 'Background', 'Text', 'Font', 'Custom {value} colour (hex)', 'From the base look', 'Sans-serif', 'Serif', 'Monospace']"
+ },
+ {
+  "file": "src/services/designUiCopy.ts",
+  "line": 76,
+  "done": [],
+  "source": "[\n    ['Economist-inspired', 'Analytical and direct: the headline states the finding, and red marks the main point.'],\n    ['Reuters-inspired', 'Source-focused: precise notes and timeline, with sources visible.'],\n    ['NYT-inspired', 'Narrative: serif headlines, generous space, and a gradual reveal.'],\n    ['Custom', 'Your colours and font. Marginalia keeps them as entered and checks readability.'],\n    ['Choose for me', 'Marginalia chooses from the content and tells you which design it used. You can switch.'],\n    ['Clean professional', 'Warm white, a dark text rule, one green accent, and the system font.'],\n  ]"
+ },
+ {
+  "file": "src/services/documentResultCopy.ts",
+  "line": 12,
+  "done": [],
+  "source": "['This preview has no content to export as a Word document.', 'Document tools are not ready. Reload the plugin, then try again.', 'Creating the Word document…', 'Used your Word template ({value}).', 'Could not create the Word document: {value}', 'Saved the Word document as {value}.', 'Could not save the Word copy: {value}', 'Saved to {value}. Obsidian has not indexed it yet; open it from your file manager.', 'Saved and opened {value}. You can edit it in Marginalia.']"
+ },
+ {
+  "file": "src/services/headerMenuCopy.ts",
+  "line": 13,
+  "done": [],
+  "source": "['Save conversation as Word (.docx)', 'Save conversation as text (.txt)', 'Save conversation as Excel (.xlsx)', 'Save conversation as CSV (.csv)', 'Share as Marginalia bundle (.zip)', 'Import a shared conversation…', 'Show agent forum', 'Open forum in DB Browser for SQLite', 'Manage forum topics…', 'Introduction', 'Marginalia settings', 'Save error report', 'More: agent forum, full window, introduction, settings', 'Create a document, presentation, spreadsheet, chart, movie or dashboard']"
+ },
+ {
+  "file": "src/services/historyMenuCopy.ts",
+  "line": 13,
+  "done": [],
+  "source": "['Results', 'No conversations match your search, including archived ones.', 'Your conversations will show up here.', 'Archived', 'Projects', 'No chats yet.', 'Chat options', 'Restore this conversation to the list', 'Restore', 'Archive this conversation — hides it here, never deletes it', 'This project was renamed or removed', 'Show every chat in {name}', 'Conversations require the desktop app (local filesystem vault).', 'Today', 'Yesterday', 'Previous 7 days', 'Previous 30 days', 'Older']"
+ },
+ {
+  "file": "src/services/journeyCopy.ts",
+  "line": 217,
+  "done": [],
+  "source": "[\n    'Work through questions with AI, right beside your files.', 'Get ready to work', 'Check {runtime}', 'Run the local engine',\n    '{runtime} uses its own sign-in. Check the connection in Settings.', 'OpenCode runs the work on your computer.',\n    'Checking…', 'Download OpenCode', 'Connect an AI service', 'Use your signed-in account',\n    'Choose an AI service or one your organization provides. Connect it in Settings.',\n    'This runtime uses its own sign-in. Test the connection in Settings.', 'Check sign-in in Settings',\n    'Connected', 'Not connected', 'Installed', 'Not installed', 'See an example first', 'See how it works',\n    'Open Settings', 'Could not check {runtime}. Check its location in Settings.', 'Previous', 'Next', 'Skip tour',\n    'Start working', 'Check again',\n    'Could not open the download page. Open Settings to try again.',\n    'Create a document', 'Choose the file you want. Attach notes, files or a template in chat.',\n    'What do you need?', 'A two-page meeting brief from the attached notes.',\n    'Start blank', 'Open an empty file now, without AI', 'File format',\n    'Remembered for the next document. You can change it each time.',\n    'An editable document. Attach a Word template if you have one.',\n    'Describe the document you want to make.', 'Create a Word document: {runtime}',\n    'Preview', 'Edit in Marginalia', 'Reveal in folder', 'Save as Word document', 'Open in default app',\n    'Close preview', 'Saved to {runtime}', 'Could not save: {runtime}',\n    'Choose a provider and model in Settings to start chatting.', 'Checking the model connection…',\n    'The connection failed. Check the runtime, provider and sign-in in Settings, then try again.', 'Dismiss', 'Technical detail',\n    'Built into Marginalia', 'Nothing to install. Marginalia talks to your AI service directly.',\n    'Use your Claude or ChatGPT subscription', 'Marginalia already works. If you pay for Claude or ChatGPT, connect it to use your plan and get more done.', 'Claude Code: use your Claude plan', 'Codex: use your ChatGPT plan', 'OpenCode: for advanced users with their own key', 'Download', 'Sign in', 'I\\'ve installed one. Check again', 'Found {runtime}, ready to use.', 'Use {runtime}', 'Nothing found yet. Install the app, sign in, then check again.', 'A terminal window opened to sign in to {runtime}. Finish there, then check again.', 'Could not open a terminal. The sign-in command is copied: paste it into a terminal, then check again.', 'Remind me later', 'Marginalia is ready.',\n    '{runtime} opened. Sign in there, then check again.',\n    'How do you use AI today?', 'I pay for Claude', 'I pay for ChatGPT', 'My organization gave me access', 'I have a key', 'Not yet', 'Get the Claude app', 'Get the ChatGPT app', 'Install the {runtime} app, open it, and sign in. Marginalia notices on its own.', 'Needs a paid Claude plan (Pro or higher).', 'Best with ChatGPT Plus or higher. Free and Go plans get a limited trial.', 'Ask your organization for the service address and key. Then open Settings and add them under API providers.', 'Open Settings, pick your service under API providers, paste the key, then select Connect.', 'Most people start with a paid Claude or ChatGPT plan. Prices are on their websites. Come back and pick one when you\\'re ready.', 'Waiting for {runtime}. Keep this window open.', 'Ready: using your {runtime} plan.', 'Finish setup', 'One more step: connect your AI.',\n    \"Install {runtime}\", \"Installing {runtime}… This can take a few minutes. You can keep working.\", \"{runtime} is installed.\", \"Couldn't install {runtime}. Get it from its download page instead.\", \"Or get the {runtime} app\",\n    \"I don't pay for AI\", \"AI runs on this computer\", \"Use Google's free Gemini plan. Get a free key from Google AI Studio (any Google account, no card), paste it below, then select Connect.\", \"On the free plan, Google may use what you send to improve its products. Don't send confidential work.\", \"Get a free key\", \"Paste your key\", \"Connect\", \"Connecting…\", \"Ready: using {runtime}.\", \"Couldn't connect: {runtime}\", \"Looking for AI on this computer…\", \"Nothing found yet. Install Ollama (free), open it and download a model. Marginalia keeps checking.\", \"Get Ollama\", \"{runtime} is running but has no models yet. Download one in {runtime}. Marginalia keeps checking.\",\n  ]"
+ },
+ {
+  "file": "src/services/language.ts",
+  "line": 3,
+  "done": [
+   "ko",
+   "it"
+  ],
+  "source": "'English'"
+ },
+ {
+  "file": "src/services/language.ts",
+  "line": 74,
+  "done": [],
+  "source": "['Language', 'Choose how Marginalia speaks and writes.', 'Interface language', 'Follow Obsidian', 'Reply language', 'Match my message', 'Document and video language', 'Match source', 'Match reply', 'The chosen language applies to new documents and movie captions. Existing content is not translated.', 'Translations are drafts awaiting native review. Some detailed settings and workflows remain in English.']"
+ },
+ {
+  "file": "src/services/language.ts",
+  "line": 86,
+  "done": [],
+  "source": "['Marginalia language', 'More language choices', 'Use main language', 'Optional: use a different language for replies, documents or videos.']"
+ },
+ {
+  "file": "src/services/permissionUi.ts",
+  "line": 47,
+  "done": [],
+  "source": "{\n    readOnly: ['Read only', 'Can read allowed vault files and connected services. Cannot change files or run commands.'],\n    askFirst: ['Ask me first', 'Asks before changing vault files, opening outside files or changing connected services.'],\n    vault: ['Vault only', 'Can read and change vault files. Blocks outside files and commands. Connected-service changes ask.'],\n    fullComputer: ['Full access', 'Can read outside files. Outside edits, commands and connected-service changes still ask.'],\n  }"
+ },
+ {
+  "file": "src/services/permissionUi.ts",
+  "line": 68,
+  "done": [],
+  "source": "'This choice applies to new chats. An existing chat keeps the access level it started with.'"
+ },
+ {
+  "file": "src/services/pluginsDetailCopy.ts",
+  "line": 13,
+  "done": [],
+  "source": "['No skill matches that.', 'This plugin is off, so its skills are off.', 'Turn plugin on', 'This plugin has no skills. It may add connectors or commands instead.', 'No plugins or skills yet. Add a plugin to get started.', 'Open {name}', 'Off.', 'Off. Its {count} skills are off too.', '{count} skill', '{count} skills', 'Use {name}', 'No description.', 'Turn on {name} first.', 'Off while its plugin, {name}, is off.', 'Use', 'Use the {name} skill', 'Turn it on to use it.', 'Turns every skill on or off', 'No skills found yet. Use Make a skill in Marginalia, or add a folder below.', 'Turns shown connections on or off', 'Turns every connection on or off', 'No connection matches that.', 'No skills reach outside services.', 'No connections yet. Marginalia’s own file and data tools are always available.', 'Connectors', 'Skills that reach outside services', 'Online', 'Runs on this computer', 'Inspect', 'See what {name} offers and try it']"
+ },
+ {
+  "file": "src/services/pluginsPanelCopy.ts",
+  "line": 12,
+  "done": [],
+  "source": "['Plugins & skills', 'Connections', 'Plugins', 'Where you are', 'Search plugins and skills', 'Search skills', 'Search connections', 'Changes apply to new conversations.', 'Add a connector', 'Add or manage plugins', 'All on', 'All off', 'Looking for plugins, skills and connections…', 'Couldn’t list them:', 'of', 'on', 'Turns every plugin on or off', 'Turns shown skills on or off', 'Turns this plugin’s skills on or off', 'Turns these skills on or off']"
+ },
+ {
+  "file": "src/services/previewActionCopy.ts",
+  "line": 12,
+  "done": [],
+  "source": "['Earlier version', 'Later version', 'Copy', 'Copy formatted content to paste into an email or document.', 'Copied formatted content.', 'Copied as plain text. Formatted copying is unavailable here.', 'Could not copy: {value}', 'Open in email', 'Opens a new message in your mail app. Nothing is sent until you press Send.', 'Could not open the default app: {value}', 'Open in Word', 'Open a Word copy of this note. The note stays unchanged until you review edits brought back from Word.', 'Bring back from Word', 'Review Word edits one by one before saving them to this note.', 'Saving as Word requires Obsidian desktop.']"
+ },
+ {
+  "file": "src/services/providerSetupCopy.ts",
+  "line": 13,
+  "done": [],
+  "source": "['Choose a service, paste its API key, then select Connect. Its models will appear here so you can choose one.', 'Add provider', 'A named service fills in its address. Choose Custom for another service or a model on this computer.', 'Custom provider', 'Display name', 'For example: My team gateway', 'Base URL', 'The API address from the service or local model app, including its version path. For example: https://api.openai.com/v1.', 'API key', 'Paste your {value} API key.', 'Get a {value} key', 'Paste the key from your provider. For a local server that needs no key, enter local.', 'Connect', 'Reconnect', 'Connecting…', 'Enter the Base URL and API key first.', 'Could not connect: {value}', 'Cancel']"
+ },
+ {
+  "file": "src/services/runtimeStatusCopy.ts",
+  "line": 12,
+  "done": [],
+  "source": "['Checking for OpenCode…', 'Locations checked', 'Installed at {value}', 'OpenCode was found, but could not run: {value}. Check the path and permissions.', 'Connection', 'Checking OpenCode, the provider and a short test message…', 'Ready. Last checked: {value}', 'Document tools: Node.js found at {value}.', 'Document tools: built in, no Node.js needed. Installing Node.js 20 or later also lets chat create and edit Office files.', 'Data tools: Marginalia Python found at {value}.', 'Data tools are unavailable: {value}. Install the complete Marginalia package for this operating system.', 'File tools need attention: {value}', 'Windows sandbox helper found at {value}. Run the packaged sandbox installer once before data analysis; finding the file does not prove installation.', 'Windows data analysis needs the platform package with the sandbox helper and its one-time installation.']"
+ },
+ {
+  "file": "src/services/settingsSectionCopy.ts",
+  "line": 173,
+  "done": [],
+  "source": "[\n    'Connect models for OpenCode and specialist tasks.',\n    'Choose models and tools for research, writing and review.',\n    'Choose what Marginalia may read or change.',\n    'Connect shared folders on this computer.',\n    'Choose the font for answers.',\n    'Set how Marginalia presents results and remembers preferences. Stored on this computer.',\n    'Add yearly goals to help find examples for your self-assessment.',\n    'Keep team notes and rating criteria in one place.',\n    'Work on shared files with colleagues and review changes before saving.',\n    'Use an image model to make pictures. Optional.',\n    'Turn recordings into text with a speech-to-text model. Optional.',\n    'Saved instructions for tasks you repeat.',\n    'Connect apps so Marginalia can look things up.',\n    'Add packs of skills and tools.',\n    'Find and install plugins from connected catalogs.',\n    'Browse other plugin listings. Nothing installs from here.',\n    'Connect a GitHub account or host.',\n    'Usage counts stay on this computer unless you export or share them.',\n    'Optional tools that add features.',\n    'Check setup, logs and working files.',\n    'Read the design principles. Nothing to set.',\n  ]"
+ },
+ {
+  "file": "src/services/settingsSelectorCopy.ts",
+  "line": 12,
+  "done": [],
+  "source": "['Open them automatically','Only when I click','Off','Earlier Markdown mode','Year Notes','Quarter','Half year','Year','Standard — start for each message','Faster — keep it running','Automatic (recommended)','CLI default model','CLI default']"
+ },
+ {
+  "file": "src/services/templateStartCopy.ts",
+  "line": 13,
+  "done": [],
+  "source": "['Start from template', 'Make a new copy of a template from Marginalia/Templates', 'Choose a template. The new file is a copy; the template stays as it is.', 'No matching templates. Put {formats} in {folder}, then try again.', 'Created {path}.', 'Created {path}, but could not open it in your default app: {error}', 'No templates yet. Put a Word, LibreOffice, Excel or PowerPoint file in {folder}, then try again.', 'Could not create a file from the template: {error}']"
+ },
+ {
+  "file": "src/services/uiCore.ts",
+  "line": 226,
+  "done": [],
+  "source": "[\n  'To start, connect a model and check that the engine is ready. Everything after that is optional.',\n  'Search settings', 'Search settings, for example “approvals” or “MCP”',\n  'Chat runtime', 'Choose the local program that runs your chat.', 'Ready', 'Needs setup',\n  'API providers', 'Not connected', 'Access level', 'File links', 'Appearance',\n  'How I work', 'My objectives and yearly goals', 'My team', 'Shared folder',\n  'Image generation', 'Transcription', 'Skills', 'Connectors', 'Plugins', 'Plugin marketplaces',\n  'Browse other listings', 'Usage counts', 'Companion tools', 'Troubleshooting',\n  'Why Marginalia works this way', 'Document and data tools', 'Check setup',\n  'Download Node.js', 'Download OpenCode', 'Download Claude Code', 'Download Codex',\n  'Check again', 'Choose what to make', 'New chat', 'Search conversations',\n  'Export all', 'Create something', 'Create a movie or animation',\n  'What should it show?', 'Output', 'Cancel', 'Use in chat',\n  'Interactive HTML', 'MP4 video', 'HTML and MP4',\n  'Word document', 'Presentation', 'Spreadsheet', 'Chart', 'Movie or animation',\n  'Dashboard', 'Start a work task', 'Productivity report', 'Make a skill',\n  'Make a plugin from your skills', 'Summarize documents',\n  'Describe what you want to show. Attach documents, data or screenshots in chat; they will stay with this request.',\n  'What should the movie or animation show?',\n  'A short walkthrough of the attached report, with key findings and clickable sources.',\n  'MP4 export requires the movie renderer. Interactive HTML opens in Marginalia.',\n  'Movie output', 'Create an interactive movie', 'Create an MP4 movie',\n  'Create a movie in HTML and MP4',\n  'Changing runtimes starts a new chat. Earlier conversations stay in History.',\n  'OpenCode was not found. Download it from the official site, install it, then check again. If it is already installed, enter its location below.',\n  'OpenCode installation instructions for macOS, Windows and Linux.',\n  'Word, Excel, PowerPoint and PDF files open and save with no extra install. For code-based analysis, install the Marginalia Python runtime or the optional R stack.',\n  'Choose the installer for your computer on the official Node.js site. Restart Obsidian after installation.',\n  'Official installation instructions. Sign in after installation, then check again here.',\n  'Agent team',\n]"
+ },
+ {
+  "file": "src/services/viewMenuCopy.ts",
+  "line": 12,
+  "done": [],
+  "source": "['Add files','Add a folder','Slash commands','Manager','Connections','Plan first','Refresh model list','Create a skill','Build a plugin','New project…','Remove from project','No project','Edit project instructions','Open link','Copy original link','Open in preview panel','Open with default app','Save a copy as…','View changes','Copy path','Open in email','Save as…']"
+ },
+ {
+  "file": "src/services/wordTemplateCopy.ts",
+  "line": 13,
+  "done": [],
+  "source": "['Word template', 'New Word documents use {name} (in {folder}): its styles, header, footer and logo. Edits to a document someone sent you are saved as a copy with tracked changes. Your template file is never changed.', 'Choose your organization’s Word template (.dotx or .docx). New Word documents will use its styles, header, footer and logo. Without one, Marginalia uses its own style.', 'Change…', 'Choose…', 'Choose your Word template', 'Word template set: {name}. New Word documents will use it.', 'Could not set the Word template: {error}', 'Stop using', 'Stopped using {name}. The file stays in {folder}; delete it there if you want.']"
+ },
+ {
+  "file": "src/services/workFormatUiCopy.ts",
+  "line": 90,
+  "done": [],
+  "source": "[\n    ['Word (.docx)', 'An editable document. Attach a Word template if you have one.'],\n    ['Excel (.xlsx)', 'A workbook for tables and numbers. Complex charts and pivot tables need Excel.'],\n    ['CSV table (.csv)', 'A portable table. Formatting and multiple sheets are not included.'],\n    ['PowerPoint (.pptx)', 'A new deck of titles, bullets and speaker notes. Existing slide layouts and images are not reproduced.'],\n    ['Email draft (.eml)', 'An unsent draft for your mail app. Saved Outlook .msg files can be read; new drafts use .eml.'],\n    ['PDF (.pdf)', 'A formatted document. Images use descriptions; complex page layouts are not reproduced.'],\n    ['Obsidian note (.md)', 'A note you can read and revise directly in Obsidian.'],\n    ['Plain text (.txt)', 'A text file to copy, share or open in any editor.'],\n    ['Interactive report (.html)', 'A report with interactive figures when the data supports them. Opens in Marginalia.'],\n    ['Scalable graphic (.svg)', 'A crisp graphic for documents, slides and print.'],\n  ]"
+ },
+ {
+  "file": "src/services/workspacePanelCopy.ts",
+  "line": 13,
+  "done": [],
+  "source": "['Artifacts', 'Search by name or folder', 'Search artifacts', 'This chat', 'All', 'Nothing matches that.', 'This chat hasn’t made any files yet.', 'Nothing saved in the Marginalia folder yet.', 'just now', 'min ago', 'h ago', 'New project', 'A project keeps related chats and files together. New chats in it follow its instructions and save their files in its folder.', 'Name', 'Quarterly report', 'What should Marginalia know?', 'Goal, audience, sources, style. You can change this later in the project folder.', 'For the leadership team. Use the figures in this folder. Keep it to two pages.', 'Create project']"
+ }
+]

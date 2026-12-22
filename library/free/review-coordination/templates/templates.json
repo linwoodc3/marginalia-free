@@ -1,0 +1,81 @@
+{
+  "version": "1.0.0",
+  "templates": [
+    {
+      "id": "review-workbench",
+      "file": "templates/review-workbench.html",
+      "default_for": [
+        "work_the_review",
+        "adjudicate_item",
+        "reason_through_edit",
+        "edit_document",
+        "check_edits",
+        "reply_to_reviewers",
+        "step_status",
+        "reentry"
+      ],
+      "contract": "references/author-workbench.md",
+      "docx": true
+    },
+    {
+      "id": "org-response-matrix",
+      "file": "templates/org-response-matrix.html",
+      "default_for": [
+        "who_responded",
+        "organization_status",
+        "coordination_status"
+      ],
+      "docx": true
+    },
+    {
+      "id": "review-overview",
+      "file": "templates/review-overview.html",
+      "default_for": [
+        "case_overview",
+        "handoff"
+      ],
+      "docx": true
+    },
+    {
+      "id": "manuscript-attention-map",
+      "file": "templates/manuscript-attention-map.html",
+      "default_for": [
+        "review_concentration",
+        "section_pattern"
+      ],
+      "requires": [
+        "d3"
+      ],
+      "docx": true
+    },
+    {
+      "id": "adjudication-workspace",
+      "file": "templates/adjudication-workspace.html",
+      "default_for": [
+        "single_item_report"
+      ],
+      "docx": true
+    },
+    {
+      "id": "review-timeline",
+      "file": "templates/review-timeline.html",
+      "default_for": [
+        "case_history",
+        "what_changed",
+        "review_timeline"
+      ],
+      "requires": [
+        "d3_optional"
+      ],
+      "docx": true
+    }
+  ],
+  "rules": {
+    "prefer_table_for_exact_lookup": true,
+    "prefer_visual_for_pattern": true,
+    "author_editable_fields_marked": "data-author-editable=true",
+    "computed_fields_not_free_text": true,
+    "author_surface_plain_text_only": true,
+    "default_author_surface": "review-workbench"
+  }
+}

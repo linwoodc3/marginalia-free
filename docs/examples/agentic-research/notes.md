@@ -1,0 +1,1 @@
+The measurements were taken from six selected samples. There was no randomized intervention. A later note reports sample C output as 18 units instead of the 19 recorded in measurements-a.csv. The note provides no correction procedure. All timestamps and calibration information are missing. A common upstream mechanism could generate both measurements.

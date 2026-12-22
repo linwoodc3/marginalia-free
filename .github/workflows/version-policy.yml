@@ -1,0 +1,84 @@
+name: Version policy
+
+# Weekly (Mondays 09:00 UTC) plus manual trigger, as required by the
+# version policy in scripts/version-policy.mjs. Never auto-merges —
+# this workflow's only effect on the repo is opening a pull request for
+# a human to review; nothing here approves or merges it.
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Run version-policy script
+        run: node scripts/version-policy.mjs --profile=current --write
+
+      # Proposals never rewrite the working lock. Resolve/validate a candidate
+      # separately before promoting dependency changes.
+      - name: Confirm the working lock remains reproducible
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+      # npm audit's own --audit-level flag does real severity filtering
+      # (unlike OSV-Scanner's reusable workflow below, which has no
+      # severity-threshold input per its own docs) — this is the actual
+      # "a HIGH or CRITICAL advisory fails the build" gate the version
+      # policy calls for. A moderate/low finding does not fail this step.
+      - name: Audit (fails on high/critical only)
+        run: npm audit --audit-level=high
+
+      - name: Open pull request with the version changes
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: 'Record Current dependency proposals for review'
+          title: 'Weekly Current dependency proposal'
+          body: |
+            Automated proposal run of `node scripts/version-policy.mjs --profile=current --write`, generated on ${{ github.run_id }}.
+
+            This is a proposal, not an installed upgrade. Working manifests and locks
+            remain unchanged. Typecheck/build/tests and the high/critical audit gate
+            apply to the preserved Current lock only. Proposed changes require a
+            separately resolved, clean-installed, audited and tested candidate before
+            promotion. Mirror is never substituted and is not validated by this job.
+          branch: version-policy/scheduled-update
+          delete-branch: true
+          labels: dependencies
+
+  osv-scan:
+    permissions:
+      contents: read
+      security-events: write
+    # OSV-Scanner's own reusable workflow, called directly rather than
+    # installing/running the scanner as a plain step — this is Google's
+    # documented integration path (google.github.io/osv-scanner/github-action/).
+    # fail-on-vuln defaults to true; there is no severity-threshold input on
+    # this reusable workflow (checked against its own docs), so this gate is
+    # broader than the npm-audit step above, not a duplicate of it.
+    uses: 'google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.6.0'
+    with:
+      scan-args: |-
+        --lockfile=package-lock.json

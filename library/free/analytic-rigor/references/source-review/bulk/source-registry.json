@@ -1,0 +1,49 @@
+{
+  "schema_version": 2,
+  "documented_date": "2026-11-04",
+  "purpose": "Dated source-profile context; not claim-level proof or a universal trust ranking",
+  "datasets": [
+    {
+      "id": "state-media-monitor-2026",
+      "producer": "Marius Dragomir / Media and Journalism Research Center",
+      "original_source": "https://doi.org/10.5281/zenodo.23863495",
+      "methodology_url": "https://statemediamonitor.com/methodology/",
+      "pedigree": "Provider-authored institutional research dataset deposited on Zenodo; repository hosting and DOI establish identity, not independent validation",
+      "publication_date": "2026-11-01",
+      "version": "2026.1",
+      "retrieved_date": "2026-11-04",
+      "coverage": "649 entities; 588 active in 2026; classifications 2022–2026",
+      "chain_of_custody": [
+        "Provider deposit on Zenodo",
+        "Direct download using Zenodo record file URLs",
+        "Provider-supplied checksums verified",
+        "Original data retained; separate readable CSV adds explanations"
+      ],
+      "local_file": "SMM_Global_Dataset_2026.csv",
+      "derived_file": "state-media-2026-readable.csv",
+      "license": "CC BY 4.0",
+      "limitations": [
+        "Institutional control is not factual accuracy",
+        "Annual review may lag changes",
+        "Some classifications provisional",
+        "Historical classifications may be retrospectively corrected",
+        "Removed does not mean independent"
+      ],
+      "local_sha256": "114dac43054e7cc70576e7597583262a4daa08fe31ece171fa767d9b3540578d",
+      "information_period": "2022–2026 classification cycles; latest cycle 2026",
+      "information_date_limit": "Published 2026-11-01; exact outlet observation/review days not supplied per row.",
+      "individual_observation_date": null,
+      "reference_built_at": "2026-11-04T06:25:25.158252-05:00",
+      "reference_build_meaning": "Local packaging/metadata build; does not refresh underlying information"
+    }
+  ],
+  "not_downloaded": [
+    {
+      "provider": "Ad Fontes Media",
+      "reason": "No free official bulk export located; licensed bulk data platform exists",
+      "url": "https://adfontesmedia.com/data-platform/"
+    }
+  ],
+  "reference_built_at": "2026-11-04T06:25:25.158252-05:00",
+  "build_timezone": "America/New_York"
+}

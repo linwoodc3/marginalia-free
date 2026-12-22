@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorkEvent",
+  "type": "object",
+  "required": [
+    "id",
+    "occurred_at",
+    "type",
+    "summary",
+    "source"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "occurred_at": {
+      "type": "string"
+    },
+    "recorded_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "type": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "details": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "type": "object"
+    },
+    "related_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "materiality": {
+      "enum": [
+        "material",
+        "non_material",
+        "unknown"
+      ]
+    },
+    "attention_effect": {
+      "enum": [
+        "none",
+        "background",
+        "watch",
+        "needs_attention",
+        "urgent_user_defined"
+      ]
+    },
+    "provisional": {
+      "type": "boolean"
+    }
+  }
+}

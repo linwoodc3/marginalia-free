@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="96" viewBox="0 0 420 96" role="img" aria-label="Marginalia reader mark logo">
+  <rect width="96" height="96" rx="22" fill="#F5F1E8"/>
+  <path d="M24 67C28 46 33 33 39 33C45 33 48 45 49 56C54 40 60 33 66 33C73 33 75 47 75 67" fill="none" stroke="#173B32" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M82 19V77" fill="none" stroke="#B78C56" stroke-width="5" stroke-linecap="round"/>
+  <path d="M18 31L13 24M17 45H10" fill="none" stroke="#173B32" stroke-width="4" stroke-linecap="round"/>
+  <text x="118" y="64" fill="#173B32" font-family="Georgia, serif" font-size="43" font-weight="700" letter-spacing="-2">marginalia</text>
+</svg>

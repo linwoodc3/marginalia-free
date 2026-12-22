@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReviewEvent",
+  "type": "object",
+  "required": [
+    "event_id",
+    "case_id",
+    "occurred_at",
+    "recorded_at",
+    "event_type",
+    "source",
+    "materiality"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "occurred_at": {
+      "type": "string"
+    },
+    "recorded_at": {
+      "type": "string"
+    },
+    "event_type": {
+      "enum": [
+        "case_created",
+        "manuscript_circulated",
+        "reviewer_expected",
+        "review_received",
+        "email_comment_received",
+        "no_changes_received",
+        "reviewer_missing",
+        "reviewer_identity_resolved",
+        "artifact_included",
+        "artifact_excluded",
+        "lineage_resolved",
+        "review_item_extracted",
+        "review_items_grouped",
+        "review_items_ungrouped",
+        "coverage_changed",
+        "evidence_added",
+        "rule_added",
+        "adjudication_created",
+        "adjudication_changed",
+        "manuscript_revised",
+        "application_attempted",
+        "application_succeeded",
+        "application_failed",
+        "response_obligation_created",
+        "response_drafted",
+        "response_sent",
+        "case_ready_to_close",
+        "case_closed",
+        "case_reopened",
+        "user_correction",
+        "report_edition_generated",
+        "other"
+      ]
+    },
+    "lane": {
+      "enum": [
+        "reviewers",
+        "sources",
+        "coverage",
+        "reasoning",
+        "manuscript",
+        "responses",
+        "system"
+      ]
+    },
+    "actor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "organization": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "review_item_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "adjudication_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source": {
+      "type": "object"
+    },
+    "materiality": {
+      "enum": [
+        "material",
+        "non_material",
+        "unknown"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "details": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "case_state_version": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "manuscript_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "supersedes_event_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reversible": {
+      "type": "boolean"
+    },
+    "provisional": {
+      "type": "boolean"
+    }
+  }
+}

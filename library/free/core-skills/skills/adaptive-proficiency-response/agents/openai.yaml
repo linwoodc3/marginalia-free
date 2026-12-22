@@ -1,0 +1,4 @@
+interface:
+  display_name: "Adaptive Proficiency Response"
+  short_description: "Adapt depth and format by user proficiency"
+  default_prompt: "Use $adaptive-proficiency-response to adapt this response for Developing, Capable, or Expert proficiency."

@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use Marginalia in your work, you can cite it as below. Name the AI model you used as well. Guidance: https://marginalia-plugin.com"
+title: "Marginalia"
+abstract: "An AI work partner for Obsidian: read, analyze, write, review and revise documents."
+type: software
+authors:
+  - family-names: "Creekmore"
+    given-names: "Linwood"
+    name-suffix: "III"
+url: "https://marginalia-plugin.com"

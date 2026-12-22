@@ -1,0 +1,7 @@
+{"type":"evidence-ledger","title":"Did the new triage rota cut response times?","date":"2026-10-05",
+"based_on":"Service desk export Jul 1 to Sep 30 (4,212 tickets); rota change memo (Aug 1).",
+"data":{"claims":[{"claim":"Median first response fell from 6.1 to 3.4 hours after Aug 1.","basis":"artifact","source":"Service desk export","confidence":"High"},
+{"claim":"Industry median first response for internal IT is about 4 hours.","basis":"model_knowledge","note":"Benchmark from general knowledge; find a dated survey before quoting."},
+{"claim":"Ticket volume also fell 18% in August, partly explaining the faster response.","basis":"artifact","stance":"contradicts","source":"Service desk export"}],
+"gaps":[{"question":"Did ticket mix change (fewer hard tickets) after Aug 1?","would_settle":"Category breakdown by month from the export","fetchable":true}]},
+"breadcrumbs":{"skills":["evidence-ledger","numbers-check"],"sources":["Service desk export, Jul 1 to Sep 30"],"general_knowledge":1,"not_checked":["Benchmark figure"]}}

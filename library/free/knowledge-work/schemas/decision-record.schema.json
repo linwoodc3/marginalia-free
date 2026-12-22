@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DecisionRecord",
+  "type": "object",
+  "required": [
+    "id",
+    "question",
+    "state"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "question": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "open",
+        "decided",
+        "deferred",
+        "not_applicable"
+      ]
+    },
+    "decision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decided_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "alternatives_considered": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "uncertainties": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reasoning_summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "revisit_trigger": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "basis": {
+      "type": "array",
+      "items": {
+        "$ref": "claim-basis.schema.json"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "properties": {
+        "decision_owner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "delegation": {
+          "enum": [
+            "human_reserved",
+            "bounded_delegation",
+            "operational_agent_choice"
+          ]
+        },
+        "binding": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

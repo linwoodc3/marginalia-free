@@ -1,0 +1,15 @@
+# Automatic model mix
+
+In Settings → Agent team, enable the team and choose **Automatic model mix**. Marginalia creates review assignments from configured chat models without requiring a specialist profile for each model. Existing saved teams keep their manual assignments until the person changes modes.
+
+The default preference is **Different families, then different models**. A provider can serve several families, so using different providers is unnecessary. Known versions of GPT count together, as do known Claude versions. Family recognition uses model names and runtime identity; custom names may have unknown lineage. Different models and different families do not establish independent evidence.
+
+People can instead prefer **Different models**, permit **Any available model**, select manual assignments, ask before delegation, or disable the team. Manual profiles survive mode changes. No alternative model is a normal availability state: work continues without an automatic reviewer. Changes apply when a conversation is reopened or a new workflow starts.
+
+Before the first use of an automatic configuration, Marginalia sends one selected reviewer a single short reply test through the reviewer runtime. It does not sweep every model or retry failures automatically. The result is shared by concurrent workflows and reused until the configuration changes or the plugin restarts (up to 64 cached configurations). A 20-second timeout or failed reply is reported; change the model settings, restart, switch to manual assignments or turn the team off. This proves one model reply, not every model, tool or coordinator-to-subagent delegation path.
+
+Automatic reviewers receive up to 10 turns per assignment and read/search/browse tools, bounded by the parent conversation's permissions. They check supplied work, must not rewrite candidates, and are instructed to disclose authorship conflicts. This is role guidance, not a content-level proof that a reviewer never contributed to an artifact. Delegation remains discretionary, and native helpers remain available under the person's control. Extra provider calls may incur charges.
+
+The policy is resolved against each coordinator's actual model at runtime startup. It applies to chat and shared agent-team workflows, including Investigate, corpus summaries, citation grounding, and adversarial workflows. Automatic reviewers use configured API providers; a Claude or Codex subscription can be the coordinator. Subscription providers are not routed as API reviewer endpoints. Isolated agentic research has its own model lineup and forbids nested delegation.
+
+Verification: `node --test test/agentTeam.test.mjs test/agentTeamForum.test.mjs`, the Claude/Codex adapter suites, `npm run typecheck`, a temporary main-plugin bundle, and `scripts/check-agent-team-ui.cjs`. The browser check uses adapted Obsidian APIs at 390, 1024 and 1440 pixels in light and dark themes. It does not exercise installed Obsidian or live provider billing/authentication.

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #1a1b1e;
+  --bg-sidebar: #151619;
+  --surface: #232428;
+  --surface-hover: #2b2d32;
+  --surface-active: #33353b;
+  --border: #34363c;
+  --text: #e8e9ec;
+  --text-muted: #9a9ca3;
+  --text-faint: #6c6f77;
+  --accent: #6d9eeb;
+  --danger: #e5746b;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --sidebar-w: 288px;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-reply: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --shadow-menu: 0 8px 28px rgba(0,0,0,.45), 0 0 0 1px var(--border);
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-sidebar: #f5f6f8;
+  --surface: #f0f1f4;
+  --surface-hover: #e8e9ed;
+  --surface-active: #dfe1e6;
+  --border: #d9dbe0;
+  --text: #1c1d21;
+  --text-muted: #5d6068;
+  --text-faint: #8a8d95;
+  --accent: #2f6fd6;
+  --shadow-menu: 0 8px 28px rgba(0,0,0,.12), 0 0 0 1px var(--border);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+svg { width: 18px; height: 18px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- App grid ---------- */
+.app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; height: 100%; transition: grid-template-columns .2s ease; }
+.app.collapsed { grid-template-columns: 0 1fr; }
+.app.collapsed .sidebar { visibility: hidden; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  min-width: 0; overflow: hidden;
+}
+.sb-top { display: flex; align-items: center; gap: 8px; padding: 14px 12px 10px; }
+.brand { font-weight: 600; font-size: 18px; flex: 1; white-space: nowrap; }
+.mode-toggle { display: flex; background: var(--surface); border-radius: var(--radius-md); padding: 3px; }
+.mode-toggle button { padding: 5px 9px; border-radius: 7px; color: var(--text-muted); display: grid; place-items: center; }
+.mode-toggle button[aria-pressed="true"] { background: var(--surface-active); color: var(--text); }
+
+.icon-btn { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-sm); color: var(--text-muted); }
+.icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+.nav { padding: 4px 8px; display: flex; flex-direction: column; gap: 1px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 10px; border-radius: var(--radius-sm);
+  color: var(--text); text-align: left; width: 100%; white-space: nowrap;
+}
+.nav-item:hover { background: var(--surface-hover); }
+.nav-item .chev { transition: transform .15s ease; }
+.nav-item[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.nav-more { display: none; flex-direction: column; gap: 1px; }
+.nav-more.open { display: flex; }
+.nav-more .nav-item { padding-left: 40px; color: var(--text-muted); }
+
+.list-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 12px 6px 18px; color: var(--text-faint); font-size: 13px; }
+.chat-list { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
+.chat-row { position: relative; display: flex; align-items: center; border-radius: var(--radius-sm); }
+.chat-row:hover, .chat-row.menu-open { background: var(--surface-hover); }
+.chat-row.active { background: var(--surface-active); }
+.chat-link { flex: 1; min-width: 0; padding: 8px 10px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-row .row-menu { opacity: 0; margin-right: 4px; width: 26px; height: 26px; }
+.chat-row:hover .row-menu, .chat-row.menu-open .row-menu, .row-menu:focus-visible { opacity: 1; }
+
+.sb-foot { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); }
+.account { flex: 1; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: var(--radius-sm); min-width: 0; }
+.account:hover { background: var(--surface-hover); }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-active); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+.plan { color: var(--text-faint); font-size: 13px; }
+
+/* ---------- Main ---------- */
+.main { display: flex; flex-direction: column; min-width: 0; height: 100%; }
+.topbar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; }
+.title-btn { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--radius-sm); font-weight: 500; }
+.title-btn:hover { background: var(--surface-hover); }
+.spacer { flex: 1; }
+.share-btn { padding: 6px 14px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); font-weight: 500; }
+.share-btn:hover { background: var(--surface-hover); }
+.show-when-collapsed { display: none; }
+.app.collapsed .show-when-collapsed { display: grid; }
+
+.thread { flex: 1; overflow-y: auto; }
+.thread-inner { max-width: 760px; margin: 0 auto; padding: 40px 24px 24px; display: flex; flex-direction: column; gap: 28px; }
+.msg-user { align-self: flex-end; background: var(--surface); padding: 10px 16px; border-radius: var(--radius-lg); max-width: 75%; }
+.msg-ai { font-family: var(--font-reply); font-size: 17px; line-height: 1.65; }
+.msg-actions { display: flex; gap: 2px; margin-top: 8px; }
+.msg-actions .icon-btn { width: 28px; height: 28px; }
+.msg-actions svg { width: 16px; height: 16px; }
+
+/* ---------- Composer ---------- */
+.composer-wrap { max-width: 760px; width: 100%; margin: 0 auto; padding: 8px 24px 12px; }
+.composer { display: flex; align-items: flex-end; gap: 6px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); position: relative; }
+.composer:focus-within { border-color: var(--text-faint); }
+.composer textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; padding: 6px 4px; max-height: 200px; }
+.composer textarea::placeholder { color: var(--text-faint); }
+.send-btn { background: var(--text); color: var(--bg); border-radius: var(--radius-md); }
+.send-btn:hover { background: var(--text); color: var(--bg); opacity: .85; }
+.send-btn:disabled { opacity: .3; cursor: default; }
+.foot-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px 0; font-size: 12.5px; color: var(--text-faint); }
+.model-btn { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--radius-sm); color: var(--text-muted); font-size: 13px; }
+.model-btn:hover { background: var(--surface-hover); color: var(--text); }
+.model-btn .effort { color: var(--text-faint); }
+
+/* ---------- Menus (shared) ---------- */
+.menu {
+  position: fixed; z-index: 50; min-width: 200px;
+  background: var(--surface); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-menu); padding: 5px;
+  display: none; flex-direction: column;
+}
+.menu.open { display: flex; animation: pop .12s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.menu-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-sm); text-align: left; width: 100%; }
+.menu-item:hover, .menu-item:focus-visible { background: var(--surface-hover); outline: none; }
+.menu-item.danger { color: var(--danger); }
+.menu-item .check { margin-left: auto; opacity: 0; color: var(--accent); }
+.menu-item[aria-checked="true"] .check { opacity: 1; }
+.menu-sep { height: 1px; background: var(--border); margin: 5px 4px; }
+.menu-label { padding: 6px 10px 4px; font-size: 12px; color: var(--text-faint); }
+.menu-item small { display: block; color: var(--text-faint); font-size: 12px; }
+
+/* ---------- Mobile ---------- */
+.scrim { display: none; }
+@media (max-width: 760px) {
+  .app, .app.collapsed { grid-template-columns: 1fr; }
+  .sidebar { position: fixed; inset: 0 auto 0 0; width: min(86vw, var(--sidebar-w)); z-index: 40; transform: translateX(-100%); transition: transform .2s ease; visibility: visible !important; }
+  .app:not(.collapsed) .sidebar { transform: none; }
+  .app:not(.collapsed) .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 30; }
+  .show-when-collapsed { display: grid !important; }
+  .foot-row .disclaimer { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" aria-label="Sidebar">
+    <div class="sb-top">
+      <button class="icon-btn" id="collapseBtn" aria-label="Close sidebar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      <span class="brand">Workbench</span>
+      <div class="mode-toggle" role="group" aria-label="Mode">
+        <button aria-pressed="true" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button>
+        <button aria-pressed="false" aria-label="Code"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></button>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24"><path d="M3 7h18M5 7v12h14V7M8 3h8"/></svg>Projects</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><circle cx="16.5" cy="7.5" r="3.5"/></svg>Artifacts</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Scheduled</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/></svg>Customize</button>
+      <button class="nav-item" id="moreToggle" aria-expanded="false" aria-controls="navMore"><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>More</button>
+      <div class="nav-more" id="navMore">
+        <button class="nav-item">Settings</button>
+        <button class="nav-item">Help</button>
+        <button class="nav-item">Keyboard shortcuts</button>
+      </div>
+    </nav>
+
+    <div class="list-head">
+      <span>Chats and tasks</span>
+      <button class="icon-btn" data-menu="filterMenu" aria-label="Filter chats" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16M4 8h6M14 16h6"/></svg></button>
+    </div>
+    <div class="chat-list" id="chatList" role="list"></div>
+
+    <div class="sb-foot">
+      <button class="account" data-menu="accountMenu" aria-haspopup="menu">
+        <span class="avatar">LC</span>
+        <span>LC3 <span class="plan">Pro</span></span>
+        <svg viewBox="0 0 24 24" style="margin-left:auto"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <button class="icon-btn" aria-label="Download apps"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></button>
+      <button class="icon-btn" aria-label="Search chats"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn show-when-collapsed" id="expandBtn" aria-label="Open sidebar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      <button class="title-btn" data-menu="titleMenu" aria-haspopup="menu"><span id="chatTitle">Greeting</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <span class="spacer"></span>
+      <button class="share-btn">Share</button>
+    </header>
+
+    <section class="thread" id="thread">
+      <div class="thread-inner" id="threadInner">
+        <div class="msg-user">hello</div>
+        <div>
+          <div class="msg-ai">Hi LC3! What are you working on today?</div>
+          <div class="msg-actions">
+            <button class="icon-btn" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+            <button class="icon-btn" aria-label="Good response"><svg viewBox="0 0 24 24"><path d="M7 10v10H4V10zM7 10l4-7a2 2 0 0 1 3 2l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg></button>
+            <button class="icon-btn" aria-label="Bad response"><svg viewBox="0 0 24 24"><path d="M17 14V4h3v10zM17 14l-4 7a2 2 0 0 1-3-2l1-4H5a2 2 0 0 1-2-2l2-7a2 2 0 0 1 2-2h10"/></svg></button>
+            <button class="icon-btn" aria-label="Retry"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <button class="icon-btn" data-menu="attachMenu" aria-label="Add content" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <textarea id="input" rows="1" placeholder="Write a message…" aria-label="Message"></textarea>
+        <button class="icon-btn" aria-label="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button class="icon-btn send-btn" id="sendBtn" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+      </div>
+      <div class="foot-row">
+        <span class="disclaimer">Responses can contain mistakes. Check important details.</span>
+        <button class="model-btn" data-menu="modelMenu" aria-haspopup="menu"><span id="modelName">Model Large</span> <span class="effort" id="effortName">Medium</span><svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ---------- Menus ---------- -->
+<div class="menu" id="titleMenu" role="menu">
+  <button class="menu-item" role="menuitem" data-action="star">Star</button>
+  <button class="menu-item" role="menuitem" data-action="rename">Rename</button>
+  <button class="menu-item" role="menuitem">Add to project</button>
+  <div class="menu-sep"></div>
+  <button class="menu-item danger" role="menuitem" data-action="delete-current">Delete</button>
+</div>
+
+<div class="menu" id="rowMenu" role="menu">
+  <button class="menu-item" role="menuitem" data-action="star">Star</button>
+  <button class="menu-item" role="menuitem" data-action="rename-row">Rename</button>
+  <button class="menu-item" role="menuitem">Add to project</button>
+  <div class="menu-sep"></div>
+  <button class="menu-item danger" role="menuitem" data-action="delete-row">Delete</button>
+</div>
+
+<div class="menu" id="filterMenu" role="menu">
+  <div class="menu-label">Show</div>
+  <button class="menu-item" role="menuitemradio" aria-checked="true" data-group="filter">All<svg class="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
+  <button class="menu-item" role="menuitemradio" aria-checked="false" data-group="filter">Chats only<svg class="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
+  <button class="menu-item" role="menuitemradio" aria-checked="false" data-group="filter">Tasks only<svg class="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
+  <button class="menu-item" role="menuitemradio" aria-checked="false" data-group="filter">Starred<svg class="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
+</div>
+
+<div class="menu" id="accountMenu" role="menu">
+  <div class="menu-label">lc3@example.com</div>
+  <button class="menu-item" role="menuitem">Settings</button>
+  <button class="menu-item" role="menuitem" data-action="theme">Toggle light / dark</button>
+  <button class="menu-item" role="menuitem">Get help</button>
+  <div class="menu-sep"></div>
+  <button class="menu-item" role="menuitem">Log out</button>
+</div>
+
+<div class="menu" id="attachMenu" role="menu">
+  <button class="menu-item" role="menuitem">Upload a file</button>
+  <button class="menu-item" role="menuitem">Take a screenshot</button>
+  <button class="menu-item" role="menuitem">Add from a connected drive</button>
+  <div class="menu-sep"></div>
+  <button class="menu-item" role="menuitem">Use a style</button>
+  <button class="menu-item" role="menuitem">Search the web</button>
+</div>
+
+<div class="menu" id="modelMenu" role="menu" style="min-width:250px">
+  <div class="menu-label">Model</div>
+  <button class="menu-item" role="menuitemradio" aria-checked="true" data-group="model" data-value="Model Large"><span>Model Large<small>For complex work</small></span><svg class="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
+  <button class="menu-item" role="menuitemradio" aria-checked="false" data-group="model" data-value="Model Medium"><span>Model Medium<small>Balanced speed and depth</small></span><svg class="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
+  <button class="menu-item" role="menuitemradio" aria-checked="false" data-group="model" data-value="Model Small"><span>Model Small<small>Fastest answers</small></span><svg class="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
+  <div class="menu-sep"></div>
+  <div class="menu-label">Effort</div>
+  <button class="menu-item" role="menuitemradio" aria-checked="false" data-group="effort" data-value="Low">Low<svg class="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
+  <button class="menu-item" role="menuitemradio" aria-checked="true" data-group="effort" data-value="Medium">Medium<svg class="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
+  <button class="menu-item" role="menuitemradio" aria-checked="false" data-group="effort" data-value="High">High<svg class="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const app = $('#app');
+
+/* ---- Chat list ---- */
+let chats = ["Greeting","Understanding skills, tools, and plugins","Annotating penalties visually","Argument evaluation","D3JS animated visuals in HTML","Critical thinking exercise","Thinking through a problem","Plugin vs skill comparison","Equilibrium search work","Interactive diplomatic engagement tracker","NFL team performance prediction","Final plan for fixing equilibrium","Grassroots AI skills training program"];
+let active = 0, rowTarget = null;
+
+function renderChats() {
+  const list = $('#chatList');
+  list.innerHTML = '';
+  chats.forEach((name, i) => {
+    const row = document.createElement('div');
+    row.className = 'chat-row' + (i === active ? ' active' : '');
+    row.setAttribute('role', 'listitem');
+    row.innerHTML = `<button class="chat-link" title="${name}">${name}</button>
+      <button class="icon-btn row-menu" aria-label="Options for ${name}" aria-haspopup="menu"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>`;
+    row.querySelector('.chat-link').onclick = () => { active = i; $('#chatTitle').textContent = name; renderChats(); if (innerWidth <= 760) app.classList.add('collapsed'); };
+    row.querySelector('.row-menu').onclick = e => { e.stopPropagation(); rowTarget = i; row.classList.add('menu-open'); openMenu('rowMenu', e.currentTarget); };
+    list.appendChild(row);
+  });
+}
+renderChats();
+
+/* ---- Menus ---- */
+let openId = null, openAnchor = null;
+function closeMenus() {
+  document.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open'));
+  document.querySelectorAll('.chat-row.menu-open').forEach(r => r.classList.remove('menu-open'));
+  if (openAnchor) openAnchor.setAttribute('aria-expanded', 'false');
+  openId = openAnchor = null;
+}
+function openMenu(id, anchor) {
+  const wasOpen = openId === id && openAnchor === anchor;
+  const keepRow = id === 'rowMenu' ? anchor.closest('.chat-row') : null;
+  closeMenus();
+  if (wasOpen) return;
+  if (keepRow) keepRow.classList.add('menu-open');
+  const m = document.getElementById(id);
+  m.classList.add('open');
+  anchor.setAttribute('aria-expanded', 'true');
+  openId = id; openAnchor = anchor;
+  const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+  let top = r.bottom + 6, left = r.left;
+  if (top + mh > innerHeight - 8) top = r.top - mh - 6;          // flip up near bottom
+  if (left + mw > innerWidth - 8) left = r.right - mw;             // align right near edge
+  m.style.top = Math.max(8, top) + 'px';
+  m.style.left = Math.max(8, left) + 'px';
+  m.querySelector('.menu-item')?.focus();
+}
+document.querySelectorAll('[data-menu]').forEach(b =>
+  b.addEventListener('click', e => { e.stopPropagation(); openMenu(b.dataset.menu, b); }));
+document.addEventListener('click', e => { if (!e.target.closest('.menu')) closeMenus(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { const a = openAnchor; closeMenus(); a?.focus(); }
+  if (openId && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    const items = [...document.getElementById(openId).querySelectorAll('.menu-item')];
+    const i = items.indexOf(document.activeElement);
+    items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+    e.preventDefault();
+  }
+});
+
+/* ---- Menu actions ---- */
+document.querySelectorAll('.menu-item').forEach(item => item.addEventListener('click', () => {
+  const g = item.dataset.group;
+  if (g) {
+    item.parentElement.querySelectorAll(`[data-group="${g}"]`).forEach(x => x.setAttribute('aria-checked', x === item));
+    if (g === 'model') $('#modelName').textContent = item.dataset.value;
+    if (g === 'effort') $('#effortName').textContent = item.dataset.value;
+  }
+  const a = item.dataset.action;
+  if (a === 'theme') {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('wb-theme', root.dataset.theme); } catch {}
+  }
+  if (a === 'rename' || a === 'rename-row') {
+    const i = a === 'rename' ? active : rowTarget;
+    const n = prompt('Rename chat', chats[i]);
+    if (n && n.trim()) { chats[i] = n.trim(); if (i === active) $('#chatTitle').textContent = chats[i]; renderChats(); }
+  }
+  if (a === 'delete-row' || a === 'delete-current') {
+    const i = a === 'delete-current' ? active : rowTarget;
+    chats.splice(i, 1);
+    if (active >= chats.length) active = Math.max(0, chats.length - 1);
+    $('#chatTitle').textContent = chats[active] || 'New chat';
+    renderChats();
+  }
+  closeMenus();
+}));
+try { const t = localStorage.getItem('wb-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+
+/* ---- Sidebar & "More" ---- */
+$('#collapseBtn').onclick = () => app.classList.add('collapsed');
+$('#expandBtn').onclick = () => app.classList.remove('collapsed');
+$('#scrim').onclick = () => app.classList.add('collapsed');
+if (innerWidth <= 760) app.classList.add('collapsed');
+$('#moreToggle').onclick = e => {
+  const open = e.currentTarget.getAttribute('aria-expanded') === 'true';
+  e.currentTarget.setAttribute('aria-expanded', !open);
+  $('#navMore').classList.toggle('open', !open);
+};
+document.querySelectorAll('.mode-toggle button').forEach(b => b.onclick = () =>
+  document.querySelectorAll('.mode-toggle button').forEach(x => x.setAttribute('aria-pressed', x === b)));
+
+/* ---- Composer ---- */
+const input = $('#input'), send = $('#sendBtn');
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 200) + 'px';
+  send.disabled = !input.value.trim();
+});
+input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!send.disabled) send.click(); } });
+send.onclick = () => {
+  const d = document.createElement('div');
+  d.className = 'msg-user'; d.textContent = input.value.trim();
+  $('#threadInner').appendChild(d);
+  input.value = ''; input.style.height = 'auto'; send.disabled = true;
+  $('#thread').scrollTop = $('#thread').scrollHeight;
+};
+</script>
+</body>
+</html>

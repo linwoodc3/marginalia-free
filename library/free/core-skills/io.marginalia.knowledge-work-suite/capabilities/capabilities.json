@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "provided": {
+    "clear-eyed-advice": {
+      "skills": [
+        "clear-eyed-advice"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Report missing tools or evidence; never fabricate execution."
+    },
+    "claim-calibration": {
+      "skills": [
+        "claim-calibration"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Report missing tools or evidence; never fabricate execution."
+    },
+    "evidence-weighing": {
+      "skills": [
+        "evidence-weighing"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Report missing tools or evidence; never fabricate execution."
+    },
+    "so-what-coach": {
+      "skills": [
+        "so-what-coach"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Report missing tools or evidence; never fabricate execution."
+    },
+    "star-performance-vignettes": {
+      "skills": [
+        "star-performance-vignettes"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Report missing tools or evidence; never fabricate execution."
+    },
+    "nobs-writing": {
+      "skills": [
+        "nobs-writing"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Report missing tools or evidence; never fabricate execution."
+    },
+    "storytelling-with-data": {
+      "skills": [
+        "storytelling-with-data"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Report missing tools or evidence; never fabricate execution."
+    },
+    "adaptive-proficiency-response": {
+      "skills": [
+        "adaptive-proficiency-response"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Report missing tools or evidence; never fabricate execution."
+    },
+    "define-impact": {
+      "skills": [
+        "define-impact"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "State the strongest supported effect and missing evidence; never invent downstream impact."
+    }
+  }
+}

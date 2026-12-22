@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "capability-manifest.schema.json",
+  "title": "CapabilityManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "provided",
+    "consumed",
+    "resolution_rule",
+    "failure_rule"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "provided": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "skills",
+          "implementation",
+          "degraded_behavior"
+        ],
+        "properties": {
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "implementation": {
+            "enum": [
+              "skill",
+              "host_or_extension"
+            ]
+          },
+          "degraded_behavior": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "consumed": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "required",
+          "resolution"
+        ],
+        "properties": {
+          "required": {
+            "type": "boolean"
+          },
+          "resolution": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "optional_plugins": {
+      "type": "array"
+    },
+    "resolution_rule": {
+      "type": "string"
+    },
+    "failure_rule": {
+      "type": "string"
+    }
+  }
+}

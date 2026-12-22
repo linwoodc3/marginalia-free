@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Contribution",
+  "type": "object",
+  "required": [
+    "id",
+    "captured_at",
+    "what_happened"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "captured_at": {
+      "type": "string"
+    },
+    "what_happened": {
+      "type": "string"
+    },
+    "why_work_existed": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "observable_outcome": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mission_relevance": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "professional_growth": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "others_enabled": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "organizational_learning": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "feedback": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "user_interpretation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "open_impact_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

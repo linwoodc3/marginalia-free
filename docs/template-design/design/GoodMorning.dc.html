@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Good morning, individual contributor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1A1A1A;background:#F2F2F2}
+a{color:#1F2328;text-decoration:underline;text-underline-offset:2px}a:hover{color:#000000}
+.row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;padding:18px 20px;border-top:1px solid #F4C9C5}
+.row.first{border-top:0}
+.row.plain{border-top-color:#E6E6E6}
+.cb{width:20px;height:20px;border:1.5px solid #808080;border-radius:6px;flex:none;margin-top:2px;background:#FFFFFF}
+.body{flex:1 1 400px;min-width:0}
+.t{font-size:16px;font-weight:600;line-height:1.35}
+.m{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:#4D4D4D;align-items:center}
+.src{display:inline-flex;align-items:center;gap:6px;color:#1F2328;text-decoration:underline;text-underline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;flex:none;align-items:center;margin-left:auto}
+.btn{font:500 13px Inter,system-ui,sans-serif;padding:0 14px;min-height:44px;border-radius:3px;border:1px solid #CCCCCC;background:#FFFFFF;color:#1A1A1A;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.p{background:#1F2328;border-color:#1F2328;color:#FFFFFF}
+.btn.q{border-color:#1F2328;color:#1F2328;font-weight:600}
+.star{font:600 13px Inter,system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px dashed #808080;background:#FFFFFF;color:#4D4D4D;cursor:pointer}
+.star.on{border:2px solid #1F2328;color:#1F2328;background:#FFFFFF}
+.lane{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.lane.to{background:#1A1A1A;color:#FFFFFF}
+.lane.tm{background:#FFFFFF;color:#1A1A1A;border:1px solid #808080}
+.lane.cc{background:#FFFFFF;color:#4D4D4D;border:1px dashed #808080}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:36px 0 10px}
+.sh h2{font-size:16px;font-weight:700;margin:0}
+.c{font-size:13px;color:#4D4D4D}
+.fold{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-top:1px solid #E6E6E6;font-size:15px}
+.fold.first{border-top:0}
+.vbtn{font:500 13px Inter,system-ui,sans-serif;min-height:40px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:#4D4D4D;cursor:pointer}
+.vbtn.on{background:#FFFFFF;color:#1A1A1A;font-weight:600;box-shadow:0 0 0 1px #CCCCCC}
+.seg{padding:6px 8px;box-sizing:border-box;font-size:12px;line-height:1.25;overflow:hidden;min-width:0}
+.slot{display:flex;gap:14px;align-items:stretch;font-size:14px}
+.slot .tm{flex:0 0 112px;color:#4D4D4D;padding:10px 0}
+.slot .bx{flex:1;border-radius:8px;padding:10px 12px;line-height:1.4}
+.bx.mtg{background:#4D4D4D;color:#FFFFFF}
+.bx.cc{background:repeating-linear-gradient(135deg,#FFFFFF 0 6px,#E6E6E6 6px 12px);color:#4D4D4D;border:1px dashed #808080}
+.bx.open{background:#FFFFFF;border:1px solid #E6E6E6;color:#4D4D4D}
+.bx.best{background:#FDECEB;border:1px solid #1F2328;color:#B00D08;font-weight:600}
+.wk{background:#FFFFFF;border:1px solid #E6E6E6;border-radius:8px;padding:10px;min-height:220px}
+.wk.today{border:2px solid #1F2328}
+.wi{font-size:12px;line-height:1.35;padding:6px 7px;border-radius:6px;margin-top:6px}
+.wi.mtg{background:#4D4D4D;color:#FFFFFF}
+.wi.cc{background:#FFFFFF;border:1px dashed #808080;color:#4D4D4D}
+.wi.due{background:#FDECEB;color:#B00D08;font-weight:600}
+.gl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}.gc{background:#FFFFFF;border:1px solid #E3E5E8;border-radius:3px;padding:12px 14px}.gc .gv{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}.gc .gk{font-size:13px;color:#4D4D4D;margin-top:4px}.gc.al .gv{color:#B00D08}.gc.al{border-color:#E3120B;background:#FDECEB}
+@media (max-width:640px){.gl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</helmet>
+<div style="max-width: 980px; margin: 0 auto; padding: 40px 32px 64px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif">
+
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: baseline">
+    <div style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #4D4D4D">Good morning · for me · Wednesday, Nov 11</div>
+    <div style="font-size: 13px; color: #4D4D4D">Inbox through 8:35 · calendar today to Fri · Teams not checked</div>
+  </div>
+  <h1 style="font-size: 30px; font-weight: 700; line-height: 1.25; margin: 10px 0 0; max-width: 800px">Start with Dana's budget question. She is blocked until you answer, and it is a 15-minute reply.</h1>
+  <div class="gl" role="list"><div class="gc" role="listitem"><div class="gv">3</div><div class="gk">Need you today (To you)</div></div><div class="gc al" role="listitem"><div class="gv">1</div><div class="gk">Person blocked on you</div></div><div class="gc" role="listitem"><div class="gv">5 h 15 m</div><div class="gk">Open time today</div></div><div class="gc" role="listitem"><div class="gv">23</div><div class="gk">Copied or lists, folded</div></div></div>
+
+  <div style="margin-top: 26px"><dc-import name="Calendar" items="{{ cal.items }}" views="{{ cal.views }}" today="2026-11-11" anchor="2026-11-11" strip="day" title="Today" summary="3 meetings you are needed in, 1 optional · 5 h 15 m open" app-label="Open in Outlook" hint-size="100%,190px"></dc-import></div>
+
+  <div class="sh"><h2>To you · needs you today</h2><span class="c">Which one makes today a good day? Mark it.</span></div>
+  <div style="background: #FDECEB; border: 1px solid #F4C9C5; border-radius: 12px; overflow: hidden">
+    <div class="row first">
+      <div class="cb" role="img" aria-label="Not done"></div>
+      <div class="body">
+        <div class="t">Answer Dana's question on the Q1 budget figure</div>
+        <div class="m">
+          <span class="lane to">To you · asked by name</span>
+          <a class="src" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>Dana Ruiz · email · yesterday 4:52 PM</a>
+          <strong style="color: #1A1A1A">She is blocked on you</strong>
+        </div>
+      </div>
+      <div class="acts"><button class="{{ star1 }}" onClick="{{ pick1 }}">{{ starLabel1 }}</button><button class="btn p">Draft reply in Outlook</button></div>
+    </div>
+    <div class="row">
+      <div class="cb" role="img" aria-label="Not done"></div>
+      <div class="body">
+        <div class="t">Send the vendor-risk assessment to Marcus</div>
+        <div class="m">
+          <span class="lane to">To you · you promised it</span>
+          <a class="src" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"></path><path d="M8 9h8M8 13h8M8 17h5"></path></svg>1:1 notes · Nov 6</a>
+          <strong style="color: #1A1A1A">Due today</strong>
+          <a href="#" style="color: #4D4D4D">Moved once</a>
+          <span>Goal G1</span>
+        </div>
+      </div>
+      <div class="acts"><button class="{{ star2 }}" onClick="{{ pick2 }}">{{ starLabel2 }}</button><button class="btn p">Open draft in Word</button></div>
+    </div>
+    <div class="row">
+      <div class="cb" role="img" aria-label="Not done"></div>
+      <div class="body">
+        <div class="t">Bring two points to the 2:00 one-on-one with Sam</div>
+        <div class="m">
+          <span class="lane to">To you · your meeting</span>
+          <a class="src" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>Calendar · 2:00 PM</a>
+          <span>Training request; Q1 priorities</span>
+        </div>
+      </div>
+      <div class="acts"><button class="{{ star3 }}" onClick="{{ pick3 }}">{{ starLabel3 }}</button><button class="btn p">Open prep note</button></div>
+    </div>
+  </div>
+  <div style="font-size: 13px; color: #4D4D4D; margin-top: 8px">Your mark sets the suggested block on the calendar and is what Close out asks about tonight.</div>
+
+  <div class="sh"><h2>Is this yours?</h2><span class="c">1 · sent to a list, but it may name you</span></div>
+  <div style="background: #FFFFFF; border: 1.5px solid #1F2328; border-radius: 12px; padding: 18px 20px">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; color: #4D4D4D">
+      <span class="lane cc">Copied · list of 48</span>
+      <a class="src" href="#">Lee Park · email · 7:58 AM</a>
+    </div>
+    <div style="font-size: 16px; line-height: 1.5; margin-top: 10px">Lee asked the list who keeps the vendor contacts sheet current. You edited that sheet last, on Oct 28.</div>
+    <div style="font-size: 15px; font-weight: 600; margin-top: 10px">Is keeping that sheet part of your job, or did you help once?</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px">
+      <button class="btn q">Mine: add to due outs</button><button class="btn">Helped once: not mine</button><button class="btn">Ask Lee: draft a question</button>
+    </div>
+    <div style="font-size: 12px; color: #4D4D4D; margin-top: 10px">Your answer becomes a rule for this sheet, so you are not asked again.</div>
+  </div>
+
+  <div class="sh"><h2>Your team · where you can help</h2><span class="c">1 of 6 · the rest are on track or not yours</span></div>
+  <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; overflow: hidden">
+    <div class="row first plain">
+      <div class="body">
+        <div class="t" style="font-weight: 500">Q4 planning draft is a day behind; Priya asked the team for comments by Thursday</div>
+        <div class="m"><span class="lane tm">Your team</span><a class="src" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg>Q4 plan v3.docx · shared with the team</a><span>Your section: pricing</span></div>
+      </div>
+      <div class="acts"><button class="btn">Open my section in Word</button></div>
+    </div>
+  </div>
+
+  <div class="sh"><h2>Opportunity</h2><span class="c">1 · matched to your goals, not urgent</span></div>
+  <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; padding: 18px 20px">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; color: #4D4D4D">
+      <span class="lane cc">Copied · division list</span><a class="src" href="#">Priya Shah · email · Nov 10</a><span>Goal G2 · quiet 5 weeks</span>
+    </div>
+    <div style="font-size: 16px; line-height: 1.5; margin-top: 10px">Priya is looking for someone to give the director a 10-minute pricing brief on Nov 20. Your pricing analysis is the source she cites.</div>
+    <div style="font-size: 15px; font-weight: 600; margin-top: 10px">Would leading this brief be the G2 evidence you need, and do you have two hours next week to prepare?</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="btn q">Raise my hand: draft reply</button><button class="btn">Not this time</button><button class="btn">Remind me Friday</button></div>
+  </div>
+
+  <div class="sh"><h2>Due later this week</h2><a href="#" class="c" style="color: #1F2328">All due outs (7)</a></div>
+  <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; overflow: hidden">
+    <div class="row first plain">
+      <div class="cb" role="img" aria-label="Not done"></div>
+      <div class="body"><div class="t" style="font-weight: 500">Comments on the Q4 planning draft to Priya</div><div class="m"><span class="lane to">To you</span><strong style="color: #1A1A1A">Thu</strong></div></div>
+      <div class="acts"><button class="btn">Open in Word</button></div>
+    </div>
+    <div class="row plain">
+      <div class="cb" role="img" aria-label="Not done"></div>
+      <div class="body"><div class="t" style="font-weight: 500">Register for the data storytelling course</div><div class="m"><span class="lane to">To you</span><strong style="color: #1A1A1A">Fri · registration closes</strong><span>Goal G2</span></div></div>
+      <div class="acts"><button class="btn">Open registration page</button></div>
+    </div>
+  </div>
+
+  <div class="sh"><h2>Your stand-up update is ready</h2><span class="c">For Sam · 3 lines · not sent</span></div>
+  <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; padding: 18px 20px">
+    <div style="font-size: 15px; line-height: 1.6">Done: pricing analysis to finance. Today: Dana's budget answer, vendor-risk assessment to Marcus. Need: nothing from you today.</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px"><button class="btn">Copy</button><button class="btn">Open in Outlook</button><button class="btn">Edit</button></div>
+  </div>
+
+  <div style="margin-top: 28px; background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; overflow: hidden">
+    <div class="fold first"><span><span class="lane cc">Copied or lists</span> 23 items, nothing asked of you</span><span class="c">2 moved up above · Mute a list</span></div>
+    <div class="fold"><span><span class="lane tm">Your team</span> 5 on track or owned by others</span><span class="c">open to scan</span></div>
+    <div class="fold"><span>Waiting on others</span><span class="c">2 · oldest 6 days</span></div>
+    <div class="fold"><span>Done yesterday</span><span class="c">2 · from close out</span></div>
+  </div>
+
+  <div style="margin-top: 36px; padding-top: 16px; border-top: 1px solid #CCCCCC; font-size: 13px; color: #4D4D4D; line-height: 1.6">
+    <strong style="color: #1A1A1A">How items were sorted.</strong> To you: you are in To, named with an ask, you promised it, or it is assigned to you. Your team: sent to your team's alias or in shared team work. Copied: Cc, mailing lists, broadcasts and invitations to 25 or more people, unless the message names you with an ask or changes a date you depend on.
+    <br><strong style="color: #1A1A1A">Sources.</strong> <a href="#">Inbox, Nov 10 5:00 PM to Nov 11 8:35 AM (33 emails)</a> · <a href="#">Calendar, Nov 11 to 13</a> · <a href="#">Due outs</a> · <a href="#">Close out, Nov 10</a> · <a href="#">Brag sheet goals</a>. Not checked: Teams chat. Nothing was sent for you.
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2600}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { one: 2 }; }
+  renderVals() {
+    const one = this.state.one;
+    const pick = (n) => () => this.setState({ one: n });
+    const st = (n) => (one === n ? 'star on' : 'star');
+    const sl = (n) => (one === n ? 'My one thing today' : 'Make it my one thing');
+    const d = '2026-11-';
+    const cal = { views: ['day', 'workweek', 'month'], items: [
+      { date: d + '11', label: 'Answer Dana on the Q1 budget', kind: 'due', flag: true },
+      { date: d + '11', label: 'Vendor-risk assessment to Marcus', kind: 'due' },
+      { date: d + '11', label: 'Team stand-up', kind: 'meeting', start: '09:30', end: '09:45' },
+      { date: d + '11', label: 'Draft review (you present)', kind: 'meeting', start: '11:00', end: '12:00' },
+      { date: d + '11', label: 'Town hall', kind: 'meeting', start: '12:00', end: '12:45', lane: 'copied', note: 'optional · 312 invited · recording posted later' },
+      { date: d + '11', label: 'Suggested: vendor-risk assessment', kind: 'other', start: '12:45', end: '14:00', note: 'your one thing' },
+      { date: d + '11', label: 'One-on-one with Sam', kind: 'meeting', start: '14:00', end: '14:30' },
+      { date: d + '09', label: 'Team stand-up', kind: 'meeting', start: '09:30', end: '09:45', done: true },
+      { date: d + '10', label: 'Team stand-up', kind: 'meeting', start: '09:30', end: '09:45', done: true },
+      { date: d + '10', label: 'Q4 kickoff', kind: 'meeting', start: '13:00', end: '14:00', done: true },
+      { date: d + '12', label: 'Team stand-up', kind: 'meeting', start: '09:30', end: '09:45' },
+      { date: d + '12', label: 'Q4 comments to Priya', kind: 'due' },
+      { date: d + '12', label: 'Vendor webinar', kind: 'meeting', start: '15:00', end: '16:00', lane: 'copied', note: 'list of 200' },
+      { date: d + '13', label: 'Team stand-up', kind: 'meeting', start: '09:30', end: '09:45' },
+      { date: d + '13', label: 'Course registration closes', kind: 'due' },
+      { date: d + '18', label: 'Onboarding checklist', kind: 'due' },
+      { date: d + '20', label: 'Director pricing brief (if you volunteer)', kind: 'other' }
+    ] };
+    return { cal: cal, pick1: pick(1), pick2: pick(2), pick3: pick(3), star1: st(1), star2: st(2), star3: st(3), starLabel1: sl(1), starLabel2: sl(2), starLabel3: sl(3) };
+  }
+}
+</script>
+</body>
+</html>

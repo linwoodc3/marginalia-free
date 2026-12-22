@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "kind": "portable-semantic-hooks",
+  "description": "Host-neutral hook intents. Adapters bind these only when a host exposes a sufficiently narrow event/capability; do not emulate them with broad surprising automation.",
+  "hooks": [
+    {
+      "id": "epistemic-basis-before-synthesis",
+      "semantic_event": "before_material_synthesis_or_judgment",
+      "condition": "The response will make task-specific, current, consequential, or contested claims.",
+      "action": "Classify the material basis as task artifact, retrieved evidence, user context, memory, parametric knowledge, inference, or unknown; re-ground when required.",
+      "effect": "warn_or_block_if_a_material_claim_is_being_presented_as_evidence_without_a_valid_basis"
+    },
+    {
+      "id": "loop-close-evidence-check",
+      "semantic_event": "before_loop_close_or_decision_record",
+      "condition": "The work is being closed, handed off, or recorded as a decision.",
+      "action": "Preserve unresolved unknowns, source basis, tests actually run, and the human judgment boundary.",
+      "effect": "warn_if_state_would_overstate_completion_or_grounding"
+    }
+  ],
+  "uncertainty_policy": "Hooks may preserve an unknown, block a claim/action that cannot meet the required standard, or permit an explicitly labeled low-confidence provisional result; they must not force unsupported completion."
+}

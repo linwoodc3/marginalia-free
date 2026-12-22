@@ -1,0 +1,34 @@
+[
+  {
+    "event_id": "agreement-M3",
+    "record_id": "draft-Sam",
+    "kind": "create",
+    "at": "2026-10-12T09:00:00-04:00",
+    "source_refs": [
+      "M2",
+      "M3"
+    ],
+    "fields": {
+      "title": "Send agreed draft",
+      "owner": "Me",
+      "counterparty": "Sam",
+      "status": "committed",
+      "due": "2026-10-19",
+      "due_basis": "Monday proposed in M2 and accepted in M3",
+      "completion_criterion": "Deliver the agreed draft attachment"
+    }
+  },
+  {
+    "event_id": "delivery-M5",
+    "record_id": "draft-Sam",
+    "kind": "complete",
+    "at": "2026-10-19T09:00:00-04:00",
+    "source_refs": [
+      "M5",
+      "M5-attachment"
+    ],
+    "fields": {
+      "reason": "Attachment checked against agreed draft"
+    }
+  }
+]

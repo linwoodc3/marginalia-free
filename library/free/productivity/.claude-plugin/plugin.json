@@ -1,0 +1,18 @@
+{
+  "name": "productivity",
+  "version": "1.10.0",
+  "description": "Day-to-day work for individual contributors, support and service staff, managers, managers of managers and executives: catch-ups, obligations, meetings, triage, replies, handoffs, roll-ups, team records and briefs.",
+  "author": {
+    "name": "Linwood Creekmore"
+  },
+  "keywords": [
+    "productivity",
+    "management",
+    "meetings",
+    "commitments",
+    "knowledge-work"
+  ],
+  "agents": [
+    "./io.marginalia.knowledge-work-suite/agents/inbox-reader.md"
+  ]
+}

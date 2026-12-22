@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "templates": [
+    {
+      "id": "review-findings",
+      "host": "marginalia",
+      "renderer": "marginalia-findings block (Marginalia Review findings panel)",
+      "default_for": [
+        "review",
+        "review_this_document",
+        "finish",
+        "pre_send_check"
+      ],
+      "contract": "references/review-findings.md"
+    },
+    {
+      "id": "draft-review",
+      "file": "templates/draft-review.html",
+      "default_for": [
+        "finish",
+        "pre_send_check",
+        "release_readiness",
+        "clearance"
+      ],
+      "contract": "references/draft-review.md",
+      "builder": "scripts/build_draft_review.py",
+      "default_for_hosts": "outside Marginalia"
+    }
+  ]
+}

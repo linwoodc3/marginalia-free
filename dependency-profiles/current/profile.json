@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "name": "current",
+  "status": "baseline-not-security-approved",
+  "node": "v22.22.2",
+  "npm": "10.9.7",
+  "python": "3.12.15",
+  "blockers": [
+    "zod <4.6.6 (high, via @anthropic-ai/sandbox-runtime, which needs zod 3): no fixed release yet; accepted until sandbox-runtime moves to zod 4. node-forge is overridden to 1.4.4 (GHSA-86w9-cpqp-85rv fixed, 2026-12-02).",
+    "Python baseline: cryptography 48.0.1 and nltk 3.10.3 have published advisories; see runtime/audit-darwin-x64.json."
+  ],
+  "securityAudit": "Public npm audit: high findings; profile is not security-approved.",
+  "npmBundledInNode": true
+}

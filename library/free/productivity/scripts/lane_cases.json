@@ -1,0 +1,41 @@
+{
+  "about": "Shared lane cases. Marginalia (test/routing.test.mjs, classifyLane) and routing_rules.py (test_routing_rules.py, classify_lane) must give the same answer for each. expect lists only the keys that matter; question_match is the question's match when one is asked.",
+  "identity": {"emails": ["pat.lee@agency.gov", "plee@agency.gov"], "team_aliases": ["pricing-team@agency.gov"], "chain": ["sam.ortiz@agency.gov"]},
+  "rules": [
+    {"id": "r1", "kind": "list", "value": "<vendor-news.lists.agency.gov>", "effect": "not_mine", "created_at": "2026-11-01T09:00:00-05:00", "source": "Good morning"},
+    {"id": "r2", "kind": "list", "value": "contacts-sheet.lists.agency.gov", "effect": "mine", "created_at": "2026-11-02T09:00:00-05:00", "source": "Good morning"},
+    {"id": "r3", "kind": "thread", "value": "AAQkAGI-badge-policy", "effect": "mute", "created_at": "2026-11-03T16:40:00-05:00", "source": "End of day"},
+    {"id": "r4", "kind": "file", "value": "Q4-plan.docx", "effect": "mine", "created_at": "2026-11-04T09:00:00-05:00", "source": "Pat"},
+    {"id": "r5", "kind": "list", "value": "facilities.lists.agency.gov", "effect": "mine", "created_at": "2026-11-05T09:00:00-05:00", "source": "Good morning"}
+  ],
+  "cases": [
+    {"name": "in To with an ask", "facts": {"kind": "email", "from": "Dana Ruiz <dana.ruiz@agency.gov>", "to": ["Pat Lee <pat.lee@agency.gov>"], "names_person_with_ask": true}, "expect": {"lane": "to_you", "reason": "asked by name"}},
+    {"name": "display name and capitals do not matter", "facts": {"kind": "email", "from": "dana.ruiz@agency.gov", "to": ["Lee, Pat <PLEE@Agency.GOV>"]}, "expect": {"lane": "to_you", "reason": "you are in To"}},
+    {"name": "a newsletter addressed to you moves down", "facts": {"kind": "email", "from": "news@vendor.com", "to": ["pat.lee@agency.gov"], "list_id": "<weekly.vendor.com>"}, "expect": {"lane": "copied", "reason": "bulk mail addressed to you"}},
+    {"name": "a noreply notice addressed to you moves down", "facts": {"kind": "email", "from": "No Reply <noreply@timesheets.agency.gov>", "to": ["pat.lee@agency.gov"]}, "expect": {"lane": "copied", "reason": "bulk mail addressed to you"}},
+    {"name": "an automatic message is bulk", "facts": {"kind": "email", "from": "alerts@agency.gov", "to": ["pat.lee@agency.gov"], "auto_submitted": "auto-generated"}, "expect": {"lane": "copied", "reason": "bulk mail addressed to you"}},
+    {"name": "Auto-Submitted: no is a person writing", "facts": {"kind": "email", "from": "lee.park@agency.gov", "to": ["pat.lee@agency.gov"], "auto_submitted": "no"}, "expect": {"lane": "to_you", "reason": "you are in To"}},
+    {"name": "Cc only", "facts": {"kind": "email", "from": "lee.park@agency.gov", "to": ["dana.ruiz@agency.gov"], "cc": ["pat.lee@agency.gov"]}, "expect": {"lane": "copied", "reason": "you are copied"}},
+    {"name": "Cc that names you with an ask is asked about once, by thread", "facts": {"kind": "email", "from": "lee.park@agency.gov", "to": ["dana.ruiz@agency.gov"], "cc": ["pat.lee@agency.gov"], "conversation_id": "AAQkAGI-q1-budget", "names_person_with_ask": true}, "expect": {"lane": "copied", "reason": "you are copied", "raise": "ask", "question_match": {"kind": "thread", "value": "AAQkAGI-q1-budget"}}},
+    {"name": "a list that names you is asked about once, by list", "facts": {"kind": "email", "from": "lee.park@agency.gov", "to": ["analysts@lists.agency.gov"], "list_id": "Analysts <analysts.lists.agency.gov>", "names_person_with_ask": true}, "expect": {"lane": "copied", "reason": "sent to a mailing list", "raise": "ask", "question_match": {"kind": "list", "value": "analysts.lists.agency.gov"}}},
+    {"name": "a list you said is not yours stays folded and is not asked again", "facts": {"kind": "email", "from": "news@agency.gov", "to": ["vendor-news@lists.agency.gov"], "list_id": "vendor-news.lists.agency.gov", "names_person_with_ask": true}, "expect": {"lane": "copied", "reason": "you said this list is not yours", "rule": "r1"}},
+    {"name": "not mine still shows a change to something you depend on", "facts": {"kind": "email", "from": "news@agency.gov", "list_id": "<vendor-news.lists.agency.gov>", "changes_dependency": true}, "expect": {"lane": "copied", "reason": "you said this list is not yours", "rule": "r1", "raise": "dependency"}},
+    {"name": "a list you said is yours", "facts": {"kind": "email", "from": "lee.park@agency.gov", "list_id": "<contacts-sheet.lists.agency.gov>"}, "expect": {"lane": "to_you", "reason": "you said this list is yours", "rule": "r2"}},
+    {"name": "a muted thread beats a list rule (the thread is more specific)", "facts": {"kind": "email", "from": "facilities@agency.gov", "list_id": "facilities.lists.agency.gov", "conversation_id": " AAQkAGI-badge-policy "}, "expect": {"lane": "copied", "reason": "you muted this thread", "rule": "r3", "muted": true}},
+    {"name": "the same file under another version and subject", "facts": {"kind": "email", "from": "priya.shah@agency.gov", "to": ["pricing-team@agency.gov"], "files": ["C:\\Shared\\Q4 plan v3 FINAL.docx"]}, "expect": {"lane": "to_you", "reason": "you said this file is yours", "rule": "r4"}},
+    {"name": "sent to your team's alias", "facts": {"kind": "email", "from": "priya.shah@agency.gov", "to": ["Pricing Team <pricing-team@agency.gov>"]}, "expect": {"lane": "team", "reason": "sent to your team"}},
+    {"name": "from your chain to your team", "facts": {"kind": "email", "from": "Sam Ortiz <sam.ortiz@agency.gov>", "cc": ["pricing-team@agency.gov"]}, "expect": {"lane": "team", "reason": "from your chain to your team"}},
+    {"name": "shared team work someone else owns", "facts": {"kind": "task", "owned_by": "Priya"}, "expect": {"lane": "team", "reason": "team work Priya owns"}},
+    {"name": "your meeting", "facts": {"kind": "meeting", "role": "organizer", "attendees": 40}, "expect": {"lane": "to_you", "reason": "your meeting"}},
+    {"name": "you present, even to a crowd", "facts": {"kind": "meeting", "role": "presenter", "attendees": 312}, "expect": {"lane": "to_you", "reason": "you present"}},
+    {"name": "optional meeting", "facts": {"kind": "meeting", "role": "optional", "attendees": 6}, "expect": {"lane": "copied", "reason": "optional for you"}},
+    {"name": "town hall for 312", "facts": {"kind": "meeting", "role": "required", "attendees": 312}, "expect": {"lane": "copied", "reason": "invitation to 312 people"}},
+    {"name": "24 invited is still a meeting you are needed in", "facts": {"kind": "meeting", "role": "required", "attendees": 24}, "expect": {"lane": "to_you", "reason": "you are needed"}},
+    {"name": "you promised it in sent mail", "facts": {"kind": "email", "from": "pat.lee@agency.gov", "to": ["marcus@agency.gov"], "promised": true}, "expect": {"lane": "to_you", "reason": "you promised it"}},
+    {"name": "assigned to you", "facts": {"kind": "task", "assigned_to": "PAT.LEE@agency.gov"}, "expect": {"lane": "to_you", "reason": "assigned to you"}},
+    {"name": "a line in your own notes", "facts": {"kind": "note"}, "expect": {"lane": "to_you", "reason": "in your own notes"}},
+    {"name": "copied and fits a goal: an opportunity", "facts": {"kind": "email", "from": "priya.shah@agency.gov", "list_id": "division.lists.agency.gov", "goal": "FY2027.G2"}, "expect": {"lane": "copied", "reason": "sent to a mailing list", "raise": "opportunity"}},
+    {"name": "copied and matches an open item", "facts": {"kind": "email", "from": "a@agency.gov", "cc": ["plee@agency.gov"], "matches_open_item": true}, "expect": {"lane": "copied", "reason": "you are copied", "raise": "open_item"}},
+    {"name": "nothing known: only on the thread", "facts": {}, "expect": {"lane": "copied", "reason": "you are only on the thread"}}
+  ]
+}

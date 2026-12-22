@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clear-Eyed Advice"
+  short_description: "Call strengths and flaws without performative advice"
+  default_prompt: "Use $clear-eyed-advice to assess this work and give only the advice it actually needs."

@@ -1,0 +1,162 @@
+{
+  "name": "marginalia-knowledge-work-free",
+  "owner": {
+    "name": "Linwood Creekmore"
+  },
+  "metadata": {
+    "description": "Marginalia knowledge-work library, Free edition, v1.10.0.",
+    "version": "1.10.0"
+  },
+  "plugins": [
+    {
+      "name": "knowledge-work",
+      "source": "./knowledge-work",
+      "description": "Front door, profile and house style for the suite: routes any knowledge-work request to the right skill, learns each person's role and preferences, renders results as plain, accessible pages, and shows how every result was made.",
+      "version": "1.10.0",
+      "author": {
+        "name": "Linwood Creekmore"
+      },
+      "keywords": [
+        "knowledge-work",
+        "orchestration",
+        "analysis",
+        "writing",
+        "productivity"
+      ]
+    },
+    {
+      "name": "productivity",
+      "source": "./productivity",
+      "description": "Day-to-day work for individual contributors, support and service staff, managers, managers of managers and executives: catch-ups, obligations, meetings, triage, replies, handoffs, roll-ups, team records and briefs.",
+      "version": "1.10.0",
+      "author": {
+        "name": "Linwood Creekmore"
+      },
+      "keywords": [
+        "productivity",
+        "management",
+        "meetings",
+        "commitments",
+        "knowledge-work"
+      ]
+    },
+    {
+      "name": "review-coordination",
+      "source": "./review-coordination",
+      "description": "Portable multi-reviewer coordination, adjudication, response, and closeout plugin.",
+      "version": "1.10.0",
+      "author": {
+        "name": "Linwood Creekmore"
+      },
+      "keywords": [
+        "review",
+        "documents",
+        "adjudication",
+        "word",
+        "coordination"
+      ]
+    },
+    {
+      "name": "research-evidence",
+      "source": "./research-evidence",
+      "description": "Portable research and evidence plugin for discovery, provenance, counterevidence, gaps, and citations.",
+      "version": "1.10.0",
+      "author": {
+        "name": "Linwood Creekmore"
+      },
+      "keywords": [
+        "research",
+        "evidence",
+        "citations",
+        "grounding",
+        "sources"
+      ]
+    },
+    {
+      "name": "analytic-rigor",
+      "source": "./analytic-rigor",
+      "description": "Explicit, inspectable checks on judgments and numbers (assumptions, alternatives, confidence, sensitivity, statistics and charts), grounded in ICD 203, the CIA Tradecraft Primer and Heuer.",
+      "version": "1.10.0",
+      "author": {
+        "name": "Linwood Creekmore"
+      },
+      "keywords": [
+        "analysis",
+        "tradecraft",
+        "testing",
+        "assumptions",
+        "alternatives"
+      ]
+    },
+    {
+      "name": "writing-deliverables",
+      "source": "./writing-deliverables",
+      "description": "Portable knowledge-work writing and artifact production plugin.",
+      "version": "1.10.0",
+      "author": {
+        "name": "Linwood Creekmore"
+      },
+      "keywords": [
+        "writing",
+        "documents",
+        "briefing",
+        "revision",
+        "visualization"
+      ]
+    },
+    {
+      "name": "translation",
+      "source": "./translation",
+      "description": "Portable translation and transliteration plugin with explicit literal/interpretive boundaries.",
+      "version": "1.10.0",
+      "author": {
+        "name": "Linwood Creekmore"
+      },
+      "keywords": [
+        "translation",
+        "transliteration",
+        "language",
+        "terminology",
+        "review"
+      ]
+    },
+    {
+      "name": "core-skills",
+      "source": "./core-skills",
+      "description": "Core judgment, evidence, writing, performance and response methods; one maintained source across hosts.",
+      "version": "1.10.0",
+      "author": {
+        "name": "Linwood Creekmore"
+      },
+      "keywords": [
+        "core",
+        "methods",
+        "judgment",
+        "writing"
+      ]
+    },
+    {
+      "name": "coaching",
+      "source": "./coaching",
+      "description": "Coaches that walk a person through one task step by step (skills, plugins, graphics, analysis, writing, presentations, so-what, gisting), skip what is already answered, steer away from bad choices, and end when the task is done.",
+      "version": "1.10.0",
+      "author": {
+        "name": "Linwood Creekmore"
+      },
+      "keywords": [
+        "coaching",
+        "learning",
+        "skills",
+        "graphics",
+        "analysis",
+        "writing"
+      ]
+    },
+    {
+      "name": "marginalia-extras",
+      "source": "./marginalia-extras",
+      "version": "1.10.0",
+      "description": "Extra skills that ship with Marginalia's knowledge-work library."
+    }
+  ]
+}

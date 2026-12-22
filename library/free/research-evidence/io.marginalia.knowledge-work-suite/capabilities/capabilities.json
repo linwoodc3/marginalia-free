@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "provided": {
+    "source-mining": {
+      "skills": [
+        "source-mining"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "citation-grounding": {
+      "skills": [
+        "citation-grounding"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "freshness-check": {
+      "skills": [
+        "freshness-check"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "run-persistence": {
+      "skills": [],
+      "implementation": "host_or_extension",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "research-prep": {
+      "skills": [
+        "research-prep"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Use conversational preparation and a plain brief when HTML authoring is unavailable; do not simulate source retrieval or a live assistant."
+    },
+    "internal-answer": {
+      "skills": [
+        "internal-answer"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Answer only within supplied/read sources; mark missing approval or conflicting authority and access limits."
+    }
+  },
+  "consumed": {
+    "file-read": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "corpus-search": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "web-search": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "document-metadata": {
+      "required": false,
+      "resolution": "active host adapter; see references/internal-answer.md"
+    }
+  },
+  "optional_plugins": [
+    {
+      "id": "analytic-rigor",
+      "capabilities": [
+        "inquiry-test",
+        "assumption-stress-test",
+        "diagnosticity-check"
+      ]
+    },
+    {
+      "id": "writing-deliverables",
+      "capabilities": [
+        "draft-deliverable",
+        "revise-deliverable"
+      ]
+    },
+    {
+      "id": "review-coordination",
+      "capabilities": [
+        "review-adjudication"
+      ]
+    }
+  ],
+  "resolution_rule": "Resolve by capability ID to an explicit implementing skill/tool/adapter. Never infer that a capability exists merely because a model can describe how it might work.",
+  "failure_rule": "If required capability resolution fails, return unavailable/unknown or a clearly lower-standard result; do not simulate execution."
+}

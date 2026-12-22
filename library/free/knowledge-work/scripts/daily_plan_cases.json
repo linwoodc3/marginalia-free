@@ -1,0 +1,522 @@
+{
+ "about": "Shared daily-page plans. Marginalia (test/dailyPages.test.mjs, planDaily) and daily_plan.py (test_kw_render.py, plan_daily) must give the same plan for each: the lead, lane counts, which items fill the focus band and the working list, the one opportunity, the questions asked, and the folded groups.",
+ "person": {
+  "emails": [
+   "pat.lee@agency.gov"
+  ],
+  "team_aliases": [
+   "pricing-team@agency.gov"
+  ],
+  "chain": [
+   "sam.ortiz@agency.gov"
+  ]
+ },
+ "cases": [
+  {
+   "name": "individual contributor morning: blocked first, a list that names you is asked about, one opportunity",
+   "data": {
+    "page": "good-morning",
+    "today": "2026-11-11",
+    "items": [
+     {
+      "id": "dana",
+      "title": "Answer Dana's question on the Q1 budget figure",
+      "routing": {
+       "kind": "email",
+       "from": "Dana Ruiz <dana.ruiz@agency.gov>",
+       "to": [
+        "pat.lee@agency.gov"
+       ],
+       "names_person_with_ask": true
+      },
+      "blocking": "Dana",
+      "source": {
+       "label": "Dana Ruiz · email · yesterday 4:52 PM",
+       "href": "file:///C:/Users/pat/Mail/Q1%20budget%20figure.msg"
+      },
+      "action": {
+       "label": "Draft reply in Outlook"
+      }
+     },
+     {
+      "id": "vendor",
+      "title": "Send the vendor-risk assessment to Marcus",
+      "lane": "to_you",
+      "lane_reason": "you promised it",
+      "due": "2026-11-11",
+      "goal": "G1",
+      "history": [
+       {
+        "at": "2026-11-06",
+        "what": "promised in 1:1"
+       },
+       {
+        "at": "2026-11-09",
+        "what": "moved to Nov 11"
+       }
+      ],
+      "action": {
+       "label": "Open draft in Word",
+       "href": "file:///Vendor%20risk%20v1.docx"
+      }
+     },
+     {
+      "id": "sam11",
+      "title": "Bring two points to the 2:00 one-on-one with Sam",
+      "routing": {
+       "kind": "meeting",
+       "role": "required",
+       "attendees": 2
+      },
+      "due": "2026-11-11"
+     },
+     {
+      "id": "sheet",
+      "title": "Lee asked the list who keeps the vendor contacts sheet current",
+      "routing": {
+       "kind": "email",
+       "from": "lee.park@agency.gov",
+       "list_id": "<analysts.lists.agency.gov>",
+       "names_person_with_ask": true
+      }
+     },
+     {
+      "id": "q4",
+      "title": "Comment on the pricing section of the Q4 plan",
+      "lane": "team",
+      "lane_reason": "shared with the team",
+      "status": "at_risk",
+      "part": "your section: pricing",
+      "due": "2026-11-12"
+     },
+     {
+      "id": "deck",
+      "title": "Two slides for the quarterly review",
+      "lane": "team",
+      "status": "on_track"
+     },
+     {
+      "id": "brief",
+      "title": "Give the director a 10-minute pricing brief",
+      "routing": {
+       "kind": "email",
+       "from": "priya.shah@agency.gov",
+       "list_id": "division.lists.agency.gov",
+       "goal": "G2"
+      },
+      "goal": "G2",
+      "opportunity": {
+       "time": "about 2 h",
+       "evidence": "a led brief for G2"
+      }
+     },
+     {
+      "id": "news1",
+      "title": "Vendor newsletter",
+      "routing": {
+       "kind": "email",
+       "from": "news@vendor.com",
+       "to": [
+        "pat.lee@agency.gov"
+       ],
+       "list_id": "<weekly.vendor.com>"
+      }
+     },
+     {
+      "id": "hall",
+      "title": "Town hall",
+      "routing": {
+       "kind": "meeting",
+       "role": "required",
+       "attendees": 312
+      }
+     },
+     {
+      "id": "badge",
+      "title": "Badge access list from Facilities",
+      "lane": "to_you",
+      "waiting_on": "Facilities",
+      "since": "2026-11-05"
+     },
+     {
+      "id": "fin",
+      "title": "Pricing analysis to finance",
+      "lane": "to_you",
+      "done": true,
+      "done_on": "2026-11-10"
+     }
+    ]
+   },
+   "expect": {
+    "lead": "First: Answer Dana's question on the Q1 budget figure. Dana is blocked on you.",
+    "counts": {
+     "to_you": 4,
+     "team": 2,
+     "copied": 4
+    },
+    "focus": [
+     "dana",
+     "vendor",
+     "sam11"
+    ],
+    "working": [
+     "q4"
+    ],
+    "opportunity": "brief",
+    "questions": [
+     "is_this_yours",
+     "one_thing"
+    ],
+    "folds": [
+     [
+      "copied",
+      2,
+      "nothing asked of you; 1 moved up above"
+     ],
+     [
+      "team",
+      1,
+      "on track or owned by others"
+     ],
+     [
+      "waiting",
+      1,
+      "oldest 6 days"
+     ],
+     [
+      "done",
+      1,
+      "from yesterday"
+     ]
+    ],
+    "done_today": []
+   }
+  },
+  {
+   "name": "yesterday's end of day sets the first line",
+   "data": {
+    "page": "good-morning",
+    "today": "2026-11-12",
+    "first_line": "comments on the Q4 planning draft to Priya",
+    "items": [
+     {
+      "id": "a",
+      "title": "Comments on the Q4 planning draft to Priya",
+      "lane": "to_you",
+      "due": "2026-11-13"
+     }
+    ]
+   },
+   "expect": {
+    "lead": "Start with comments on the Q4 planning draft to Priya.",
+    "counts": {
+     "to_you": 1,
+     "team": 0,
+     "copied": 0
+    },
+    "focus": [],
+    "working": [
+     "a"
+    ],
+    "opportunity": null,
+    "questions": [],
+    "folds": [],
+    "done_today": []
+   }
+  },
+  {
+   "name": "nothing needs you is a valid morning",
+   "data": {
+    "page": "good-morning",
+    "today": "2026-11-11",
+    "items": [
+     {
+      "id": "n",
+      "title": "Facilities newsletter",
+      "lane": "copied",
+      "lane_reason": "sent to a mailing list"
+     }
+    ]
+   },
+   "expect": {
+    "lead": "Nothing needs you this morning.",
+    "counts": {
+     "to_you": 0,
+     "team": 0,
+     "copied": 1
+    },
+    "focus": [],
+    "working": [],
+    "opportunity": null,
+    "questions": [],
+    "folds": [
+     [
+      "copied",
+      1,
+      "nothing asked of you"
+     ]
+    ],
+    "done_today": []
+   }
+  },
+  {
+   "name": "the person's one thing outranks goal work, and the question is not asked again",
+   "data": {
+    "page": "good-morning",
+    "today": "2026-11-11",
+    "one_thing": "deck",
+    "items": [
+     {
+      "id": "course",
+      "title": "Register for the data storytelling course",
+      "lane": "to_you",
+      "goal": "G2",
+      "due": "2026-11-13"
+     },
+     {
+      "id": "deck",
+      "title": "Draft the onboarding checklist",
+      "lane": "to_you",
+      "due": "2026-11-20"
+     }
+    ]
+   },
+   "expect": {
+    "lead": "First: Draft the onboarding checklist. Your one thing.",
+    "counts": {
+     "to_you": 2,
+     "team": 0,
+     "copied": 0
+    },
+    "focus": [
+     "deck",
+     "course"
+    ],
+    "working": [],
+    "opportunity": null,
+    "questions": [],
+    "folds": [],
+    "done_today": []
+   }
+  },
+  {
+   "name": "due outs: no focus band; a promise moved twice is asked about",
+   "data": {
+    "page": "due-outs",
+    "today": "2026-11-11",
+    "items": [
+     {
+      "id": "late",
+      "title": "Send the Q3 cost summary to finance",
+      "lane": "to_you",
+      "due": "2026-11-03",
+      "history": [
+       {
+        "at": "2026-10-29",
+        "what": "moved to Nov 1"
+       },
+       {
+        "at": "2026-11-01",
+        "what": "moved to Nov 3"
+       }
+      ]
+     },
+     {
+      "id": "dana",
+      "title": "Answer Dana's question on the Q1 budget figure",
+      "lane": "to_you",
+      "due": "2026-11-11",
+      "blocking": "Dana"
+     },
+     {
+      "id": "vendor",
+      "title": "Send the vendor-risk assessment to Marcus",
+      "lane": "to_you",
+      "due": "2026-11-11"
+     },
+     {
+      "id": "q4",
+      "title": "Pricing section of the Q4 plan",
+      "lane": "team",
+      "status": "at_risk",
+      "part": "your section"
+     },
+     {
+      "id": "slide",
+      "title": "Priya's slide on Q4 staffing",
+      "lane": "to_you",
+      "waiting_on": "Priya",
+      "since": "2026-11-09"
+     }
+    ]
+   },
+   "expect": {
+    "lead": "2 due today, 1 overdue. First: Answer Dana's question on the Q1 budget figure; Dana is blocked on you.",
+    "counts": {
+     "to_you": 4,
+     "team": 1,
+     "copied": 0
+    },
+    "focus": [],
+    "working": [
+     "dana",
+     "late",
+     "vendor",
+     "q4"
+    ],
+    "opportunity": null,
+    "questions": [
+     "still_yours"
+    ],
+    "folds": [
+     [
+      "waiting",
+      1,
+      "oldest 2 days"
+     ]
+    ],
+    "done_today": []
+   }
+  },
+  {
+   "name": "due outs with nothing due names what is next",
+   "data": {
+    "page": "due-outs",
+    "today": "2026-11-11",
+    "items": [
+     {
+      "id": "x",
+      "title": "Comments on the Q4 plan to Priya",
+      "lane": "to_you",
+      "due": "2026-11-13"
+     }
+    ]
+   },
+   "expect": {
+    "lead": "Nothing is due today or overdue. Next: Comments on the Q4 plan to Priya (11/13).",
+    "counts": {
+     "to_you": 1,
+     "team": 0,
+     "copied": 0
+    },
+    "focus": [],
+    "working": [
+     "x"
+    ],
+    "opportunity": null,
+    "questions": [],
+    "folds": [],
+    "done_today": []
+   }
+  },
+  {
+   "name": "end of day: what got done, what tomorrow starts with, the unasked-work question",
+   "data": {
+    "page": "end-of-day",
+    "today": "2026-11-11",
+    "tomorrow": "Comments on the Q4 planning draft to Priya",
+    "items": [
+     {
+      "id": "v",
+      "title": "Sent the vendor-risk assessment to Marcus",
+      "lane": "to_you",
+      "done": true,
+      "done_on": "2026-11-11"
+     },
+     {
+      "id": "d",
+      "title": "Answered Dana's Q1 budget question",
+      "lane": "to_you",
+      "done": true,
+      "done_on": "2026-11-11"
+     },
+     {
+      "id": "old",
+      "title": "Pricing analysis to finance",
+      "lane": "to_you",
+      "done": true,
+      "done_on": "2026-11-10"
+     },
+     {
+      "id": "t",
+      "title": "Send Sam the training cost estimate",
+      "lane": "to_you",
+      "due": "2026-11-13"
+     }
+    ]
+   },
+   "expect": {
+    "lead": "2 done today. Tomorrow starts with comments on the Q4 planning draft to Priya.",
+    "counts": {
+     "to_you": 1,
+     "team": 0,
+     "copied": 0
+    },
+    "focus": [],
+    "working": [
+     "t"
+    ],
+    "opportunity": null,
+    "questions": [
+     "unasked_work"
+    ],
+    "folds": [],
+    "done_today": [
+     "v",
+     "d"
+    ]
+   }
+  },
+  {
+   "name": "not this time is final; an opportunity needs a goal",
+   "data": {
+    "page": "good-morning",
+    "today": "2026-11-11",
+    "declined": [
+     "brief"
+    ],
+    "items": [
+     {
+      "id": "brief",
+      "title": "Give the director a pricing brief",
+      "lane": "copied",
+      "goal": "G2",
+      "opportunity": {
+       "time": "2 h",
+       "evidence": "a brief"
+      }
+     },
+     {
+      "id": "pilot",
+      "title": "Pilot the intake form",
+      "lane": "copied",
+      "opportunity": {
+       "time": "2 h a week",
+       "evidence": "process design"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "lead": "Nothing needs you this morning.",
+    "counts": {
+     "to_you": 0,
+     "team": 0,
+     "copied": 2
+    },
+    "focus": [],
+    "working": [],
+    "opportunity": null,
+    "questions": [],
+    "folds": [
+     [
+      "copied",
+      2,
+      "nothing asked of you"
+     ]
+    ],
+    "done_today": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "kind": "portable-semantic-hooks",
+  "description": "Host-neutral hook intents. Adapters bind these only when a host exposes a sufficiently narrow event/capability; do not emulate them with broad surprising automation.",
+  "hooks": [
+    {
+      "id": "source-anchor-before-translation",
+      "semantic_event": "before_translation_or_transliteration",
+      "condition": "Translating source content.",
+      "action": "Use the current source text and current glossary/terminology constraints as authoritative; identify unreadable/missing spans rather than guessing.",
+      "effect": "warn_if_source_text_is_missing_or_memory_is_substituting_for_it"
+    },
+    {
+      "id": "meaning-drift-before-final",
+      "semantic_event": "before_translation_finalization",
+      "condition": "Finalizing consequential or long translation.",
+      "action": "Compare against source for omissions, additions, altered modality, numbers, names, negation, uncertainty, and interpretation choices.",
+      "effect": "warn_if_material_meaning_drift_is_detected"
+    }
+  ],
+  "uncertainty_policy": "Hooks may preserve an unknown, block a claim/action that cannot meet the required standard, or permit an explicitly labeled low-confidence provisional result; they must not force unsupported completion."
+}

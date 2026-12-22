@@ -1,0 +1,19 @@
+{
+  "name": "analytic-rigor",
+  "version": "1.10.0",
+  "description": "Explicit, inspectable checks on judgments and numbers (assumptions, alternatives, confidence, sensitivity, statistics and charts), grounded in academic research, argumentation books, and explicit evidence limits.",
+  "author": {
+    "name": "Linwood Creekmore"
+  },
+  "keywords": [
+    "analysis",
+    "tradecraft",
+    "testing",
+    "assumptions",
+    "alternatives"
+  ],
+  "agents": [
+    "./io.marginalia.knowledge-work-suite/agents/challenger.md",
+    "./io.marginalia.knowledge-work-suite/agents/evidence-adjudicator.md"
+  ]
+}

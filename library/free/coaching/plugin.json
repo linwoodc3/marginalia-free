@@ -1,0 +1,44 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "coaching",
+  "version": "1.10.0",
+  "description": "Coaches that walk a person through one task step by step (skills, plugins, graphics, analysis, writing, presentations, so-what, gisting), skip what is already answered, steer away from bad choices, and end when the task is done.",
+  "author": {
+    "name": "Linwood Creekmore"
+  },
+  "keywords": [
+    "coaching",
+    "learning",
+    "skills",
+    "graphics",
+    "analysis",
+    "writing"
+  ],
+  "extensions": {
+    "io.marginalia.knowledge-work-suite": {
+      "display_name": "Coaching",
+      "kind": "specialist",
+      "components": {
+        "skills": [
+          "gisting-coach",
+          "so-what-trainer",
+          "writing-coach"
+        ],
+        "agents": [],
+        "hooks": [],
+        "mcp_servers": [],
+        "monitors": [],
+        "lsp_servers": []
+      },
+      "optional_plugins": [
+        "core-skills",
+        "writing-deliverables",
+        "analytic-rigor",
+        "translation"
+      ],
+      "host_rule": "A coach lasts for one task. Hosts that can, turn it on when asked and off when the coach ends (Marginalia: the coach-done marker). Host UI and tool names belong in adapters.",
+      "updated": "2026-10-17",
+      "released": "2026-11-13"
+    }
+  }
+}

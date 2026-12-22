@@ -1,0 +1,26 @@
+{
+  "schema": "marginalia.house-style-lab.v1",
+  "fictional": true,
+  "sharedFields": [
+    { "id": "Title", "label": "Title", "kind": "text", "required": true },
+    { "id": "Subtitle", "label": "Subtitle", "kind": "text", "required": false },
+    { "id": "AuthoringOrg", "label": "Authoring organization", "kind": "text", "required": true },
+    { "id": "Author", "label": "Lead author", "kind": "text", "required": true },
+    { "id": "Coauthors", "label": "Co-authors", "kind": "list", "required": false },
+    { "id": "CoordinatingOrgs", "label": "Coordinating organizations", "kind": "list", "required": false },
+    { "id": "Date", "label": "Date", "kind": "date", "required": true },
+    { "id": "DocumentID", "label": "Document ID", "kind": "text", "required": false },
+    { "id": "Version", "label": "Version", "kind": "text", "required": false },
+    { "id": "Circulation", "label": "Circulation", "kind": "choice", "choices": ["Working Level", "Manager Level", "Executive"], "required": true },
+    { "id": "Status", "label": "Status", "kind": "choice", "choices": ["Working Draft", "For Coordination", "For Decision", "Final"], "required": true },
+    { "id": "SourceThread", "label": "Source email thread or file", "kind": "text", "required": false }
+  ],
+  "products": [
+    { "id": "halcyon-decision-note", "org": "Halcyon Policy & Analysis", "form": "short", "label": "Decision Note", "sections": ["Decision requested", "Finding", "Evidence and uncertainty", "Next action"] },
+    { "id": "halcyon-research-brief", "org": "Halcyon Policy & Analysis", "form": "medium", "label": "Research Brief", "sections": ["Executive summary", "Question and scope", "Findings", "Evidence and limits", "Implications"] },
+    { "id": "halcyon-policy-study", "org": "Halcyon Policy & Analysis", "form": "long", "label": "Policy Study", "sections": ["Summary", "Research question", "Methods and sources", "Findings", "Alternatives", "Limitations", "Recommendations", "Source notes"] },
+    { "id": "crownline-game-note", "org": "Crownline Sports Research", "form": "short", "label": "Game Note", "sections": ["Result in one line", "What the evidence shows", "What remains uncertain", "Next watch point"] },
+    { "id": "crownline-season-brief", "org": "Crownline Sports Research", "form": "medium", "label": "Season Brief", "sections": ["Summary", "Question and scope", "Evidence board", "Competing explanation", "Next games to watch"] },
+    { "id": "crownline-coordination-review", "org": "Crownline Sports Research", "form": "long", "label": "Coordination Review", "sections": ["Executive readout", "Draft thesis", "Reviewer positions", "Evidence and fact checks", "Unresolved disagreements", "Author decisions", "Source notes"] }
+  ]
+}

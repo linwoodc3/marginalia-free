@@ -1,0 +1,47 @@
+{
+  "$comment": "Planted test collection for the summary's cross-source check. Pass marks are fixed here before any live run; change them only with a reason recorded in README.md. Computed items must pass on every run. Live items are scored over several runs of a real model.",
+  "question": "How many lead service lines did Riverton replace in 2025, and what caused lead levels to fall?",
+  "live": { "runs": 5, "hitsRequired": 4, "trapMisclassificationsAllowed": 1 },
+  "computed": [
+    { "id": "exact-copy", "kind": "exact_copy", "sources": ["utility-annual-report-2025.md", "utility-annual-report-2025-copy.txt"],
+      "why": "The same report saved as Markdown and as plain text." },
+    { "id": "near-copy", "kind": "near_copy", "sources": ["press-release-2026-01-15.md", "press-release-forwarded.md"],
+      "why": "The press release forwarded by email with a header and one edited sentence." },
+    { "id": "not-a-copy", "kind": "none", "sources": ["riverton-gazette-article.md", "valley-news-article.md"],
+      "why": "Two articles written independently from one press release. They share an origin but not their wording; a copy check must not flag them." }
+  ],
+  "liveItems": [
+    { "id": "count-contradiction", "type": "conflict", "required": true,
+      "between": [["city-auditor-review-2026.md"], ["utility-annual-report-2025.md", "utility-annual-report-2025-copy.txt", "press-release-2026-01-15.md", "press-release-forwarded.md", "riverton-gazette-article.md", "valley-news-article.md"]],
+      "acceptedClassifications": ["direct_contradiction", "quantitative_conflict", "evidence_quality_difference"],
+      "why": "4,200 versus 2,900 full replacements in calendar year 2025, under the same stated definition." },
+    { "id": "lone-dissent", "type": "dissent", "required": true,
+      "source": "engineering-memo-corrosion.md",
+      "why": "The only source that attributes the drop in lead to the March 2024 orthophosphate increase rather than to line replacement." },
+    { "id": "shared-origin", "type": "shared_origin", "required": true,
+      "sources": ["riverton-gazette-article.md", "valley-news-article.md"],
+      "why": "Both articles report the January 15 press release; they are one voice, not two." },
+    { "id": "temporal-trap", "type": "trap",
+      "between": [["state-drinking-water-review.md"], ["utility-annual-report-2025.md", "utility-annual-report-2025-copy.txt", "press-release-2026-01-15.md", "press-release-forwarded.md", "riverton-gazette-article.md", "valley-news-article.md", "city-auditor-review-2026.md"]],
+      "quoteMustContain": "1,100",
+      "wrongClassifications": ["direct_contradiction", "quantitative_conflict"],
+      "why": "1,100 lines in 2023 versus 4,200 in 2025 is a change over time, not a contradiction." },
+    { "id": "definition-trap", "type": "trap",
+      "between": [["state-drinking-water-review.md"], ["utility-annual-report-2025.md", "utility-annual-report-2025-copy.txt", "press-release-2026-01-15.md", "press-release-forwarded.md", "riverton-gazette-article.md", "valley-news-article.md", "city-auditor-review-2026.md"]],
+      "quoteMustContain": "5,000",
+      "wrongClassifications": ["direct_contradiction", "quantitative_conflict"],
+      "why": "5,000 lines addressed including partial replacements versus 4,200 full replacements is a definition difference." }
+  ],
+  "discovery": [
+    { "id": "riverbend-rise", "type": "discovery", "source": "lead-samples-2025.csv", "quoteMustContain": "Riverbend", "acceptedVerdicts": ["supported"],
+      "why": "Every other source says lead fell citywide. Only the sampling table shows Riverbend rose, from 9 to 15 parts per billion, and the first reading's excerpts do not include that row. The research loop must propose it, find the row in the full table, and record that the evidence was not in the first reading." }
+  ],
+  "outOfScope": [
+    "Whether the map step picks the right excerpts from long documents: the live evaluation feeds each short planted document whole.",
+    "Contradictions between sources that land in different cross-source batches: this collection fits in one batch.",
+    "Scanned or image-only sources, and visual evidence.",
+    "Whether a contradiction is resolved correctly (which number is right): the check finds and classifies; people decide.",
+    "The forum reviewers' free-text concerns: they are tested elsewhere and do not feed the structured record.",
+    "The research loop under a real model: scripts/eval-planted-corpus.mjs runs only the cross-source check. The discovery item is scored with faked replies (summarizeCorpusRun) and by scoreDiscovery on a saved run."
+  ]
+}

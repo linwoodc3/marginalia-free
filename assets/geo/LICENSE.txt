@@ -1,0 +1,7 @@
+Movie basemaps (assets/geo)
+
+Made from Natural Earth 5.1.2 (naturalearthdata.com), which is in the public
+domain: admin-0 countries at 1:110m, 1:50m and 1:10m, and admin-1 states and
+provinces at 1:10m. Simplified with mapshaper and re-encoded by
+scripts/build-movie-basemaps.mjs. Boundaries follow Natural Earth's de facto
+lines; some are disputed.

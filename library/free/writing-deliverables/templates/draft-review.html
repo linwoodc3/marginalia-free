@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draft review</title>
+<style>
+:root{--bg:#F7F5F0;--paper:#FFFFFF;--ink:#1F1F1F;--text:#2B2B2B;--muted:#636363;--hair:#E2E0DA;--quiet:#F0EEE8;--mark:#808080;--control:#848484;
+  --accent:#E3120B;--accent-ink:#B80C06;--accent-soft:#FDECEA;--ok:#2E6B3A;--ok-soft:#E7F1E8;--warn:#8A5A00;--warn-soft:#FBF1DC;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181B;--paper:#1D2024;--ink:#EDEBE6;--text:#D8D6D1;--muted:#A0A0A0;--hair:#2F3237;--quiet:#262A2F;--mark:#737373;--control:#6E6E6E;
+  --accent:#FF4B3E;--accent-ink:#FF6B60;--accent-soft:#3A1F1D;--ok:#7FC48C;--ok-soft:#1F3324;--warn:#E3B45C;--warn-soft:#3A3020}}
+:root[data-theme="dark"]{--bg:#16181B;--paper:#1D2024;--ink:#EDEBE6;--text:#D8D6D1;--muted:#A0A0A0;--hair:#2F3237;--quiet:#262A2F;--mark:#737373;--control:#6E6E6E;
+  --accent:#FF4B3E;--accent-ink:#FF6B60;--accent-soft:#3A1F1D;--ok:#7FC48C;--ok-soft:#1F3324;--warn:#E3B45C;--warn-soft:#3A3020}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);overflow-wrap:anywhere}
+.top{background:var(--paper);border-bottom:1px solid var(--hair);padding:20px 28px}
+.top-inner,.main{max-width:1100px;margin:0 auto}
+.kicker{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 24px/1.25 var(--serif);color:var(--ink);margin:4px 0 6px}
+.meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.main{padding:24px 28px 80px}
+.verdict{margin:0 0 24px}
+.verdict h2{font:700 30px/1.2 var(--serif);color:var(--ink);margin:0 0 8px;max-width:40ch}
+.verdict h2 .hot{color:var(--accent-ink)}
+.verdict p{max-width:75ch;margin:0 0 12px;color:var(--text)}
+section{margin:28px 0;border-top:1.5px solid var(--ink);padding-top:12px}
+section>h3{font:700 18px/1.3 var(--sans);color:var(--ink);margin:0 0 4px}
+section>.sub{font-size:14px;color:var(--muted);margin:0 0 12px;max-width:80ch}
+.finding{padding:14px 0;border-bottom:1px solid var(--hair)}
+.finding-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.finding-head b{color:var(--ink);font-size:16px}
+.pill{font:600 12px var(--sans);padding:2px 8px;border-radius:999px;background:var(--quiet);color:var(--muted);white-space:nowrap}
+.pill.block{background:var(--accent-soft);color:var(--accent-ink)}.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.passage{margin:8px 0;padding-left:12px;border-left:2px solid var(--mark);color:var(--text);max-width:80ch}
+.passage small{display:block;color:var(--muted);font-size:12px}
+.why,.fix{font-size:14px;margin:6px 0;max-width:80ch}.why b,.fix b{color:var(--ink)}
+.fix{color:var(--muted)}
+.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.choices textarea{flex-basis:100%;min-height:56px}
+.done-note{font-size:13px;color:var(--muted)}
+button{font:600 14px var(--sans);min-height:36px;padding:6px 14px;border:1px solid var(--control);border-radius:3px;background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.55;cursor:not-allowed}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.link{border:0;background:none;padding:0;min-height:24px;text-decoration:underline;font-weight:500;color:var(--ink)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+textarea,input[type=text],input[type=date]{font:15px/1.4 var(--sans);color:var(--text);background:var(--paper);border:1px solid var(--control);border-radius:3px;padding:8px;width:100%;max-width:520px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font:700 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--ink)}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+.clear-row{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr);gap:8px 20px;padding:12px 0;border-bottom:1px solid var(--hair);align-items:start}
+.clear-row .who{font-weight:600;color:var(--ink)}
+.clear-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.clear-form input{max-width:220px}
+.release{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.empty{color:var(--muted);font-size:14px}
+.dims{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:0 0 8px;border-block:1px solid var(--hair)}
+.dim{padding:12px 14px 12px 0;min-width:0}.dim+.dim{padding-left:14px;border-left:1px solid var(--hair)}
+.dim b{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.dim span{font-size:15px;font-weight:600;color:var(--ink)}.dim.block span{color:var(--accent-ink)}.dim.ok span{color:var(--ok)}.dim.none span{color:var(--warn)}
+@media(max-width:900px){.dims{grid-template-columns:repeat(2,minmax(0,1fr))}.dim+.dim{border-left:0;padding-left:0}.dim{border-bottom:1px solid var(--hair)}}
+.saved{font-size:13px;color:var(--muted)}
+details>summary{cursor:pointer;min-height:28px}
+@media(max-width:760px){.top,.main{padding-left:16px;padding-right:16px}.verdict h2{font-size:25px}.clear-row{grid-template-columns:1fr}table,thead,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%)}td{border:0;padding:4px 0}tr{padding:10px 0;border-bottom:1px solid var(--hair)}}
+@media print{.top-actions,.choices,.release button{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <div class="kicker">Draft review — before it goes out</div>
+  <h1 id="title"></h1>
+  <div class="meta" id="meta"></div>
+  <div class="top-actions"><button id="theme" type="button">Theme: match system</button><button id="save" type="button">Save progress file</button><span class="saved" id="saved" role="status"></span></div>
+</div></header>
+<main class="main" id="main" tabindex="-1"></main>
+<script type="application/json" id="review-data">{}</script>
+<script>
+/* Draft review template (draft-review/1). Contract: writing-deliverables/references/draft-review.md.
+   Mechanical checks come from build_draft_review.py; substantive findings from the finalize-deliverable skill.
+   The author decides: fix, accept a risk with a reason, record clearances, release or hold. */
+const dataEl = document.getElementById('review-data');
+let state; try { state = JSON.parse(dataEl.textContent || '{}'); } catch (e) { state = {}; }
+state.findings = state.findings || []; state.checks = state.checks || []; state.clearance = state.clearance || [];
+state.decisions = state.decisions || {}; state.approvals = state.approvals || {}; state.release = state.release || null;
+state.document = state.document || {name:'Document'};
+const storeKey = 'draft-review:' + (state.document.hash || state.document.name);
+try { const saved = JSON.parse(localStorage.getItem(storeKey) || 'null'); if (saved && saved.document?.hash === state.document.hash) { state.decisions = saved.decisions || state.decisions; state.approvals = saved.approvals || state.approvals; state.release = saved.release ?? state.release; } } catch (e) {}
+const host = window.__draftReviewHost || null;
+
+function h(tag, attrs, ...kids){ const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) { if (v == null || v === false) continue; if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (k === 'class') el.className = v; else el.setAttribute(k, v === true ? '' : v); }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el; }
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const day = iso => { try { return new Date(iso).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}); } catch (e) { return iso; } };
+const para = id => (state.document.paragraphs || []).findIndex(p => p.id === id);
+function persist(){ try { localStorage.setItem(storeKey, JSON.stringify({document:{hash:state.document.hash}, decisions:state.decisions, approvals:state.approvals, release:state.release})); document.getElementById('saved').textContent = 'Saved on this computer'; } catch (e) { document.getElementById('saved').textContent = 'Not saved on this computer — use Save progress file'; } }
+const status = f => state.decisions[f.id]?.status || 'open';
+const settled = f => status(f) === 'fixed' || (status(f) === 'accepted' && state.decisions[f.id]?.why?.trim());
+const blockers = () => state.findings.filter(f => f.severity === 'blocker');
+const openBlockers = () => blockers().filter(f => !settled(f));
+const missingClearance = () => state.clearance.filter(c => c.required !== false && !state.approvals[c.role]?.name?.trim());
+const notRun = () => state.checks.filter(c => c.status === 'not_run');
+function decide(f, value){ const d = state.decisions[f.id] = {...(state.decisions[f.id] || {}), status:value, at:new Date().toISOString()}; if (value === 'open') delete d.why; persist(); render(); }
+
+function findingCard(f){
+  const st = status(f), d = state.decisions[f.id] || {};
+  const where = f.paragraph_id && para(f.paragraph_id) >= 0 ? `Paragraph ${para(f.paragraph_id) + 1}` : (f.location || '');
+  const reason = h('textarea', {'aria-label':'Why you accept this risk', placeholder:'Why it is acceptable to send with this'}, d.why || '');
+  reason.addEventListener('input', () => { state.decisions[f.id] = {...(state.decisions[f.id] || {}), why:reason.value}; persist(); renderVerdict(); });
+  const label = st === 'fixed' ? h('span', {class:'pill ok'}, 'Fixed') : st === 'accepted' ? h('span', {class:'pill warn'}, 'Risk accepted') : f.severity === 'blocker' ? h('span', {class:'pill block'}, 'Blocks sending') : f.severity === 'should' ? h('span', {class:'pill'}, 'Worth fixing') : h('span', {class:'pill'}, 'Note');
+  return h('article', {class:'finding', id:'f-' + f.id},
+    h('div', {class:'finding-head'}, label, h('b', null, f.problem)),
+    f.passage ? h('blockquote', {class:'passage'}, h('small', null, where), f.passage) : (where ? h('p', {class:'why'}, where) : null),
+    f.rule ? h('p', {class:'why'}, h('b', null, 'Why: '), f.rule, f.source ? ` (${f.source})` : '') : null,
+    f.suggested_fix ? h('p', {class:'fix'}, h('b', null, `Suggested fix (${f.by === 'tool' ? 'automatic check' : 'assistant'}): `), f.suggested_fix) : null,
+    h('div', {class:'choices'},
+      st === 'open' ? [h('button', {type:'button', onclick:() => decide(f, 'fixed')}, 'I fixed it in the document'), h('button', {type:'button', onclick:() => decide(f, 'accepted')}, 'Send with it — record why'),
+        host && f.passage ? h('button', {type:'button', class:'link', onclick:() => host.showPassage(f)}, 'Show in document') : null]
+      : [h('span', {class:'done-note'}, `${st === 'fixed' ? 'Marked fixed' : 'Accepted'} ${day(d.at)}. `), h('button', {type:'button', class:'link', onclick:() => decide(f, 'open')}, 'Reopen')],
+      st === 'accepted' ? reason : null));
+}
+function verdictParts(){
+  const ob = openBlockers(), mc = missingClearance();
+  if (state.release?.decision === 'release') return [['Released ', day(state.release.at), '.'], `Recorded by ${state.release.by || 'the author'}: ${state.release.why}`];
+  if (state.release?.decision === 'hold') return [['On hold.'], `Recorded ${day(state.release.at)}: ${state.release.why}`];
+  if (ob.length) return [['Not ready to send: ', h('span', {class:'hot'}, plural(ob.length, 'thing blocks', 'things block')), ' it.'], 'Fix each blocker in the document, or accept the risk and record why. Everything else below is your call.'];
+  if (mc.length) return [['Checked, but not cleared: ', h('span', {class:'hot'}, plural(mc.length, 'sign-off is', 'sign-offs are')), ' still needed.'], 'Nothing blocks the document itself. Record each required sign-off before release.'];
+  return [['Ready to send for the checks below.'], notRun().length ? `${plural(notRun().length, 'check was', 'checks were')} not run; read ${notRun().length === 1 ? 'it' : 'them'} before you decide. The release decision is yours.` : 'Every listed check ran. The release decision is yours.'];
+}
+function renderVerdict(){ const el = document.getElementById('verdict'); if (!el) return; const [claim, frame] = verdictParts(); el.replaceChildren(...[h('h2', null, claim), h('p', null, frame), dimStrip(), nextButton()].filter(Boolean)); renderRelease(); }
+function nextButton(){
+  if (state.release) return null;
+  const ob = openBlockers();
+  if (ob.length) return h('button', {class:'primary', type:'button', onclick:() => { const t = document.getElementById('f-' + ob[0].id); t?.scrollIntoView({block:'center'}); t?.querySelector('button')?.focus(); }}, `Start with: ${ob[0].problem}`);
+  if (missingClearance().length) return h('button', {class:'primary', type:'button', onclick:() => document.getElementById('clearance')?.scrollIntoView()}, 'Record sign-offs');
+  return h('button', {class:'primary', type:'button', onclick:() => document.getElementById('release')?.scrollIntoView()}, 'Decide on release');
+}
+// Results by kind of check, so "nobody checked the argument" is visible, not implied away.
+const DIMS = [['argument', 'Argument'], ['evidence', 'Evidence and facts'], ['style', 'Structure and style'], ['figures', 'Figures'], ['clean', 'Clean file']];
+function dimStrip(){
+  return h('div', {class:'dims', role:'list', 'aria-label':'Results by kind of check'}, DIMS.map(([key, label]) => {
+    const fs = state.findings.filter(f => f.dimension === key && !settled(f)), cs = state.checks.filter(c => c.dimension === key);
+    const b = fs.filter(f => f.severity === 'blocker').length, s = fs.filter(f => f.severity === 'should').length;
+    // A failed check is never shown as Passed: an accepted risk says so, and a fix needs a fresh check.
+    const all = state.findings.filter(f => f.dimension === key), failed = cs.some(c => c.status === 'failed') || all.some(f => f.severity !== 'note');
+    const accepted = all.some(f => status(f) === 'accepted'), fixed = all.some(f => status(f) === 'fixed');
+    const [cls, text] = b ? ['block', plural(b, 'blocker', 'blockers')] : s ? ['', `${s} to consider`] : failed && accepted ? ['none', 'Risk accepted'] : failed && fixed ? ['none', 'Fixed: check again'] : failed ? ['block', 'Failed'] : !cs.length || cs.every(c => c.status === 'not_run') ? ['none', 'Not checked'] : cs.some(c => c.status === 'not_run') || cs.every(c => c.partial) ? ['none', 'Partly checked'] : ['ok', 'Passed'];
+    return h('div', {class:'dim ' + cls, role:'listitem'}, h('b', null, label), h('span', null, text));
+  }));
+}
+function section(id, title, sub, body){ return h('section', {id, 'aria-labelledby':id + '-h'}, h('h3', {id:id + '-h'}, title), sub ? h('p', {class:'sub'}, sub) : null, body); }
+function clearanceSection(){
+  return section('clearance', 'Clearance', state.clearance.length ? 'Who must sign off before this goes out. Record each sign-off as you get it.' : 'No sign-offs are required for this document.',
+    state.clearance.map(c => { const a = state.approvals[c.role] || {};
+      const name = h('input', {type:'text', 'aria-label':`Name of the ${c.role} who signed off`, placeholder:'Name', value:a.name || ''});
+      const note = h('input', {type:'text', 'aria-label':'Note (optional)', placeholder:'Note (optional)', value:a.note || ''});
+      return h('div', {class:'clear-row'}, h('div', null, h('div', {class:'who'}, c.role), h('div', {class:'saved'}, c.name ? `Expected: ${c.name}` : (c.required === false ? 'Optional' : 'Required'))),
+        a.name ? h('div', null, h('span', {class:'pill ok'}, 'Signed off'), ` ${a.name}, ${day(a.at)}${a.note ? ' — ' + a.note : ''} `, h('button', {type:'button', class:'link', onclick:() => { delete state.approvals[c.role]; persist(); render(); }}, 'Remove'))
+          : h('div', {class:'clear-form'}, name, note, h('button', {type:'button', onclick:() => { if (!name.value.trim()) { name.focus(); return; } state.approvals[c.role] = {name:name.value.trim(), note:note.value.trim(), at:new Date().toISOString()}; persist(); render(); }}, 'Record sign-off')));
+    }));
+}
+function renderRelease(){
+  const el = document.getElementById('release'); if (!el) return;
+  const blocked = openBlockers().length || missingClearance().length;
+  const why = h('textarea', {'aria-label':'Reason for your release decision', placeholder:'Your reason, in a sentence'});
+  const who = h('input', {type:'text', 'aria-label':'Your name', placeholder:'Your name', value:state.release?.by || ''});
+  const record = decision => { if (!why.value.trim()) { why.focus(); return; } state.release = {decision, why:why.value.trim(), by:who.value.trim(), at:new Date().toISOString()}; persist(); render(); };
+  el.replaceChildren(h('h3', {id:'release-h'}, 'Release decision'),
+    ...(state.release ? [h('p', null, h('span', {class:state.release.decision === 'release' ? 'pill ok' : 'pill warn'}, state.release.decision === 'release' ? 'Released' : 'On hold'), ` ${day(state.release.at)} — ${state.release.why} `, h('button', {type:'button', class:'link', onclick:() => { state.release = null; persist(); render(); }}, 'Change'))]
+    : [h('p', {class:'sub'}, blocked ? 'Release unlocks when every blocker is fixed or accepted and every required sign-off is recorded. You can hold at any time.' : 'Record your decision and the reason. This page does not send anything.'),
+       why, h('div', {class:'release'}, who, h('button', {class:'primary', type:'button', disabled:blocked || null, onclick:() => record('release')}, 'Release'), h('button', {type:'button', onclick:() => record('hold')}, 'Hold'))]));
+}
+function render(){
+  document.title = 'Draft review: ' + (state.title || state.document.name);
+  document.getElementById('title').textContent = state.title || state.document.name;
+  document.getElementById('meta').replaceChildren(...[state.document.name, state.document.version_label, state.checked_at ? 'Checked ' + day(state.checked_at) : null, state.document.hash ? 'File ' + state.document.hash.slice(0, 10) : null].filter(Boolean).map(t => h('span', null, t)));
+  // The sections use the same grouping as the summary row: everything about a clean file appears under one heading.
+  const group = sev => state.findings.filter(f => f.severity === sev && f.dimension !== 'clean');
+  const hygiene = state.findings.filter(f => f.dimension === 'clean');
+  const statusPill = c => c.status === 'passed' ? h('span', {class:'pill ok'}, 'Passed') : c.status === 'failed' ? h('span', {class:'pill block'}, 'Failed') : h('span', {class:'pill warn'}, 'Not run');
+  document.getElementById('main').replaceChildren(
+    h('div', {class:'verdict', id:'verdict', 'aria-live':'polite'}),
+    section('hygiene', 'Clean the document before it goes out', 'Leftovers that must not reach readers: tracked changes, comments, notes and names from the review, and placeholder text.', hygiene.length ? hygiene.map(findingCard) : h('p', {class:'empty'}, 'No leftovers found.')),
+    section('blocking', 'Blocks sending', 'Problems in the content that must be fixed, or accepted with a reason, before release.', group('blocker').length ? group('blocker').map(findingCard) : h('p', {class:'empty'}, 'Nothing in the content blocks sending.')),
+    section('should', 'Worth fixing', 'Your call. Fixing these makes the document clearer or safer.', group('should').length ? group('should').map(findingCard) : h('p', {class:'empty'}, 'No further suggestions.')),
+    group('note').length ? section('notes', 'Notes', null, group('note').map(findingCard)) : null,
+    section('checks', 'What was checked', 'Every check, including those that did not run. A check that did not run is not a pass.',
+      state.checks.length ? h('table', null, h('thead', null, h('tr', null, h('th', null, 'Check'), h('th', null, 'Result'), h('th', null, 'Done by'), h('th', null, 'Detail'))),
+        h('tbody', null, state.checks.map(c => h('tr', null, h('td', {'data-label':'Check'}, c.label), h('td', {'data-label':'Result'}, statusPill(c)), h('td', {'data-label':'Done by'}, c.by === 'tool' ? 'Automatic check' : c.by === 'assistant' ? 'Assistant' : 'You'), h('td', {'data-label':'Detail'}, c.detail || ''))))) : h('p', {class:'empty'}, 'No checks recorded.')),
+    clearanceSection(),
+    h('section', {id:'release', 'aria-labelledby':'release-h'}));
+  renderVerdict();
+}
+const THEMES = [['auto', 'Theme: match system'], ['light', 'Theme: light'], ['dark', 'Theme: dark']];
+let theme = 'auto'; try { theme = localStorage.getItem('draft-review:theme') || 'auto'; } catch (e) {}
+function applyTheme(){ if (theme === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', theme); document.getElementById('theme').textContent = THEMES.find(t => t[0] === theme)[1]; }
+document.getElementById('theme').addEventListener('click', () => { theme = THEMES[(THEMES.findIndex(t => t[0] === theme) + 1) % THEMES.length][0]; try { localStorage.setItem('draft-review:theme', theme); } catch (e) {} applyTheme(); });
+document.getElementById('save').addEventListener('click', async () => {
+  const copy = document.documentElement.cloneNode(true);
+  copy.querySelector('#review-data').textContent = JSON.stringify(state, null, 1).replace(/</g, '\\u003c');
+  copy.querySelector('#main').replaceChildren();
+  const html = '<!doctype html>\n' + copy.outerHTML, name = `${(state.document.name || 'document').replace(/\.[^.]+$/, '')} – draft review.html`;
+  const blob = new Blob([html], {type:'text/html'});
+  try { if (window.showSaveFilePicker) { const handle = await window.showSaveFilePicker({suggestedName:name}); const w = await handle.createWritable(); await w.write(blob); await w.close(); document.getElementById('saved').textContent = 'Saved ' + handle.name; return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const a = h('a', {href:URL.createObjectURL(blob), download:name}); document.body.append(a); a.click(); a.remove(); document.getElementById('saved').textContent = 'Saved to your downloads';
+  try { window.parent?.postMessage({type:'draft-review:file', name, mime:'text/html'}, '*'); } catch (e) {}
+});
+window.__draftReview = {state:() => state, openBlockers, missingClearance, refresh:render};
+applyTheme(); render();
+</script>
+</body>
+</html>

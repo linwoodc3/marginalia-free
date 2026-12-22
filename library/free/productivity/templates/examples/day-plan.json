@@ -1,0 +1,81 @@
+{
+  "type": "generic",
+  "date": "2026-10-12",
+  "audience": "Me",
+  "breadcrumbs": {
+    "skills": [
+      "plan-work"
+    ],
+    "sources": [
+      "Synthetic example fixture; no live mailbox or calendar"
+    ],
+    "general_knowledge": 0,
+    "not_checked": [
+      "Live connectors"
+    ]
+  },
+  "title": "My proposed morning",
+  "lead": "The report and review fit. Other work needs a decision.",
+  "sections": [
+    {
+      "heading": "Proposed work",
+      "open": true,
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "All times Eastern."
+        },
+        {
+          "kind": "calendar",
+          "view": "day",
+          "views": [
+            "day",
+            "workweek"
+          ],
+          "items": [
+            {
+              "date": "2026-10-12",
+              "start": "09:00",
+              "end": "10:00",
+              "label": "Finish report",
+              "kind": "other"
+            },
+            {
+              "date": "2026-10-12",
+              "start": "10:00",
+              "end": "10:30",
+              "label": "Existing meeting",
+              "kind": "meeting"
+            },
+            {
+              "date": "2026-10-12",
+              "start": "10:30",
+              "end": "11:15",
+              "label": "Review report",
+              "kind": "other"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What did not fit",
+      "needs_reader": true,
+      "blocks": [
+        {
+          "kind": "callout",
+          "text": "Other work needs 60 uninterrupted minutes. This plan leaves only 30 usable minutes. Defer it or permit splitting after checking the deadline."
+        }
+      ]
+    },
+    {
+      "heading": "Assumptions",
+      "blocks": [
+        {
+          "kind": "text",
+          "text": "Effort estimates supplied. A 15-minute buffer is reserved. This is a local proposal; no calendar blocks were created."
+        }
+      ]
+    }
+  ]
+}

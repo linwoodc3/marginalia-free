@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "provided": {
+    "structure-deliverable": {
+      "skills": [
+        "structure-deliverable"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "draft-deliverable": {
+      "skills": [
+        "draft-deliverable"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "revise-deliverable": {
+      "skills": [
+        "revise-deliverable"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "visual-storytelling": {
+      "skills": [
+        "visual-storytelling"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "brief-deliverable": {
+      "skills": [
+        "brief-deliverable"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "finalize-deliverable": {
+      "skills": [
+        "finalize-deliverable"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    }
+  },
+  "consumed": {
+    "file-read": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "file-write": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "artifact-render": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "document-write": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    }
+  },
+  "optional_plugins": [
+    {
+      "id": "research-evidence",
+      "capabilities": [
+        "evidence-ledger",
+        "citation-grounding"
+      ]
+    },
+    {
+      "id": "analytic-rigor",
+      "capabilities": [
+        "conformance-test",
+        "inquiry-test"
+      ]
+    },
+    {
+      "id": "translation",
+      "capabilities": [
+        "translate",
+        "translation-review"
+      ]
+    }
+  ],
+  "resolution_rule": "Resolve by capability ID to an explicit implementing skill/tool/adapter. Never infer that a capability exists merely because a model can describe how it might work.",
+  "failure_rule": "If required capability resolution fails, return unavailable/unknown or a clearly lower-standard result; do not simulate execution."
+}

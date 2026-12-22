@@ -1,0 +1,9 @@
+{"type":"status","title":"My update for the 9:00 team stand-up","date":"2026-10-05","audience":"Team lead",
+ "data":{"say_first":["The pricing analysis is ready for review; I need 20 minutes with finance before it goes out."],
+  "asks":[{"text":"Can you introduce me to the finance analyst who owns the pricing data?","by":"2026-10-06","why":"two figures don't match their dashboard"}],
+  "yesterday":["Finished the pricing analysis draft","Answered the vendor's security questionnaire"],
+  "today_plan":["Reconcile the two pricing figures","Start the Q4 planning inputs"],
+  "blockers":["Waiting on the finance data owner for the October export"],
+  "due_outs":[{"text":"Pricing analysis to team lead","owner":"Me","due":"2026-10-07","source":"Team lead, Sep 30"},{"text":"Q4 planning inputs","owner":"Me","due":"2026-10-10"}],
+  "calendar":[{"date":"2026-10-06","label":"Finance sync","kind":"meeting"},{"date":"2026-10-09","label":"Out (afternoon)","kind":"away"},{"date":"2026-10-10","label":"Q4 inputs due"}]},
+ "breadcrumbs":{"skills":["morning-rollup","manage-obligations"],"sources":["My task list, Oct 5","Inbox, Oct 1 to 5 (23 emails)","Calendar, Oct 5 to 12"],"general_knowledge":0,"not_checked":[]}}

@@ -1,0 +1,9 @@
+{
+  "id": "marginalia",
+  "name": "Marginalia",
+  "version": "0.3.19",
+  "minAppVersion": "1.8.7",
+  "description": "Read, analyze, write, review and revise documents with an AI partner.",
+  "author": "Marginalia",
+  "isDesktopOnly": true
+}

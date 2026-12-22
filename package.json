@@ -1,0 +1,62 @@
+{
+  "name": "marginalia",
+  "version": "0.3.19",
+  "description": "An Obsidian plugin that helps knowledge workers read, think, analyze, write, review, and revise using human-AI pairing.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs watch",
+    "build": "node esbuild.config.mjs build",
+    "setup:analysis-python": "node scripts/build-standalone-python.mjs",
+    "setup:analysis-r": "node scripts/build-analysis-r.mjs",
+    "test": "node --import ./test/helpers/i18nGlobals.mjs --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "audit:i18n": "node scripts/audit-localization.mjs",
+    "audit:i18n:check": "node scripts/audit-localization.mjs --check",
+    "catalogue": "node scripts/build-artifact-catalogue.mjs --open",
+    "calendar": "node scripts/build-calendar.mjs",
+    "test:brief": "node scripts/test-brief.mjs",
+    "eval:planted": "node scripts/eval-planted-corpus.mjs",
+    "eval:dry": "node scripts/eval-planted-corpus.mjs --dry-run",
+    "eval:rescore": "node scripts/eval-planted-corpus.mjs --rescore"
+  },
+  "devDependencies": {
+    "@remotion/player": "4.0.535",
+    "@types/node": "^26.6.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/sql.js": "^1.4.11",
+    "esbuild": "^0.21.5",
+    "eslint": "9.39.5",
+    "eslint-plugin-obsidianmd": "0.6.0",
+    "obsidian": "^1.5.7-1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "remotion": "4.0.535",
+    "typescript": "^5.4.5"
+  },
+  "dependencies": {
+    "@anthropic-ai/sandbox-runtime": "0.0.77",
+    "@kenjiuno/msgreader": "^1.28.0",
+    "@xmldom/xmldom": "0.8.15",
+    "docx": "9.7.2",
+    "ical.js": "2.2.1",
+    "ics": "3.12.0",
+    "jszip": "3.10.2",
+    "mammoth": "1.12.3",
+    "marked": "18.0.14",
+    "mimetext": "3.0.28",
+    "pdfjs-dist": "6.3.289",
+    "pdfmake": "0.3.11",
+    "postal-mime": "4.2.1",
+    "pptxgenjs": "4.0.1",
+    "sql.js": "^1.14.2",
+    "xlsx": "file:vendor/npm/xlsx-0.20.3.tgz",
+    "yaml": "2.9.1"
+  },
+  "overrides": {
+    "image-size": "^2.0.4",
+    "node-forge": "^1.4.4"
+  }
+}

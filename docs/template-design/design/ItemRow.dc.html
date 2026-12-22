@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The item row</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1A1A1A;background:#F2F2F2}
+a{color:#1F2328;text-decoration:underline;text-underline-offset:2px}a:hover{color:#000000}
+.btn{font:500 13px Inter,system-ui,sans-serif;padding:0 14px;min-height:44px;border-radius:3px;border:1px solid #CCCCCC;background:#FFFFFF;color:#1A1A1A;cursor:pointer}
+.btn.p{background:#1F2328;border-color:#1F2328;color:#FFFFFF}
+.n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#1A1A1A;color:#FFFFFF;font-size:12px;font-weight:700;flex:none}
+td,th{padding:12px 16px;text-align:left;vertical-align:top}
+th{font-weight:600;color:#4D4D4D;font-size:13px}
+.card{background:#FFFFFF;border:1px solid #E6E6E6;border-radius:12px;padding:18px 20px}
+</style>
+</helmet>
+<div style="max-width: 1040px; margin: 0 auto; padding: 40px 32px 64px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif">
+  <div style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #4D4D4D">Component · used on every page</div>
+  <h1 style="font-size: 30px; font-weight: 700; line-height: 1.25; margin: 8px 0 0; max-width: 800px">One item row: what it is, where it came from, when it is due, what happened to it, and one main action</h1>
+
+  <div style="margin-top: 28px; background: #FFFFFF; border: 1px solid #CCCCCC; border-radius: 12px; padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-start">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span class="n">1</span><div style="width: 20px; height: 20px; border: 1.5px solid #808080; border-radius: 6px"></div></div>
+    <div style="flex: 1 1 460px; min-width: 0">
+      <div style="display: flex; gap: 8px; align-items: center"><span class="n">2</span><span style="font-size: 17px; font-weight: 600">Send the vendor-risk assessment to Marcus</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; font-size: 13px; color: #4D4D4D; align-items: center">
+        <span style="display: inline-flex; gap: 6px; align-items: center"><span class="n">3</span><span style="display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #1A1A1A; color: #FFFFFF">To you · you promised it</span><a href="#" style="display: inline-flex; gap: 6px; align-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"></path><path d="M8 9h8M8 13h8M8 17h5"></path></svg>Promised in 1:1 notes · Nov 6</a></span>
+        <span style="display: inline-flex; gap: 6px; align-items: center"><span class="n">4</span><strong style="color: #1A1A1A">Due today</strong></span>
+        <span style="display: inline-flex; gap: 6px; align-items: center"><span class="n">5</span><a href="#" style="color: #4D4D4D">Moved once (from Nov 9)</a></span>
+        <span style="display: inline-flex; gap: 6px; align-items: center"><span class="n">6</span>Goal G1</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center; margin-left: auto"><span class="n">7</span><button class="btn p">Open draft in Word</button><button class="btn" aria-label="More actions">More</button></div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 32px; margin-top: 20px; font-size: 15px; line-height: 1.5">
+    <div style="display: flex; gap: 10px"><span class="n">1</span><span><strong>Done.</strong> Writes to the ledger and the item's history. On close out, a finished item can become a brag entry.</span></div>
+    <div style="display: flex; gap: 10px"><span class="n">2</span><span><strong>Title in your words,</strong> a verb first, never a copied subject line. Edit it in place.</span></div>
+    <div style="display: flex; gap: 10px"><span class="n">3</span><span><strong>Lane and source.</strong> The lane says how it reached you (To you, Your team, Copied) and why, in words. The source link opens the original in its own app. No source: "source not recorded."</span></div>
+    <div style="display: flex; gap: 10px"><span class="n">4</span><span><strong>Due,</strong> in words near today (Today, Thu), dates beyond. Overdue says by how much.</span></div>
+    <div style="display: flex; gap: 10px"><span class="n">5</span><span><strong>History hint.</strong> Shown only when something happened: moved, handed off, asked twice. Opens the full trail.</span></div>
+    <div style="display: flex; gap: 10px"><span class="n">6</span><span><strong>Goal tag,</strong> only when you or your manager set one. Never guessed.</span></div>
+    <div style="display: flex; gap: 10px"><span class="n">7</span><span><strong>One main action</strong> that moves the item, named for what it opens. Done, Move date, Hand off, Edit as note sit under More.</span></div>
+  </div>
+
+  <h2 style="font-size: 20px; font-weight: 700; margin: 44px 0 6px">What "open" does, by source</h2>
+  <p style="font-size: 15px; color: #4D4D4D; margin: 0 0 14px">Proposed mapping. Opening never sends, accepts or deletes anything.</p>
+  <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; overflow-x: auto">
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 680px">
+      <thead><tr><th>Source</th><th>Main action label</th><th>Opens in</th></tr></thead>
+      <tbody>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">Email someone sent</td><td>Open email · Draft reply</td><td>Default mail app; the reply opens unsent</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">Meeting</td><td>Open prep note · Open event</td><td>Vault note in Obsidian; the event in the default calendar</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">File (docx, xlsx, pptx, pdf)</td><td>Open draft in Word, Open in Excel</td><td>The operating system's default app for that file</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">Your own note (1:1, journal)</td><td>Open note</td><td>Obsidian, at the line that holds the promise</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">Chat message</td><td>Open thread</td><td>Chat app, when it has a link; otherwise the saved copy</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">Web page</td><td>Open page</td><td>Default browser</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 style="font-size: 20px; font-weight: 700; margin: 44px 0 14px">Three ways to edit, one record</h2>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+    <div class="card"><div style="font-size: 16px; font-weight: 700">Edit here</div><div style="font-size: 14px; margin-top: 6px; line-height: 1.5">Title, due date, owner, goal: change them on the page. Saved to the ledger at once.</div></div>
+    <div class="card"><div style="font-size: 16px; font-weight: 700">Edit as note</div><div style="font-size: 14px; margin-top: 6px; line-height: 1.5">Opens the item's Markdown note for longer thinking. The page reads it back next time.</div></div>
+    <div class="card"><div style="font-size: 16px; font-weight: 700">Edit the original</div><div style="font-size: 14px; margin-top: 6px; line-height: 1.5">Opens the source file itself. The item keeps a link, never a copy that drifts.</div></div>
+  </div>
+
+  <h2 style="font-size: 20px; font-weight: 700; margin: 44px 0 14px">History rules</h2>
+  <ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.7; max-width: 820px">
+    <li>Each item has one ID for life. Every page shows the same item, never a re-extracted look-alike.</li>
+    <li>Every change appends an event: what changed, when, and which page or person did it. Events are never edited.</li>
+    <li>The row shows history only when it changes what you do: moved, overdue, handed off, asked twice.</li>
+    <li>A finished item's trail becomes its brag sheet evidence, so you never reconstruct it in December.</li>
+  </ul>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1350}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+/* Portable starting palettes for explanatory figures. Pair with semantic HTML,
+   direct labels, source notes, and a chart-specific accessibility review. */
+.kw-theme-paper,
+.kw-theme-formal,
+.kw-theme-contrast {
+  --kw-background: #ffffff;
+  --kw-surface: #ffffff;
+  --kw-ink: #17212b;
+  --kw-muted: #425466;
+  --kw-focus: #9b1c31;
+  --kw-rule: #687482;
+  background: var(--kw-background);
+  color: var(--kw-ink);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+.kw-theme-formal {
+  --kw-background: #f7f9fc;
+  --kw-surface: #ffffff;
+  --kw-ink: #14202b;
+  --kw-muted: #394b5c;
+  --kw-focus: #154c79;
+  --kw-rule: #64717d;
+}
+.kw-theme-contrast {
+  --kw-background: #ffffff;
+  --kw-surface: #ffffff;
+  --kw-ink: #000000;
+  --kw-muted: #222222;
+  --kw-focus: #003ea8;
+  --kw-rule: #333333;
+}
+.kw-theme-paper a,
+.kw-theme-formal a,
+.kw-theme-contrast a { color: var(--kw-focus); text-decoration: underline; }
+.kw-theme-paper :focus-visible,
+.kw-theme-formal :focus-visible,
+.kw-theme-contrast :focus-visible { outline: 3px solid var(--kw-focus); outline-offset: 3px; }
+.kw-figure { max-width: 72ch; margin-inline: auto; padding: 1rem; }
+.kw-figure__title { color: var(--kw-ink); line-height: 1.2; }
+.kw-figure__note { color: var(--kw-muted); }
+.kw-figure__focus { color: var(--kw-focus); font-weight: 700; }
+.kw-figure__rule { border-color: var(--kw-rule); }
+@media print {
+  .kw-theme-paper, .kw-theme-formal, .kw-theme-contrast {
+    --kw-background: #ffffff;
+    --kw-surface: #ffffff;
+    --kw-ink: #000000;
+    --kw-muted: #222222;
+    --kw-focus: #000000;
+    --kw-rule: #333333;
+  }
+  .kw-figure { max-width: none; padding: 0; }
+}

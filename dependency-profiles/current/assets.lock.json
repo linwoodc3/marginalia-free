@@ -1,0 +1,3249 @@
+[
+  {
+    "path": "assets/fonts/robotoslab/LICENSE.txt",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "publishedAt": null,
+    "provenance": "Checked-in bytes; historical mirror availability not established."
+  },
+  {
+    "path": "assets/fonts/robotoslab/RobotoSlab-VariableFont_wght.ttf",
+    "sha256": "786ae192477447d33c6672c3055fba7cbfe45184c9a79e77a14f15716ca05b16",
+    "publishedAt": null,
+    "provenance": "Checked-in bytes; historical mirror availability not established."
+  },
+  {
+    "path": "assets/fonts/open/Geist-OFL.txt",
+    "sha256": "1781d2806a07d91c4edf4740b88449fab7d0eadad53f7c351b94cd4d4eb8c00f",
+    "publishedAt": null,
+    "provenance": "Geist (Vercel), SIL OFL 1.1, from github.com/google/fonts ofl/geist on 2026-11-29; see Geist-OFL.txt."
+  },
+  {
+    "path": "assets/fonts/open/Geist-Variable.ttf",
+    "sha256": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659",
+    "publishedAt": null,
+    "provenance": "Geist (Vercel), SIL OFL 1.1, from github.com/google/fonts ofl/geist on 2026-11-29; see Geist-OFL.txt."
+  },
+  {
+    "path": "assets/fonts/open/Literata-OFL.txt",
+    "sha256": "8742963604cd89dc81437811a850018fc03b2bfad686d7422c8235967c87614e",
+    "publishedAt": null,
+    "provenance": "Literata (TypeTogether), SIL OFL 1.1, from github.com/google/fonts ofl/literata on 2026-11-29, optical size fixed at 12 by scripts/make-open-fonts.py; see Literata-OFL.txt."
+  },
+  {
+    "path": "assets/fonts/open/Literata-Text-Italic.ttf",
+    "sha256": "3e0271db81f03a184c3e88b0a674389c3c48ee98c4fe24b2d2ce9834ddd9158e",
+    "publishedAt": null,
+    "provenance": "Literata (TypeTogether), SIL OFL 1.1, from github.com/google/fonts ofl/literata on 2026-11-29, optical size fixed at 12 by scripts/make-open-fonts.py; see Literata-OFL.txt."
+  },
+  {
+    "path": "assets/fonts/open/Literata-Text.ttf",
+    "sha256": "e87aa95b60f07d511fff6b0ab453d3a284e4cab88a1af3bff765267f00cec133",
+    "publishedAt": null,
+    "provenance": "Literata (TypeTogether), SIL OFL 1.1, from github.com/google/fonts ofl/literata on 2026-11-29, optical size fixed at 12 by scripts/make-open-fonts.py; see Literata-OFL.txt."
+  },
+  {
+    "path": "assets/icons/task-icons.json",
+    "sha256": "085086f507e0b76e0a6401f7ef2361a0ad59404693ff44b12880ffef918fb699",
+    "publishedAt": null,
+    "provenance": "Checked-in bytes; historical mirror availability not established."
+  },
+  {
+    "path": "assets/philosophy/dark.html",
+    "sha256": "8b28a226793087b1a7b0a1f8580de78cd19ad27d248ecca6990342111356f521",
+    "publishedAt": null,
+    "provenance": "Checked-in bytes; historical mirror availability not established."
+  },
+  {
+    "path": "assets/philosophy/light.html",
+    "sha256": "6869637de9a188f07278ccaef13bd5bb0dff0847d9e8f83be116c9aa26b50f6c",
+    "publishedAt": null,
+    "provenance": "Checked-in bytes; historical mirror availability not established."
+  },
+  {
+    "path": "assets/vendor/d3.v7.min.js.txt",
+    "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539",
+    "publishedAt": null,
+    "provenance": "Checked-in bytes; historical mirror availability not established."
+  },
+  {
+    "path": "vendor/npm/xlsx-0.20.3.tgz",
+    "sha256": "8dc73fc3b00203e72d176e85b50938627c7b086e607c682e8d3c22c02bb99fe8",
+    "publishedAt": null,
+    "provenance": "Checked-in bytes; historical mirror availability not established."
+  },
+  {
+    "id": "python-darwin-x64",
+    "version": "3.12.15",
+    "file": "cpython-3.12.15+20261013-x86_64-apple-darwin-install_only_stripped.tar.gz",
+    "sha256": "d09998f85752b646873a8a6bc7eea442a0d251b1c8d2413aa8ea06ef131c3335",
+    "publishedAt": "2026-10-13T00:00:00Z",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261013/cpython-3.12.15+20261013-x86_64-apple-darwin-install_only_stripped.tar.gz"
+  },
+  {
+    "id": "python-darwin-arm64",
+    "version": "3.12.15",
+    "file": "cpython-3.12.15+20261013-aarch64-apple-darwin-install_only_stripped.tar.gz",
+    "sha256": "9866e11cf2ae9caa1e671383786f248859a52dd8bfb702fb4c0dc2c65f1d36de",
+    "publishedAt": "2026-10-13T00:00:00Z",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261013/cpython-3.12.15+20261013-aarch64-apple-darwin-install_only_stripped.tar.gz"
+  },
+  {
+    "id": "python-win32-x64",
+    "version": "3.12.15",
+    "file": "cpython-3.12.15+20261013-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+    "sha256": "7a2aef48e5ee569e310b29b32681debbc5d888e92790d85331a47736c6b06aad",
+    "publishedAt": "2026-10-13T00:00:00Z",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261013/cpython-3.12.15+20261013-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "id": "python-win32-arm64",
+    "version": "3.12.15",
+    "file": "cpython-3.12.15+20261013-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
+    "sha256": "864342350eec45119bf295d7af7d60a36842e1c6d181cce760fcc6f60e5a072a",
+    "publishedAt": "2026-10-13T00:00:00Z",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261013/cpython-3.12.15+20261013-aarch64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "id": "python-linux-x64",
+    "version": "3.12.15",
+    "file": "cpython-3.12.15+20261013-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+    "sha256": "178d3d83b6e8e99285a65d3fce9c16b87952cc5efdb4d1a0e3ff3be18ff0fc9c",
+    "publishedAt": "2026-10-13T00:00:00Z",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261013/cpython-3.12.15+20261013-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+  },
+  {
+    "id": "python-linux-arm64",
+    "version": "3.12.15",
+    "file": "cpython-3.12.15+20261013-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+    "sha256": "9467a99bacc7d90b64b02de7fa9ecfc99b72905e64e74f7ff6b460ad95cfed5a",
+    "publishedAt": "2026-10-13T00:00:00Z",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261013/cpython-3.12.15+20261013-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
+  },
+  {
+    "id": "nltk-cmudict",
+    "url": "https://raw.githubusercontent.com/nltk/nltk_data/5f09e470fe339e1a119dd174ca284129a3c7a5bb/packages/corpora/cmudict.zip",
+    "sha256": "d07cca47fd72ad32ea9d8ad1219f85301eeaf4568f8b6b73747506a71fb5afd6",
+    "into": "corpora/cmudict.zip",
+    "publishedAt": "2012-05-10T11:02:47Z"
+  },
+  {
+    "id": "node-node-v22.22.2-darwin-arm64.tar.gz",
+    "version": "v22.22.2",
+    "file": "node-v22.22.2-darwin-arm64.tar.gz",
+    "sha256": "db4b275b83736df67533529a18cc55de2549a8329ace6c7bcc68f8d22d3c9000",
+    "publishedAt": "2026-03-24T00:00:00Z",
+    "url": "https://nodejs.org/dist/v22.22.2/node-v22.22.2-darwin-arm64.tar.gz"
+  },
+  {
+    "id": "node-node-v22.22.2-darwin-x64.tar.gz",
+    "version": "v22.22.2",
+    "file": "node-v22.22.2-darwin-x64.tar.gz",
+    "sha256": "12a6abb9c2902cf48a21120da13f87fde1ed1b71a13330712949e8db818708ba",
+    "publishedAt": "2026-03-24T00:00:00Z",
+    "url": "https://nodejs.org/dist/v22.22.2/node-v22.22.2-darwin-x64.tar.gz"
+  },
+  {
+    "id": "node-node-v22.22.2-linux-arm64.tar.gz",
+    "version": "v22.22.2",
+    "file": "node-v22.22.2-linux-arm64.tar.gz",
+    "sha256": "b2f3a96f31486bfc365192ad65ced14833ad2a3c2e1bcefec4846902f264fa28",
+    "publishedAt": "2026-03-24T00:00:00Z",
+    "url": "https://nodejs.org/dist/v22.22.2/node-v22.22.2-linux-arm64.tar.gz"
+  },
+  {
+    "id": "node-node-v22.22.2-linux-x64.tar.gz",
+    "version": "v22.22.2",
+    "file": "node-v22.22.2-linux-x64.tar.gz",
+    "sha256": "978978a635eef872fa68beae09f0aad0bbbae6757e444da80b570964a97e62a3",
+    "publishedAt": "2026-03-24T00:00:00Z",
+    "url": "https://nodejs.org/dist/v22.22.2/node-v22.22.2-linux-x64.tar.gz"
+  },
+  {
+    "id": "node-node-v22.22.2-win-arm64.zip",
+    "version": "v22.22.2",
+    "file": "node-v22.22.2-win-arm64.zip",
+    "sha256": "380d375cf650c5a7f2ef3ce29ac6ea9a1c9d2ec8ea8e8391e1a34fd543886ab3",
+    "publishedAt": "2026-03-24T00:00:00Z",
+    "url": "https://nodejs.org/dist/v22.22.2/node-v22.22.2-win-arm64.zip"
+  },
+  {
+    "id": "node-node-v22.22.2-win-x64.zip",
+    "version": "v22.22.2",
+    "file": "node-v22.22.2-win-x64.zip",
+    "sha256": "7c93e9d92bf68c07182b471aa187e35ee6cd08ef0f24ab060dfff605fcc1c57c",
+    "publishedAt": "2026-03-24T00:00:00Z",
+    "url": "https://nodejs.org/dist/v22.22.2/node-v22.22.2-win-x64.zip"
+  },
+  {
+    "path": "assets/geo/LICENSE.txt",
+    "sha256": "d1890743bd4f25601ee18ad7b0fec735dd40314281b34df029f73612e825e60e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ABW.json",
+    "sha256": "ae96d42314a13f076e5ddd235ace9f9a76fd7b0e33d906fa20a7b39d5da00be7",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/AFG.json",
+    "sha256": "01308a3773e9442ff61fcbe306f83b92388939422c18a1a0aa86202275f1b9a1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/AGO.json",
+    "sha256": "bef53257dc8d76aa282e60a1e9a904d3c1c79a1173ad96a9521ef61085c7c03b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/AIA.json",
+    "sha256": "8726e173ea78574899bebbf9e729dfb71c23c3235186f5c9d88d37134a3c5c35",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ALA.json",
+    "sha256": "3779836639cb2c0d07e5a351e1abd4c5e4e3ec84c8cbfc7914f53bcfc88007be",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ALB.json",
+    "sha256": "634ac7e6a55995a876a4d6703a6ee1f09059cc88eec3a38bcdb2222bc71155c1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/AND.json",
+    "sha256": "04452267f1333d612e816d4a1549b7117c098ed84ec7ef578417e4b25286253c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ARE.json",
+    "sha256": "c2e195b17e370d1dcc00e3bfcfc309ef8a37419b716de5d227697148c104e90f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ARG.json",
+    "sha256": "37af77cf57db78a986e46ca648b54d26fcf12e227cb5c8b7fa0b3ed6dfc7a4a1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ARM.json",
+    "sha256": "bcd104d58d7e460e280596efc6ba2394d0d5df1492513bae5eb00a3d7c827740",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ASM.json",
+    "sha256": "6c2190f0f2dc49b70ab1bac2830bf2dd9276097d3070cbc24a0944bda49e505e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ATA.json",
+    "sha256": "45e942e661597b14159c5989f87e2c23ed17079cafefa231b8351de950048d99",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ATC.json",
+    "sha256": "09e7a9440ddafedf462d2477ec6921766256fd96ceec02cc8058149ef064d741",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ATF.json",
+    "sha256": "5a43c147e1e2f9f8334e1465cb0508d6eaf198eba45aca77f207e5015f4661c8",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ATG.json",
+    "sha256": "25ff3a7b61d24488cd574f7c7933f116be05900dbd0fdcbbd27e6df882ecb9cd",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/AUS.json",
+    "sha256": "0c6ae4e801d4843c9b49ac13e0da39727bdebe1dfc25c221996c315626fb36dd",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/AUT.json",
+    "sha256": "627a497767905803d451e6b0bafc641eda8c30b6e041190c5aa6aa8558f21dba",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/AZE.json",
+    "sha256": "40a16d56b679b13fdcff920c6c957a2ada7cfbd4946b3bdf90badce97847b642",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BDI.json",
+    "sha256": "4802027fdda4b85dfcf67841fe7a7e293688d2705c6d016384691e5f8badda0f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BEL.json",
+    "sha256": "747778eae26ecb886b1aaeadb2fc24f21b0d87a7ec85ad75a8f9e61ed7275729",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BEN.json",
+    "sha256": "3c22ec2848a00530b3b5e47ef84e085afaff7e9d2694cfbbb92772e0732ec74b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BFA.json",
+    "sha256": "fc9202c65ca3bf52d7f02e059f2ffd37785551799f7bd9c27d24329de208c7b9",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BGD.json",
+    "sha256": "233c6c9af6482a7f6ae9882c34d29b96835fd3ce96a5d59240ac97d3f2603e60",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BGR.json",
+    "sha256": "a66c17e525c7bf8f2252eb8072c6f358d52ac3290a56d7b682d3d5307a4a1367",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BHR.json",
+    "sha256": "76e4ae579dfacd9a8d2c5746324545b584d997b766e752d49b4c96d12f817f4f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BHS.json",
+    "sha256": "42150c14359b058fff1c41e6c73b7bd2d20e9c04d880e95e9cf41cf58fd2fda2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BIH.json",
+    "sha256": "532e1c5bd7462517d9b5784024eb6326d272da2c6106b2832298b6d29af2aa5d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BLM.json",
+    "sha256": "62cb32039c417426cd5e7521c8279cbe0972b6458fd05277130ccc5ab440148d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BLR.json",
+    "sha256": "694ac6b0b35a61808ebc2ccc17d395a3dd276c0e982da60adf73fcd1fe3de70a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BLZ.json",
+    "sha256": "95ea8b798678d1dcbe53ff80e36d7b59a2a514ff7e70f51a13c43414eb4d9a88",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BMU.json",
+    "sha256": "caec82d5ae542831bd2fed54e7ef27233027227139f9eda44ab867bcdd8b2433",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BOL.json",
+    "sha256": "92354ba20ebd9a7fa0c1a5d0047fdc68267117d8afebc6d4c2d4b63962a9d155",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BRA.json",
+    "sha256": "ed111eee2b12fffc7f7752c060de2ac53b596bb536711ba981f398827de773e4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BRB.json",
+    "sha256": "7cf5804ec1d35fdfcd16bd76bd64f128b55419b2c5e38196c6a59eb91921b407",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BRN.json",
+    "sha256": "d468fbeeeb821de20a576a05d72e14fd2fb39f5fed9c838778e2a8b3ae972a2f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BTN.json",
+    "sha256": "d385a37adb927fcb9606064249a526ed98ace0d57b53a69e5eda99e813b7bd7e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/BWA.json",
+    "sha256": "0232806365a26ab76f5cc0a71771c15f42d29d17b0f1ef95f0545a71d86dc32d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CAF.json",
+    "sha256": "62b4583b5437cb981580fdb45ab8d3ec196769bee0420ed4b9de2f08a810a286",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CAN.json",
+    "sha256": "7d52e92e62845e1c8c3f5959dbc7db60d36311b114bd6b60c590c8ccadfa9ab5",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CHE.json",
+    "sha256": "c502698c6fd3a9f3f275c0c35ce43b4e51c03d9a4ff5247f29f6bebc24ef3ec6",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CHL.json",
+    "sha256": "02002b301cdbbd708cc56b887a33257f04e083b79f46b4d42d22005484da1898",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CHN.json",
+    "sha256": "2cc936ec93b736d2df679309c24349ab2e78eaa5db70a32829012975bb6dab81",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CIV.json",
+    "sha256": "3bcc705f95400e6d9850723fd12f8236e5cdddf00c15b4c563c456a16c89d6e2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CLP.json",
+    "sha256": "e25a3b518a1ca583eabe93f10f05718b080063d6f432dde27887768a8c947f44",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CMR.json",
+    "sha256": "071809197773d8b90774c5a97e474b0ad08927cecb55f4f4e032deb16207e105",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/COD.json",
+    "sha256": "a11b3a65031bcbd41f3ee91a94356b45a945cc4bc9176e2ac1d3e9c00ebefb9b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/COG.json",
+    "sha256": "3d4a448a6eee0abb223cfcfbb938d0ffde4dec6d7edd2693a710bb05b9c17e1a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/COK.json",
+    "sha256": "2152ce4b4713e03c8f4e3f1aa43e92d1dcd3669bf062724b2414b503f4593238",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/COL.json",
+    "sha256": "9a01bf04cfb8d91067cb05e6879539fbbaad08f2c5a2cbcea95a1c9dcf0f9a6b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/COM.json",
+    "sha256": "216b0e65f1e9c41010e908e2d1172cb559ff53e895e1cd7ba302d6ec74257bb4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CPV.json",
+    "sha256": "0b80adf66262517fd2f390b9dedfc11954cd97fea9fd4e0de300d68ca1d6e038",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CRI.json",
+    "sha256": "12f533de2bb8c85d99da01d3482c2c5de14d0ac3b0cd2b3a7ebc577b19889a83",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CSI.json",
+    "sha256": "3e9e7afc1ab749d8f8e55e7d0de16f47cd66ae6652ec23537adc387cc0a887fa",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CUB.json",
+    "sha256": "79a938735538d535244712f66a46586d4c843631a6e7cc864f66fafd91414d7c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CUW.json",
+    "sha256": "59a607921e255b3901ba4116197dc435b5baf2ea2391e6b9e6049f35529c1d82",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CYM.json",
+    "sha256": "d2726ef31053a61110c15f3a197b9fd17d959492fd2da73a79ab2e3d604bc795",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CYN.json",
+    "sha256": "ce99e202478005173699dc9f82f69000de6870c2bd1aa8d7fa52908188ed9c58",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CYP.json",
+    "sha256": "2196a689e0f6b3d5e6916f21249cae93b60890b8ce3561058999901fdb727146",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/CZE.json",
+    "sha256": "1cadeb898483defd956c145b7afa413c34641cffa6804e73b657362eaf68c5e0",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/DEU.json",
+    "sha256": "3dce497b910c6115a855b354f8f2914a75dd83330717f15b24f4c51491d93c32",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/DJI.json",
+    "sha256": "dc8e74209f9afc6c864837a094fec11d7695c899828ff59851328810abfb55e8",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/DMA.json",
+    "sha256": "49a8235b641994d3e1a963a3ce2dd422ef99afac08cbf4f83ff6c0d4dc018217",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/DNK.json",
+    "sha256": "26e002ebe24c28e2f5d56f6fbd291e4c2951162db8e32b8117f4d3886b739e19",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/DOM.json",
+    "sha256": "8713f966cdbfd8b604d5b6a2c3b45f6e9118d7808d73a95c58aeeec2f0ce7bb5",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/DZA.json",
+    "sha256": "e0b1c449f6d9bf30120f44235e812cbb58e3e8d9c2d08f5efc08de02d86239ac",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ECU.json",
+    "sha256": "8f6453cf8f56d9babf9c983ba53ca27b130c32af803c8ba3139a52450af8cb19",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/EGY.json",
+    "sha256": "1ef059452e207fe97ea52a225087ffa305d731caad1c9931bc388b75b8c2cd20",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ERI.json",
+    "sha256": "7e0f79ca02b7e5b9cfdcf828b49d74b0659887c9f1cc20315e1fd92b64590608",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ESB.json",
+    "sha256": "ee5d53786cfd8c172638c35656e010706254f26976912d1296677a3904a073e6",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ESH.json",
+    "sha256": "a1374e5ad2caaa8e7c6585fee9706ca892f0bc552c4ab3f3474237b9202d456c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ESP.json",
+    "sha256": "c623e88c642e494b257d383c2a312e812e899de8419385e675273c0cfd302e25",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/EST.json",
+    "sha256": "42873b46b929ce4b8029792f889da2f82cc70a51a1cfb1ea5312cf536b4b1c0d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ETH.json",
+    "sha256": "4cd7bf6fe4ae0776df21e4062a66aea2794f44ca63a8024e11d6a0427cdec3aa",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/FIN.json",
+    "sha256": "8784ca47b6360eb7fac1ab09741963fdbf17001ff761a38e5490dfd6da932d59",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/FJI.json",
+    "sha256": "4011b8c3efa64d2b7a03d03ce6f35a4cd3dc1367baab2fd4684dd424acf6482f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/FLK.json",
+    "sha256": "3c7887ad404da31d1dc7862549ec84cb852d3fea414c48c215f7d99073a63dd6",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/FRA.json",
+    "sha256": "f29dba3983b9fb25f4ca2498df16e0c8c46c72f7d3bf116c6b817ca15d11cb71",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/FRO.json",
+    "sha256": "53f58d0efbee577eb27f91b6dd88d2dbf9b13e77f2e2e2446d444d6e251cc2fd",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/FSM.json",
+    "sha256": "e9d45c75d869d299ae0f7fd38c4b8cdf8e382a6604671bea616c31fb1e707216",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GAB.json",
+    "sha256": "696ba3691b28ef012ad7c872b2a76517363f47187b17f0fe111249885ef4d315",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GBR.json",
+    "sha256": "c533879869d9d2bc7a1d882740b35e820a807705965894c8aabbc18e77683caa",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GEO.json",
+    "sha256": "dc55c2c2a559bb5318d675f46c72c4507925690171565817c5fb9004ca20985d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GGY.json",
+    "sha256": "7483b84b6d89d40e21455f4ee6ffdb385c68e02299dd601480e82f6620214757",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GHA.json",
+    "sha256": "c1671af22497612097b4a9f1be9be5f1ad7e2f0ffcd8078c10cbb8e38bb9c2b1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GIB.json",
+    "sha256": "446c7d5fcdfbf005efa8124e013324a3d68d945a2db3e01e09a60d2d7cb938f1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GIN.json",
+    "sha256": "b13b2abd8e645f46dd4fa50308d7d84b36d4c4f9b6030fde898d33e39b6ddb31",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GMB.json",
+    "sha256": "b6297db91ea4d3bd2cf196d73378f26ef041737460325a2207b07bd1d23c767b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GNB.json",
+    "sha256": "ca6338faddca00e5e501b5cfaf338588912b4c50ca8167c4d2fa5e5135504e93",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GNQ.json",
+    "sha256": "cdc5d0ab0298f700c5d802339648aab99eee6826bce7e171522932e1a867c2ba",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GRC.json",
+    "sha256": "2372426712b085c4197b4fb7d773837e62f7ee4f3337c50b2b941926e19db90b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GRD.json",
+    "sha256": "f8f5d5c961cd74a4c060a7c08f57125d76536833db2ae4a5b31fe9711a266818",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GRL.json",
+    "sha256": "af2daeb0b14fa3383bf237d0afeef0056a72e2c4a7a208dbfd3c2c0a6d2640c9",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GTM.json",
+    "sha256": "a5fccdd68ff5d936fcf9b27a965c8ef8eb73ee1e34b1ff7411aafb4ab334d7d5",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GUM.json",
+    "sha256": "7a704f34aec157517d49e31c896fe9aa0ef4f6878cf31c3626059888386cd61b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/GUY.json",
+    "sha256": "5a5a0875efc560038bf81bfc60ccda8f04f119d46ae187c185d0e3bd223137f2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/HKG.json",
+    "sha256": "bb44c944036b08867053d1261761b8a27a4420b61fb5140e6b27d9496674ff0b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/HMD.json",
+    "sha256": "4ecd5f4deb68c12769269461ba05788e54487759b7140047f04fc4f08db8c892",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/HND.json",
+    "sha256": "fe84185ee83803829795805d36eee4cb83fb08460690c32577eaafae9c7a3c6d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/HRV.json",
+    "sha256": "d18de1d92023d5beaea7fc55a81859ea767d052160de91d7f9f52e16891e1c5f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/HTI.json",
+    "sha256": "96b03283263ffb922f05167c9140d2fdb395b6094721fedbcc08946ef2ddc5f5",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/HUN.json",
+    "sha256": "2ce19cf1a56c52361e0f0b8ecd90134079f46c98b3e6918dcb7dfea5a1f353e0",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/IDN.json",
+    "sha256": "c2ad9033a3cc12682164e41f47ff476d3e733496be1423e87eab958fafae0af2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/IMN.json",
+    "sha256": "0dcfaa82159f22f8ac0066f6ed77db8764870f0d0d268a94f387f1baae6e9f47",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/IND.json",
+    "sha256": "7ea9c94117509e91543a9d8b9b8d9a667b9bdf0c4d6523f73d7b8f8aa22e004b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/IOA.json",
+    "sha256": "0cb01897b7514e40f49c2bb8c7fb0f6183eeeeebc6b1b560363e0b41a26c9a6d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/IOT.json",
+    "sha256": "b3341bc576c86684e6568a501e7f1bed083584fbb739b1ef9dfa4d8019408a69",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/IRL.json",
+    "sha256": "0e13a47a77d46b4c292a481e65d2e33fdf4dba0bf201a5397bc1f1c9b5367170",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/IRN.json",
+    "sha256": "0e7c7fb364c828ef4f30a735722945956ec41d7846a98b435c0e8c70ac2f61ee",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/IRQ.json",
+    "sha256": "5830d1981640bf8890668a4b0a8558bd91417f32de6eb30518a27f29ed56b4bf",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ISL.json",
+    "sha256": "d9538d139767f41ce2d5771671d580dbd5ba3ff617b93d5cf93f38da1ca12034",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ISR.json",
+    "sha256": "b59a32cceec53c3ad958067856027325dc257a980a509a8153dc470b6ffedd2f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ITA.json",
+    "sha256": "6bcc303367e13dcadc3c255c4aeb37415153664c654bb99623db75f3aeb40148",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/JAM.json",
+    "sha256": "487d1539c42bcf9f15863efe5608c877a8195584542023fa0157616b759af215",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/JEY.json",
+    "sha256": "b386462de66524ccaac37e9a74710228441b6e3bce84fdd112c330d3940bfd72",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/JOR.json",
+    "sha256": "aeb1ae3e5512189900042b55245177a8d3c96b2c3e2196a5abafa0299c55edb4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/JPN.json",
+    "sha256": "ad985ca56caf837750b338a14c059f5f9970f9bbee36789629fe9cde48370db5",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/KAB.json",
+    "sha256": "788b984ddf7ad86868b507d0288251f2b7e758f57cfc9258eb5847f4c824a4ef",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/KAS.json",
+    "sha256": "4a55bd1794311a614e69f1a090a1c1658ec399ac9846c108a3b595b4f5b89f5c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/KAZ.json",
+    "sha256": "5d9df1ac71e70592ce7032b1002da938686f1c7df7cb05746f65411b298d0da0",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/KEN.json",
+    "sha256": "c1e12379c618082e6d06fadd278a4e64c11997f1414fb618647f8dfe436a037e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/KGZ.json",
+    "sha256": "10854901610a4a28fd6e1da3a1b292a7bb61880da339a4b7e39d6fd51635b38e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/KHM.json",
+    "sha256": "27be6811fc4f4fb13c48d8b9ac1c14c56c30d12ab3080d86dbd46cf7cd67e735",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/KIR.json",
+    "sha256": "d0a6f9a6a57d3d4395398bb469fa1fb89d68561e5ad2472e2974a184dedd7dcf",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/KNA.json",
+    "sha256": "b7376eac202ef7cf05b707fb70c5111539550b07013b2cb0e095cb39c4327c88",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/KOR.json",
+    "sha256": "bc388c35fa87e06160ae34a60919478ec0f0f31244d0785bc6a845df694daa46",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/KOS.json",
+    "sha256": "011eb789f5d67ae3dd334aa88c5076e3d25b29a7b906c7b8ae2c0388d95aa447",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/KWT.json",
+    "sha256": "1786e87d7384f94fd41ff481afd1b2e9a3d8c63a78fc3669e8e284f554664c9a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/LAO.json",
+    "sha256": "620336d93b4bc5a1c64379ec5e0a1a9c39efd04dedb8046bfa01292b44fb5e97",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/LBN.json",
+    "sha256": "e0287cfc600152165a6fa3040802e42bce96c168c7fe07100e7a37106d64b4e2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/LBR.json",
+    "sha256": "2c18ec53040c5bed0bc74904bdd25e6f1b78a8b3b6b08bf6db9df13b6834cf87",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/LBY.json",
+    "sha256": "73f5d2dc71f30741a06cd2335706690729fcfd370a770f8a1efc14e31f1f648f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/LCA.json",
+    "sha256": "25b376d9fa6b81e25b637fd209a1b01f3af4033ca1897db805ab399bdfe2d81f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/LIE.json",
+    "sha256": "e514d15a0925e4756846b432c347107282f8e0a071b4c288885b76d7c9c97042",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/LKA.json",
+    "sha256": "8a266c6cd406c13d09dab36c42eb50ada1f8d2b5e255ddad7a9580d7f642701b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/LSO.json",
+    "sha256": "1e1665b03483aaa7a22ccb551551fe4b3b27a94fd25bc4ef4d4a677d74cc1a33",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/LTU.json",
+    "sha256": "12f8e04c0ae1095479dfeb40096332d8de81b1653181b4a25b583702fd066a80",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/LUX.json",
+    "sha256": "2ce21ee3952794a129c04bd7405032da1150ca0448ff743ef4e9a37b7144f814",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/LVA.json",
+    "sha256": "2b71e03889869f2b529457c58464be1419e1e8bbb2494308fd8638fa3d732ec2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MAC.json",
+    "sha256": "55dcfcfffd2e695806c5c74f9548ef808fb28a5008a1594f503f066c67c9f41f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MAF.json",
+    "sha256": "b3897911c103e4d8a6290c5938e754bb36c59123acfca6a4b928c8f96fe1254f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MAR.json",
+    "sha256": "a50f83e00bf66d719287be63a0dd3725629ff43da83178dbe2badf7ce639aa1b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MCO.json",
+    "sha256": "f3f1926bb654f648c58f212eb88002eb00ac1cbbd12fe724ba3d7c8d99f0a1ca",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MDA.json",
+    "sha256": "c6d8ea3767727b3198e37632edc9a43f3d527c0587c925a55433f2676d2c880a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MDG.json",
+    "sha256": "91d98990749882120ec740860225f0ef822db4fa677a17b1f59cbba27562e8c8",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MDV.json",
+    "sha256": "e3e8199d973a289f555ce5a20d0fceec507e197d1517ed2fc394202f4819b592",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MEX.json",
+    "sha256": "46539b63a2f643a41692c4615799b08a70d3e3bc69f53aaa192b7b208309eca3",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MHL.json",
+    "sha256": "584d9a98edf2d47d50b0bfda159530a04c8f9391a656b9c662c52a019dca11cd",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MKD.json",
+    "sha256": "e902755df13e0f9fd7f27ff2cbed8411aa43a9e43d1936c7930c6835f0646cdb",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MLI.json",
+    "sha256": "6786e15cda51661039ab44c0a9b25cafa21680e73691f4bae07399d1c5e2f797",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MLT.json",
+    "sha256": "99e6e896e31974b6473e2b16a6ceb8662e5115a586c06d31515dcd9db27800ba",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MMR.json",
+    "sha256": "97f1d06086c6d65c562c65bd6eb067a19322750f397358b3ebfda967821d4915",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MNE.json",
+    "sha256": "122c073ae2a8ba0fb5a2c91e31d25409117f8b43a9fdd87f5f14ae35d41c204b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MNG.json",
+    "sha256": "8fd6af7fb58da00789ff5304d361d18926b64762079ab171662e5ab4bae7b9c2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MNP.json",
+    "sha256": "fb67df718fcf8f3e8b6169f8b201328decde4969347bb7ac2975323eb9031dbc",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MOZ.json",
+    "sha256": "38e8f756338abadec5ed8fa32d349c7d1be33da86ba910a9c9796aeee20eb33f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MRT.json",
+    "sha256": "d0148d1fc508da3df504aca1bb5eda60491c968da35f1328623bdb8965992cab",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MSR.json",
+    "sha256": "953e828a26df7b6f4d54b0ce34141ef7b2b7de19a73b274b2d9138d6fb27830a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MUS.json",
+    "sha256": "6b2bd758ffe4fcd026a87c2f29aec342cb4deeefe5fdce338a91aa300e678a61",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MWI.json",
+    "sha256": "97cd89df6ba1770c3d2dfc5f0b8273820085f063bb544b975acb6579db6fe54a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/MYS.json",
+    "sha256": "c6cbf187a4e75a4ace7d87125ec846d6faab644ede5e4ec95b6d71e8261ec694",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/NAM.json",
+    "sha256": "636dd5c57121b2dbe58f4106d85245bad01ad722fe22e287a9f1514d9355962a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/NCL.json",
+    "sha256": "8e3613bc4156a8fee6099a425d7a7a0a422aad2f86c24c2ef8fd3a2f59d7cdcb",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/NER.json",
+    "sha256": "0771bf2518f357a3c64de02634a2ac5654998d340fd1a0b520af0dced38d0907",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/NFK.json",
+    "sha256": "030d51d427bf8b6673817de9d2a108cf43eef978006cd2d2906f10dce98077ea",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/NGA.json",
+    "sha256": "fe219fa256e4c80ae5f9a2faa6210f9d6131dd725726c2cfbc990a31fc798d79",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/NIC.json",
+    "sha256": "29fcb0c7b14935c34c84d06b1001ef16c0f37ac2bc98b153c8dbf5215f2a51ca",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/NIU.json",
+    "sha256": "22676498169c8f22d58d010e2174c93a2b50cfa0d0cee0ac6f6791260d2f8d13",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/NLD.json",
+    "sha256": "458d690abef1ffc3b6b2396976e4446e5e191c53a139f018c6269bbabf14a4e9",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/NOR.json",
+    "sha256": "e798d1cc2ae539d715e84f0a527371e7dfab3719f1322553302e349d3aef680d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/NPL.json",
+    "sha256": "bc7de4a3836213196207246f9659793e212f6a4563475a4573ec5a8b76f294e9",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/NRU.json",
+    "sha256": "4fcf9bbcd98dc9336163e9eb3b4a8756fc0d29f2c757770197c74857a9305585",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/NZL.json",
+    "sha256": "bbf6c6b709df298d3dfcb7ee6ff836548c6a5bbcbb1056368c623d66654f3b93",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/OMN.json",
+    "sha256": "32b0eecb91ecd82c3baf5b0d8f7a4300230573b7a8bbb9673b7cc57d7e029173",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PAK.json",
+    "sha256": "2f4a2bf7a2585b20c1a2b50e619e6bb90ad925092d662437cf6b939356326dca",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PAN.json",
+    "sha256": "3c0b786b89ef09dfb9bb55581b78a245d3f9811665457f6ab0c70e0732a21761",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PCN.json",
+    "sha256": "69584bf0663339ada9aa1fead3ebffa46be1054b1f6316189ae00a528dab8614",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PER.json",
+    "sha256": "893e45a0b314208c65c39bb874a39855801c6029dddb75e0d649b6440718a11f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PGA.json",
+    "sha256": "7cf9a8fd746f01fb473976b42ad959966c996efaa5884a839fc5ffdb6b6b210f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PHL.json",
+    "sha256": "ebb6dd9e62d46ac673617c3e23bf7e7cecfda738010a5b6862d64387b639fa33",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PLW.json",
+    "sha256": "2e2c0702a0952a40047416ef51e06a2296cb11d5250854ae23c189896e1fc984",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PNG.json",
+    "sha256": "ad09efd458872ac719301b36339abb9f91ac7895a6339c4a429579eabae4338e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/POL.json",
+    "sha256": "52cff799fbcf7aabbb038236cf75649ad2acbd957f847a4c9ca369dac60dbc0c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PRI.json",
+    "sha256": "9515bcf2d23b9a180153091e41b9687384451cf936a335c8d210e7be802c316e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PRK.json",
+    "sha256": "545baffc4ac9f41dba89935529f68eb1c74761b5fd1307cc9237c4c485b66edf",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PRT.json",
+    "sha256": "dd26d10aba3330731efbcd00c3fa78f77745790553de3e32cdeb7b46e113ac0f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PRY.json",
+    "sha256": "aba7db138eb4f7489a1fada65d4dbcc719d214c344376503c81c4077c9adc482",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PSE.json",
+    "sha256": "ef63aabe4ce6823cfcce9660d8197c1e2acbcb8385e79c1655e7b6edf97937a0",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/PYF.json",
+    "sha256": "b5dca88fe3016b4aa9f19fe75aa86405bb47c3fc2777dca28d4bb11cf83af99b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/QAT.json",
+    "sha256": "08e445a3f9fee4cc984bceb128ff25c3c4514fc5fba8b2ca96a4496d8e31ffc2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ROU.json",
+    "sha256": "5b6a010a67f92e7c2651a8c3c00fd7f8e9caffe96a70f632125e31d5eb630a2a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/RUS.json",
+    "sha256": "96b81d6070396a2116d0401177835aa8691c820b7f1237b840cdfe1902085758",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/RWA.json",
+    "sha256": "5f1499663faed329b850d7526d6e553b56cde1c25056d86bca60fe269ad5a45b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SAU.json",
+    "sha256": "2beec8139655c806ff052ffa60ce35daebed96843caea3ff9b2a1e352b1239f7",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SDN.json",
+    "sha256": "24d0a1e1cecbf592282f789502609773320c8070c63f9a4ec23e8475e449d576",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SEN.json",
+    "sha256": "8f0aa651fe9aeec98cd73e4d18951b02a04cc7acf371fd0ff86abef631059e29",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SGP.json",
+    "sha256": "629cebd2847c3ab3f0f150527fe2ce070e5bfc2fef17e4d52345b1e789df4440",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SGS.json",
+    "sha256": "ff034ac4db60e46f03da7fa577cf19ec17d72201876027dfd39df159387b1114",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SHN.json",
+    "sha256": "e5bacdfcc75e5df537c08ffe84e382ea9f1e63239367c66d743ce9685832d39d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SLB.json",
+    "sha256": "6a0ca040bb9970c5a490316a650cf8cb544d4c410f83c8c67dc932d9b24afc4f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SLE.json",
+    "sha256": "d5e41d5e0710897dcf87a56df0206fa2f1ef595af21e5ffd74b0f104390a73fe",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SLV.json",
+    "sha256": "295354c76303ed9c68a649ae94a1f923b15668765cd6a2e9f6f5540232db0f1b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SMR.json",
+    "sha256": "c2cc97b5e21bff18f5374250b091d4b3e09fa802d4a2e2475e7e3063ac6fb330",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SOL.json",
+    "sha256": "8c9dcccb32b231cf496ea24d994ee3579457f88f67148ff6506f28a81a7f1373",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SOM.json",
+    "sha256": "b6a7ee56b397e6f89d437eb190834e14d192aa77e589b9c73a84ca01a85d8c1b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SPM.json",
+    "sha256": "4d3cd9750507595c46ffb53d685f86f844ee39db7a00e025e925807b6056bf2b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SRB.json",
+    "sha256": "db59c96b88a94a79ea643d63b572bf2dca9ee29dab1ffcc743bbed523ea3bf28",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SSD.json",
+    "sha256": "d91f425a2b0902709b3739c6ccf987710fc94e2f9b221e073eadb0022a1be5bf",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/STP.json",
+    "sha256": "4dbd7e1748846d1d415ea0c5ae4bdb42f6cf45dc95eada5f3d0c5686f702daef",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SUR.json",
+    "sha256": "a94f84ab2d287095cdf28c55722eaa1e950b0ac96cc545e9a77a74e8e022b9aa",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SVK.json",
+    "sha256": "196a03155575fb4b88543244689d699b7a9e5affce57f23b9e5e56c7a4b1f0dc",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SVN.json",
+    "sha256": "7fae1a9d28040486d110c52076d6a7df4de64b0834f2213b0d1336bca28c360d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SWE.json",
+    "sha256": "233f9b22a7497f45b093da7e755340cc98cfc202049da5abf579a0e74ea91d30",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SWZ.json",
+    "sha256": "d448d98457c22c03059ea637a30980fc1182f9c6fa71b5d72cdcc4af32f5e178",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SXM.json",
+    "sha256": "3c5ec5e53b16c2b81be9a7dd78c99dbe8ca1fafed9d82edf10d7afcc8dcc754e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SYC.json",
+    "sha256": "5d158bab4504715a3bfbcc014429f7259be2f67a6973650e93e38eb305ad7643",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/SYR.json",
+    "sha256": "6be964c86e552ae89345392c12ec069c1934d6c4c78e3ab7be87a3ccc86eeb2b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TCA.json",
+    "sha256": "90f6572eff85bc1aa2109f6f49f762a03a083e6f0bb3615c674045a97f0632a7",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TCD.json",
+    "sha256": "d66423b1e906610b38048d267df9603f136433fe8507ffb8ad034c4f5d746790",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TGO.json",
+    "sha256": "c38f9e015811548f24ffb45f5989e9f33b3853fc4e67ef913aabfc35432c2af0",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/THA.json",
+    "sha256": "182278f8fa60173f2a18865df96d42cff0454b61f825d0a92e5ba496cf102d91",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TJK.json",
+    "sha256": "a375db91a22804b691db3b953f45ed52c985a44f11a27429c15c33ed85fcbcda",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TKM.json",
+    "sha256": "72b459acd2aef163f9a8b986ca08caa850a1fc4242023c89fec98e0dfeb4fd09",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TLS.json",
+    "sha256": "def594517346761ce7110c0b6a3ec9e834ed563d51e15c15cabdc6ba5675a8e8",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TON.json",
+    "sha256": "ac1aba1da5badc3f9389fc5f83961f063e1f0187de966194b2a47f7b78e5f69c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TTO.json",
+    "sha256": "c74eba6dee64fa7f9465a1811390663148c11e0ca52785658be969840850e92d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TUN.json",
+    "sha256": "31b4547d82eebada7f432bde4d93184a753f79878c0fd31ed330e0a16909aa82",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TUR.json",
+    "sha256": "282654b40fdc63863ed8310be171336333db58805afc16549d272bc1a8b5c1eb",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TUV.json",
+    "sha256": "cd65f6b442dfd0319e6593147e34f49df9f130bc9ce87b67c97aad25418af1e4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TWN.json",
+    "sha256": "aa86fff11698a483edd0a94d9ca967d7c6e9f8b2a5c046d740ec7256bfab4379",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/TZA.json",
+    "sha256": "99a3aab6535795a576457873caecec65207748e77aa6090a71df545b97b76749",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/UGA.json",
+    "sha256": "8c7284ffa4773c8a213c91346df5faa35c3900bd551ab4de11cff428e0a10a30",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/UKR.json",
+    "sha256": "f9aaa5c2b2bf89d9daabb867644f65718c99bbb7a98ac6d35c0440862d311725",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/UMI.json",
+    "sha256": "ecd1c04d2217531b587537053830206dde4eaa80fbbc7908b6d5c7b80fb59c9f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/URY.json",
+    "sha256": "7812bf352bdfe59b54aa14605e52f1e6c76c14a1bb6a073228088bd9163b1ec4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/USA.json",
+    "sha256": "73200bd7a05d79b67a0a98883681f3cb771c4214a6247218057bed83f59df0c3",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/USG.json",
+    "sha256": "c73a38a64bc0a952ac11e0e70f164489cc991b34c4fffe6e2874c0e0f2414985",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/UZB.json",
+    "sha256": "c4341a5a0d9e1ebe7524bad0312df993cd6ba40c70ef6910c9d6bf35b8b8c680",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/VAT.json",
+    "sha256": "2ab4394b502e9e85e7ff11588fc9813bed74e85ec981119da86dddd23831fa05",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/VCT.json",
+    "sha256": "aaf6f8eb2901aa301e83942c6f1b29c1600a467ff086a1aaf590048f3fffeb0a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/VEN.json",
+    "sha256": "6b43553ebdd5710b06b23383f274707bb0f19c206a936dbbc699d44f7c582a03",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/VGB.json",
+    "sha256": "51b04be63d62064b0ea916aacc310ba617b2650bf806ce4d201c91be476ccb6b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/VIR.json",
+    "sha256": "f09f4dbc6d7ab03e5e6ec6dcb275ed3ab15ac802fd29b971b0bd12348804fde7",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/VNM.json",
+    "sha256": "2288de70c1cf9b6e1f54cce8506b5cbd884c63ca2c0516262ad5a1cd7a9e1e39",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/VUT.json",
+    "sha256": "a1ed9d2dbcf7183a23ddfb971606bf8f9602259f3d4e21f190cc53efe2bf2936",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/WLF.json",
+    "sha256": "b6016d8375d356b7a3a11ec89e01f5178fd28f182c13fcd1824753c0dc9c0e4d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/WSB.json",
+    "sha256": "384c187284527d24f3e1b45bbb3a93d82e4af903ce2e24934fa12cfa055199cc",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/WSM.json",
+    "sha256": "38623381ff73630a16b0f0046c068f9d4d15872a130ae1e4520440157e419517",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/YEM.json",
+    "sha256": "b3e5b2f8bc81dd4b868b1d842bb62f7c350bf9a319ec8b0eb240f96860d2f6df",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ZAF.json",
+    "sha256": "892d22a7ab76c64baac5e35ee67cbde7ab2500c1c692d269f91cf53fa83ffda8",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ZMB.json",
+    "sha256": "c85ba0f98b5a8927c12c4a355232d1998483412b9f3145b98d33b660ee9bcd79",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/admin1/ZWE.json",
+    "sha256": "becc35c79fe4c415beb3e39f9d00bdbcd8adcfa313425d46153ebd60afec132b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ABW.json",
+    "sha256": "03e942a4f5d05d6e497d6b9e0f6d72fe7c425ed8dbd093e286e74a82a809c4dc",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/AFG.json",
+    "sha256": "50df5e26c355d3fca818cf3925ece70d6a196ad170a13df328f3723a9107667a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/AGO.json",
+    "sha256": "2a27186b50ac7bffe578b8bf9555501386adc2cfe8cae30408b406f386d37702",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/AIA.json",
+    "sha256": "72da70ceef8607817aea7b686332c407004105fd20728c8f677558b5fd67d811",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ALA.json",
+    "sha256": "791d339106eff3dbc01e4cf15b5a728bbd0170d57c13749cd09354c09d059565",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ALB.json",
+    "sha256": "82ef7538c410355145161347f68ab210f5ee67af253fd294f8a498f17617f4db",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/AND.json",
+    "sha256": "7860f3ed70038dc839a6d6e759c7ae0555972fd069efe4bf7089eb276134a3dd",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ARE.json",
+    "sha256": "6402a60922e837495027bb846f182f3f92ffd8c22246dce95200d38644e9b98b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ARG.json",
+    "sha256": "c78140aa7ee825dc7cb255064ff56fd45af4c2f70f255b870156a33914269d46",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ARM.json",
+    "sha256": "60b77f9e914517c00222348ebb672d6ac9af462ab74f5697c13b821fc0ddb996",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ASM.json",
+    "sha256": "1276bdeab209396387d97b791fc3cf7e36f33e634991138caf0933fc4470aa9d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ATA.json",
+    "sha256": "a59b3a00e98432fdf4a59d867367b820934510a62012b4a7ae3351a470a3b326",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ATC.json",
+    "sha256": "41d47eba64ff9feabb2cbcfe9c19c7e998d5a80e3f83c20f91bb24ed5e29ca8e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ATF.json",
+    "sha256": "60bf7d57031b93fa2421ffb1141f5467fb1c2067802ca493fb9aba93ac5a8f6a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ATG.json",
+    "sha256": "eb2f67d5ce165e80ce1e041e59b7261d0b6331908a8fcc586a631715fbe6c9f1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/AUS.json",
+    "sha256": "736b7b55751ac91bdd0cd1b66b8686684a4b20fad97234db9b92bd22b60900f4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/AUT.json",
+    "sha256": "db662a7900acda7a581bc9c819f6c9907100af3218394ac580dd5962b90c5152",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/AZE.json",
+    "sha256": "c3df337f172773755d5a8f33bc9dd43e89a2dfd612b3ecd2026f123f8f570f0d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BDI.json",
+    "sha256": "82099f74efb35b1046274fafe2bec2fb551c3aa3bc990584e6ea28969859a27e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BEL.json",
+    "sha256": "b5b164f23b37216fb56348d5f9f83235edd6e4a5373319fe5ab6f03cfa358ef4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BEN.json",
+    "sha256": "f75b04157186d9db1575a671dcac497b7affe3f06c5c4dc2f23e7d85a83be783",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BFA.json",
+    "sha256": "e119424e61bc91a6c4695de9e7846c2fe801ba76a29d8abe932419af7ce19c2c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BGD.json",
+    "sha256": "cf135cbe79106baa960e11033465f7bdfeae84c21439013cf8a213869eb774c2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BGR.json",
+    "sha256": "fb9506eeb4a7f2b528782011415ad1e5e5281dad6143b3f98f2676a3d4a6a187",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BHR.json",
+    "sha256": "ebdb26a7a9ea9f0ae97ff4bb10d5ba1abe483b29e49ce22b88779d079b00f94c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BHS.json",
+    "sha256": "cdae721c53d1a8e5253f48c832def61b5a8ff2146639062e8e327bf1354b5412",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BIH.json",
+    "sha256": "bdca25cff9bdd9bbee98d7d44e105830c2b05703030caece921652aeb411c27e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BJN.json",
+    "sha256": "dc1da46c67c6b87282b5b5f8d5253703cf96f48946c24e47fe6f866941b8b09b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BLM.json",
+    "sha256": "fd916aeb68004090aafd56b484e0c87260665625c453bb50042461298d1f79b7",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BLR.json",
+    "sha256": "1813226c93768a2fba98ff1b81ad149f0fcb56201c3800cae89b1e2838f27450",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BLZ.json",
+    "sha256": "0b1763b02041d64999e625600ea83a766f407b075601cb534878aa99ed79e4da",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BMU.json",
+    "sha256": "cf117100cbdb34ae5b5636db5f929d56566aea5fcc49de497995635445d8bf3d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BOL.json",
+    "sha256": "c5b1471762c7f2b990cd18c1087ad243ac8a8cdcf4df44981ccb722cf4a96b14",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BRA.json",
+    "sha256": "380b5564b5dc1cf43bdd74417b46d5285a17ee6ff613f5d4211eae65882f27a9",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BRB.json",
+    "sha256": "730f72ca28dfbc695e5106e75cb3d72332d7e75c51317d5ef87df2e648c2c13f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BRI.json",
+    "sha256": "a2b4fbe702d9268992d4cb6bdd4c085aa67db50ef70d95d2aa2a595241b0e27b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BRN.json",
+    "sha256": "680317b1d015b32aa22817501eddaee3f485413437e77e28f880597fd261c6e6",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BRT.json",
+    "sha256": "da0d473f5b8aab2c2a8f3b13169b10a8de0dacde66d10b5fa18c77fd4de9493d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BTN.json",
+    "sha256": "3133f14e0ac389879162cb9755531211f89e90d0dfbbda4ee4e7fc17032dc30f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/BWA.json",
+    "sha256": "4ba9d91301c27de4eb98b52a3e93b97cf4525a1940c7bbea867ca7b083886273",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CAF.json",
+    "sha256": "5e81fc314b5f6d0e56d45042a7ac9700bcfece8c94087b0e0e0aabe3e8fd2c2c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CAN.json",
+    "sha256": "f11a7c6455f6d8c211606363f4a6dbdf265252c832a208dd5a84039f857d5c8d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CHE.json",
+    "sha256": "0100058865b49727ac1bfe51add612f69ccfaaa4b9f42faa208cb1198a7a5ad2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CHL.json",
+    "sha256": "36cef82bb4ade54bab534ae36638fd9e3621ee48d53a033e47ade18c6ff9d13e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CHN.json",
+    "sha256": "bcfe6436d21eca717b994cb53310652b66e2970243b43896ca1b281b4ccffb0b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CIV.json",
+    "sha256": "6a8953dabf20cb63e2ad0ec1b83b44c63b3c62cea1941d9a6953d8cd45e81cea",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CLP.json",
+    "sha256": "c2375f85693cea8892d76719e0fa1cb3f0064bb609c3ce0b71c867f713ed2c0e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CMR.json",
+    "sha256": "25ab50e130d2b6bdda82ecfb32955c5155a99c2be84a451c6be8dc4842ba8a70",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CNM.json",
+    "sha256": "63090b68f600f2019633887f95cf5543e3573c930cde4f40400d2c7d00070907",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/COD.json",
+    "sha256": "aa4f0289e73b0c67565ef7c52b7ef41de66f583f927609bb92e3be8d454e7e02",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/COG.json",
+    "sha256": "dc88721f02402eb19ee5a897ce2e840698324654ca3602dd47637dc08fbb0021",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/COK.json",
+    "sha256": "3df5197871f78a541b735db32917017293f32ffe80097d32bf87aeef62166cd3",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/COL.json",
+    "sha256": "36f3ec606511c793702bdeb679133f50a06d0db307139f670e6a6ffd5a3f5a28",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/COM.json",
+    "sha256": "4c0c19f053d0dede82853ddd7278db51d8dd5cb1e1830f846fd4885cbfba6da6",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CPV.json",
+    "sha256": "7fdb2c7de7282b4ffe51d05d8e1ec3ebee7fc6b5694fce992aec461afe738e9b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CRI.json",
+    "sha256": "6df7bc4fc5e9e678ab8e3d623ca68104d54527efb48d4c50bfb05ae88da0a3c3",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CSI.json",
+    "sha256": "10f346b530cf28f30b20e8accc103a655ab1a3bd17183bf6e22a97d4a3c6a866",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CUB.json",
+    "sha256": "420ae61d0a5261fcdd0c5d88e6d3cce116d2ea80e74f4441774b28c53a2c3bec",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CUW.json",
+    "sha256": "b4fba0ef82185e8a5b0d1c2d9eb1bf01071285dc8c9ad9984820fb41f107a16c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CYM.json",
+    "sha256": "0add4f538123048278408c78cb56ffd2eca92bc2011a9464ee4e44846eccd07e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CYN.json",
+    "sha256": "b9af259c192e08782f73c87cf30e9278fb34c5090d0eeb7919e891964b33a69a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CYP.json",
+    "sha256": "f44e0617893e29f37eaeb983db41ac28454c0a0aee60392a75d2b978a79543d1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/CZE.json",
+    "sha256": "5ae21821445bdfdb2157d05f78636947f94848ce1c9344239699acfb55cde304",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/DEU.json",
+    "sha256": "c8020e7d9b7084e2179b1ac18a1383ed1e293c02583fc1b43c33b7d08d7056e6",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/DJI.json",
+    "sha256": "c90833c20c36269b2acd3034635f2f4f12374d73e98af6d80ad537a0011bf5cb",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/DMA.json",
+    "sha256": "624560f92b5e8d615a71335ace43a1c3865e185aed0ffffe2b0a0ab601e1b25a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/DNK.json",
+    "sha256": "ef3a9327b3bfb71341990ecbfb6cc3332dfa88033ff1b124b9f7fec4aeeb8826",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/DOM.json",
+    "sha256": "6cd38652343b65ba6e7ba2b276dcc1db15073b7d38bff6ca4536ec91bda81fb1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/DZA.json",
+    "sha256": "ded953e02dd64b0e014b05b5cf330c6c3709fb9a60c6fd43629df2b139820689",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ECU.json",
+    "sha256": "8d36710794ee459b2a12d9a42eb02df70e71939003d80fc254edddc653141d54",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/EGY.json",
+    "sha256": "d6f864400d193ea9eddee06652402a9fbc0a39aebd63913fbf45a3782377ce48",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ERI.json",
+    "sha256": "c02b7139b26f7f3863fa31446f20c043dfdb3a153910013bf18555456c647609",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ESB.json",
+    "sha256": "b105b0dfbf05a5c27b1dda543cbe613e54ec48ccf1f76262931710465efc6402",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ESH.json",
+    "sha256": "01dca10df639dcf279d23386a2d768fc58f586e29ce1abc51d07c5cb1676945d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ESP.json",
+    "sha256": "a2a17dfe5b9e91dad71226dbcaff5ba79aabf3f8207ba800b8e77b94808378ca",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/EST.json",
+    "sha256": "9b939c8ddb28a857cad1c037fca8510ddea3556027f77801ed21a1c04ee531be",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ETH.json",
+    "sha256": "7b1752c0e582225a37684e2f5fe9d9d9e17b3057798829f426947c43079a7c70",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/FIN.json",
+    "sha256": "43282ad724e45717f9ccdf1da6c7c2b172d712e6950922a3e7d89016ddb3f726",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/FJI.json",
+    "sha256": "9a525fef99700efd0f936a58656b18a6296837779330942263c78690635d0b58",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/FLK.json",
+    "sha256": "e25393e5e4111120cca76e506ea34edc3175aa85506efc69acaf5b47e27a4e25",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/FRA.json",
+    "sha256": "eaae77613d08e26bde6dddf7c036268f2fb46f7a1d95297b88550e1fd6512a94",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/FRO.json",
+    "sha256": "1bce2772209c78b30de4344d626ab200a16c25593fc030ce21985a2bddeabcc5",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/FSM.json",
+    "sha256": "6b2843674c759a6a0f762b4efe1b30023577e5bc22aa4a292b327e32504d61a4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GAB.json",
+    "sha256": "ae078b653b63b2f3a444bc7c68c7343afdcbaaefe6661b8c7fc27d19be901041",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GBR.json",
+    "sha256": "78a4967aad9c2eb071f7b6a9627042395c153a1f1695d9302008806427e5ad97",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GEO.json",
+    "sha256": "8268f284592c0a8f2c425f6a36c60cbd3929b6e0ccc812946cb370156e856527",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GGY.json",
+    "sha256": "f5b2c83f0ff345f4087e28d07ff5234a2b1245d59fc6af42b37b2c92cd9e49b4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GHA.json",
+    "sha256": "dbb3642d183e3e06bb2fc7a36cb96692e5c6ea96d1a8b1d57cafb3c567d2bf50",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GIB.json",
+    "sha256": "11df44e44bc2e53a91cccc4ede5c68a109aec4198cb2a1fef3cf1ccbed435343",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GIN.json",
+    "sha256": "9a5554c3e324c3b4373ed256fb09d46b1db09a1b3e4403d179c05424a1d09a51",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GMB.json",
+    "sha256": "d114dce5f740cfb9bb02370d6533b0566e4ff61ef483618e7465972bdc088358",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GNB.json",
+    "sha256": "a7c1f0b9c40db646bf929f9d8418a3fe8584c04d969814a2747a682d37ab090b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GNQ.json",
+    "sha256": "4a4ac9147d13f594430c891541c2903622a9b9a1ad2bd8b4d0d840882bff9a17",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GRC.json",
+    "sha256": "8fb8a5225cd2f3bfb719c7a5fff3b7c034ac00a4477179195c9055f1095aa1d7",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GRD.json",
+    "sha256": "24a9d3a497bad8684ce7a617931fff4ee8a015999776435f8fc61031fa786135",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GRL.json",
+    "sha256": "76311d607eb3772df4aa418738d709c95f9a9181be1c6a6081eb210841c20ead",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GTM.json",
+    "sha256": "aaba8d6fd1a2576d8e3bfc05bce3fc65657cbcefce2f517b8a43dff160f2dde1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GUM.json",
+    "sha256": "ff6261410cd1d3a20f422f252003499899327af8e16cce8873613686f6a3632e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/GUY.json",
+    "sha256": "e70ed4d8cdd9eb84fdd610c9992804fdd270e17930fa811b3c3be435501642a8",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/HKG.json",
+    "sha256": "42880c15d84dafb110efff54477873701530c5e47fdb8853a0f08e80efad359d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/HMD.json",
+    "sha256": "83b82464cba4717001a83e52afe9f0ad6215bca4fd8ffd2af9335b51351889bd",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/HND.json",
+    "sha256": "db66761360229c3942bdd381ce4b729eed9ae2a4a5f88aefe725a0e849b16982",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/HRV.json",
+    "sha256": "ec670e075558ffa7ed61a700c09b49ebc3ee217063daf21526ec29cfee51c506",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/HTI.json",
+    "sha256": "a32de7586cfbccb2913608334c5719c0f46fc6e1f69b03257348729496c6ba14",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/HUN.json",
+    "sha256": "27352ed85f074e6f3ad22b811d2efc8f9383cb27ed57eee3bf66193655eb68af",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/IDN.json",
+    "sha256": "69a822248d588e008c6ed0173b7e15dcbe83dac042cb0ac0d6fc355211433ab6",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/IMN.json",
+    "sha256": "9a358453a33b1b487940aa36f28b592ef22987fa5ecc2f96f7626496d53a88d6",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/IND.json",
+    "sha256": "860c41e2655f24289829fe545a1011722822313a3bee9cc0c8095f3e10892911",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/IOA.json",
+    "sha256": "af98e324ecce7812e2a0553a6bd9b4c2f186ef8d35d39d4457371d613b09dccf",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/IOT.json",
+    "sha256": "aa18badb0b3f4dbd16bb7d6190221f718bf6d2a110cb104e10342ebce134baa9",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/IRL.json",
+    "sha256": "d484e96933c751c43a8ef67f75e41f57580511c4e85c5bd157c0a89a79c915fd",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/IRN.json",
+    "sha256": "898abfc29e1ee2db978bd3c5a1ef1b2a4f9127eb99eee480ac406e91a2a3ea05",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/IRQ.json",
+    "sha256": "d274ae34ba3aea9381c5840731a1a0920ad5c89e68f93ff0ab0575e8d0adfea8",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ISL.json",
+    "sha256": "b756f96b0a280c72022422526c9f777d216d2f24511f55e5bedd81ef1df4dd15",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ISR.json",
+    "sha256": "ff397215bf3c01ed33a16a74e2f9982d77c66b5f956ab41c492b88c297da389e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ITA.json",
+    "sha256": "ad80cc67671deab096549a58afb3438048e86b0bdf12cd9e5e5adbfeaeb281d8",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/JAM.json",
+    "sha256": "51582ca24697120e186159c4d0de1511994eba58fb03b843df1f78ac9ef068b7",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/JEY.json",
+    "sha256": "32ebd5f68479fac75673597a68b28ad55611ac08c17ff8fe3f6dcdff9a1a5224",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/JOR.json",
+    "sha256": "1450d712571b62756130a9714ebd83e45010e5f374173f28ecf87abd5f19141a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/JPN.json",
+    "sha256": "5b407f8a81487193b807e31f581b3442c5f296569be932a7c9e5de106788b5ad",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/KAB.json",
+    "sha256": "712919467d56ef299a58d238fdf79981ba8953e2cc58c16fc7723d0edccb7eb3",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/KAS.json",
+    "sha256": "7beebe223858cd3e1b460e93479682fa1008deb5fcac1ef4e4fe454dc5268831",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/KAZ.json",
+    "sha256": "7f21136e4fd68dc5071a8bc61bd4cd7d1a8883d516fb2b3793ede03b8cbc9434",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/KEN.json",
+    "sha256": "1ad780886c1b33c63c0af764d8f4770687e5c111d1a76fb145a626f4d35c2c7e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/KGZ.json",
+    "sha256": "34dfae7bb7f108f95d66eee1279782a15deeff55c5a182986cbadb71b0eb1e55",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/KHM.json",
+    "sha256": "b5dcf25ccb3e581ec83af84c153eb878b3944bd09d218324193bddb79e07f212",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/KIR.json",
+    "sha256": "0dcd68afe7630b96f84b0520e6fabb845a7fd379223346d0cff3e8c9d479a04b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/KNA.json",
+    "sha256": "2eb46344b4108a69d668a8fbf6cfc31b8c9caa27a5ff873543e446bf899ec56f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/KOR.json",
+    "sha256": "68a5b8ad7aca9e3302433a2adea71c9b346a457bae25940e029cfa2560b9f124",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/KOS.json",
+    "sha256": "4fea4c80e759b2f7d3894a024a4f7865b1f45d8c98f89150848663336202e1de",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/KWT.json",
+    "sha256": "fa94e53e25dc6e7f0e31d448286fcfcad23dae2eae8b25504664237cdad9f55a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/LAO.json",
+    "sha256": "2d06e4bf4d7e8db45b18ed78f7435bf8558e4c5244f21a6f1ec5f652ed9d3748",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/LBN.json",
+    "sha256": "8bd91427d13643aa971b2a1e0503f6d032ea109aa85413048a983597396ae847",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/LBR.json",
+    "sha256": "f270c6f291ad23c4a6a3be4c587cf3006102e29a4dbd89842258442b4f699d7f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/LBY.json",
+    "sha256": "1a73b6c09b261684371f33c324025ae2c200f17a7489c8f339e68babc617246b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/LCA.json",
+    "sha256": "2bed785880859acced5a1dae4c5e0f7792fda57541c3ae154f7fb8ecada8848b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/LIE.json",
+    "sha256": "8e12c6dab0c04f4a43d88ab3f996d1327b6d7bc21324c5f46aca99ab4e3fcecd",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/LKA.json",
+    "sha256": "b027e052d8e506b3c1bc6498adf92da075c1385ea2b3cba8876fa1a0b4115355",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/LSO.json",
+    "sha256": "47172a1626d6b10f4f04879cde9f7b8c25b3c60275f65cfcbcf0d5a671c965a9",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/LTU.json",
+    "sha256": "9dab43305a2e14c79eaa58f8aad5b8ff0a73cd0722a2789a422709f4c1d9ef48",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/LUX.json",
+    "sha256": "e37e2ebbea9d5f29e8728fb9e1333bfa12a7e47c803738fa5afa9294a5e9bc9b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/LVA.json",
+    "sha256": "2c1eaa3c34a46230f462d99bf67b5307d4562a9a16df8d81c7b0b4bc9489ba4f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MAC.json",
+    "sha256": "3b78cec9cde319bbef0126ecf0e1fa5234a00091d4b997c1f687b443553df527",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MAF.json",
+    "sha256": "12164e5efa342fca00ecd8af038dd99a981361bee953f63932e60d3fda943f87",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MAR.json",
+    "sha256": "e796c73caad527cefd877b15512ec57e2ad9153bfd31b30836e6733760ba7132",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MCO.json",
+    "sha256": "811106af3fd73e01e145808819c8c63c465db833f92d9070318ae6d54562057b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MDA.json",
+    "sha256": "18f933c8b8905421397aa9231241b2b398508f38769827e64e950daca8518cd3",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MDG.json",
+    "sha256": "1fb28e57c6a4802a9c23dd813656d48f066301d60e1c2c4b9ef41ec9267c1a14",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MDV.json",
+    "sha256": "a792c819a801225ce8ae6453e8b8e097eb2bae271a7818b78749a83281449ff0",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MEX.json",
+    "sha256": "27e6350a81c29ce51bbf70a1902c306e5e284317959c55d8244e595c96cfcacb",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MHL.json",
+    "sha256": "b8e5a2bc1786c61a2bc905cdd99d3095579cb7ecdc5e8440c269def0776e311a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MKD.json",
+    "sha256": "c6bb04690b8f0ec168d61fc0e240f82a4d7399d9a1a740f575fa9275951b91d9",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MLI.json",
+    "sha256": "bc18d69b0bd75a04882bf71ead1ff9320750eb4c4b19cdbe92d7f8a03293e41b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MLT.json",
+    "sha256": "250c6dd9cb56ae8aa40932b4d11feeabdbfe1fde0ece24e78b72184ad827eea9",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MMR.json",
+    "sha256": "75bb1670f89170b6e03b858cc11b8a0bbe51cbe31b2070a721f7587a7e55127c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MNE.json",
+    "sha256": "d4a4983857b96c6685f9b385642fd416de30e5a1ec05025f747ee1025e2ac7c8",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MNG.json",
+    "sha256": "bd3784fffb2a0b61404ff3e1caaa76921d66778a31135bfaf8681c986a369df6",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MNP.json",
+    "sha256": "5526a07a3e6f9945c33e0bca56cb1e83d23440018920654b2e060f7f55c320ff",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MOZ.json",
+    "sha256": "7ec75f3e55f048e13ad2722461dfa5526af1f7a72d9ba1b8f6a90917b224461b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MRT.json",
+    "sha256": "d19de90dd8a1453a47ec5f05540461ce8642198e384f0861665537661addf8a1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MSR.json",
+    "sha256": "6cf6d1997be45911a06d360483045efcf3e656108bf9d6b33e928f2e2b739a95",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MUS.json",
+    "sha256": "9753db990d3dd49028af03f7f8b92523c7cc1af76b819e7b967891232a0879f1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MWI.json",
+    "sha256": "16c48c251dc4fdd5bc69b514eaead36bb2d193fa7e8b5e7fdb3ba5faa54d984c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/MYS.json",
+    "sha256": "7b8fe6e9b75c42abc9571aaa3103646f6fe5f7bd4e0303116429fa28d6a60e8d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/NAM.json",
+    "sha256": "979f9a6f783e1f5f735fe284ad14c284730072a5facb60100f35731f6b7ee959",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/NCL.json",
+    "sha256": "8f6fd6eb8558641207cbff6e1ead917a34abe924bdfb162096c669be4077c22b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/NER.json",
+    "sha256": "8d7518a725870a7cdd18bf59962bfa07df33f62fda5d91fa9394ee1771d48ade",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/NFK.json",
+    "sha256": "ef009cd7a4127cc2351fa9a0ccef0dd71ebd435b035cde5fd4c6e4a9c4277d25",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/NGA.json",
+    "sha256": "2d195d16daad33933b6ff2ab60995a6114ddc65be4a3359247bdf842e40ea28b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/NIC.json",
+    "sha256": "38912c586e19c7d9e3f3b0e911e63765bcf675fb1693c3462ca66f408a32f82b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/NIU.json",
+    "sha256": "f136d40d96942a90434eb71751ff6a9bdd96600c0db650ead2a99ca19c67d686",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/NLD.json",
+    "sha256": "54900331e210dca1ffd1d70317349a673c46ffb51ce314155b4a4f16a6060eda",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/NOR.json",
+    "sha256": "4e8fb7b4f39814be59dacb52d1c7081b28a9d0a9641bc4905f47696a32d9607f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/NPL.json",
+    "sha256": "51e36b8bb78417f35d9ae9439e0de95301d5243f5cc9956b4373e4231cf76efa",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/NRU.json",
+    "sha256": "73fd5ca3c0390c1ca15796f557d6e5424e04c913f5cde46938781669dc2aea35",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/NZL.json",
+    "sha256": "569cf72ee9fb08c9e749317dd8477be63169005ae42d7bfc4563cb54ab2c781c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/OMN.json",
+    "sha256": "10558ab72daf99482cfa8d108f9a64e1636319d4a082521f402f4163799a2eab",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PAK.json",
+    "sha256": "3d118b0e7862cb97c10c588c6db8d811eed5c396cd7c742de1feaac3cc6c2dcc",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PAN.json",
+    "sha256": "b041b8f8fb1422ad2251e745515566df302590c4260cb725dc67a47f9fffd8b7",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PCN.json",
+    "sha256": "b39221ebc0d29f653e74c650797272e9ff9eaa61112917f79f29dff94655824a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PER.json",
+    "sha256": "524ec8bf5aca6b70bf91fde0b0b4222184a06d791780f5f8c34cc654e8f66087",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PGA.json",
+    "sha256": "7ea09ba02cec976e9c26cc27e0542db617e05c474280f95f9691cbccad49a5fd",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PHL.json",
+    "sha256": "3c93feb59037665cccede85a766918947f92f220fcac570b8c83002210306d3c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PLW.json",
+    "sha256": "894d827db5406828e4205f7426b2b7c44f8224cba87a2a28861e8b0b114740a1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PNG.json",
+    "sha256": "d896b7c4959e878b54d027305c9122b526ad0adf4d15e831f83fac2c9745d0b1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/POL.json",
+    "sha256": "d0542439b17b7df57c53ea02e53e131db52f0418e4020f25d6c9d7b8cd9908e2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PRI.json",
+    "sha256": "2192f6a887e43ee0508def08866f350f1c3e52f3b508b2952bf6e0891e1c91b4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PRK.json",
+    "sha256": "ce12d1355fea5b982d17f968cb403cba7709d52e84faf0b4d2d7b126b2eb5111",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PRT.json",
+    "sha256": "9e9c92d5cfed527f5ce16db9b0a45d08e006d567637d0f477c8fb5f7e7ea82a4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PRY.json",
+    "sha256": "887a02cb9f53db1d85239ac133132ec9a840fb25221acb03a0f13ed383cb9b0c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PSE.json",
+    "sha256": "eefb66fa698443678f79ba50039a8a1d28b267d04652ba809e0a3795b9cca5ae",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/PYF.json",
+    "sha256": "68fa74df933489e4ec0fe0416226a0805735958d247cdded8a71cbce0470fc2e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/QAT.json",
+    "sha256": "8f4685972ec2fa51841b11b4168d8c77de1358d6f20e4fd41c45d97b9b4da686",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ROU.json",
+    "sha256": "bc7983b1df0cf46f92e462e25ed0b5a71f5ea8a9fd3c597a8164273bc3d88544",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/RUS.json",
+    "sha256": "d7698dfc8e271dff692e7d7b90b3b4f342c2217cc06ef2d9fc7f083c9597a8a8",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/RWA.json",
+    "sha256": "f636d9d0c2ff6264fae298bef8b75e12eedb91234d21c55165fe1cce0e041bd3",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SAU.json",
+    "sha256": "50f700d83536ad536b7c8e5a102849a6a5412a40b3fc28e9e72af231935baa20",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SCR.json",
+    "sha256": "6c265af8a787f4f2b7ffda85684d5e32907576c226e69800585a3842c6c596a0",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SDN.json",
+    "sha256": "95bb90db8f7107cd88d8ce8a1be68c64493001e9a19669c715458a22e01d9798",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SEN.json",
+    "sha256": "8399b0446fb817eb394d043e0b7392c071abcd6f5503380fd91893701f5900fc",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SER.json",
+    "sha256": "885ffe032df1e507a33f5e98d6cfc02c6445cb5f6229a2365e4501da8d7a6ff2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SGP.json",
+    "sha256": "d6414e58ad357944b7bf076677d908bc1ef76a929969f4234f22586a1b38cdf4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SGS.json",
+    "sha256": "eb7d794e09071b5f36637deef6e5e1bcc2decdb95fc04c3f348fa54a6df80843",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SHN.json",
+    "sha256": "8c364fa7b88d5e9c07288be5732a0c615b511a8f3e9604668f91377cf437cb5b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SLB.json",
+    "sha256": "8d89553f9f8ea36669d5c593d1aa8b9df0daad29adda52d54b66fad790766f97",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SLE.json",
+    "sha256": "8cf652462f4d89836954edec8b66ffdc60c60cb3fdd0c479032465b191aa74f4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SLV.json",
+    "sha256": "f23f2bb8a62f0e32b47877b7147d2f2e7f237feb5bd0cfbcfc372e9a0215d0e4",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SMR.json",
+    "sha256": "0a689c45317f4908bac8890a6c211b981790dd165f3ab8a64e07fa4ea414a0ff",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SOL.json",
+    "sha256": "da2f390c97129b5c677c1f55522b1944d3ad1060f3b30f9affad05e89ccf58c9",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SOM.json",
+    "sha256": "10c5c180202177ccacf3f8029e6e52e6b404376db2b5d7de50cc45dad7444900",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SPI.json",
+    "sha256": "8977a248e2f48d39fdb37481551775cb297e79fbad7e9746cd51e4c1aef900e2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SPM.json",
+    "sha256": "85dba3598db20d465078dbd83bbae955b8c5c32a47e77838760b6f89d8593a1b",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SRB.json",
+    "sha256": "9c6afc3c13de1e32f5bf51e3a504bf81661b45117d57ac2ce68b1448d075c284",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SSD.json",
+    "sha256": "8199b4729e3950ffaf2785f411be441a120486117540ff3fb28584280d1e34b2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/STP.json",
+    "sha256": "1fa85da4e75080e2978bdaeb003332d3282f8eddcda70a084fb260c690bc176a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SUR.json",
+    "sha256": "23e18b4d7236488203be94d49ce8bd25884931350009869feffe6760af20ee3e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SVK.json",
+    "sha256": "1048c98af9aeb1ca5fd577d605c27c6c5f75b76520b9187c02896db77abf96ff",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SVN.json",
+    "sha256": "619bf46c2e7b8d983c004770d2c67ebbee59f048e11cbe3718167e9566460db1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SWE.json",
+    "sha256": "5fd30c246b8eb8f68d64cb580ca93311b9b0f1ef1e52b5a5795a3093a9d55d0a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SWZ.json",
+    "sha256": "d3d4be73f16f60ce50ab09e4dc184c114d3c2cb74906c342a192c1ce8498f610",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SXM.json",
+    "sha256": "a413d0f8fa126e901407f99e5235d83d44bde266307dd6128fed538cc6a21bac",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SYC.json",
+    "sha256": "502cd531588a13124b54852cb7980c40cf4ebffb4d600d28e0609d23d7c117c3",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/SYR.json",
+    "sha256": "7ce1f24fd9130fbe9e33ee2ae57f992e6971e31e72d240e09e618dcacd3a2ee1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TCA.json",
+    "sha256": "8fb8c197c078bccbbc1ccd5f83be95ca8693e4c065c790fbc71548ca3500bd21",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TCD.json",
+    "sha256": "67876829041c134ffb889af212840d044cad3758af2f411d26840938fc01117f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TGO.json",
+    "sha256": "925e4597028376ac00eff3b37a8601e480068b743dfc237489cbc8483f0f73f2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/THA.json",
+    "sha256": "e213d132eb77ca6d722edc87a1d6ee032d08ef72a46c87622cad570a63a6fe9e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TJK.json",
+    "sha256": "03da15e7adeb55efe3ac914d91a9e646436d38df316e92ff51df3cf92baec8d1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TKM.json",
+    "sha256": "3bfe93d908614d7dc9c1718bf8e97e6267c9af0f55049c9f36a1c5b103c1ec18",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TLS.json",
+    "sha256": "9d23c5f3cd97e76a1892b506f28507f9567f8636af8b4bd9a9d810e67b3de81f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TON.json",
+    "sha256": "e636446b7e09bf4a3e03d9b0323cd248e9aef9c198f363daa7c84d085d6f833e",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TTO.json",
+    "sha256": "a0b7e96d5c0f9ac0abddb5bab4b2527c51cc4754e8ef51e4ba14a9c51c7bcdd2",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TUN.json",
+    "sha256": "b35a255d3f6cfc4d256e30d5b87318e6b596c08518b012fc63112e0963663a8c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TUR.json",
+    "sha256": "b2143e17e5b52b268cd9330be3a99e312a24d3756d4a08c58210fa704d9fb523",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TUV.json",
+    "sha256": "478048c2e49bfd81bcf9abb72866d324a5d86591bd9b507dae92820b639e3839",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TWN.json",
+    "sha256": "18343c625fa02ce54ff4dde4b26ca1d6873f54541ee48deffb1b0b674d643b47",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/TZA.json",
+    "sha256": "ada4edb983edb8224444af6212073ab2b74ddd647603bc6798e3b99310e9080c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/UGA.json",
+    "sha256": "b4ba695d6884fafc2e527c6d7c8a21ec5c493121f5988eee5ea7198552b0f1ef",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/UKR.json",
+    "sha256": "8439a836ad308aab791ca8a1fe0e6ed9ff7da9af7a1835fb6b957831dbb063eb",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/UMI.json",
+    "sha256": "f8189cd8764791bd42750caea8183ef159b5467c05675484baa6a8f5015c340c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/URY.json",
+    "sha256": "323dddbba2969f12261704ea11d3ed06d6d962bc2471546a88d96b2376ab3725",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/USA.json",
+    "sha256": "8f1c67472b0a7d0a2dcb5da51493704fb8a833553518b3677197cca49ded3af5",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/USG.json",
+    "sha256": "d648d4db6081ba9731ad7931728f65011af7502924630072c370996289ae8d0d",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/UZB.json",
+    "sha256": "a6f88f9cbe4c2799b5afbd28a3c5428deb57d3bfa0897bb28bd5670375153b73",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/VAT.json",
+    "sha256": "caf70be5dbc8bbdd59c5464a79820ba30359ad3742edba96b3412aabfb38860a",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/VCT.json",
+    "sha256": "ca49c9632509569a89cde919b3894b4306a23d6c9684350dfc8e9a73242c2e75",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/VEN.json",
+    "sha256": "9a26b1fbf440f945b1440ac38133e0c80d0c00ea0d55f7163308230bd8f4cacc",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/VGB.json",
+    "sha256": "3b9ba307fda479079b4b269c9ef287fb56549db30b9ce6afd27a5c6ede445959",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/VIR.json",
+    "sha256": "a2c02056971d4d24570b78b4a361433fb08d177bfe2a939c1cedfd83b183f82c",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/VNM.json",
+    "sha256": "37d6589bd66247805782a5dfb1df75cb1658b4b1e2f12267ea07105cc3ea73b5",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/VUT.json",
+    "sha256": "0688fdfe273e27ef52cc469a8d403bdb8bbc5d4b6fb6af19c03954d679de43e0",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/WLF.json",
+    "sha256": "90ad5307629099e16be93e7bed065406db14ad6535570cb397fcdf7669d3fa6f",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/WSB.json",
+    "sha256": "5302f3304aa168b919e64e8632b6b5e504c868a92bf8bf5f57e62554fa6175e1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/WSM.json",
+    "sha256": "0eae7d56a88e553fc9a9837991975d0015267dc165b7904ea1953de4f561dcb1",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/YEM.json",
+    "sha256": "e27e5dcda9d7233381d680b44927ca5eebd6cbc6cbaa35ec49239d1a74cb4e72",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ZAF.json",
+    "sha256": "b13edd5c479689dcceea28f3b34c70ff405df3f72bbbdbb733b7c67ae5a100f0",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ZMB.json",
+    "sha256": "97dd79adaa74b0afb76e9ed197761ab676193140080b8cb4fae8cc48c06a6eb5",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/countries/ZWE.json",
+    "sha256": "ee1f5d161a4fe74bd8500deae6e32f1be3829b20082fdc84d7cb4bc19167e503",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/index.json",
+    "sha256": "4b7e858831845380bb2bc7e4fe54df84ac7d97bdf8857bd58b952aeb4db4fa51",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  },
+  {
+    "path": "assets/geo/world-110m.json",
+    "sha256": "330002d0928fdbfffdf587e4fed34085b2a0fc0b45bb2c032ddd3483e2afd4d9",
+    "publishedAt": null,
+    "provenance": "Derived from Natural Earth 5.1.2 (public domain) with scripts/build-movie-basemaps.mjs (mapshaper 0.7.97 simplification); see assets/geo/LICENSE.txt."
+  }
+]

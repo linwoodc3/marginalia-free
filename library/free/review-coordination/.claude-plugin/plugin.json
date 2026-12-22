@@ -1,0 +1,19 @@
+{
+  "name": "review-coordination",
+  "version": "1.10.0",
+  "description": "Portable multi-reviewer coordination, adjudication, response, and closeout plugin.",
+  "author": {
+    "name": "Linwood Creekmore"
+  },
+  "keywords": [
+    "review",
+    "documents",
+    "adjudication",
+    "word",
+    "coordination"
+  ],
+  "agents": [
+    "./io.marginalia.knowledge-work-suite/agents/cross-review-analyst.md",
+    "./io.marginalia.knowledge-work-suite/agents/review-extractor.md"
+  ]
+}

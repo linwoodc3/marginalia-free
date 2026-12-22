@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "kind": "portable-semantic-hooks",
+  "description": "Host-neutral hook intents. Adapters bind these only when a host exposes a sufficiently narrow event/capability; do not emulate them with broad surprising automation.",
+  "hooks": [
+    {
+      "id": "test-execution-truth-check",
+      "semantic_event": "before_reporting_test_result",
+      "condition": "A conformance, inquiry, execution, sensitivity, diagnosticity, or other test is reported as complete.",
+      "action": "Verify whether the test was actually run against current inputs; distinguish executed, inspected, proposed, and unavailable.",
+      "effect": "block_false_claims_of_execution"
+    },
+    {
+      "id": "confidence-basis-check",
+      "semantic_event": "before_confidence_or_stop_judgment",
+      "condition": "Calibrating confidence or deciding analysis is sufficient.",
+      "action": "Tie confidence/stopping rationale to current evidence, unresolved assumptions, diagnostic gaps, and decision relevance\u2014not model fluency.",
+      "effect": "warn_if_confidence_is_not_evidence_calibrated"
+    }
+  ],
+  "uncertainty_policy": "Hooks may preserve an unknown, block a claim/action that cannot meet the required standard, or permit an explicitly labeled low-confidence provisional result; they must not force unsupported completion."
+}

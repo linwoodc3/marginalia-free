@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "provided": {
+    "loop-state": {
+      "skills": [
+        "frame-work",
+        "close-loop"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    }
+  },
+  "consumed": {
+    "profile-store": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "work-state-store": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "artifact-render": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    }
+  },
+  "optional_plugins": [
+    {
+      "id": "productivity",
+      "capabilities": [
+        "work-obligations",
+        "meeting-prep",
+        "team-review",
+        "portfolio-review",
+        "work-capture"
+      ]
+    },
+    {
+      "id": "review-coordination",
+      "capabilities": [
+        "review-status",
+        "review-attention",
+        "review-events",
+        "review-closeout"
+      ]
+    },
+    {
+      "id": "research-evidence",
+      "capabilities": [
+        "source-discovery",
+        "evidence-ledger",
+        "counterevidence-search",
+        "citation-grounding"
+      ]
+    },
+    {
+      "id": "analytic-rigor",
+      "capabilities": [
+        "conformance-test",
+        "inquiry-test",
+        "execution-test",
+        "assumption-stress-test"
+      ]
+    },
+    {
+      "id": "writing-deliverables",
+      "capabilities": [
+        "draft-deliverable",
+        "revise-deliverable",
+        "finalize-deliverable"
+      ]
+    },
+    {
+      "id": "translation",
+      "capabilities": [
+        "translate",
+        "transliterate",
+        "translation-review"
+      ]
+    }
+  ],
+  "resolution_rule": "Resolve by capability ID to an explicit implementing skill/tool/adapter. Never infer that a capability exists merely because a model can describe how it might work.",
+  "failure_rule": "If required capability resolution fails, return unavailable/unknown or a clearly lower-standard result; do not simulate execution."
+}

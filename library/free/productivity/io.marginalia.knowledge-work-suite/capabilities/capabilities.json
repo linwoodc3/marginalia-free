@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "provided": {
+    "work-obligations": {
+      "skills": [
+        "manage-obligations"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "work-capture": {
+      "skills": [
+        "capture-work"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "meeting-prep": {
+      "skills": [
+        "prepare-meeting"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "meeting-closeout": {
+      "skills": [
+        "close-meeting"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "correspondence": {
+      "skills": [
+        "handle-correspondence"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return a prepared draft or provisional priority list without claiming saved drafts or calendar writes."
+    },
+    "work-planning": {
+      "skills": [
+        "plan-work"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return a prepared draft or provisional priority list without claiming saved drafts or calendar writes."
+    }
+  },
+  "consumed": {
+    "profile-store": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "work-state-store": {
+      "required": false,
+      "resolution": "profile tools binding or active host adapter; SQLite by default (references/capability-contract.md)"
+    },
+    "artifact-render": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "email-search": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "calendar-read": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "directory-read": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "file-read": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "analysis-runtime": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    },
+    "thread-read": {
+      "required": false,
+      "resolution": "active host adapter; see references/daily-execution.md"
+    },
+    "draft-write": {
+      "required": false,
+      "resolution": "active host adapter; see references/daily-execution.md"
+    },
+    "draft-read": {
+      "required": false,
+      "resolution": "active host adapter; see references/daily-execution.md"
+    },
+    "calendar-write": {
+      "required": false,
+      "resolution": "active host adapter; see references/daily-execution.md"
+    },
+    "agent-forum": {
+      "required": false,
+      "resolution": "profile tools binding, else Marginalia: marginalia_forum_*, else knowledge-work scripts/agent_forum.py (SQLite, any OS); see references/capability-contract.md"
+    },
+    "notes-read": {
+      "required": false,
+      "resolution": "profile tools binding or active host adapter"
+    },
+    "data-query": {
+      "required": false,
+      "resolution": "profile tools binding or active host adapter"
+    }
+  },
+  "optional_plugins": [],
+  "resolution_rule": "Resolve by capability ID to an explicit implementing skill/tool/adapter. Never infer that a capability exists merely because a model can describe how it might work.",
+  "failure_rule": "If required capability resolution fails, return unavailable/unknown or a clearly lower-standard result; do not simulate execution."
+}

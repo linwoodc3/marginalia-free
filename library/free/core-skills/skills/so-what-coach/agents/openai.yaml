@@ -1,0 +1,4 @@
+interface:
+  display_name: "So What Coach"
+  short_description: "Coach decision-relevant analytic writing"
+  default_prompt: "Use $so-what-coach to help me reason through this story before drafting its so what."

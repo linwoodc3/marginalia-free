@@ -1,0 +1,807 @@
+/* Marginalia viz runtime: draws figure specs written by src/agent/viz/viz.ts.
+ *
+ * Conventions (Economist layout, Storytelling-with-Data emphasis, dataviz
+ * mark specs):
+ *   - red (--focus) marks only what needs attention; everything else is
+ *     context grey; categorical colours only when the series are the subject
+ *   - y-axis on the right, hairline solid horizontal gridlines, no chart box
+ *   - bars <= 24px with 4px rounded data ends, lines 2px, dots r>=4 with a
+ *     2px surface ring, area fill as a 10% wash
+ *   - chart text in ink tokens, never in the data colour; direct labels are
+ *     selective (the focus, the end, the extreme)
+ *   - tooltips enhance, never gate: every figure has a table twin
+ *   - labels are untrusted: inserted with textContent only
+ *   - motion only where it encodes something (grow from baseline, draw over
+ *     time), once, <= 750ms, and never with reduced motion or when printing
+ */
+(function () {
+'use strict';
+var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var NS = 'http://www.w3.org/2000/svg';
+var tip = null;
+
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+function num(v) { return typeof v === 'number' && isFinite(v); }
+function finite(list) { return list.filter(num); }
+
+// ---------- number formatting ----------
+function formatter(spec) {
+  var f = spec.format || 'auto', unit = spec.unit || '';
+  var prefix = /^[$€£¥₹]$/.test(unit) ? unit : '';
+  var suffix = prefix ? '' : (unit === '%' ? '%' : (unit ? ' ' + unit : ''));
+  return function (v) {
+    if (!num(v)) return '–';
+    var a = Math.abs(v), s;
+    if (f === 'pct') return (v * 100).toLocaleString('en-US', { maximumFractionDigits: a < 0.1 ? 1 : 0 }) + '%';
+    if (f === 'int') s = Math.round(v).toLocaleString('en-US');
+    else if (a >= 1e9) s = d3.format('.3~s')(v).replace('G', 'B');
+    else if (a >= 1e6) s = d3.format('.3~s')(v);
+    else s = v.toLocaleString('en-US', { maximumFractionDigits: a >= 1000 ? 0 : a >= 100 ? 1 : a >= 1 ? 2 : 3 });
+    return (v < 0 && prefix ? '−' + prefix + s.replace('-', '') : prefix + s.replace('-', '−')) + suffix;
+  };
+}
+function axisFormat(spec) {
+  var full = formatter(spec);
+  return function (v) { var a = Math.abs(v); if (spec.format === 'pct') return full(v); return a >= 1e4 ? (spec.unit && /^[$€£¥₹]$/.test(spec.unit) ? spec.unit : '') + d3.format('~s')(v).replace('G', 'B') : full(v); };
+}
+
+// ---------- tooltip (textContent only) ----------
+function showTip(ev, title, rows) {
+  if (!tip) { tip = el('div', 'mv-tip'); tip.setAttribute('role', 'status'); document.body.appendChild(tip); }
+  tip.textContent = '';
+  if (title != null) tip.appendChild(el('div', 'mv-tip-title', title));
+  (rows || []).forEach(function (r) {
+    var row = el('div', 'mv-tip-row' + (r.hot ? ' hot' : ''));
+    if (r.key) { var k = el('span', 'mv-key'); k.style.background = r.key; row.appendChild(k); }
+    row.appendChild(el('span', 'mv-tip-label', r.label));
+    row.appendChild(el('strong', null, r.value));
+    tip.appendChild(row);
+  });
+  tip.style.display = 'block';
+  var x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8), y = ev.clientY + 14;
+  if (y + tip.offsetHeight > innerHeight - 8) y = ev.clientY - tip.offsetHeight - 10;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip() { if (tip) tip.style.display = 'none'; }
+function hoverable(sel, fn) {
+  sel.attr('tabindex', 0)
+    .on('pointermove', function (ev, d) { var t = fn(d); showTip(ev, t[0], t[1]); d3.select(this).classed('mv-hot', true); })
+    .on('pointerleave', function () { hideTip(); d3.select(this).classed('mv-hot', false); })
+    .on('focus', function (ev, d) { var r = this.getBoundingClientRect(); var t = fn(d); showTip({ clientX: r.right, clientY: r.top }, t[0], t[1]); })
+    .on('blur', hideTip);
+  return sel;
+}
+
+// ---------- motion ----------
+function tr(sel, spec, delay) { var t = sel.transition().duration(spec.motionOn ? 650 : 0); return delay && spec.motionOn ? t.delay(delay) : t; }
+
+// ---------- frame ----------
+function frame(host, spec, h, m) {
+  var W = Math.max(280, host.clientWidth || host.parentNode.clientWidth || 640);
+  var svg = d3.select(host).append('svg').attr('width', W).attr('height', h).attr('viewBox', '0 0 ' + W + ' ' + h)
+    .attr('role', 'img').attr('aria-label', spec.title || 'Chart').attr('xmlns', NS);
+  var g = svg.append('g').attr('transform', 'translate(' + m.l + ',' + m.t + ')');
+  return { svg: svg, g: g, w: W - m.l - m.r, h: h - m.t - m.b, W: W };
+}
+function gridY(f, y, fmt, ticks) {
+  var t = y.ticks(ticks || 4);
+  f.g.insert('g', ':first-child').attr('class', 'mv-grid').selectAll('line').data(t).join('line').attr('x1', 0).attr('x2', f.w).attr('y1', y).attr('y2', y);
+  f.g.append('g').attr('class', 'mv-axis').selectAll('text').data(t).join('text').attr('x', f.w + 6).attr('y', y).attr('dy', '.32em').text(fmt);
+}
+function gridX(f, x, fmt, ticks) {
+  var t = x.ticks(ticks || 4);
+  f.g.insert('g', ':first-child').attr('class', 'mv-grid').selectAll('line').data(t).join('line').attr('y1', 0).attr('y2', f.h).attr('x1', x).attr('x2', x);
+  f.g.append('g').attr('class', 'mv-axis').selectAll('text').data(t).join('text').attr('y', f.h + 16).attr('x', x).attr('text-anchor', 'middle').text(fmt);
+}
+function baseline(f, y0) { f.g.append('line').attr('class', 'mv-base').attr('x1', 0).attr('x2', f.w).attr('y1', y0).attr('y2', y0); }
+function trunc(s, n) { s = s == null ? '' : String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+// Shorten labels to fit, keeping them distinguishable: when plain truncation
+// would make two labels identical, keep the start and the end instead.
+function fitLabels(labels, n) {
+  n = Math.max(4, n);
+  var cut = labels.map(function (l) { return trunc(l, n); });
+  var seen = {}, clash = cut.some(function (c, i) { if (seen[c] && seen[c] !== labels[i]) return true; seen[c] = labels[i]; return false; });
+  if (!clash) return cut;
+  var head = Math.max(2, Math.floor((n - 1) * 0.45)), tail = Math.max(2, n - 1 - head);
+  return labels.map(function (l) { l = l == null ? '' : String(l); return l.length > n ? l.slice(0, head).trimEnd() + '…' + l.slice(-tail).trimStart() : l; });
+}
+var GREYS = ['var(--context)', 'var(--context-2)', 'var(--quiet)'];
+// Average glyph width of chart text (13.5px Marginalia Sans), for fitting labels.
+var CW = 7.4;
+function asBan(host, s, label, value) {
+  // One value is a number, not a one-bar chart.
+  return R.ban(host, Object.assign({}, s, { label: label, value: value, display: formatter(s)(value), context: s.valueLabel || '' }));
+}
+function isFocus(spec, key) { return !!(spec.focus && spec.focus.indexOf(String(key)) >= 0); }
+function markColor(spec, key, i) {
+  if (spec.palette === 'categorical') return 'var(--cat-' + (i % 7 + 1) + ')';
+  return isFocus(spec, key) ? 'var(--focus)' : 'var(--context)';
+}
+function barPath(x, y, w, h, horizontal, r) {
+  // 4px rounded data end, square at the baseline.
+  r = Math.max(0, Math.min(r || 4, (horizontal ? h : w) / 2, horizontal ? Math.abs(w) : Math.abs(h)));
+  if (horizontal) {
+    if (w < 0) { x = x + w; w = -w; return 'M' + (x + w) + ',' + y + 'H' + (x + r) + 'Q' + x + ',' + y + ' ' + x + ',' + (y + r) + 'V' + (y + h - r) + 'Q' + x + ',' + (y + h) + ' ' + (x + r) + ',' + (y + h) + 'H' + (x + w) + 'Z'; }
+    return 'M' + x + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h - r) + 'Q' + (x + w) + ',' + (y + h) + ' ' + (x + w - r) + ',' + (y + h) + 'H' + x + 'Z';
+  }
+  if (h < 0) { y = y + h; h = -h; return 'M' + x + ',' + y + 'H' + (x + w) + 'V' + (y + h - r) + 'Q' + (x + w) + ',' + (y + h) + ' ' + (x + w - r) + ',' + (y + h) + 'H' + (x + r) + 'Q' + x + ',' + (y + h) + ' ' + x + ',' + (y + h - r) + 'Z'; }
+  return 'M' + x + ',' + (y + h) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h) + 'Z';
+}
+function legend(host, items) {
+  if (items.length < 2) return;
+  var box = el('div', 'mv-legend');
+  items.forEach(function (it) { var s = el('span', 'mv-legend-item'); var k = el('span', 'mv-key' + (it.line ? ' line' : '')); k.style.background = it.color; s.appendChild(k); s.appendChild(document.createTextNode(it.label)); box.appendChild(s); });
+  host.parentNode.insertBefore(box, host);
+}
+function tooSmall(host, message) { host.appendChild(el('p', 'mv-empty', message)); return true; }
+
+// ---------- renderers ----------
+var R = {};
+
+// Horizontal bars: compare categories (long labels welcome).
+R.hbar = function (host, s) {
+  var rows = s.rows.filter(function (r) { return num(r.value); });
+  if (!rows.length) return tooSmall(host, 'No values to compare.');
+  if (rows.length === 1 && !num(s.threshold)) return asBan(host, s, rows[0].label, rows[0].value);
+  var fmt = formatter(s), W = Math.max(280, host.clientWidth || 640);
+  var lw = Math.min(250, Math.max(80, W * 0.34)), bh = Math.min(24, Math.max(16, 280 / rows.length)), gap = Math.max(8, bh * 0.5);
+  var top = num(s.threshold) ? 18 : 4, H = rows.length * (bh + gap) + top + 4;
+  var f = frame(host, s, H, { t: top, r: 64, b: 4, l: lw });
+  var labels = fitLabels(rows.map(function (r) { return r.label; }), Math.floor(lw / CW));
+  var min = Math.min(0, d3.min(rows, function (r) { return r.value; })), max = Math.max(0, d3.max(rows, function (r) { return r.value; }));
+  if (num(s.threshold)) max = Math.max(max, s.threshold);
+  var x = d3.scaleLinear().domain([min, max || 1]).nice().range([0, f.w]);
+  var g = f.g.selectAll('g.mv-row').data(rows).join('g').attr('class', 'mv-row').attr('transform', function (r, i) { return 'translate(0,' + i * (bh + gap) + ')'; });
+  // Negative rows put their name on the other side of zero, clear of the bar.
+  g.append('text').attr('class', function (r) { return 'mv-cat' + (isFocus(s, r.label) ? ' strong' : ''); }).attr('y', bh / 2).attr('dy', '.32em')
+    .attr('x', function (r) { return r.value < 0 ? x(0) + 8 : -10; }).attr('text-anchor', function (r) { return r.value < 0 ? 'start' : 'end'; })
+    .text(function (r, i) { return labels[i]; }).append('title').text(function (r) { return r.label; });
+  var bars = g.append('path').attr('class', 'mv-mark').style('fill', function (r, i) { return r.quiet ? 'var(--quiet)' : markColor(s, r.label, i); })
+    .attr('d', function (r) { return barPath(x(0), 0, 0, bh, true); });
+  tr(bars, s, 0).delay(function (r, i) { return s.motionOn ? i * 30 : 0; }).attr('d', function (r) { return barPath(x(0), 0, x(r.value) - x(0), bh, true); });
+  g.append('text').attr('class', function (r) { return 'mv-value' + (isFocus(s, r.label) ? ' strong' : ''); }).attr('y', bh / 2).attr('dy', '.32em')
+    .attr('x', function (r) { return r.value < 0 ? x(r.value) - 6 : x(r.value) + 6; }).attr('text-anchor', function (r) { return r.value < 0 ? 'end' : 'start'; })
+    .text(function (r) { return fmt(r.value) + (r.tag ? '  ' + r.tag : ''); });
+  if (min < 0) f.g.append('line').attr('class', 'mv-base').attr('x1', x(0)).attr('x2', x(0)).attr('y1', -2).attr('y2', H - 8);
+  if (num(s.threshold)) {
+    f.g.append('line').attr('class', 'mv-ref').attr('x1', x(s.threshold)).attr('x2', x(s.threshold)).attr('y1', -4).attr('y2', H - top - 4);
+    f.g.append('text').attr('class', 'mv-axis').attr('x', x(s.threshold)).attr('y', -8).attr('text-anchor', 'middle').text(s.thresholdLabel || fmt(s.threshold));
+  }
+  hoverable(g, function (r) { return [r.label, [{ label: s.valueLabel || 'Value', value: fmt(r.value), hot: true }]]; });
+};
+
+// Vertical columns: few categories or ordered steps (time, rating 1-5).
+R.column = function (host, s) {
+  // With s.gaps, a row whose value is null keeps its place on the axis with
+  // no bar: a missing week reads as a gap, never as zero.
+  var rows = s.gaps ? s.rows : s.rows.filter(function (r) { return num(r.value); });
+  var valued = rows.filter(function (r) { return num(r.value); });
+  if (!valued.length) return tooSmall(host, 'No values to show.');
+  if (rows.length === 1 && !(s.annotations || []).length && !s.reference) return asBan(host, s, rows[0].label, rows[0].value);
+  var fmt = formatter(s), af = axisFormat(s);
+  var f = frame(host, s, s.height || 220, { t: 16, r: 52, b: 28, l: 4 });
+  var x = d3.scaleBand().domain(d3.range(rows.length)).range([0, f.w]).paddingInner(0.3).paddingOuter(0.15);
+  var bw = Math.min(28, x.bandwidth()), off = (x.bandwidth() - bw) / 2;
+  var ref = s.reference && num(s.reference.value) ? s.reference : null;
+  var lo = Math.min(0, d3.min(valued, function (r) { return r.value; })), hi = Math.max(0, d3.max(valued, function (r) { return r.value; }), ref ? ref.value : 0);
+  var y = d3.scaleLinear().domain([lo, hi || 1]).nice().range([f.h, 0]);
+  gridY(f, y, af);
+  var bars = f.g.selectAll('path.mv-mark').data(valued).join('path').attr('class', function (r) { return 'mv-mark' + (r.muted ? ' mv-muted' : ''); })
+    .style('fill', function (r) { return markColor(s, r.label, rows.indexOf(r)); }).attr('d', function (r) { return barPath(x(rows.indexOf(r)) + off, y(0), bw, 0, false); });
+  tr(bars, s, 0).delay(function (r) { return s.motionOn ? rows.indexOf(r) * 35 : 0; }).attr('d', function (r) { return barPath(x(rows.indexOf(r)) + off, y(0), bw, y(r.value) - y(0), false); });
+  if (s.gaps) f.g.selectAll('text.mv-gap').data(rows.filter(function (r) { return !num(r.value) && !r.quiet; })).join('text').attr('class', 'mv-note mv-gap').attr('text-anchor', 'middle')
+    .attr('x', function (r) { return x(rows.indexOf(r)) + x.bandwidth() / 2; }).attr('y', y(0) - 6).text('–').append('title').text(function (r) { return r.label + ': no data'; });
+  baseline(f, y(0));
+  if (ref) {
+    f.g.append('line').attr('class', 'mv-compare-halo').attr('x1', 0).attr('x2', f.w).attr('y1', y(ref.value)).attr('y2', y(ref.value));
+    f.g.append('line').attr('class', 'mv-compare').attr('x1', 0).attr('x2', f.w).attr('y1', y(ref.value)).attr('y2', y(ref.value));
+    f.g.append('text').attr('class', 'mv-note strong mv-ref-label').attr('x', f.w - 2).attr('y', y(ref.value) - 6).attr('text-anchor', 'end').text((ref.label || 'reference') + ': ' + fmt(ref.value));
+  }
+  var step = Math.ceil(rows.length / Math.max(2, Math.floor(f.w / 64)));
+  var colLabels = fitLabels(rows.map(function (r) { return r.label; }), Math.floor((x.bandwidth() * step) / CW));
+  f.g.append('g').attr('class', 'mv-axis').selectAll('text').data(rows.map(function (r, i) { return { r: r, i: i }; }).filter(function (o) { return o.i % step === 0; })).join('text')
+    .attr('x', function (o) { return x(o.i) + x.bandwidth() / 2; }).attr('y', f.h + 16).attr('text-anchor', 'middle').text(function (o) { return colLabels[o.i]; });
+  // Label the focus (or the extreme when nothing is focused): selective, never every bar.
+  var labelled = valued.filter(function (r) { return isFocus(s, r.label); });
+  if (!labelled.length && rows.length <= 6) labelled = valued;
+  f.g.selectAll('text.mv-value').data(labelled).join('text').attr('class', 'mv-value strong').attr('text-anchor', 'middle')
+    .attr('x', function (r) { return x(rows.indexOf(r)) + x.bandwidth() / 2; }).attr('y', function (r) { return y(Math.max(0, r.value)) - 6; }).text(function (r) { return fmt(r.value); });
+  (s.annotations || []).forEach(function (a) { annotateMismatch(f, s, x, y, rows, a, fmt, bw, off); });
+  hoverable(bars, function (r) { var extra = (s.annotations || []).filter(function (a) { return a.index === rows.indexOf(r); }); return [r.label, [{ label: s.valueLabel || 'Value', value: fmt(r.value), hot: true }].concat(extra.map(function (a) { return { label: a.compareLabel || 'Compare', value: fmt(a.compareTo) }; }))]; });
+};
+
+function annotateMismatch(f, s, x, y, rows, a, fmt, bw, off) {
+  var r = rows[a.index]; if (!r || !num(r.value)) return;
+  var cx = x(a.index) + x.bandwidth() / 2;
+  f.g.append('circle').attr('class', 'mv-ring').attr('cx', cx).attr('cy', y(r.value)).attr('r', 9);
+  if (num(a.compareTo)) {
+    var half = Math.max(bw / 2 + 6, 14);
+    f.g.append('line').attr('class', 'mv-compare-halo').attr('x1', cx - half).attr('x2', cx + half).attr('y1', y(a.compareTo)).attr('y2', y(a.compareTo));
+    f.g.append('line').attr('class', 'mv-compare').attr('x1', cx - half).attr('x2', cx + half).attr('y1', y(a.compareTo)).attr('y2', y(a.compareTo));
+    f.g.append('text').attr('class', 'mv-note strong').attr('x', cx + half + 4).attr('y', y(a.compareTo)).attr('dy', '.32em').text((a.compareLabel || 'compare') + ': ' + fmt(a.compareTo));
+  }
+  f.g.append('text').attr('class', 'mv-note').attr('x', cx + 12).attr('y', y(r.value) - 12).text(a.label || ('shows ' + fmt(r.value)));
+}
+
+// Grouped columns: a few series per category; categorical palette + legend.
+R.grouped = function (host, s) {
+  var cats = s.categories || [], series = (s.series || []).filter(function (q) { return finite(q.values).length; });
+  if (!cats.length || !series.length) return tooSmall(host, 'No values to show.');
+  if (series.length === 1) { s.rows = cats.map(function (c, i) { return { label: c, value: series[0].values[i] }; }); return R.column(host, s); }
+  var fmt = formatter(s), af = axisFormat(s);
+  legend(host, series.map(function (q, i) { return { label: q.name, color: colorFor(s, q.name, i) }; }));
+  var f = frame(host, s, s.height || 240, { t: 12, r: 52, b: 28, l: 4 });
+  var x0 = d3.scaleBand().domain(d3.range(cats.length)).range([0, f.w]).paddingInner(0.25);
+  var x1 = d3.scaleBand().domain(d3.range(series.length)).range([0, x0.bandwidth()]).padding(0.08);
+  var all = [].concat.apply([], series.map(function (q) { return finite(q.values); }));
+  var y = d3.scaleLinear().domain([Math.min(0, d3.min(all)), Math.max(0, d3.max(all)) || 1]).nice().range([f.h, 0]);
+  gridY(f, y, af);
+  series.forEach(function (q, si) {
+    var bw = Math.min(24, x1.bandwidth()), off = (x1.bandwidth() - bw) / 2;
+    var pts = q.values.map(function (v, i) { return { v: v, i: i }; }).filter(function (p) { return num(p.v); });
+    var b = f.g.selectAll(null).data(pts).join('path').attr('class', 'mv-mark').style('fill', colorFor(s, q.name, si))
+      .attr('d', function (p) { return barPath(x0(p.i) + x1(si) + off, y(0), bw, 0, false); });
+    tr(b, s, si * 120).attr('d', function (p) { return barPath(x0(p.i) + x1(si) + off, y(0), bw, y(p.v) - y(0), false); });
+    hoverable(b, function (p) { return [cats[p.i], series.map(function (qq, k) { return { key: colorFor(s, qq.name, k), label: qq.name, value: fmt(qq.values[p.i]), hot: k === si }; })]; });
+  });
+  baseline(f, y(0));
+  var step = Math.ceil(cats.length / Math.max(2, Math.floor(f.w / 64)));
+  f.g.append('g').attr('class', 'mv-axis').selectAll('text').data(cats.map(function (c, i) { return { c: c, i: i }; }).filter(function (o) { return o.i % step === 0; })).join('text')
+    .attr('x', function (o) { return x0(o.i) + x0.bandwidth() / 2; }).attr('y', f.h + 16).attr('text-anchor', 'middle').text(function (o) { return trunc(o.c, 12); });
+};
+// Series colour: categorical only when asked; otherwise emphasis. Context
+// series share one grey; parts of a whole step through distinct greys so the
+// legend can still tell them apart.
+function colorFor(s, name, i, parts) {
+  if (s.palette === 'categorical') return 'var(--cat-' + (i % 7 + 1) + ')';
+  if (s.focus && s.focus.length) { if (isFocus(s, name)) return 'var(--focus)'; if (!parts) return 'var(--context)'; var k = 0; for (var j = 0; j < i; j++) if (!isFocus(s, (s.keys || [])[j])) k++; return GREYS[k % GREYS.length]; }
+  return parts ? ['var(--ink-soft)', 'var(--context)', 'var(--context-2)', 'var(--quiet)'][i % 4] : (i === 0 ? 'var(--ink-soft)' : 'var(--context)');
+}
+
+// Stacked horizontal bars: part-to-whole per row (absolute or 100%).
+R.stacked = function (host, s) {
+  var keys = s.keys || [], rows = (s.rows || []).filter(function (r) { return keys.some(function (k) { return num(r[k]); }); });
+  if (!rows.length || !keys.length) return tooSmall(host, 'No parts to show.');
+  var fmt = formatter(s), W = Math.max(280, host.clientWidth || 640);
+  var colors = keys.map(function (k, i) { return colorFor(s, k, i, true); });
+  legend(host, keys.map(function (k, i) { return { label: k, color: colors[i] }; }));
+  var lw = rows.length === 1 && !rows[0].label ? 0 : Math.min(180, W * 0.28), bh = 20, gap = 10, H = rows.length * (bh + gap) + 6;
+  var f = frame(host, s, H, { t: 2, r: 70, b: 4, l: lw });
+  var totals = rows.map(function (r) { return d3.sum(keys, function (k) { return num(r[k]) ? r[k] : 0; }); });
+  var x = d3.scaleLinear().domain([0, s.percent ? 1 : d3.max(totals) || 1]).range([0, f.w]);
+  rows.forEach(function (r, ri) {
+    var gy = ri * (bh + gap), acc = 0, t = totals[ri] || 1;
+    if (lw) f.g.append('text').attr('class', 'mv-cat').attr('x', -10).attr('y', gy + bh / 2).attr('dy', '.32em').attr('text-anchor', 'end').text(trunc(r.label, Math.floor(lw / CW)));
+    keys.forEach(function (k, ki) {
+      var v = num(r[k]) ? r[k] : 0, share = s.percent ? v / t : v, x0 = x(acc);
+      acc += share;
+      var seg = f.g.append('rect').datum({ r: r, k: k, v: v }).attr('class', 'mv-mark').attr('y', gy).attr('height', bh).attr('x', x0).attr('width', 0).style('fill', colors[ki]);
+      tr(seg, s, ki * 90).attr('width', Math.max(0, x(acc) - x0 - (ki < keys.length - 1 ? 2 : 0)));
+      hoverable(seg, function (d) { return [d.r.label || d.k, keys.map(function (kk, kj) { var vv = num(d.r[kk]) ? d.r[kk] : 0; return { key: colors[kj], label: kk, value: fmt(vv) + (s.percent ? ' (' + Math.round(100 * vv / t) + '%)' : ''), hot: kk === d.k }; })]; });
+      var wpx = x(acc) - x0;
+      if (wpx > 46 && (ki === 0 || isFocus(s, k))) f.g.append('text').attr('class', 'mv-inbar').attr('x', x0 + 6).attr('y', gy + bh / 2).attr('dy', '.32em').text(s.percent ? Math.round(100 * v / t) + '%' : fmt(v));
+    });
+    if (!s.percent) f.g.append('text').attr('class', 'mv-value').attr('x', x(totals[ri]) + 6).attr('y', gy + bh / 2).attr('dy', '.32em').text(fmt(totals[ri]));
+  });
+};
+
+// Lines over time: focus one series, grey the rest; crosshair tooltip.
+R.line = function (host, s, area) {
+  var xs = s.x || [], series = (s.series || []).filter(function (q) { return finite(q.values).length; });
+  if (xs.length < 2 || !series.length) return tooSmall(host, 'Fewer than two points in time, so there is no trend to draw.');
+  var fmt = formatter(s), af = axisFormat(s);
+  var many = series.length > 1;
+  if (many && s.palette === 'categorical') legend(host, series.map(function (q, i) { return { label: q.name, color: colorFor(s, q.name, i), line: true }; }));
+  var f = frame(host, s, s.height || 230, { t: 14, r: many ? 120 : 52, b: 26, l: 8 });
+  var x = d3.scalePoint().domain(d3.range(xs.length)).range([0, f.w]);
+  var all = [].concat.apply([], series.map(function (q) { return finite(q.values); }));
+  var lo = d3.min(all), hi = d3.max(all);
+  var y = d3.scaleLinear().domain([s.zero === false ? lo : Math.min(0, lo), hi === lo ? hi + 1 : hi]).nice().range([f.h, 0]);
+  gridY(f, y, af);
+  if (y.domain()[0] < 0) baseline(f, y(0)); else baseline(f, f.h);
+  var order = series.map(function (q, i) { return i; }).sort(function (a, b) { return (isFocus(s, series[a].name) ? 1 : 0) - (isFocus(s, series[b].name) ? 1 : 0); });
+  var focusAny = series.some(function (q) { return isFocus(s, q.name); });
+  order.forEach(function (si) {
+    var q = series[si], col = many ? colorFor(s, q.name, si) : (isFocus(s, q.name) ? 'var(--focus)' : 'var(--ink-soft)');
+    // Keep missing values as breaks in the line: drawing across a gap hides it.
+    var all = q.values.map(function (v, i) { return { v: v, i: i }; }), pts = all.filter(function (p) { return num(p.v); });
+    var gen = d3.line().defined(function (p) { return num(p.v); }).x(function (p) { return x(p.i); }).y(function (p) { return y(p.v); }).curve(d3.curveMonotoneX);
+    if (area && !many) f.g.append('path').datum(all).attr('class', 'mv-wash').style('fill', col).attr('d', d3.area().defined(function (p) { return num(p.v); }).x(function (p) { return x(p.i); }).y0(y(Math.max(0, y.domain()[0]))).y1(function (p) { return y(p.v); }).curve(d3.curveMonotoneX));
+    var path = f.g.append('path').datum(all).attr('class', 'mv-line' + (isFocus(s, q.name) ? ' focus' : '')).style('stroke', col).attr('d', gen);
+    if (s.motionOn) { var len = path.node().getTotalLength(); path.attr('stroke-dasharray', len + ' ' + len).attr('stroke-dashoffset', len).transition().duration(900).attr('stroke-dashoffset', 0).on('end', function () { d3.select(this).attr('stroke-dasharray', null); }); }
+    var last = pts[pts.length - 1];
+    f.g.append('circle').attr('class', 'mv-dot').attr('cx', x(last.i)).attr('cy', y(last.v)).attr('r', 4).style('fill', col);
+    if (many) f.g.append('text').attr('class', 'mv-end' + (isFocus(s, q.name) ? ' strong' : '')).attr('x', f.w + 52).attr('y', y(last.v)).attr('dy', '.32em').text(trunc(q.name, 14) + ' ' + fmt(last.v));
+    else {
+      f.g.append('text').attr('class', 'mv-value strong').attr('x', x(last.i) - 6).attr('y', y(last.v) - 10).attr('text-anchor', 'end').text(fmt(last.v));
+      // The extreme is usually the story: label the peak too when it isn't the end.
+      var peak = pts.reduce(function (a, b) { return b.v > a.v ? b : a; }, pts[0]);
+      if (peak.i !== last.i && Math.abs(x(peak.i) - x(last.i)) > 50) { f.g.append('circle').attr('class', 'mv-dot').attr('cx', x(peak.i)).attr('cy', y(peak.v)).attr('r', 4).style('fill', col); f.g.append('text').attr('class', 'mv-value strong').attr('x', x(peak.i)).attr('y', y(peak.v) - 10).attr('text-anchor', 'middle').text(trunc(xs[peak.i], 10) + ': ' + fmt(peak.v)); }
+    }
+  });
+  declutterEnds(f);
+  var step = Math.ceil(xs.length / Math.max(2, Math.floor(f.w / 72)));
+  var ticksX = xs.map(function (v, i) { return { v: v, i: i }; }).filter(function (o) { return o.i % step === 0; });
+  // Always label the last point; drop the tick before it if they would collide.
+  // The last label hangs left from its point (end-anchored) and the one before is centred on its own, so the gap needed is half the earlier label plus all of the last one.
+  if (ticksX[ticksX.length - 1].i !== xs.length - 1) { var prevT = ticksX[ticksX.length - 1], lastLen = trunc(xs[xs.length - 1], 12).length, prevLen = trunc(prevT.v, 12).length; if (x(xs.length - 1) - x(prevT.i) < (prevT.i === 0 ? prevLen : prevLen / 2) * 7.5 + lastLen * 7.5 + 10) ticksX.pop(); ticksX.push({ v: xs[xs.length - 1], i: xs.length - 1 }); }
+  f.g.append('g').attr('class', 'mv-axis').selectAll('text').data(ticksX).join('text')
+    .attr('x', function (o) { return x(o.i); }).attr('y', f.h + 16).attr('text-anchor', function (o) { return o.i === 0 ? 'start' : o.i === xs.length - 1 ? 'end' : 'middle'; }).text(function (o) { return trunc(o.v, 12); });
+  // Crosshair: the reader aims at a date, not at a 2px line.
+  var cross = f.g.append('line').attr('class', 'mv-cross').attr('y1', 0).attr('y2', f.h).style('display', 'none');
+  f.g.append('rect').attr('width', f.w).attr('height', f.h).style('fill', 'transparent').attr('tabindex', 0)
+    .on('pointermove', function (ev) { var mx = d3.pointer(ev, this)[0]; var i = Math.max(0, Math.min(xs.length - 1, Math.round(mx / (f.w / Math.max(1, xs.length - 1))))); cross.style('display', null).attr('x1', x(i)).attr('x2', x(i));
+      showTip(ev, xs[i], series.map(function (q, k) { return { key: many ? colorFor(s, q.name, k) : 'var(--ink-soft)', label: q.name || 'Value', value: fmt(q.values[i]), hot: isFocus(s, q.name) }; })); })
+    .on('pointerleave', function () { cross.style('display', 'none'); hideTip(); });
+};
+R.area = function (host, s) { return R.line(host, s, true); };
+function declutterEnds(f) {
+  var labels = f.g.selectAll('text.mv-end').nodes().map(function (n) { return { n: n, y: +n.getAttribute('y') }; }).sort(function (a, b) { return a.y - b.y; });
+  for (var i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
+  labels.forEach(function (l) { l.n.setAttribute('y', l.y); });
+}
+
+// Slopegraph: change between exactly two points for several items.
+R.slope = function (host, s) {
+  var rows = s.rows.filter(function (r) { return num(r.from) && num(r.to); });
+  if (rows.length < 1) return tooSmall(host, 'No items have both a before and an after value.');
+  var fmt = formatter(s), W = Math.max(280, host.clientWidth || 640), lw = Math.min(170, W * 0.26);
+  var f = frame(host, s, Math.max(180, rows.length * 22 + 60), { t: 28, r: lw, b: 10, l: lw });
+  var all = rows.reduce(function (a, r) { return a.concat([r.from, r.to]); }, []);
+  var y = d3.scaleLinear().domain(d3.extent(all)).nice().range([f.h, 0]);
+  f.g.append('text').attr('class', 'mv-colhead').attr('x', 0).attr('y', -12).attr('text-anchor', 'middle').text(s.fromLabel || 'Before');
+  f.g.append('text').attr('class', 'mv-colhead').attr('x', f.w).attr('y', -12).attr('text-anchor', 'middle').text(s.toLabel || 'After');
+  var focusAny = rows.some(function (r) { return isFocus(s, r.label); });
+  var ly = spread(rows.map(function (r) { return y(r.from); }), 14), ry = spread(rows.map(function (r) { return y(r.to); }), 14);
+  var slopeLabels = fitLabels(rows.map(function (r) { return r.label; }), Math.floor(lw / CW) - 5);
+  rows.forEach(function (r, i) {
+    var col = focusAny ? (isFocus(s, r.label) ? 'var(--focus)' : 'var(--context)') : 'var(--ink-soft)';
+    var l = f.g.append('line').datum(r).attr('class', 'mv-line' + (isFocus(s, r.label) ? ' focus' : '')).style('stroke', col).attr('x1', 0).attr('x2', 0).attr('y1', y(r.from)).attr('y2', y(r.from));
+    tr(l, s, i * 40).attr('x2', f.w).attr('y2', y(r.to));
+    [[0, r.from], [f.w, r.to]].forEach(function (p) { f.g.append('circle').attr('class', 'mv-dot').attr('cx', p[0]).attr('cy', y(p[1])).attr('r', 4).style('fill', col); });
+    var strong = isFocus(s, r.label) ? ' strong' : '';
+    f.g.append('text').attr('class', 'mv-cat' + strong).attr('x', -10).attr('y', ly[i]).attr('dy', '.32em').attr('text-anchor', 'end').text(slopeLabels[i] + '  ' + fmt(r.from));
+    f.g.append('text').attr('class', 'mv-value' + strong).attr('x', f.w + 10).attr('y', ry[i]).attr('dy', '.32em').text(fmt(r.to));
+    hoverable(l, function (d) { return [d.label, [{ label: s.fromLabel || 'Before', value: fmt(d.from) }, { label: s.toLabel || 'After', value: fmt(d.to), hot: true }]]; });
+  });
+};
+function spread(values, gap) {
+  var order = values.map(function (v, i) { return { v: v, i: i }; }).sort(function (a, b) { return a.v - b.v; });
+  for (var k = 1; k < order.length; k++) if (order[k].v - order[k - 1].v < gap) order[k].v = order[k - 1].v + gap;
+  var out = []; order.forEach(function (o) { out[o.i] = o.v; }); return out;
+}
+
+// Dumbbell: before -> after per item on one scale (or shown vs expected).
+R.dumbbell = function (host, s) {
+  var rows = s.rows.filter(function (r) { return num(r.from) || num(r.to); });
+  if (!rows.length) return tooSmall(host, 'No pairs of values to compare.');
+  var fmt = formatter(s), W = Math.max(280, host.clientWidth || 640), lw = Math.min(200, W * 0.3);
+  // Before is context; after is ink; only a focused item's "after" is red.
+  var focusAny = rows.some(function (r) { return isFocus(s, r.label); });
+  legend(host, [{ label: s.fromLabel || 'Before', color: 'var(--context)' }, { label: s.toLabel || 'After', color: 'var(--ink-soft)' }]);
+  var f = frame(host, s, rows.length * 28 + 30, { t: 6, r: 50, b: 24, l: lw });
+  var dLabels = fitLabels(rows.map(function (r) { return r.label; }), Math.floor(lw / CW));
+  var all = finite(rows.reduce(function (a, r) { return a.concat([r.from, r.to]); }, []));
+  var x = d3.scaleLinear().domain(d3.extent(all)).nice().range([0, f.w]);
+  gridX(f, x, axisFormat(s));
+  rows.forEach(function (r, i) {
+    var cy = i * 28 + 12, g = f.g.append('g').datum(r);
+    var foc = isFocus(s, r.label), after = foc ? 'var(--focus)' : 'var(--ink-soft)';
+    g.append('text').attr('class', 'mv-cat' + (foc ? ' strong' : '')).attr('x', -10).attr('y', cy).attr('dy', '.32em').attr('text-anchor', 'end').text(dLabels[i]);
+    if (num(r.from) && num(r.to)) { var ln = g.append('line').attr('class', 'mv-stem' + (foc ? ' focus' : '')).attr('x1', x(r.from)).attr('x2', x(r.from)).attr('y1', cy).attr('y2', cy); tr(ln, s, i * 40).attr('x2', x(r.to)); }
+    if (num(r.from)) g.append('circle').attr('class', 'mv-dot').attr('cx', x(r.from)).attr('cy', cy).attr('r', 5).style('fill', 'var(--context)');
+    if (num(r.to)) g.append('circle').attr('class', 'mv-dot').attr('cx', x(r.to)).attr('cy', cy).attr('r', 5).style('fill', focusAny ? after : 'var(--ink-soft)');
+    if (foc && num(r.to)) g.append('text').attr('class', 'mv-value strong').attr('x', x(r.to) + (r.to < r.from ? -10 : 10)).attr('y', cy).attr('dy', '.32em').attr('text-anchor', r.to < r.from ? 'end' : 'start').text(fmt(r.from) + ' → ' + fmt(r.to));
+    hoverable(g, function (d) { return [d.label, [{ key: 'var(--context)', label: s.fromLabel || 'Before', value: fmt(d.from) }, { key: 'var(--focus)', label: s.toLabel || 'After', value: fmt(d.to), hot: true }]]; });
+  });
+};
+
+// Dot plot / lollipop: many categories with less ink; optional benchmark.
+R.dot = function (host, s, stems) {
+  var rows = s.rows.filter(function (r) { return num(r.value); });
+  if (!rows.length) return tooSmall(host, 'No values to compare.');
+  var fmt = formatter(s), W = Math.max(280, host.clientWidth || 640), lw = Math.min(200, W * 0.3), rh = 22;
+  var f = frame(host, s, rows.length * rh + (num(s.benchmark) ? 40 : 28), { t: num(s.benchmark) ? 18 : 6, r: 56, b: 22, l: lw });
+  var dotLabels = fitLabels(rows.map(function (r) { return r.label; }), Math.floor(lw / CW));
+  var vals = rows.map(function (r) { return r.value; }).concat(num(s.benchmark) ? [s.benchmark] : []);
+  var x = d3.scaleLinear().domain([stems ? Math.min(0, d3.min(vals)) : d3.min(vals), d3.max(vals)]).nice().range([0, f.w]);
+  gridX(f, x, axisFormat(s));
+  if (num(s.benchmark)) {
+    f.g.append('line').attr('class', 'mv-ref').attr('x1', x(s.benchmark)).attr('x2', x(s.benchmark)).attr('y1', -4).attr('y2', rows.length * rh);
+    f.g.append('text').attr('class', 'mv-axis').attr('x', x(s.benchmark)).attr('y', -8).attr('text-anchor', 'middle').text(s.benchmarkLabel || 'benchmark ' + fmt(s.benchmark));
+  }
+  var g = f.g.selectAll('g.mv-row').data(rows).join('g').attr('class', 'mv-row').attr('transform', function (r, i) { return 'translate(0,' + (i * rh + rh / 2) + ')'; });
+  g.append('text').attr('class', function (r) { return 'mv-cat' + (isFocus(s, r.label) ? ' strong' : ''); }).attr('x', -10).attr('dy', '.32em').attr('text-anchor', 'end').text(function (r, i) { return dotLabels[i]; });
+  if (stems) g.append('line').attr('class', 'mv-stem').attr('x1', x(0)).attr('x2', x(0)).call(function (sel) { tr(sel, s, 0).attr('x2', function (r) { return x(r.value); }); });
+  else g.append('line').attr('class', 'mv-track').attr('x1', 0).attr('x2', f.w);
+  var dots = g.append('circle').attr('class', 'mv-dot').attr('r', 5).attr('cx', stems ? x(0) : function (r) { return x(r.value); }).style('fill', function (r) { return isFocus(s, r.label) ? 'var(--focus)' : 'var(--context)'; });
+  if (stems) tr(dots, s, 0).attr('cx', function (r) { return x(r.value); });
+  g.append('text').attr('class', function (r) { return 'mv-value' + (isFocus(s, r.label) ? ' strong' : ''); }).attr('x', function (r) { return x(r.value) + 10; }).attr('dy', '.32em').text(function (r) { return isFocus(s, r.label) || rows.length <= 8 ? fmt(r.value) : ''; });
+  hoverable(g, function (r) { return [r.label, [{ label: s.valueLabel || 'Value', value: fmt(r.value), hot: true }].concat(num(s.benchmark) ? [{ label: 'Benchmark', value: fmt(s.benchmark) }] : [])]; });
+};
+R.lollipop = function (host, s) { return R.dot(host, s, true); };
+
+// Histogram: the shape of one number column; median (ink) and mean (dashed).
+R.histogram = function (host, s) {
+  var bins = (s.bins || []).filter(function (b) { return num(b.x0) && num(b.x1); });
+  if (!bins.length) return tooSmall(host, 'Not enough values to show a distribution.');
+  var fmt = formatter(s), af = axisFormat(s);
+  var f = frame(host, s, s.height || 170, { t: 18, r: 46, b: 24, l: 4 });
+  var x = d3.scaleLinear().domain([bins[0].x0, bins[bins.length - 1].x1]).range([0, f.w]);
+  var y = d3.scaleLinear().domain([0, d3.max(bins, function (b) { return b.n; }) || 1]).nice().range([f.h, 0]);
+  gridY(f, y, d3.format('~d'), 3);
+  var bars = f.g.selectAll('path.mv-mark').data(bins).join('path').attr('class', 'mv-mark').style('fill', 'var(--context)')
+    .attr('d', function (b) { return barPath(x(b.x0) + 1, f.h, Math.max(1, x(b.x1) - x(b.x0) - 2), 0, false, 2); });
+  tr(bars, s, 0).delay(function (b, i) { return s.motionOn ? i * 15 : 0; }).attr('d', function (b) { return barPath(x(b.x0) + 1, f.h, Math.max(1, x(b.x1) - x(b.x0) - 2), y(b.n) - f.h, false, 2); });
+  baseline(f, f.h);
+  f.g.append('g').attr('class', 'mv-axis').selectAll('text').data(x.ticks(4)).join('text').attr('x', x).attr('y', f.h + 16).attr('text-anchor', 'middle').text(af);
+  var close = num(s.mean) && num(s.median) && Math.abs(x(s.mean) - x(s.median)) < 60, meanLeft = close && s.mean < s.median;
+  function marker(v, label, cls, dy, left) {
+    if (!num(v) || v < x.domain()[0] || v > x.domain()[1]) return;
+    f.g.append('line').attr('class', cls).attr('x1', x(v)).attr('x2', x(v)).attr('y1', f.h).attr('y2', -4);
+    f.g.append('text').attr('class', 'mv-note').attr('x', left ? x(v) - 4 : x(v) + 4).attr('text-anchor', left ? 'end' : 'start').attr('y', dy).text(label + ' ' + fmt(v));
+  }
+  marker(s.median, 'median', 'mv-median', 4, close && !meanLeft);
+  marker(s.mean, 'mean', 'mv-mean', close ? 4 : 16, meanLeft);
+  hoverable(bars, function (b) { return [fmt(b.x0) + ' to ' + fmt(b.x1), [{ label: 'Rows', value: b.n.toLocaleString('en-US'), hot: true }]]; });
+  if (s.beyond) host.appendChild(el('p', 'mv-caption', s.beyond));
+};
+
+// Boxplot: compare spread across groups (needs raw values per group).
+R.box = function (host, s) {
+  var groups = (s.groups || []).map(function (g) { return { label: g.label, v: finite(g.values).sort(d3.ascending) }; }).filter(function (g) { return g.v.length >= 3; });
+  if (!groups.length) return tooSmall(host, 'Each group needs at least three values to show a spread.');
+  var fmt = formatter(s), W = Math.max(280, host.clientWidth || 640), lw = Math.min(170, W * 0.26), rh = 30;
+  var f = frame(host, s, groups.length * rh + 30, { t: 6, r: 40, b: 22, l: lw });
+  var all = [].concat.apply([], groups.map(function (g) { return g.v; }));
+  var x = d3.scaleLinear().domain(d3.extent(all)).nice().range([0, f.w]);
+  gridX(f, x, axisFormat(s));
+  groups.forEach(function (g, i) {
+    var q1 = d3.quantile(g.v, .25), q2 = d3.quantile(g.v, .5), q3 = d3.quantile(g.v, .75), iqr = q3 - q1;
+    var lo = d3.min(g.v.filter(function (v) { return v >= q1 - 1.5 * iqr; })), hi = d3.max(g.v.filter(function (v) { return v <= q3 + 1.5 * iqr; }));
+    var out = g.v.filter(function (v) { return v < lo || v > hi; }), cy = i * rh + rh / 2, foc = isFocus(s, g.label), col = foc ? 'var(--focus)' : 'var(--context)';
+    var grp = f.g.append('g').datum({ g: g, q1: q1, q2: q2, q3: q3, lo: lo, hi: hi, n: g.v.length });
+    grp.append('text').attr('class', 'mv-cat' + (foc ? ' strong' : '')).attr('x', -10).attr('y', cy).attr('dy', '.32em').attr('text-anchor', 'end').text(trunc(g.label, Math.floor(lw / CW)));
+    grp.append('line').attr('class', 'mv-stem').attr('x1', x(lo)).attr('x2', x(hi)).attr('y1', cy).attr('y2', cy);
+    grp.append('rect').attr('class', 'mv-box').attr('x', x(q1)).attr('width', Math.max(1, x(q3) - x(q1))).attr('y', cy - 8).attr('height', 16).style('fill', col);
+    grp.append('line').attr('class', 'mv-median').attr('x1', x(q2)).attr('x2', x(q2)).attr('y1', cy - 9).attr('y2', cy + 9);
+    out.forEach(function (v) { grp.append('circle').attr('class', 'mv-dot hollow').attr('cx', x(v)).attr('cy', cy).attr('r', 4); });
+    hoverable(grp, function (d) { return [d.g.label, [{ label: 'Median', value: fmt(d.q2), hot: true }, { label: 'Middle half', value: fmt(d.q1) + ' to ' + fmt(d.q3) }, { label: 'Range (no outliers)', value: fmt(d.lo) + ' to ' + fmt(d.hi) }, { label: 'Rows', value: d.n.toLocaleString('en-US') }]]; });
+  });
+};
+
+// Strip: every value as a dot, for small samples where a histogram would mislead.
+R.strip = function (host, s) {
+  var v = finite(s.values || []);
+  if (!v.length) return tooSmall(host, 'No values to show.');
+  var fmt = formatter(s);
+  var f = frame(host, s, 80, { t: 10, r: 30, b: 22, l: 12 });
+  var x = d3.scaleLinear().domain(d3.extent(v.length > 1 ? v : [v[0] - 1, v[0] + 1])).nice().range([0, f.w]);
+  gridX(f, x, axisFormat(s), 4);
+  // Values far outside the usual range are the likely story: red and labelled.
+  var sorted = v.slice().sort(d3.ascending), q1 = d3.quantile(sorted, .25), q3 = d3.quantile(sorted, .75), fence = 1.5 * (q3 - q1);
+  var far = function (d) { return v.length >= 5 && fence > 0 && (d < q1 - fence || d > q3 + fence); };
+  var rnd = d3.randomLcg(7), dots = f.g.selectAll('circle').data(v).join('circle').attr('class', 'mv-dot').attr('r', 4.5).attr('cx', x).attr('cy', function () { return f.h / 2 + (rnd() - 0.5) * Math.min(24, f.h - 8); }).style('fill', function (d) { return far(d) ? 'var(--focus)' : 'var(--context)'; }).style('opacity', s.motionOn ? 0 : 0.85);
+  v.filter(far).forEach(function (d) { f.g.append('text').attr('class', 'mv-value strong').attr('x', x(d)).attr('y', f.h / 2 - 16).attr('text-anchor', 'middle').text(fmt(d)); });
+  if (s.motionOn) dots.transition().duration(500).delay(function (d, i) { return i * 20; }).style('opacity', 0.85);
+  hoverable(dots, function (d) { return [fmt(d), []]; });
+};
+
+// Scatter / bubble: relationship between two numbers; outliers and focus labelled.
+R.scatter = function (host, s, bubble) {
+  var pts = (s.points || []).filter(function (p) { return num(p.x) && num(p.y); });
+  if (pts.length < 3) return tooSmall(host, 'A relationship needs at least three rows with both values.');
+  var fx = formatter({ unit: s.xUnit, format: s.xFormat }), fy = formatter({ unit: s.yUnit, format: s.yFormat });
+  var f = frame(host, s, s.height || 300, { t: 14, r: 52, b: 34, l: 12 });
+  var x = d3.scaleLinear().domain(d3.extent(pts, function (p) { return p.x; })).nice().range([0, f.w]);
+  var y = d3.scaleLinear().domain(d3.extent(pts, function (p) { return p.y; })).nice().range([f.h, 0]);
+  var rr = bubble ? d3.scaleSqrt().domain([0, d3.max(pts, function (p) { return num(p.size) ? p.size : 0; }) || 1]).range([3, 22]) : null;
+  gridY(f, y, axisFormat({ unit: s.yUnit, format: s.yFormat }));
+  f.g.append('g').attr('class', 'mv-axis').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', f.h + 16).attr('text-anchor', 'middle').text(axisFormat({ unit: s.xUnit, format: s.xFormat }));
+  baseline(f, f.h);
+  f.g.append('text').attr('class', 'mv-axis-title').attr('x', f.w).attr('y', f.h + 30).attr('text-anchor', 'end').text(s.xLabel || '');
+  f.g.append('text').attr('class', 'mv-axis-title').attr('x', f.w + 6).attr('y', -4).text(s.yLabel || '');
+  var dots = f.g.selectAll('circle.mv-dot').data(pts).join('circle').attr('class', 'mv-dot').attr('cx', function (p) { return x(p.x); }).attr('cy', function (p) { return y(p.y); })
+    .attr('r', function (p) { return bubble ? rr(num(p.size) ? p.size : 0) : (isFocus(s, p.label) ? 5.5 : 4); })
+    .style('fill', function (p) { return isFocus(s, p.label) ? 'var(--focus)' : 'var(--context)'; }).style('fill-opacity', bubble ? 0.55 : 0.85).style('opacity', s.motionOn ? 0 : 1);
+  if (s.motionOn) dots.transition().duration(600).delay(function (p, i) { return Math.min(i * 6, 600); }).style('opacity', 1);
+  // Few points: name every one (focus in bold), so no dot needs a hover to be understood.
+  pts.filter(function (p) { return s.labelAll || isFocus(s, p.label); }).slice(0, s.labelAll ? 30 : 8).forEach(function (p) { var r0 = bubble ? rr(num(p.size) ? p.size : 0) : 5; var left = x(p.x) > f.w * 0.75; f.g.append('text').attr('class', isFocus(s, p.label) ? 'mv-note strong' : 'mv-end').attr('x', x(p.x) + (left ? -(r0 + 6) : r0 + 6)).attr('y', y(p.y)).attr('dy', '.32em').attr('text-anchor', left ? 'end' : 'start').text(trunc(p.label, 24)); });
+  // Nearest-point hover: the reader only has to be closest, not dead-centre.
+  var dl = d3.Delaunay.from(pts, function (p) { return x(p.x); }, function (p) { return y(p.y); });
+  var ring = f.g.append('circle').attr('class', 'mv-ring').attr('r', 9).style('display', 'none');
+  f.g.append('rect').attr('width', f.w).attr('height', f.h).style('fill', 'transparent')
+    .on('pointermove', function (ev) { var m = d3.pointer(ev, this), p = pts[dl.find(m[0], m[1])]; ring.style('display', null).attr('cx', x(p.x)).attr('cy', y(p.y));
+      showTip(ev, p.label || null, [{ label: s.xLabel || 'x', value: fx(p.x) }, { label: s.yLabel || 'y', value: fy(p.y), hot: true }].concat(bubble && num(p.size) ? [{ label: s.sizeLabel || 'size', value: p.size.toLocaleString('en-US') }] : [])); })
+    .on('pointerleave', function () { ring.style('display', 'none'); hideTip(); });
+};
+R.bubble = function (host, s) { return R.scatter(host, s, true); };
+
+// Scatter plot matrix: every pair among up to five number columns.
+R.splom = function (host, s) {
+  var cols = s.columns || [], rows = s.rows || [];
+  if (cols.length < 2 || rows.length < 3) return tooSmall(host, 'Needs at least two number columns with three rows in common.');
+  var k = cols.length, W = Math.max(280, host.clientWidth || 640), size = Math.min(170, (W - 20) / k), pad = 10;
+  var svg = d3.select(host).append('svg').attr('width', size * k).attr('height', size * k).attr('role', 'img').attr('aria-label', s.title || 'Scatter plot matrix');
+  var xs = cols.map(function (c, i) {
+    var v = rows.map(function (r) { return r[i]; }).filter(num).sort(d3.ascending);
+    var q1 = d3.quantile(v, .25), q3 = d3.quantile(v, .75), iqr = q3 - q1;
+    var lo = Math.max(v[0], q1 - 1.5 * iqr), hi = Math.min(v[v.length - 1], q3 + 1.5 * iqr);
+    if (!(hi > lo)) { lo = v[0]; hi = v[v.length - 1]; if (hi === lo) { lo -= 1; hi += 1; } }
+    var sc = d3.scaleLinear().domain([lo - (hi - lo) * .05, hi + (hi - lo) * .05]).range([pad, size - pad]).clamp(true);
+    sc.outside = function (x) { return x < sc.domain()[0] || x > sc.domain()[1]; }; sc.far = v.filter(sc.outside).length; return sc;
+  });
+  for (var i = 0; i < k; i++) for (var j = 0; j < k; j++) (function (i, j) {
+    var cell = svg.append('g').attr('transform', 'translate(' + j * size + ',' + i * size + ')');
+    cell.append('rect').attr('class', 'mv-cell').attr('x', 2).attr('y', 2).attr('width', size - 4).attr('height', size - 4);
+    if (i === j) {
+      cell.append('text').attr('class', 'mv-cat strong').attr('x', size / 2).attr('y', size / 2 - 4).attr('text-anchor', 'middle').text(trunc(cols[i], 18));
+      cell.append('text').attr('class', 'mv-axis').attr('x', size / 2).attr('y', size / 2 + 12).attr('text-anchor', 'middle').text(axisFormat({})(xs[i].domain()[0]) + ' to ' + axisFormat({})(xs[i].domain()[1]));
+      if (xs[i].far) cell.append('text').attr('class', 'mv-axis').attr('x', size / 2).attr('y', size / 2 + 26).attr('text-anchor', 'middle').text(xs[i].far + ' far value' + (xs[i].far > 1 ? 's' : '') + ' at edge');
+      return;
+    }
+    var yy = xs[i].copy().range([size - pad - 2, pad]), pts = rows.filter(function (r) { return num(r[i]) && num(r[j]); });
+    var c = cell.selectAll('circle').data(pts).join('circle').attr('cx', function (r) { return xs[j](r[j]); }).attr('cy', function (r) { return yy(r[i]); })
+      .attr('class', function (r) { return 'mv-dot' + (xs[i].outside(r[i]) || xs[j].outside(r[j]) ? ' far' : ''); }).attr('r', function (r) { return xs[i].outside(r[i]) || xs[j].outside(r[j]) ? 3.5 : 2.4; }).style('opacity', s.motionOn ? 0 : 1);
+    if (s.motionOn) c.transition().duration(600).delay(function () { return Math.random() * 500; }).style('opacity', 1);
+    hoverable(c, function (r) { return [null, [{ label: cols[j], value: axisFormat({})(r[j]) }, { label: cols[i], value: axisFormat({})(r[i]), hot: true }]]; });
+  })(i, j);
+};
+
+// Heatmap: a grid of values; one hue light -> dark (sequential).
+R.heatmap = function (host, s) {
+  var rowsL = s.rowLabels || [], colsL = s.colLabels || [], m = s.matrix || [];
+  var vals = finite([].concat.apply([], m));
+  if (!rowsL.length || !colsL.length || !vals.length) return tooSmall(host, 'No grid of values to show.');
+  var fmt = formatter(s), W = Math.max(280, host.clientWidth || 640), lw = Math.min(160, W * 0.24);
+  var cw = Math.max(18, Math.min(56, (W - lw - 10) / colsL.length)), ch = Math.min(32, Math.max(18, cw * 0.7));
+  var f = frame(host, s, rowsL.length * ch + 40, { t: 30, r: 10, b: 4, l: lw });
+  var color = d3.scaleLinear().domain(d3.extent(vals)).range(['var(--ramp-low)', 'var(--ramp-high)']);
+  var colorFn = function (v) { var t = (v - d3.min(vals)) / ((d3.max(vals) - d3.min(vals)) || 1); return 'color-mix(in oklab, var(--ramp-high) ' + Math.round(8 + t * 92) + '%, var(--ramp-low))'; };
+  colsL.forEach(function (c, j) { f.g.append('text').attr('class', 'mv-axis').attr('x', j * cw + cw / 2).attr('y', -10).attr('text-anchor', 'middle').text(trunc(c, Math.max(3, Math.floor(cw / CW)))); });
+  var scale = el('div', 'mv-scale'); scale.appendChild(el('span', null, fmt(d3.min(vals)))); var ramp = el('span', 'mv-ramp'); scale.appendChild(ramp); scale.appendChild(el('span', null, fmt(d3.max(vals))));
+  host.parentNode.insertBefore(scale, host);
+  rowsL.forEach(function (r, i) {
+    f.g.append('text').attr('class', 'mv-cat' + (isFocus(s, r) ? ' strong' : '')).attr('x', -8).attr('y', i * ch + ch / 2).attr('dy', '.32em').attr('text-anchor', 'end').text(trunc(r, Math.floor(lw / CW)));
+    colsL.forEach(function (c, j) {
+      var v = (m[i] || [])[j];
+      var cell = f.g.append('rect').datum({ r: r, c: c, v: v }).attr('class', 'mv-heat').attr('x', j * cw + 1).attr('y', i * ch + 1).attr('width', cw - 2).attr('height', ch - 2).attr('rx', 2)
+        .style('fill', num(v) ? colorFn(v) : 'transparent');
+      if (!num(v)) cell.classed('missing', true);
+      hoverable(cell, function (d) { return [d.r + ' · ' + d.c, [{ label: s.valueLabel || 'Value', value: num(d.v) ? fmt(d.v) : 'no value', hot: true }]]; });
+    });
+  });
+};
+
+// Waffle: one share as 100 countable squares.
+R.waffle = function (host, s) {
+  if (!num(s.share)) return tooSmall(host, 'No share to show.');
+  var share = Math.max(0, Math.min(1, s.share)), n = Math.round(share * 100), size = 14, gap = 3;
+  var f = frame(host, s, 10 * (size + gap) + 4, { t: 2, r: 2, b: 2, l: 2 });
+  var cells = f.g.selectAll('rect').data(d3.range(100)).join('rect').attr('x', function (i) { return (i % 10) * (size + gap); }).attr('y', function (i) { return Math.floor(i / 10) * (size + gap); })
+    .attr('width', size).attr('height', size).attr('rx', 2).style('fill', 'var(--quiet)');
+  tr(cells, s, 0).delay(function (i) { return s.motionOn ? i * 6 : 0; }).style('fill', function (i) { return i < n ? 'var(--focus)' : 'var(--quiet)'; });
+  f.svg.append('text').attr('class', 'mv-hero').attr('x', 10 * (size + gap) + 20).attr('y', 52).text(Math.round(share * 100) + '%');
+  f.svg.append('text').attr('class', 'mv-note').attr('x', 10 * (size + gap) + 22).attr('y', 76).text(s.shareLabel || '');
+};
+
+// Treemap: part-to-whole with many parts; large tiles labelled directly.
+R.treemap = function (host, s) {
+  var items = (s.rows || []).filter(function (r) { return num(r.value) && r.value > 0; });
+  if (!items.length) return tooSmall(host, 'No positive values to divide up.');
+  var fmt = formatter(s), W = Math.max(280, host.clientWidth || 640), H = s.height || 260;
+  var root = d3.hierarchy({ children: items }).sum(function (d) { return d.value || 0; }).sort(function (a, b) { return b.value - a.value; });
+  d3.treemap().size([W, H]).paddingInner(2)(root);
+  var svg = d3.select(host).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', s.title || 'Treemap');
+  var leaves = svg.selectAll('g').data(root.leaves()).join('g').attr('transform', function (d) { return 'translate(' + d.x0 + ',' + d.y0 + ')'; });
+  leaves.append('rect').attr('class', 'mv-mark').attr('width', function (d) { return d.x1 - d.x0; }).attr('height', function (d) { return d.y1 - d.y0; }).attr('rx', 2)
+    .style('fill', function (d) { return isFocus(s, d.data.label) ? 'var(--focus)' : 'var(--quiet)'; }).style('fill-opacity', function (d) { return isFocus(s, d.data.label) ? 0.82 : 1; });
+  var total = root.value;
+  leaves.filter(function (d) { return d.x1 - d.x0 > 70 && d.y1 - d.y0 > 34; }).append('text').attr('class', function (d) { return isFocus(s, d.data.label) ? 'mv-inbar' : 'mv-inbar dark'; }).attr('x', 6).attr('y', 16).text(function (d) { return trunc(d.data.label, Math.floor((d.x1 - d.x0) / CW)); })
+    .append('tspan').attr('x', 6).attr('dy', 15).text(function (d) { return Math.round(100 * d.value / total) + '%'; });
+  hoverable(leaves, function (d) { return [d.data.label, [{ label: 'Value', value: fmt(d.value), hot: true }, { label: 'Share', value: Math.round(100 * d.value / total) + '%' }]]; });
+};
+
+// Waterfall: how steps add up to a total; the biggest driver in red.
+R.waterfall = function (host, s) {
+  var steps = (s.rows || []).filter(function (r) { return num(r.value) || r.total; });
+  if (steps.length < 2) return tooSmall(host, 'A bridge needs at least two steps.');
+  var fmt = formatter(s), run = 0, bars = steps.map(function (r, i) {
+    if (r.total) return { label: r.label, start: 0, end: run, v: run, total: true };
+    var start = run; run += r.value; return { label: r.label, start: start, end: run, v: r.value, total: i === 0 && s.startIsTotal !== false };
+  });
+  var f = frame(host, s, s.height || 240, { t: 16, r: 52, b: 30, l: 4 });
+  var x = d3.scaleBand().domain(d3.range(bars.length)).range([0, f.w]).padding(0.3);
+  var ext = d3.extent([].concat.apply([0], bars.map(function (b) { return [b.start, b.end]; })));
+  var y = d3.scaleLinear().domain(ext).nice().range([f.h, 0]);
+  gridY(f, y, axisFormat(s));
+  var biggest = d3.max(bars.filter(function (b) { return !b.total; }), function (b) { return Math.abs(b.v); });
+  var wfLabels = fitLabels(bars.map(function (b) { return b.label; }), Math.floor(x.bandwidth() / CW));
+  var bw = Math.min(28, x.bandwidth()), off = (x.bandwidth() - bw) / 2;
+  bars.forEach(function (b, i) {
+    var foc = isFocus(s, b.label) || (!(s.focus && s.focus.length) && !b.total && Math.abs(b.v) === biggest);
+    var r = f.g.append('rect').datum(b).attr('class', 'mv-mark').attr('x', x(i) + off).attr('width', bw).attr('y', y(Math.max(b.start, b.end))).attr('height', 0)
+      .style('fill', b.total ? 'var(--ink-soft)' : foc ? 'var(--focus)' : 'var(--context)');
+    tr(r, s, i * 80).attr('height', Math.max(1, Math.abs(y(b.start) - y(b.end))));
+    if (i < bars.length - 1) f.g.append('line').attr('class', 'mv-connector').attr('x1', x(i) + off + bw).attr('x2', x(i + 1) + off).attr('y1', y(b.end)).attr('y2', y(b.end));
+    f.g.append('text').attr('class', 'mv-value' + (foc ? ' strong' : '')).attr('x', x(i) + x.bandwidth() / 2).attr('text-anchor', 'middle').attr('y', y(Math.max(b.start, b.end)) - 5).text((b.total || b.v < 0 ? '' : '+') + fmt(b.v));
+    hoverable(r, function (d) { return [d.label, [{ label: d.total ? 'Total' : 'Change', value: fmt(d.v), hot: true }, { label: 'Running total', value: fmt(d.end) }]]; });
+  });
+  baseline(f, y(0));
+  f.g.append('g').attr('class', 'mv-axis').selectAll('text').data(bars).join('text').attr('x', function (b, i) { return x(i) + x.bandwidth() / 2; }).attr('y', f.h + 16).attr('text-anchor', 'middle').text(function (b, i) { return wfLabels[i]; });
+};
+
+// Bullet: actual vs target, with optional qualitative bands.
+R.bullet = function (host, s) {
+  var rows = (s.rows || []).filter(function (r) { return num(r.value); });
+  if (!rows.length) return tooSmall(host, 'No measures to compare with their targets.');
+  var fmt = formatter(s), W = Math.max(280, host.clientWidth || 640), lw = Math.min(160, W * 0.26), rh = 34;
+  var f = frame(host, s, rows.length * rh + 26, { t: 4, r: 60, b: 22, l: lw });
+  var max = d3.max(rows, function (r) { return Math.max(r.value, num(r.target) ? r.target : 0, num(r.max) ? r.max : 0); });
+  var x = d3.scaleLinear().domain([0, max || 1]).nice().range([0, f.w]);
+  gridX(f, x, axisFormat(s));
+  rows.forEach(function (r, i) {
+    var tol = num(r.tolerance) ? r.tolerance : num(s.tolerance) ? s.tolerance : 0;
+    var cy = i * rh + 6, miss = num(r.target) && (r.higherIsBetter === false ? r.value > r.target + tol : r.value < r.target - tol);
+    var g = f.g.append('g').datum(r);
+    g.append('text').attr('class', 'mv-cat' + (miss ? ' strong' : '')).attr('x', -10).attr('y', cy + 9).attr('dy', '.32em').attr('text-anchor', 'end').text(trunc(r.label, Math.floor(lw / CW)));
+    g.append('rect').attr('class', 'mv-track-band').attr('x', 0).attr('y', cy).attr('width', f.w).attr('height', 18);
+    var bar = g.append('path').attr('class', 'mv-mark').style('fill', miss ? 'var(--focus)' : 'var(--ink-soft)').attr('d', barPath(0, cy + 5, 0, 8, true, 3));
+    tr(bar, s, i * 80).attr('d', barPath(0, cy + 5, x(r.value), 8, true, 3));
+    if (num(r.target)) g.append('line').attr('class', 'mv-target').attr('x1', x(r.target)).attr('x2', x(r.target)).attr('y1', cy - 1).attr('y2', cy + 19);
+    g.append('text').attr('class', 'mv-value' + (miss ? ' strong' : '')).attr('x', f.w + 8).attr('y', cy + 9).attr('dy', '.32em').text(fmt(r.value));
+    hoverable(g, function (d) { return [d.label, [{ label: 'Actual', value: fmt(d.value), hot: true }].concat(num(d.target) ? [{ label: 'Target', value: fmt(d.target) }] : [])]; });
+  });
+};
+
+// Gantt: phases over time; the critical path in red.
+R.gantt = function (host, s) {
+  var rows = (s.rows || []).filter(function (r) { return r.start && r.end; }).map(function (r) { return { label: r.label, a: new Date(r.start), b: new Date(r.end), raw: r }; }).filter(function (r) { return !isNaN(r.a) && !isNaN(r.b); });
+  if (!rows.length) return tooSmall(host, 'No tasks with both a start and an end date.');
+  var W = Math.max(280, host.clientWidth || 640), lw = Math.min(170, W * 0.26), rh = 26;
+  var f = frame(host, s, rows.length * rh + 30, { t: 4, r: 20, b: 24, l: lw });
+  var x = d3.scaleTime().domain([d3.min(rows, function (r) { return r.a; }), d3.max(rows, function (r) { return r.b; })]).nice().range([0, f.w]);
+  gridX(f, x, d3.timeFormat('%b %d'), 5);
+  rows.forEach(function (r, i) {
+    var foc = isFocus(s, r.label), cy = i * rh + 4;
+    f.g.append('text').attr('class', 'mv-cat' + (foc ? ' strong' : '')).attr('x', -10).attr('y', cy + 8).attr('dy', '.32em').attr('text-anchor', 'end').text(trunc(r.label, Math.floor(lw / CW)));
+    var bar = f.g.append('rect').datum(r).attr('class', 'mv-mark').attr('x', x(r.a)).attr('y', cy).attr('height', 16).attr('rx', 3).attr('width', 0).style('fill', foc ? 'var(--focus)' : 'var(--context)');
+    tr(bar, s, i * 60).attr('width', Math.max(3, x(r.b) - x(r.a)));
+    hoverable(bar, function (d) { return [d.label, [{ label: 'From', value: d3.timeFormat('%Y-%m-%d')(d.a) }, { label: 'To', value: d3.timeFormat('%Y-%m-%d')(d.b), hot: true }]]; });
+  });
+  // A dashed "Today" line, so what is late reads at a glance.
+  if (s.today) {
+    var t = new Date(s.today), d0 = x.domain();
+    if (!isNaN(t) && t >= d0[0] && t <= d0[1]) {
+      // Labelled at the top of the line, clear of the date axis below.
+      f.g.append('line').attr('class', 'mv-ref').attr('x1', x(t)).attr('x2', x(t)).attr('y1', -4).attr('y2', rows.length * rh + 2);
+      f.g.append('text').attr('class', 'mv-note').attr('x', x(t)).attr('y', -8).attr('text-anchor', 'middle').text('Today');
+    }
+  }
+};
+
+// Big number: the one figure that answers the question, plus context.
+R.ban = function (host, s) {
+  var box = el('div', 'mv-ban');
+  box.appendChild(el('div', 'mv-ban-label', s.label || ''));
+  box.appendChild(el('div', 'mv-ban-value' + (s.alert ? ' alert' : ''), s.display != null ? s.display : formatter(s)(s.value)));
+  if (s.context) box.appendChild(el('div', 'mv-ban-context', s.context));
+  host.appendChild(box);
+};
+
+// Text: the finding is a sentence; one phrase carries the emphasis.
+R.text = function (host, s) {
+  var p = el('p', 'mv-text');
+  String(s.text || '').split(/\*\*(.+?)\*\*/g).forEach(function (part, i) { p.appendChild(i % 2 ? el('strong', 'mv-emph', part) : document.createTextNode(part)); });
+  host.appendChild(p);
+};
+
+// Table: exact values; right-aligned numbers, one lead row, optional totals,
+// sortable when long, optional inline bars for one numeric column.
+R.table = function (host, s) {
+  var cols = s.columns || [], rows = s.rows || [];
+  if (!cols.length) return tooSmall(host, 'No columns to show.');
+  if (!rows.length) return tooSmall(host, 'The table has no rows.');
+  var numeric = cols.map(function (c) { var filled = rows.map(function (r) { return r[c.key]; }).filter(function (v) { return v !== null && v !== undefined && v !== ''; }); return filled.length > 0 && filled.every(function (v) { return num(v); }); });
+  var fmts = cols.map(function (c) { return formatter({ format: c.format, unit: c.unit }); });
+  var barCol = s.barColumn != null ? cols.map(function (c) { return c.key; }).indexOf(s.barColumn) : -1;
+  var barMax = barCol >= 0 ? d3.max(rows, function (r) { return Math.abs(r[cols[barCol].key]) || 0; }) || 1 : 1;
+  var wrap = el('div', 'mv-scroll'), t = el('table', 'mv-table' + (s.wide ? ' wide' : '')), thead = el('thead'), hr = el('tr');
+  var state = { key: null, dir: 1 }, tbody = el('tbody');
+  cols.forEach(function (c, i) {
+    var th = el('th', numeric[i] ? 'num' : '', c.label || c.key);
+    if (rows.length > 8 && s.sortable !== false) { th.tabIndex = 0; th.classList.add('sortable'); th.setAttribute('aria-sort', 'none');
+      var sortBy = function () { state.dir = state.key === c.key ? -state.dir : (numeric[i] ? -1 : 1); state.key = c.key; hr.querySelectorAll('th').forEach(function (h) { h.setAttribute('aria-sort', 'none'); }); th.setAttribute('aria-sort', state.dir > 0 ? 'ascending' : 'descending'); body(); };
+      th.addEventListener('click', sortBy); th.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sortBy(); } }); }
+    hr.appendChild(th);
+  });
+  thead.appendChild(hr); t.appendChild(thead); t.appendChild(tbody);
+  function body() {
+    tbody.textContent = '';
+    var list = rows.slice();
+    if (state.key) list.sort(function (a, b) { var x = a[state.key], y = b[state.key]; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * state.dir; });
+    list.slice(0, s.maxRows || 500).forEach(function (r) {
+      var tr = el('tr'); if (s.focusRow != null && String(r[cols[0].key]) === String(s.focusRow)) tr.className = 'lead';
+      cols.forEach(function (c, i) {
+        var v = r[c.key], td = el('td', numeric[i] ? 'num' : '');
+        if (i === barCol && num(v)) { var bar = el('span', 'mv-cellbar' + (tr.className === 'lead' ? ' lead' : '')); bar.style.width = Math.round(60 * Math.abs(v) / barMax) + 'px'; td.appendChild(bar); }
+        td.appendChild(document.createTextNode(numeric[i] ? fmts[i](v) : (v == null ? '' : String(v))));
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+  body();
+  if (s.foot) { var tf = el('tfoot'), fr = el('tr'); cols.forEach(function (c, i) { var v = s.foot[c.key]; fr.appendChild(el('td', numeric[i] ? 'num' : '', numeric[i] ? fmts[i](v) : (v == null ? '' : v))); }); tf.appendChild(fr); t.appendChild(tf); }
+  wrap.appendChild(t); host.appendChild(wrap);
+  if (rows.length > (s.maxRows || 500)) host.appendChild(el('p', 'mv-caption', 'Showing the first ' + (s.maxRows || 500) + ' of ' + rows.length.toLocaleString('en-US') + ' rows.'));
+};
+
+// ---------- table twin: every chart's numbers, reachable without hovering ----------
+function twin(fig, s) {
+  if (!s.twin || !s.twin.rows || !s.twin.rows.length || s.type === 'table' || s.type === 'text' || s.type === 'ban') return;
+  var d = el('details', 'mv-twin'), sum = el('summary', null, 'Show the numbers');
+  d.appendChild(sum);
+  var holder = el('div');
+  d.appendChild(holder);
+  d.addEventListener('toggle', function () { if (d.open && !holder.firstChild) R.table(holder, { columns: s.twin.columns, rows: s.twin.rows, sortable: true }); });
+  fig.appendChild(d);
+}
+
+// ---------- export (SVG with inlined colours, PNG at 2x) ----------
+function exportButtons(fig, s, plot) {
+  if (!plot.querySelector('svg')) return;
+  var bar = el('div', 'mv-tools');
+  function svgString() {
+    var src = plot.querySelector('svg'), clone = src.cloneNode(true), all = src.querySelectorAll('*'), cl = clone.querySelectorAll('*');
+    clone.setAttribute('xmlns', NS);
+    // Carry Marginalia Sans (the page's own @font-face) into the exported file so it looks the same anywhere.
+    var face = ''; try { Array.prototype.forEach.call(document.styleSheets, function (sh) { Array.prototype.forEach.call(sh.cssRules || [], function (r) { if (r.type === 5 && /Marginalia Sans/.test(r.cssText)) face += r.cssText; }); }); } catch (e) {}
+    if (face) { var st = document.createElementNS(NS, 'style'); st.textContent = face; clone.insertBefore(st, clone.firstChild); }
+    for (var i = 0; i < all.length; i++) { var cs = getComputedStyle(all[i]); ['fill', 'stroke', 'stroke-width', 'opacity', 'fill-opacity', 'font-size', 'font-weight', 'font-family', 'stroke-dasharray'].forEach(function (p) { cl[i].style.setProperty(p, cs.getPropertyValue(p)); }); }
+    return new XMLSerializer().serializeToString(clone);
+  }
+  function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  var slug = (s.title || 'chart').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50);
+  var b1 = el('button', null, 'SVG'); b1.type = 'button'; b1.title = 'Download this chart as SVG';
+  b1.addEventListener('click', function () { save(new Blob([svgString()], { type: 'image/svg+xml' }), slug + '.svg'); });
+  var b2 = el('button', null, 'PNG'); b2.type = 'button'; b2.title = 'Download this chart as PNG';
+  b2.addEventListener('click', function () { var svg = plot.querySelector('svg'), img = new Image(), url = URL.createObjectURL(new Blob([svgString()], { type: 'image/svg+xml' }));
+    img.onload = function () { var c = document.createElement('canvas'); c.width = svg.width.baseVal.value * 2; c.height = svg.height.baseVal.value * 2; var ctx = c.getContext('2d'); var figBg = getComputedStyle(fig).backgroundColor; ctx.fillStyle = (figBg && figBg !== 'rgba(0, 0, 0, 0)' && figBg !== 'transparent') ? figBg : getComputedStyle(document.body).backgroundColor; ctx.fillRect(0, 0, c.width, c.height); ctx.scale(2, 2); ctx.drawImage(img, 0, 0); URL.revokeObjectURL(url); c.toBlob(function (b) { save(b, slug + '.png'); }); };
+    img.src = url; });
+  bar.appendChild(b1); bar.appendChild(b2); fig.appendChild(bar);
+}
+
+// ---------- mount ----------
+function draw(fig, s) {
+  if (fig.__drawn) return; fig.__drawn = true;
+  var plot = fig.querySelector('.mv-plot');
+  s.motionOn = !REDUCE && !window.__printing && s.motion && s.motion !== 'none';
+  try {
+    var fn = R[s.type];
+    if (!fn) throw new Error('unknown chart type ' + s.type);
+    var empty = fn(plot, s);
+    if (!empty) { twin(fig, s); if (s.exportable !== false) exportButtons(fig, s, plot); }
+  } catch (e) {
+    plot.textContent = '';
+    plot.appendChild(el('p', 'mv-empty', 'This chart could not be drawn (' + e.message + '). The numbers are in the table below.'));
+    twin(fig, s);
+  }
+}
+function mountAll() {
+  var specs = {};
+  try { specs = JSON.parse((document.getElementById('mv-specs') || {}).textContent || '{}'); } catch (e) { specs = {}; }
+  var figs = Array.prototype.slice.call(document.querySelectorAll('[data-mv]'));
+  figs.forEach(function (fig) {
+    var s = specs[fig.getAttribute('data-mv')]; if (!s) return;
+    if (!s.motion || s.motion === 'none' || !('IntersectionObserver' in window)) return draw(fig, s);
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); draw(fig, s); } }, { threshold: 0.15 });
+    io.observe(fig);
+  });
+  // Never leave a figure blank: off-screen panes, printing, screenshots.
+  setTimeout(function () { figs.forEach(function (fig) { var s = specs[fig.getAttribute('data-mv')]; if (s) draw(fig, s); }); }, 1500);
+  window.addEventListener('beforeprint', function () { window.__printing = true; figs.forEach(function (fig) { var s = specs[fig.getAttribute('data-mv')]; if (s) draw(fig, s); }); });
+}
+window.MarginaliaViz = { renderers: R, mountAll: mountAll };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountAll); else mountAll();
+})();

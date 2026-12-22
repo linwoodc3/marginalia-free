@@ -1,0 +1,52 @@
+{
+  "about": "Shared calendar cases. Marginalia (test/calendarViews.test.mjs, calendarAttention) and kw_render.py (test_kw_render.py, cal_clashes + cal_hot) must give the same answer for each. expect lists what needs the reader, in date and time order, as [label, why].",
+  "today": "2026-10-05",
+  "cases": [
+    {
+      "name": "an optional town hall overlapping a needed meeting turns neither red",
+      "items": [
+        {"date": "2026-10-05", "start": "11:00", "end": "12:00", "label": "Draft review", "kind": "meeting"},
+        {"date": "2026-10-05", "start": "11:30", "end": "12:45", "label": "Town hall", "kind": "meeting", "lane": "copied"}
+      ],
+      "expect": []
+    },
+    {
+      "name": "two needed meetings clash; the copied one between them does not",
+      "items": [
+        {"date": "2026-10-05", "start": "09:00", "end": "10:00", "label": "Budget review", "kind": "meeting"},
+        {"date": "2026-10-05", "start": "09:30", "end": "10:30", "label": "Vendor call", "kind": "meeting", "lane": "to_you"},
+        {"date": "2026-10-05", "start": "09:15", "end": "09:45", "label": "Webinar", "kind": "meeting", "lane": "copied"}
+      ],
+      "expect": [["Budget review", "double-booked"], ["Vendor call", "double-booked"]]
+    },
+    {
+      "name": "something in between does not chain two meetings that never overlap",
+      "items": [
+        {"date": "2026-10-05", "start": "09:00", "end": "10:00", "label": "Stand-up block", "kind": "meeting"},
+        {"date": "2026-10-05", "start": "09:30", "end": "10:30", "label": "Town hall", "kind": "meeting", "lane": "copied"},
+        {"date": "2026-10-05", "start": "10:15", "end": "11:00", "label": "One-on-one", "kind": "meeting"}
+      ],
+      "expect": []
+    },
+    {
+      "name": "copied due dates and flags never need the reader; their own do",
+      "items": [
+        {"date": "2026-10-05", "label": "Newsletter deadline", "kind": "due", "lane": "copied"},
+        {"date": "2026-10-05", "label": "Vendor-risk assessment", "kind": "due"},
+        {"date": "2026-10-04", "label": "Expense report", "kind": "due", "lane": "team"},
+        {"date": "2026-10-07", "start": "15:00", "label": "Vendor webinar", "kind": "meeting", "lane": "copied", "flag": true},
+        {"date": "2026-10-07", "start": "14:00", "label": "Board prep", "kind": "meeting", "flag": true}
+      ],
+      "expect": [["Expense report", "overdue"], ["Vendor-risk assessment", "due today"], ["Board prep", "needs you"]]
+    },
+    {
+      "name": "optional: true reads as copied; done meetings never clash",
+      "items": [
+        {"date": "2026-10-06", "start": "13:00", "end": "14:00", "label": "Planning", "kind": "meeting"},
+        {"date": "2026-10-06", "start": "13:30", "end": "14:30", "label": "Brown bag", "kind": "meeting", "optional": true},
+        {"date": "2026-10-06", "start": "13:15", "end": "13:45", "label": "Old sync", "kind": "meeting", "done": true}
+      ],
+      "expect": []
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "provided": {
+    "translate": {
+      "skills": [
+        "translate-for-understanding"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "verbatim-translate": {
+      "skills": [],
+      "implementation": "host_or_extension",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    },
+    "transliterate": {
+      "skills": [
+        "transliterate"
+      ],
+      "implementation": "skill",
+      "degraded_behavior": "Return unavailable/unknown rather than invent capability output when no implementation is resolved."
+    }
+  },
+  "consumed": {
+    "file-read": {
+      "required": false,
+      "resolution": "active host adapter or installed plugin"
+    }
+  },
+  "optional_plugins": [
+    {
+      "id": "research-evidence",
+      "capabilities": [
+        "source-discovery",
+        "citation-grounding"
+      ]
+    }
+  ],
+  "resolution_rule": "Resolve by capability ID to an explicit implementing skill/tool/adapter. Never infer that a capability exists merely because a model can describe how it might work.",
+  "failure_rule": "If required capability resolution fails, return unavailable/unknown or a clearly lower-standard result; do not simulate execution."
+}

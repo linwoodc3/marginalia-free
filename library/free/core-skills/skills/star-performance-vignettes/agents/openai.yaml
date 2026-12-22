@@ -1,0 +1,4 @@
+interface:
+  display_name: "STAR Performance Vignettes"
+  short_description: "Turn performance input into STAR stories"
+  default_prompt: "Use $star-performance-vignettes to turn these performance notes into concise, evidence-bound STAR vignettes."

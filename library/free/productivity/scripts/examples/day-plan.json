@@ -1,0 +1,41 @@
+{
+  "windows": [
+    {
+      "start": "2026-10-12T09:00:00-04:00",
+      "end": "2026-10-12T12:00:00-04:00"
+    }
+  ],
+  "busy": [
+    {
+      "start": "2026-10-12T10:00:00-04:00",
+      "end": "2026-10-12T10:30:00-04:00"
+    }
+  ],
+  "buffer_minutes": 15,
+  "completed_ids": [],
+  "tasks": [
+    {
+      "id": "report",
+      "title": "Finish report",
+      "minutes": 60,
+      "priority": 1,
+      "due": "2026-10-12T12:00:00-04:00"
+    },
+    {
+      "id": "review",
+      "title": "Review report",
+      "minutes": 45,
+      "priority": 1,
+      "due": "2026-10-12T12:00:00-04:00",
+      "depends_on": [
+        "report"
+      ]
+    },
+    {
+      "id": "extra",
+      "title": "Other work",
+      "minutes": 60,
+      "priority": 2
+    }
+  ]
+}

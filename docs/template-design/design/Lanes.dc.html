@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lanes, focus rules and questions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1A1A1A;background:#F2F2F2}
+a{color:#1F2328;text-decoration:underline;text-underline-offset:2px}a:hover{color:#000000}
+.lane{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.lane.to{background:#1A1A1A;color:#FFFFFF}
+.lane.tm{background:#FFFFFF;color:#1A1A1A;border:1px solid #808080}
+.lane.cc{background:#FFFFFF;color:#4D4D4D;border:1px dashed #808080}
+td,th{padding:12px 14px;text-align:left;vertical-align:top;line-height:1.45}
+th{font-weight:600;color:#4D4D4D;font-size:13px}
+h2{font-size:20px;font-weight:700;margin:44px 0 6px}
+.sub{font-size:15px;color:#4D4D4D;margin:0 0 14px}
+.card{background:#FFFFFF;border:1px solid #E6E6E6;border-radius:12px;padding:18px 20px}
+.q{font-size:15px;font-weight:600;line-height:1.45}
+.why{font-size:13px;color:#4D4D4D;margin-top:4px;line-height:1.45}
+</style>
+</helmet>
+<div style="max-width: 1100px; margin: 0 auto; padding: 48px 32px 64px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif">
+  <div style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #4D4D4D">Rules every page follows</div>
+  <h1 style="font-size: 32px; font-weight: 700; line-height: 1.2; margin: 8px 0 0; max-width: 860px">Sort by lane first, then by consequence. Ask only when the answer changes the page.</h1>
+  <p style="font-size: 17px; line-height: 1.5; margin: 14px 0 0; max-width: 840px">Most of a knowledge worker's inbox is not theirs to act on. Each item gets one lane from how it reached you, a reason you can read, and a place on the page. Your own work leads; your team's work shows only where you can help; anything you were copied on stays folded unless it names you.</p>
+
+  <h2>The three lanes</h2>
+  <p class="sub">Assigned from routing facts (To, Cc, list headers, invite size, assignment, your own notes), never from tone.</p>
+  <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; overflow-x: auto">
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 860px">
+      <thead><tr><th style="width: 15%">Lane</th><th style="width: 29%">What puts it there</th><th style="width: 18%">Default place</th><th style="width: 19%">Moves up when</th><th style="width: 19%">Moves down when</th></tr></thead>
+      <tbody>
+        <tr style="border-top: 1px solid #E6E6E6"><td><span class="lane to">To you</span></td><td>You are in To; you are named with an ask; you promised it (notes, sent mail); it is assigned to you; it is your meeting or you present.</td><td>Focus band if due, blocking someone, or chosen as your one thing</td><td>Someone is blocked; due today; asked twice</td><td>It is bulk mail addressed to you (newsletter, automated notice)</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td><span class="lane tm">Your team</span></td><td>Sent to your team's alias; shared team work where someone else owns it; from your manager or chain to a group you belong to.</td><td>One section, only items at risk where your part is named</td><td>Your section or skill is named; it is at risk and touches your due out</td><td>On track, or owned by someone else with no part for you</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td><span class="lane cc">Copied</span></td><td>Cc; mailing lists; broadcasts; invitations to 25 or more people; threads you are only on.</td><td>Folded, as a count</td><td>It names you with an ask; changes a date or rule you depend on; matches an open item; fits a stated goal (as an opportunity)</td><td>Never moves lower; you can mute the list</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="font-size: 13px; color: #4D4D4D; margin-top: 8px">When the routing facts disagree with the content (a list message that names you), the page asks instead of guessing. Your answer becomes a rule.</div>
+
+  <h2>What goes first</h2>
+  <p class="sub">The order the focus band and lists follow. Ties break by date, then by who is waiting.</p>
+  <div class="card">
+    <ol style="margin: 0; padding-left: 22px; font-size: 15px; line-height: 1.75">
+      <li><strong>To you, and someone is blocked on you.</strong> Unblocking others is the cheapest high-value work.</li>
+      <li><strong>To you, due today or overdue.</strong> Promises you made.</li>
+      <li><strong>Your one thing</strong>, if you marked it and it is not already above.</li>
+      <li><strong>To you, serves a goal</strong>, due this week.</li>
+      <li><strong>Your team, at risk, and your part is named.</strong></li>
+      <li><strong>One opportunity</strong>, tied to a goal or feedback, with its time cost. Never in the focus band.</li>
+      <li><strong>Everything else folded</strong>, with counts and a reason: on track, not yours, copied.</li>
+    </ol>
+  </div>
+
+  <h2>Calendars on roll-ups</h2>
+  <p class="sub">Call: add a calendar to every roll-up, collapsed by default. This changes one rule in the current page spec.</p>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+    <div class="card"><div class="q">Collapsed: one line, always shown</div><div class="why">Open time is decision-relevant every day: it says whether today's items fit. A one-line strip costs one glance. Needed meetings are solid; optional meetings and invitations to large lists are hatched and do not count against open time.</div></div>
+    <div class="card"><div class="q">Expanded: the shared calendar renderer</div><div class="why">Expand opens the one renderer every Marginalia page already uses (src/agent/viz/calendar.ts, global KWCalendar): view buttons, Previous, Today, Next, "Show on the calendar" filters, and red only for overdue, due today, double-booked or flagged. Views per page: Good morning day, work week, month; Due outs 2 weeks, month; Close out tomorrow, work week; Brag sheet month, quarter.</div></div>
+  </div>
+  <div style="font-size: 13px; color: #4D4D4D; margin-top: 8px">Change to page-spec.md: replace "never add a calendar for consistency alone" with "roll-ups always carry the one-line strip; the full grid opens on request." The full grid by default would be noise on most days.</div>
+  <div class="card" style="margin-top: 12px"><div class="q">Two changes calendar.ts needs</div><div class="why" style="font-size: 14px; color: #1A1A1A">1. A lane field. Items with lane "copied" draw hatched and grey, are never red, and never count as double-booked. Today the renderer flags every overlapping meeting that is not done, so an optional town hall with 312 invitees that overlaps a meeting you are needed in turns both red. Add a "Copied or lists" toggle beside the existing kind filters.<br>2. A one-line strip (one day, or the work week) shown by default in place of the full grid, with Expand opening the views. The calendar block on this canvas does both, so you can try them before changing the renderer.</div></div>
+
+  <h2>Questions the page asks you</h2>
+  <p class="sub">Questions draw out your judgment; the page never makes the call for you. Rules: at most two per page, each skippable with a default, asked only when the answer changes what the page does, and never asking what the record already says.</p>
+  <div style="background: #FFFFFF; border: 1px solid #E6E6E6; border-radius: 12px; overflow-x: auto">
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 860px">
+      <thead><tr><th style="width: 14%">Page</th><th style="width: 38%">Question</th><th style="width: 24%">Why it is asked</th><th style="width: 24%">What your answer changes</th></tr></thead>
+      <tbody>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">Good morning</td><td>Which one of these makes today a good day?</td><td>Three items can tie on urgency; only you know which matters most.</td><td>Sets the suggested time block; Close out checks it</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">Good morning</td><td>This went to a list but names your work. Is it part of your job, or did you help once?</td><td>Routing says Copied; content says you.</td><td>Adds a due out, or a rule that keeps it folded</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">Manager</td><td>Which of these can only you do?</td><td>Managers drown in items others could own.</td><td>The rest get Hand off with a drafted note</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">Due outs</td><td>This has moved twice. Still yours, still worth doing, or time to hand it off or drop it?</td><td>Repeated moves signal a stalled or unwanted promise.</td><td>Keeps, hands off, or closes it with a note to the asker</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">Close out</td><td>About 1 h 15 m went to threads you were copied on. Was any of it yours?</td><td>Drift is invisible until it is measured.</td><td>Promotes a thread, or mutes a list</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">Close out</td><td>What did you do today that nobody asked for?</td><td>Unasked work rarely leaves a trail.</td><td>Becomes a brag candidate</td></tr>
+        <tr style="border-top: 1px solid #E6E6E6"><td style="font-weight: 600">Brag sheet</td><td>G2 has been quiet for 5 weeks. What would count as evidence by December?</td><td>A quiet goal needs a concrete target, not a reminder.</td><td>Sets what opportunities match against</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Opportunities without distraction</h2>
+  <div class="card">
+    <ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.7">
+      <li>Shown only when tied to a goal you hold, feedback you received, or a training gap; the page says which.</li>
+      <li>One per morning, at most three a week, always below your own work and never in the focus band.</li>
+      <li>Each shows the time it would take and the evidence it would create. "Not this time" is a full answer and is not offered again for that item.</li>
+      <li>Most come from the Copied lane: a request to a list is where stretch work hides.</li>
+    </ul>
+  </div>
+
+  <h2>What this asks of the build</h2>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+    <div class="card"><div style="font-size: 13px; font-weight: 700; color: #1F2328">Required</div><div style="font-size: 14px; margin-top: 6px; line-height: 1.5">A lane and a one-line reason on every item, from routing facts. A rule store for your answers (this sheet is mine; mute this list). The lane field and the collapsed strip in calendar.ts. Without these the pages cannot separate signal from noise.</div></div>
+    <div class="card"><div style="font-size: 13px; font-weight: 700; color: #4D4D4D">Optional</div><div style="font-size: 14px; margin-top: 6px; line-height: 1.5">Learning from mutes and "not mine" answers across weeks. Useful once the basic rules hold.</div></div>
+    <div class="card"><div style="font-size: 13px; font-weight: 700; color: #4D4D4D">Not needed</div><div style="font-size: 14px; margin-top: 6px; line-height: 1.5">An importance score. A number hides the reason; lane, consequence and your answers are explainable and enough.</div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1750}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

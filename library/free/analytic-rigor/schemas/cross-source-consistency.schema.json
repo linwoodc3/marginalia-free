@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cross-source-consistency.schema.json",
+  "title": "CrossSourceConsistency",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "question",
+    "coverage",
+    "sources",
+    "conflicts"
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "description": "File the agent opened (vault-relative or absolute)."
+        },
+        "url": {
+          "type": "string",
+          "description": "Web address a tool opened or returned in this run."
+        },
+        "date": {
+          "type": "string",
+          "description": "Publication or version date as the source states it."
+        },
+        "origin": {
+          "type": "string",
+          "description": "The underlying origin when this source repeats another (a press release, a wire story). Sources sharing an origin are not independent."
+        }
+      }
+    },
+    "evidence_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "quote"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The source's exact words. Never a paraphrase."
+        },
+        "locator": {
+          "type": "string",
+          "description": "Page, section, sheet or row."
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "question": {
+      "type": "string"
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "sources_in_scope",
+        "sources_processed"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "complete",
+            "user_supplied",
+            "sampled",
+            "search_derived"
+          ]
+        },
+        "sources_in_scope": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sources_processed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source_id",
+              "reason"
+            ],
+            "properties": {
+              "source_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "comparison_limits": {
+          "type": "string",
+          "description": "What was not compared, e.g. sources in different batches."
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "issue_id",
+          "claim_a",
+          "source_a",
+          "claim_b",
+          "source_b",
+          "classification",
+          "why",
+          "significance",
+          "confidence",
+          "resolution_needed"
+        ],
+        "properties": {
+          "issue_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "claim_a": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_a": {
+            "$ref": "#/$defs/evidence_ref"
+          },
+          "claim_b": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_b": {
+            "$ref": "#/$defs/evidence_ref"
+          },
+          "classification": {
+            "enum": [
+              "direct_contradiction",
+              "quantitative_conflict",
+              "methodological_tension",
+              "temporal_change",
+              "scope_difference",
+              "definition_difference",
+              "evidence_quality_difference",
+              "qualified_tension",
+              "apparent_only",
+              "unresolved"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "significance": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "stronger_evidence_if_any": {
+            "type": "string"
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "resolution_needed": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "dissents": {
+      "type": "array",
+      "description": "A source that stands alone against the others on a material point. Lone does not mean wrong.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "position",
+          "quote",
+          "majority_source_ids",
+          "why"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1
+          },
+          "majority_source_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "why": {
+            "type": "string",
+            "description": "What sets it apart: method, data, date, or interest."
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "description": "Sources that are not independent. exact_copy and near_copy are computed from the text; shared_origin is an inference from what the sources say about their origin.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_ids",
+          "kind",
+          "basis"
+        ],
+        "properties": {
+          "source_ids": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "kind": {
+            "enum": [
+              "exact_copy",
+              "near_copy",
+              "shared_origin"
+            ]
+          },
+          "basis": {
+            "enum": [
+              "computed",
+              "inference"
+            ]
+          },
+          "similarity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "origin": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/evidence_ref"
+            }
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

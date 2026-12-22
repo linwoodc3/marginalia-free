@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LoopState",
+  "type": "object",
+  "required": [
+    "id",
+    "stage",
+    "frame",
+    "tests",
+    "findings",
+    "verification",
+    "judgment"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "stage": {
+      "enum": [
+        "frame",
+        "make",
+        "test",
+        "refine",
+        "verify",
+        "judge",
+        "closed"
+      ]
+    },
+    "frame": {
+      "type": "object"
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "claim-basis.schema.json"
+      }
+    },
+    "refinements": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "verification": {
+      "type": "array",
+      "items": {
+        "$ref": "claim-basis.schema.json"
+      }
+    },
+    "judgment": {
+      "type": "object"
+    },
+    "specialist_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

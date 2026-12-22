@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Adjudication",
+  "type": "object",
+  "required": [
+    "review_item_id",
+    "decision",
+    "author_reasoning",
+    "decided_by",
+    "decided_at"
+  ],
+  "properties": {
+    "review_item_id": {
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "accept",
+        "modify",
+        "decline",
+        "defer",
+        "discuss"
+      ]
+    },
+    "author_reasoning": {
+      "type": "string"
+    },
+    "rules_consulted": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "evidence_consulted": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "other_reviews_considered": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "approved_replacement_text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decided_by": {
+      "type": "string"
+    },
+    "decided_at": {
+      "type": "string"
+    },
+    "application_status": {
+      "enum": [
+        "not_applied",
+        "applied",
+        "unresolved",
+        "not_applicable"
+      ]
+    },
+    "application_detail": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

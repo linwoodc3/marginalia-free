@@ -1,0 +1,264 @@
+{
+ "$comment": "The Storytelling with Data gallery (assets/visual-gallery.html, the 'Open the visual gallery' command) as data, plus how Marginalia draws each pattern. id/title/useWhen/swdRule are copied from the gallery; regenerate when it changes. draw: figure (make_report figure with chartType), calendar (the calendar artifact type or block, with view), table, matrix (make_report blocks), mermaid (a Markdown note), python (run_python), none (not drawn; note says the substitute).",
+ "patterns": [
+  {
+   "id": "area",
+   "title": "Area Chart",
+   "useWhen": "cumulative volume or part-to-whole over time",
+   "swdRule": "color the focal component only; mute the rest.",
+   "draw": "figure",
+   "chartType": "area"
+  },
+  {
+   "id": "bar",
+   "title": "Bar Chart",
+   "useWhen": "comparing discrete categories; flip orientation when labels are long",
+   "swdRule": "use one accent bar, not a rainbow of bars.",
+   "draw": "figure",
+   "chartType": "hbar",
+   "note": "Use column for a few short labels or time order."
+  },
+  {
+   "id": "box",
+   "title": "Boxplot",
+   "useWhen": "comparing distribution, spread, and outliers across groups",
+   "swdRule": "annotate the exceptional group or outlier.",
+   "draw": "figure",
+   "chartType": "box"
+  },
+  {
+   "id": "bubble",
+   "title": "Bubble Chart",
+   "useWhen": "a third quantitative variable adds meaning to a scatterplot",
+   "swdRule": "size adds burden; label only focal bubbles.",
+   "draw": "figure",
+   "chartType": "bubble"
+  },
+  {
+   "id": "bullet",
+   "title": "Bullet Graph",
+   "useWhen": "actual vs target vs performance ranges",
+   "swdRule": "compact context beats decorative gauges.",
+   "draw": "figure",
+   "chartType": "bullet"
+  },
+  {
+   "id": "ban",
+   "title": "BAN",
+   "useWhen": "one decisive number is the answer",
+   "swdRule": "make the number unmistakable, then add just enough context.",
+   "draw": "figure",
+   "chartType": "ban"
+  },
+  {
+   "id": "map",
+   "title": "Choropleth Map",
+   "useWhen": "geographic pattern is the story",
+   "swdRule": "use one sequential context scale and one focal outline.",
+   "draw": "none",
+   "note": "Not drawn in Marginalia (no offline map shapes). Use a ranked dot plot or table by region and say a map was not available."
+  },
+  {
+   "id": "table",
+   "title": "Data Table",
+   "useWhen": "exact lookup values matter more than shape",
+   "swdRule": "light structure; selective emphasis only.",
+   "draw": "table",
+   "note": "A table block: focusRow highlights one row, foot adds a totals row, barColumn adds in-cell bars."
+  },
+  {
+   "id": "dot",
+   "title": "Dot Plot",
+   "useWhen": "comparing many categories with less ink than bars",
+   "swdRule": "use dots and a benchmark line to reduce clutter.",
+   "draw": "figure",
+   "chartType": "dot"
+  },
+  {
+   "id": "waterfall",
+   "title": "Waterfall Chart",
+   "useWhen": "explaining sequential contributions to a total",
+   "swdRule": "color the key driver, not every plus/minus.",
+   "draw": "figure",
+   "chartType": "waterfall"
+  },
+  {
+   "id": "flow",
+   "title": "Flow Chart",
+   "useWhen": "showing a process, decision path, or pipeline",
+   "swdRule": "highlight the bottleneck or critical path.",
+   "draw": "mermaid",
+   "note": "Write a Mermaid flowchart in a Markdown note (Obsidian renders it); style the bottleneck with a red class and everything else grey."
+  },
+  {
+   "id": "gantt",
+   "title": "Gantt Chart",
+   "useWhen": "showing phases, durations, and timing",
+   "swdRule": "highlight the critical path; mute other tasks.",
+   "draw": "figure",
+   "chartType": "gantt"
+  },
+  {
+   "id": "calendar",
+   "title": "Calendar Heatmap",
+   "useWhen": "showing day-level intensity (counts, activity, incidents) across a month; for dated items use a calendar view below",
+   "swdRule": "keep most days quiet; reserve red for the day or pattern that carries the story.",
+   "draw": "figure",
+   "chartType": "heatmap",
+   "note": "For intensity by day use a heatmap (week rows by weekday columns). For dated items (meetings, deadlines, leave) use a calendar view (cal_day … cal_year)."
+  },
+  {
+   "id": "cal_day",
+   "title": "Calendar: Day",
+   "useWhen": "one day of meetings and deadlines, with times, prep notes and clashes",
+   "swdRule": "quiet grey blocks; red only for the double-booking or the meeting that needs you.",
+   "draw": "calendar",
+   "view": "day",
+   "note": "Send the calendar artifact type (or a calendar block) with view \"day\"; leave view out and it fits the dates. One shared renderer: src/agent/viz/calendar.ts."
+  },
+  {
+   "id": "cal_workweek",
+   "title": "Calendar: Work Week (5 days)",
+   "useWhen": "Monday to Friday ahead; meetings on a time grid, due dates in the all-day strip",
+   "swdRule": "the week stays grey; red marks the clash, the overdue item, the meeting without its pre-read.",
+   "draw": "calendar",
+   "view": "workweek",
+   "note": "Send the calendar artifact type (or a calendar block) with view \"workweek\"; leave view out and it fits the dates. One shared renderer: src/agent/viz/calendar.ts."
+  },
+  {
+   "id": "cal_week",
+   "title": "Calendar: Week (7 days)",
+   "useWhen": "the week includes weekend travel, on-call or events",
+   "swdRule": "same as the work week; weekends stay as quiet as weekdays.",
+   "draw": "calendar",
+   "view": "week",
+   "note": "Send the calendar artifact type (or a calendar block) with view \"week\"; leave view out and it fits the dates. One shared renderer: src/agent/viz/calendar.ts."
+  },
+  {
+   "id": "cal_fortnight",
+   "title": "Calendar: 2 Weeks (14 days)",
+   "useWhen": "a sprint, pay period or two-week look-ahead; items listed per day with times",
+   "swdRule": "up to four items a day, then \"+N more\"; red only on days that need you.",
+   "draw": "calendar",
+   "view": "fortnight",
+   "note": "Send the calendar artifact type (or a calendar block) with view \"fortnight\"; leave view out and it fits the dates. One shared renderer: src/agent/viz/calendar.ts."
+  },
+  {
+   "id": "cal_month",
+   "title": "Calendar: Month",
+   "useWhen": "dated items across a month: due dates, meetings, days away",
+   "swdRule": "three items a day at most; most days quiet; today outlined.",
+   "draw": "calendar",
+   "view": "month",
+   "note": "Send the calendar artifact type (or a calendar block) with view \"month\"; leave view out and it fits the dates. One shared renderer: src/agent/viz/calendar.ts."
+  },
+  {
+   "id": "cal_quarter",
+   "title": "Calendar: Quarter",
+   "useWhen": "a quarter of deadlines and busy days; each day shows how many items it has",
+   "swdRule": "counts, not labels; red only on days with something overdue or flagged.",
+   "draw": "calendar",
+   "view": "quarter",
+   "note": "Send the calendar artifact type (or a calendar block) with view \"quarter\"; leave view out and it fits the dates. One shared renderer: src/agent/viz/calendar.ts."
+  },
+  {
+   "id": "cal_year",
+   "title": "Calendar: Year",
+   "useWhen": "a year of dated events at a glance: which weeks are crowded, where deadlines cluster",
+   "swdRule": "busy days a grey square, red only for what needs attention; select a day for detail.",
+   "draw": "calendar",
+   "view": "year",
+   "note": "Send the calendar artifact type (or a calendar block) with view \"year\"; leave view out and it fits the dates. One shared renderer: src/agent/viz/calendar.ts."
+  },
+  {
+   "id": "line",
+   "title": "Line Graph",
+   "useWhen": "showing continuous change over time",
+   "swdRule": "gray context lines; color only the series that matters.",
+   "draw": "figure",
+   "chartType": "line"
+  },
+  {
+   "id": "scatter",
+   "title": "Scatterplot",
+   "useWhen": "showing relationship between two continuous variables",
+   "swdRule": "annotate outliers and guide the reader.",
+   "draw": "figure",
+   "chartType": "scatter"
+  },
+  {
+   "id": "sankey",
+   "title": "Sankey Diagram",
+   "useWhen": "showing flow and magnitude between stages",
+   "swdRule": "highlight the dominant/problem flow.",
+   "draw": "none",
+   "note": "Not drawn in Marginalia. Use a stacked bar per stage, or a waterfall for gains and losses between stages, and say a Sankey was not available."
+  },
+  {
+   "id": "slope",
+   "title": "Slopegraph",
+   "useWhen": "comparing change between exactly two points",
+   "swdRule": "color the meaningful change; mute the rest.",
+   "draw": "figure",
+   "chartType": "slope"
+  },
+  {
+   "id": "spider",
+   "title": "Spider Chart",
+   "useWhen": "comparing shape profiles across dimensions",
+   "swdRule": "use sparingly; color the profile being discussed.",
+   "draw": "figure",
+   "chartType": "dot",
+   "note": "Not drawn in Marginalia; a dot plot or grouped bars per dimension reads more accurately than a radar. Say so if the person asked for a spider chart."
+  },
+  {
+   "id": "square",
+   "title": "Square Area Chart",
+   "useWhen": "proportions should feel countable",
+   "swdRule": "each square should mean something.",
+   "draw": "figure",
+   "chartType": "waffle"
+  },
+  {
+   "id": "stacked",
+   "title": "Stacked Bar Chart",
+   "useWhen": "part-to-whole composition across categories matters",
+   "swdRule": "emphasize the segment of interest only.",
+   "draw": "figure",
+   "chartType": "stacked"
+  },
+  {
+   "id": "treemap",
+   "title": "Treemap",
+   "useWhen": "hierarchical part-to-whole area matters",
+   "swdRule": "direct label large tiles; avoid tiny clutter.",
+   "draw": "figure",
+   "chartType": "treemap"
+  },
+  {
+   "id": "unit",
+   "title": "Unit Chart",
+   "useWhen": "humanizing a statistic with countable units",
+   "swdRule": "highlight the units that represent the issue.",
+   "draw": "figure",
+   "chartType": "waffle",
+   "note": "A waffle of countable units."
+  },
+  {
+   "id": "network",
+   "title": "Network Graph",
+   "useWhen": "relationships, hubs, clusters, or bridges are the story",
+   "swdRule": "highlight the bridge/hub; mute the hairball.",
+   "draw": "python",
+   "note": "Use the graph analysis workflow (networkx in run_python) and make_report for the ranked table of hubs and bridges."
+  },
+  {
+   "id": "matrix",
+   "title": "Matrix",
+   "useWhen": "comparing several options or items against the same criteria, or a cross-tab of two categories",
+   "swdRule": "one focus row or cell in the accent; symbols or short words in cells, with a legend; numbers right-aligned.",
+   "draw": "matrix",
+   "note": "A matrix block: rows with a label and one cell per column; a cell can be {text, focus}. Use a heatmap instead when every cell is a number and the pattern is the story."
+  }
+ ]
+}

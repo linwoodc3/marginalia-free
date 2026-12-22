@@ -1,0 +1,50 @@
+name: Test
+
+on:
+  push:
+    branches: [current, main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    # Marginalia is a cross-platform Obsidian plugin (Windows/macOS/Linux
+    # desktop) — a single ubuntu-only CI job would never have caught a
+    # real bug found by hand this session: mimetext's eml writer took its
+    # line-ending convention from node:os's EOL constant internally (\n on
+    # macOS/Linux, \r\n on Windows), so the exact same code produced
+    # different, and on macOS/Linux non-RFC-5322-compliant, output
+    # depending on which OS doc-tools.cjs happened to run on. Fixed in
+    # docTools.ts (eml-write normalizes to CRLF unconditionally), but the
+    # only way a similar host-OS-dependent bug in a future dependency gets
+    # caught automatically — not just by someone happening to read a
+    # bundled library's source by hand — is running the real test suite
+    # on all three platforms.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Audit (fails on high/critical not accepted in scripts/audit-allowlist.json)
+        run: node scripts/audit-check.mjs
+
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint with Obsidian's rules (errors fail; warnings are reported)
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test

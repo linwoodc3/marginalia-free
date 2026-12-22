@@ -1,0 +1,156 @@
+{
+  "adopted_from": "scripts/skills",
+  "skills": {
+    "clear-eyed-advice": {
+      "old_path": "skills/clear-eyed-advice",
+      "new_id": "core-skills:clear-eyed-advice",
+      "original_files": {
+        "SKILL.md": "54b61780130a05f84c4cbc838581cb3d45a369bc1a09110fcdbc453c305ed94d",
+        "agents/openai.yaml": "764f473ba62134dd45981d142bae0337c01941e6c2e92a0ad754877e7db83c7c",
+        "references/judgment-discipline.md": "c37f8b31daaf394059cb43788c33473a9a48d3acadf449cf1fc1c175fea40d36",
+        "references/vendored/design-with-plain-copy/plain-language-baseline.md": "9aeb391001dfee892512fc2719053b532d8d5164932832009dbe2029e5f2bec1",
+        "references/vendored/shared/reference-library/README.md": "2cbef6be7c812fa06b57c099cb5bb38c63cd2c1a4ad455079f6cc2340b16c828",
+        "references/vendored/shared/reference-library/analytic-judgment.md": "5fe3373f93e83fe354fbf5d71158d14f655426d1a0dd0a095d73d4ccbca5ffe9",
+        "references/vendored/shared/referenceable-advice.md": "4196cc96f20222ea06b1c0039229e458ef89459e9b7ce7f211a0289f67ff8b3d",
+        "tests/cases.json": "d5765f3faa3f5120d47703dc492ef8a57e6dbc63531804169a6a18ade3a2df17"
+      }
+    },
+    "claim-calibration": {
+      "old_path": "skills/claim-calibration",
+      "new_id": "core-skills:claim-calibration",
+      "original_files": {
+        "SKILL.md": "cbeb32fa9a7a12d3470c23be47d66cc53919461265b31265371cb747cfe09e85",
+        "agents/openai.yaml": "7750680969c42abe5b8a9d25ded9aef4e06bf154444848536c4e6c6489198232",
+        "references/reasoning-method.md": "f9b1fdf4c182bf641a7da3b8664bb0ba8e361294d58a187092e55838d7dbb6cb",
+        "references/vendored/design-with-plain-copy/plain-language-baseline.md": "9aeb391001dfee892512fc2719053b532d8d5164932832009dbe2029e5f2bec1",
+        "references/vendored/shared/reference-library/README.md": "2cbef6be7c812fa06b57c099cb5bb38c63cd2c1a4ad455079f6cc2340b16c828",
+        "references/vendored/shared/reference-library/analytic-judgment.md": "5fe3373f93e83fe354fbf5d71158d14f655426d1a0dd0a095d73d4ccbca5ffe9",
+        "references/vendored/shared/reference-library/causal-and-statistical-traps.md": "d11d38b455508e77e4bd6a170d796ebba6a444e6ad684faa5931ebef56d5480d",
+        "references/vendored/shared/reference-library/text-and-language.md": "c5b6653a4fda68b8358393620475ce71de510c1ec0a96a4104a5b3188c6980b7",
+        "references/vendored/shared/referenceable-advice.md": "4196cc96f20222ea06b1c0039229e458ef89459e9b7ce7f211a0289f67ff8b3d"
+      }
+    },
+    "evidence-weighing": {
+      "old_path": "skills/evidence-weighing",
+      "new_id": "core-skills:evidence-weighing",
+      "original_files": {
+        "SKILL.md": "c4fceeb68188f4f6831372fa94c6dfe8971df6a646979ebe7b2bba0d2f73fdbc",
+        "agents/openai.yaml": "daf6640928786b83713ef881372c804f7e9716d3c0819c59a7340c68d72b230d",
+        "references/evidence-method.md": "0643b4c109eadb5128aceead21ec748d85d8d73d0b5008cb2e3e657b5ceb47df",
+        "references/vendored/shared/reference-library/README.md": "2cbef6be7c812fa06b57c099cb5bb38c63cd2c1a4ad455079f6cc2340b16c828",
+        "references/vendored/shared/reference-library/analytic-judgment.md": "5fe3373f93e83fe354fbf5d71158d14f655426d1a0dd0a095d73d4ccbca5ffe9",
+        "references/vendored/shared/reference-library/causal-and-statistical-traps.md": "d11d38b455508e77e4bd6a170d796ebba6a444e6ad684faa5931ebef56d5480d",
+        "references/vendored/shared/reference-library/numbers-and-data.md": "0cf5ea0b4199505e7a4a7d1203d3fc39417f41fd6a4ade75d15ff337771ad2e0",
+        "references/vendored/shared/reference-library/text-and-language.md": "c5b6653a4fda68b8358393620475ce71de510c1ec0a96a4104a5b3188c6980b7",
+        "references/vendored/shared/referenceable-advice.md": "4196cc96f20222ea06b1c0039229e458ef89459e9b7ce7f211a0289f67ff8b3d"
+      }
+    },
+    "evidence-adjudicator": {
+      "old_path": "skills/evidence-adjudicator",
+      "new_id": "core-skills:evidence-adjudicator",
+      "original_files": {
+        "EDGE_CASES.md": "4fd3e99c5f0352c226c3becbe1c8dbde8aaf1d86104d8736307af253c1286fde",
+        "README.md": "96963ec46621de74cab6c7d6b89abaa81bfd0cc795a709e7a2c0547a8b37cd5a",
+        "RELEASE_NOTES.md": "863d8e293c19c669abeaf54f26e6766eb354419b24dbeb75983cb2f581edc3c6",
+        "RUNBOOK.md": "9b27c15ca73ee84fe95bc62db71b665b79522ac0e6c2b64c936cbbb7ca237cd0",
+        "SCALING.md": "0ba8fee63158f8c1ea16d0f84902e8aff7b0957b0c23acb4e74e184ad7baa2ae",
+        "SKILL.md": "8d4e2d347a00a5f2908c31868288ec85fe13904a1d13d94b53a5862431741d64",
+        "config/scale_defaults.yaml": "66732c04430df4fe038dc001b9f59a8c2015e3a41cfca3192f84c1ccbe466d24",
+        "examples/example-output.md": "3dbe8cc1c2daeea49a17ddfda25efac7405d59ce5ebbf6e8fecb4c297d6212c7",
+        "prompts/00_claim_decomposition.md": "d097da5386df01cfdb119fef7944d9f84d06b579b33babb3516af7e022e59bfe",
+        "prompts/01_evidence_ledger.md": "ba9c60b8b0a88884217e6822fee423072916ea48535677cbbf13f3784de1cf84",
+        "prompts/01b_claim_normalization.md": "5760ac22fffd43a2b17010dd50b6e31b64e50ee201ab84917b724cdc84c84fed",
+        "prompts/02_provenance_pedigree.md": "91a468ac70c6298156ab72f457dae0ca54318afabba8c4db8a174767693a12b0",
+        "prompts/03_independence_redundancy.md": "28d0a9eb16cd0ea3bdd03248c645caf792fe7a006b875118fb2ff32f3ec92d28",
+        "prompts/04_claim_source_fit.md": "4005a293862a7d23786e15b759bf6bbbdc3a88f863cd90c04f5cbc5368b3d65e",
+        "prompts/05_contradictions.md": "c7133a2d3740a291f4bccea36e365b6b79ac06d5458b77cf486d0e421de9cbf8",
+        "prompts/06_maieutic_challenge.md": "b12834775ed22d36638f6108fd661b6096874691769ec01f4af3c0c0579fe1db",
+        "prompts/07_synthesis.md": "3296b1aebb38b4923d5096ccd07ded3f0ea9380572e4f4bf941501d70dbab7c3",
+        "prompts/08_audit.md": "ffd9f0e6f0da74ca85d2212be3c52af037153e6b7f881dedda3ffd1dea9d86fa",
+        "prompts/09_scaled_corpus_orchestration.md": "986cc18dce6dedbaeb101e40c7150e5e8d44f60524ed0ddb994fef4274901056",
+        "references/vendored/shared/reference-library/README.md": "2cbef6be7c812fa06b57c099cb5bb38c63cd2c1a4ad455079f6cc2340b16c828",
+        "references/vendored/shared/reference-library/analytic-judgment.md": "5fe3373f93e83fe354fbf5d71158d14f655426d1a0dd0a095d73d4ccbca5ffe9",
+        "references/vendored/shared/reference-library/text-and-language.md": "c5b6653a4fda68b8358393620475ce71de510c1ec0a96a4104a5b3188c6980b7",
+        "requirements.txt": "5d6a142023ccd410856295de4da76effcb3168bf7b1b3547ef8c050f4c91ed2d",
+        "schemas/adjudication.schema.json": "f70c3f700cd56a18e014f2b6ccb6d88ae92cc0ed40e50fa0e2bc6527cad43780",
+        "scripts/bootstrap.py": "dda6b4fd08205c9052856f0e22f10daa5b3d4c3fdb385bf10cd0f0a2d9874bd3",
+        "scripts/claim_cluster.py": "e38c09669d802580f3dea01c80e467e6b807e2702973e044609c14cb5a80833e",
+        "scripts/corpus_triage.py": "ad89d5d3496be8572788594ff0bc730fec6f274f95a17a42c9e6d2e94c819aae",
+        "scripts/coverage_audit.py": "2c02eae1f02abe53fd2d0830d1cb54c9d3450469778f752778d76bd9a931f8ec",
+        "scripts/ledger.py": "4c25073971ccd538a0a4023517e218013d34a761fc1953393baa136fe774ea8b",
+        "scripts/make_source_batches.py": "6c40a7b0616d0b4a5b8a91e3a41c237db5f5218698ccf0fc6efb2d2549eae4e3",
+        "scripts/record_ids.py": "1346007fa213ae38110e431f66ff6123d8910106b9532ba771d5e4ef5906411c",
+        "scripts/workspace.py": "a5788a195e5174fe17abea47d21b48094c0febb2d1e20a90ddedcdf885d53db2",
+        "tests/test_ledger.py": "bf7ac29e6f785d9072720e3f6cec883bfcd3061efd09b5604f8233677aa6f62b",
+        "tests/test_make_source_batches.py": "09c987f79ab5085bf780ea4ab1605dc8fa6460442957addb2e6f24dd45132aa6",
+        "tests/test_record_ids.py": "1e7805e98f1abe53df75315db46f0701c90c1e38f3a50647622f7c932ea2d664",
+        "tests/test_triage.py": "09a7422166c202493a5de4e98ef08d503914ec9f7d99242aa8e95bc2be2fd149",
+        "tests/test_workspace.py": "50f866b8d8a571f6fc9046c6c3bec19ab93ac335c085f2568f80b9458d36a0f6"
+      }
+    },
+    "so-what-coach": {
+      "old_path": "skills/so-what-coach",
+      "new_id": "core-skills:so-what-coach",
+      "original_files": {
+        "SKILL.md": "97cd20bdfdcb224d8790c5826cb31f957f084ede35ed0d74dc211fe421fb5867",
+        "agents/openai.yaml": "ba40ee01804d6ab21fd0792b900555d94baafa71ebec5bfc91bffc0f1454d354",
+        "references/consequence-archetypes.md": "70019380a1295f0d1bc589b202aacd6095bf968d1bea000756618e234778b4c8",
+        "references/vendored/shared/reference-library/README.md": "2cbef6be7c812fa06b57c099cb5bb38c63cd2c1a4ad455079f6cc2340b16c828",
+        "references/vendored/shared/reference-library/analytic-judgment.md": "5fe3373f93e83fe354fbf5d71158d14f655426d1a0dd0a095d73d4ccbca5ffe9",
+        "references/vendored/shared/reference-library/causal-and-statistical-traps.md": "d11d38b455508e77e4bd6a170d796ebba6a444e6ad684faa5931ebef56d5480d",
+        "references/vendored/shared/referenceable-advice.md": "4196cc96f20222ea06b1c0039229e458ef89459e9b7ce7f211a0289f67ff8b3d"
+      }
+    },
+    "star-performance-vignettes": {
+      "old_path": "skills/star-performance-vignettes",
+      "new_id": "core-skills:star-performance-vignettes",
+      "original_files": {
+        "SKILL.md": "967d619f6bdd5faea1511e42e778b684f5c87a848a5199dee57ff6c2242328f7",
+        "agents/openai.yaml": "dc639ba48bbb2612fd0bc0643c0d4b64fd4f8afcb3478f74c0d5dbfd8864d8c1",
+        "references/star-and-objectives.md": "b329445890f4b512a84beaaa472fc3a272ddff99b9399a70f6187baf3e4dd200",
+        "references/vendored/shared/reference-library/README.md": "2cbef6be7c812fa06b57c099cb5bb38c63cd2c1a4ad455079f6cc2340b16c828",
+        "references/vendored/shared/reference-library/knowledge-and-continuity.md": "27207f14d77498a02a9b52195a5ff0e54fcb2480d2bef297180fd64a613bf74c",
+        "references/vendored/shared/reference-library/text-and-language.md": "c5b6653a4fda68b8358393620475ce71de510c1ec0a96a4104a5b3188c6980b7",
+        "references/vendored/shared/referenceable-advice.md": "4196cc96f20222ea06b1c0039229e458ef89459e9b7ce7f211a0289f67ff8b3d"
+      }
+    },
+    "nobs-writing": {
+      "old_path": "skills/nobs-writing",
+      "new_id": "core-skills:nobs-writing",
+      "original_files": {
+        "SKILL.md": "e27552be3686718678a22bd6674d11fddd5067411992847ac179def024c83879",
+        "references/edit-passes.md": "7096a8276c3ad73815a48b53183638aa1d6d0c6020e27e1b2f5f1fa507732ed4",
+        "references/vendored/shared/reference-library/README.md": "2cbef6be7c812fa06b57c099cb5bb38c63cd2c1a4ad455079f6cc2340b16c828",
+        "references/vendored/shared/reference-library/text-and-language.md": "c5b6653a4fda68b8358393620475ce71de510c1ec0a96a4104a5b3188c6980b7",
+        "references/vendored/shared/reference-library/visual-communication.md": "f340963fb2e74b8204ecc3b8c06ea81be33937e23265045584832c18f3fda2ae",
+        "references/vendored/shared/referenceable-advice.md": "4196cc96f20222ea06b1c0039229e458ef89459e9b7ce7f211a0289f67ff8b3d"
+      }
+    },
+    "storytelling-with-data": {
+      "old_path": "skills/storytelling-with-data",
+      "new_id": "core-skills:storytelling-with-data",
+      "original_files": {
+        "SKILL.md": "e6d797e0b8135dde36706450a265fb9ce0c85a029d94a03766ed4cf56d05ed37",
+        "references/chart-selection.md": "f12a6117042ad864a0cccb16558bbba12d051b6b789c0a190d8af21fe23b1366",
+        "references/d3-patterns.md": "0326e5efa8a3494488c1a2fc24afa9e8ab9f264317c24f9bb42c3eb3626e3c62",
+        "references/design-tool-handoff.md": "45b97fd7839e58b4fd1880172c44dbf262dd48e408828b125209682a3864ebe9",
+        "references/implementation-recipes.md": "bc780ff10ac20846eb57641e5764627f6b9338be058f7e9a26f9cbd1e2a8ef59",
+        "references/swd-gallery-patterns.md": "29c8f55878b66e634aa7b2373f5b4a74972e02e039a11aa0c54cdada038c6a95",
+        "references/vendored/shared/reference-library/README.md": "2cbef6be7c812fa06b57c099cb5bb38c63cd2c1a4ad455079f6cc2340b16c828",
+        "references/vendored/shared/reference-library/numbers-and-data.md": "0cf5ea0b4199505e7a4a7d1203d3fc39417f41fd6a4ade75d15ff337771ad2e0",
+        "references/vendored/shared/reference-library/visual-communication.md": "f340963fb2e74b8204ecc3b8c06ea81be33937e23265045584832c18f3fda2ae",
+        "references/vendored/shared/referenceable-advice.md": "4196cc96f20222ea06b1c0039229e458ef89459e9b7ce7f211a0289f67ff8b3d",
+        "references/vendored/swd_gallery/swd_gallery.html": "2254261bb699a75dfbf08d4fba22511582e6ba8650c320882d348a2e036a226b",
+        "references/vendored/swd_gallery/vendor/d3.v7.min.js": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+      }
+    },
+    "adaptive-proficiency-response": {
+      "old_path": "skills/adaptive-proficiency-response",
+      "new_id": "core-skills:adaptive-proficiency-response",
+      "original_files": {
+        "SKILL.md": "4ee9236548fd1a29179bbc684e944b1a3d134e1bd65a1bf5537c992705e203ba",
+        "agents/openai.yaml": "40f2241a0cae9236037ecc2c0a1468fa2d8f9ff9c1019df9ce30601ee1052325"
+      }
+    }
+  }
+}

@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar block</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1F2328; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 12px; padding: 16px 18px; box-sizing: border-box; width: 100%">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+    <div style="font-size: 14px; line-height: 1.4"><strong>{{ title }}</strong> <span style="color: #59606A">· {{ summary }}</span></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <button style="{{ btnS }}" onClick="{{ toggle }}" aria-expanded="{{ openStr }}">{{ toggleLabel }}</button>
+      <a href="#" style="{{ btnLinkS }}">{{ appLabel }}</a>
+    </div>
+  </div>
+
+  <sc-if value="{{ showDayStrip }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; height: 48px; border-radius: 3px; overflow: hidden; border: 1px solid #D0D4D9; margin-top: 12px">
+      <sc-for list="{{ segs }}" as="s" hint-placeholder-count="6"><div style="{{ s.style }}" title="{{ s.title }}">{{ s.text }}</div></sc-for>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 12px; color: #59606A">
+      <span>Grey: a meeting you are needed in</span><span>Hatched: optional, or sent to a large list</span><span>Outlined: suggested block</span><span>Red: due today, double-booked, or needs you</span><span>Long names end in "…": point at one, or Expand, to read it all</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px 20px; margin-top: 12px; border-top: 1px solid #E3E5E8; padding-top: 10px">
+      <sc-for list="{{ agenda }}" as="a" hint-placeholder-count="6">
+        <div style="display: flex; gap: 10px; align-items: baseline; font-size: 13.5px; line-height: 1.35; padding: 3px 0">
+          <span style="flex: 0 0 52px; color: #59606A; font-variant-numeric: tabular-nums">{{ a.time }}</span>
+          <span style="{{ a.style }}" title="{{ a.title }}">{{ a.text }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showWeekStrip }}" hint-placeholder-val="{{ false }}">
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 12px">
+      <sc-for list="{{ wcells }}" as="w" hint-placeholder-count="5">
+        <div style="{{ w.style }}"><div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 12px; font-weight: 600">{{ w.label }}</span><span style="font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{ w.n }}</span></div><sc-for list="{{ w.items }}" as="it" hint-placeholder-count="2"><div style="{{ it.style }}" title="{{ it.text }}">{{ it.text }}</div></sc-for><div style="font-size: 12px; color: #59606A">{{ w.more }}</div></div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 8px">
+      <div role="group" aria-label="Calendar view" style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{ vbtns }}" as="b" hint-placeholder-count="3"><button style="{{ b.style }}" aria-pressed="{{ b.pressed }}" onClick="{{ b.go }}">{{ b.label }}</button></sc-for>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: auto">
+        <button style="{{ btnS }}" onClick="{{ prev }}" aria-label="Previous">‹ Previous</button>
+        <button style="{{ btnS }}" onClick="{{ goToday }}">Today</button>
+        <button style="{{ btnS }}" onClick="{{ next }}" aria-label="Next">Next ›</button>
+        <span style="color: #59606A; font-size: 13.5px; margin-left: 4px">{{ pos }}</span>
+      </div>
+    </div>
+    <div role="group" aria-label="Show on the calendar" style="display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px">
+      <sc-for list="{{ kbtns }}" as="b" hint-placeholder-count="3"><button style="{{ b.style }}" aria-pressed="{{ b.pressed }}" onClick="{{ b.go }}">{{ b.label }}</button></sc-for>
+    </div>
+
+    <sc-if value="{{ isGrid }}" hint-placeholder-val="{{ true }}">
+      <div style="overflow-x: auto">
+        <div style="{{ g.wrapStyle }}">
+          <div style="display: grid; grid-template-columns: {{ g.gridCols }}; gap: 4px; padding: 0 0 4px">
+            <span></span>
+            <sc-for list="{{ g.cols }}" as="c" hint-placeholder-count="5"><button style="{{ c.headStyle }}" onClick="{{ c.goDay }}" title="{{ c.head }}">{{ c.head }}</button></sc-for>
+          </div>
+          <sc-if value="{{ g.hasAllday }}" hint-placeholder-val="{{ true }}">
+            <div style="display: grid; grid-template-columns: {{ g.gridCols }}; gap: 4px; margin: 0 0 4px; font-size: 13px">
+              <div style="color: #59606A; font-size: 12px; padding-top: 4px">All day</div>
+              <sc-for list="{{ g.cols }}" as="c" hint-placeholder-count="5">
+                <div style="{{ c.alldayStyle }}"><sc-for list="{{ c.allday }}" as="it" hint-placeholder-count="1"><div style="{{ it.style }}" title="{{ it.text }}">{{ it.text }}</div></sc-for></div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <div style="display: grid; grid-template-columns: {{ g.gridCols }}; gap: 4px">
+            <div style="{{ g.hoursStyle }}" aria-hidden="true"><sc-for list="{{ g.hours }}" as="h" hint-placeholder-count="10"><span style="{{ h.style }}">{{ h.label }}</span></sc-for></div>
+            <sc-for list="{{ g.cols }}" as="c" hint-placeholder-count="5">
+              <div style="{{ c.colStyle }}">
+                <sc-for list="{{ g.lines }}" as="ln" hint-placeholder-count="9"><i style="{{ ln.style }}"></i></sc-for>
+                <sc-for list="{{ c.events }}" as="ev" hint-placeholder-count="3">
+                  <button style="{{ ev.style }}" title="{{ ev.title }}" aria-label="{{ ev.title }}" onClick="{{ ev.open }}">{{ ev.label }} <span style="color: #59606A; font-variant-numeric: tabular-nums">{{ ev.time }}</span> <span style="font-weight: 700; color: #B00D08">{{ ev.flag }}</span><span style="color: #59606A">{{ ev.note }}</span></button>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isTable }}" hint-placeholder-val="{{ false }}">
+      <div style="font-weight: 700; font-size: 16px; margin: 0 4px 6px">{{ mtitle }}</div>
+      <div style="overflow-x: auto">
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; min-width: 560px">
+          <sc-for list="{{ wdays }}" as="w" hint-placeholder-count="7"><div style="font-size: 13.5px; font-weight: 700; color: #59606A; padding: 0 6px">{{ w }}</div></sc-for>
+          <sc-for list="{{ mcells }}" as="c" hint-placeholder-count="28">
+            <div style="{{ c.style }}">
+              <button style="{{ c.btnStyle }}" onClick="{{ c.pick }}" aria-label="{{ c.aria }}">{{ c.n }}</button>
+              <sc-for list="{{ c.items }}" as="it" hint-placeholder-count="1"><div style="{{ it.style }}" title="{{ it.text }}">{{ it.text }}</div></sc-for>
+              <div style="color: #59606A; font-size: 12.5px">{{ c.more }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isQuarter }}" hint-placeholder-val="{{ false }}">
+      <div style="font-weight: 700; font-size: 16px; margin: 0 4px 6px">{{ pos }}</div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px 18px">
+        <sc-for list="{{ qmonths }}" as="qm" hint-placeholder-count="3">
+          <div>
+            <div style="font-weight: 700; font-size: 14px; padding: 0 2px 3px">{{ qm.title }}</div>
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+              <sc-for list="{{ wd1 }}" as="w" hint-placeholder-count="7"><div style="font-size: 11.5px; font-weight: 700; color: #59606A">{{ w }}</div></sc-for>
+              <sc-for list="{{ qm.cells }}" as="c" hint-placeholder-count="30"><div style="{{ c.style }}"><span>{{ c.n }}</span><span style="{{ c.cntStyle }}">{{ c.count }}</span></div></sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+      <div style="border: 1px solid #E3E5E8; border-left: 3px solid #1F2328; border-radius: 3px; padding: 8px 12px; margin: 10px 0 0">
+        <div style="display: flex; gap: 10px; align-items: center; font-weight: 700; margin-bottom: 4px">{{ selHead }} <button style="{{ btnS }}" onClick="{{ closeSel }}">Close</button></div>
+        <sc-for list="{{ selItems }}" as="it" hint-placeholder-count="3"><div style="{{ it.style }}">{{ it.text }}</div></sc-for>
+      </div>
+    </sc-if>
+
+    <p style="font-size: 13px; color: #59606A; margin: 10px 0 0; line-height: 1.5"><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; background: #FDECEB; border: 1px solid #E3120B"></span> overdue, due today, double-booked or needs you · <span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; outline: 2px solid #1F2328; outline-offset: -2px"></span> today · <span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; background: repeating-linear-gradient(135deg,#FFFFFF 0 3px,#D9DCE0 3px 6px); border: 1px dashed #8C939C"></span> copied or optional · click a day to see everything on it</p>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"items":{"editor":null},"views":{"editor":null},"today":{"editor":null},"anchor":{"editor":null},"strip":{"editor":null},"title":{"editor":null},"summary":{"editor":null},"appLabel":{"editor":null},"$preview":{"width":1040,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: null, view: null, anchor: null, sel: null, off: {} }; }
+  renderVals() {
+    const P = this.props;
+    const INK = '#1F2328', MUT = '#59606A', GRID = '#E3E5E8', WASH = '#F3F4F6', AXIS = '#B8BDC4', FOC = '#E3120B', FOCS = '#FDECEB', FOCT = '#B00D08';
+    const HATCH = 'repeating-linear-gradient(135deg,#FFFFFF 0 5px,#ECEEF1 5px 10px)';
+    const DEMO = [
+      { date: '2026-11-11', label: 'Vendor-risk assessment to Marcus', kind: 'due' },
+      { date: '2026-11-11', label: 'Answer Dana on the Q1 budget', kind: 'due', flag: true },
+      { date: '2026-11-11', label: 'Team stand-up', kind: 'meeting', start: '09:30', end: '09:45' },
+      { date: '2026-11-11', label: 'Draft review (you present)', kind: 'meeting', start: '11:00', end: '12:00' },
+      { date: '2026-11-11', label: 'Town hall', kind: 'meeting', start: '12:00', end: '12:45', lane: 'copied', note: 'optional · 312 invited' },
+      { date: '2026-11-11', label: 'Suggested: vendor-risk assessment', kind: 'other', start: '12:45', end: '14:00', note: 'your one thing' },
+      { date: '2026-11-11', label: 'One-on-one with Sam', kind: 'meeting', start: '14:00', end: '14:30' },
+      { date: '2026-11-11', label: 'Interagency working group on vendor data-sharing standards and the Q1 review cadence', kind: 'meeting', start: '15:00', end: '15:30', note: 'you are the note-taker' },
+      { date: '2026-11-11', label: 'Read the revised records-retention guidance before Friday', kind: 'due' },
+      { date: '2026-11-12', label: 'Q4 comments to Priya', kind: 'due' },
+      { date: '2026-11-12', label: 'Vendor webinar', kind: 'meeting', start: '15:00', end: '16:00', lane: 'copied' }
+    ];
+    const today = P.today || '2026-11-11';
+    const views = P.views && P.views.length ? P.views : ['day', 'workweek', 'month'];
+    const open = this.state.open === null ? false : this.state.open;
+    const view = this.state.view || views[0];
+    const base = P.anchor || today;
+    const anchor = this.state.anchor || base;
+    const off = this.state.off;
+    const NAMES = { day: 'Day', workweek: 'Work week', week: 'Week', fortnight: '2 weeks', month: 'Month', quarter: 'Quarter' };
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const KIND = { due: 'Due', meeting: 'Meeting', email: 'Read email', away: 'Away', other: '' };
+    const D = (s) => Date.parse(s + 'T00:00:00Z');
+    const add = (s, n) => new Date(D(s) + n * 864e5).toISOString().slice(0, 10);
+    const dow = (s) => (new Date(D(s)).getUTCDay() + 6) % 7;
+    const mon = (s) => add(s, -dow(s));
+    const ymShift = (s, n) => { let y = +s.slice(0, 4), m = +s.slice(5, 7) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + String(m + 1).padStart(2, '0') + '-01'; };
+    const mins = (t) => { const m = /^\s*(\d{1,2})(?:[:.](\d{2}))?\s*([ap])?\.?\s*m?\.?\s*$/i.exec(t || ''); if (!m || (!m[2] && !m[3])) return undefined; let h = +m[1]; const mi = +(m[2] || 0); if (m[3]) { if (h < 1 || h > 12) return undefined; h = (h % 12) + (m[3].toLowerCase() === 'p' ? 12 : 0); } return h > 23 || mi > 59 ? undefined : h * 60 + mi; };
+    const hm = (n) => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+    const dlab = (s) => WD[dow(s)] + ' ' + Number(s.slice(8));
+    const long = (s) => MON[+s.slice(5, 7) - 1] + ' ' + Number(s.slice(8));
+
+    const all = (P.items || DEMO).map((t) => {
+      const f = mins(t.start), e = mins(t.end);
+      const kind = KIND[t.kind] !== undefined ? t.kind : 'other';
+      const has = f !== undefined && e !== undefined && e > f;
+      return Object.assign({}, t, { kind: kind, from: f, hasEnd: has, to: f === undefined ? undefined : has ? e : Math.min(1440, f + (kind === 'meeting' || kind === 'away' ? 30 : 15)), copied: t.lane === 'copied' });
+    });
+    const mark = (list) => {
+      const byDay = {};
+      list.forEach((t) => { (byDay[t.date] = byDay[t.date] || []).push(t); });
+      Object.keys(byDay).forEach((d) => {
+        const L = byDay[d].sort((a, b) => (a.from === undefined ? -1 : a.from) - (b.from === undefined ? -1 : b.from));
+        let cl = [], end = -1;
+        const flush = () => {
+          const lanes = [];
+          cl.forEach((p) => { let i = lanes.findIndex((x) => x <= p.from); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = p.to; p.lane = i; });
+          cl.forEach((p) => { p.lanes = lanes.length; });
+          const mt = cl.filter((p) => p.kind === 'meeting' && !p.done && !p.copied);
+          if (mt.length > 1) mt.forEach((p) => { p.clash = true; });
+          cl = [];
+        };
+        L.filter((t) => t.from !== undefined).forEach((t) => { if (cl.length && t.from >= end) flush(); cl.push(t); end = Math.max(end, t.to); });
+        if (cl.length) flush();
+        L.forEach((t) => { t.hot = !t.done && !t.copied && !!(t.flag || t.clash || (t.kind === 'due' && t.date <= today)); });
+      });
+      return byDay;
+    };
+    const fullDay = mark(all.map((t) => Object.assign({}, t)));
+    const byDay = mark(all.filter((t) => !off[t.kind] && !(t.copied && off.copied)));
+
+    const btn = (on) => 'font:' + (on ? '700' : '500') + ' 13px Inter,system-ui,sans-serif;padding:0 12px;min-height:40px;border:1px solid ' + (on ? INK : '#D0D4D9') + ';background:#FFFFFF;color:' + INK + ';border-radius:3px;cursor:pointer';
+    const liS = (t, wrap) => 'line-height:1.3;margin:2px 0;font-size:' + (wrap ? '14px' : '12.5px') + ';overflow:hidden;text-overflow:ellipsis;white-space:' + (wrap ? 'normal' : 'nowrap') + ';' +
+      (t.hot ? 'color:' + FOCT + ';font-weight:600;' : t.done ? 'color:' + MUT + ';text-decoration:line-through;' : t.copied ? 'color:' + MUT + ';font-style:italic;' : t.kind === 'due' ? 'font-weight:600;' : t.kind === 'meeting' || t.kind === 'away' ? 'color:' + MUT + ';' : t.kind === 'email' ? 'font-style:italic;color:#3D434B;' : '');
+    const txt = (t) => (t.from !== undefined ? hm(t.from) + ' ' : '') + (KIND[t.kind] ? KIND[t.kind] + ': ' : '') + t.label + (t.clash ? ' (double-booked)' : '') + (t.copied ? ' (copied)' : '');
+
+    // collapsed strips
+    const sd = base;
+    const S0 = 8 * 60, S1 = 17 * 60;
+    const segS = (k, n) => 'flex:' + n + ' 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 ' + (n < 25 ? '2px' : '8px') + ';box-sizing:border-box;font-size:12px;line-height:46px;' +
+      (k === 'open' ? 'background:#FFFFFF;color:' + MUT + ';' : k === 'copied' ? 'background:' + HATCH + ';color:' + MUT + ';' : k === 'hot' ? 'background:' + FOCS + ';border-left:3px solid ' + FOC + ';color:' + INK + ';' : k === 'other' ? 'background:#FFFFFF;box-shadow:inset 0 0 0 1.5px ' + INK + ';color:' + INK + ';font-weight:600;' : 'background:' + WASH + ';border-left:3px solid ' + AXIS + ';color:' + INK + ';');
+    const segs = [];
+    let cur = S0;
+    (fullDay[sd] || []).filter((t) => t.from !== undefined && !t.done).forEach((t) => {
+      if (t.to <= cur) return;
+      const f = Math.max(t.from, cur);
+      if (f > cur) segs.push({ style: segS('open', f - cur), text: f - cur < 25 ? '' : hm(cur) + ' open', title: hm(cur) + ' to ' + hm(f) + ' open' });
+      segs.push({ style: segS(t.copied ? 'copied' : t.hot ? 'hot' : t.kind === 'other' ? 'other' : 'mtg', t.to - f), text: t.to - f < 25 ? '' : t.label, title: hm(t.from) + '\u2013' + hm(t.to) + ' ' + t.label + (t.copied ? ' (optional or copied)' : '') + (t.note ? ' \u2014 ' + t.note : '') });
+      cur = t.to;
+    });
+    if (cur < S1) segs.push({ style: segS('open', S1 - cur), text: hm(cur) + ' to ' + hm(S1) + ' open', title: hm(cur) + ' to ' + hm(S1) + ' open' });
+    const wk = mon(sd);
+    const clamp2 = 'display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;';
+    const dayL = fullDay[sd] || [];
+    const agenda = dayL.filter((t) => t.from === undefined).concat(dayL.filter((t) => t.from !== undefined)).map((t) => ({
+      time: t.from === undefined ? (KIND[t.kind] || 'All day') : hm(t.from),
+      text: t.label + (t.copied ? ' (optional or copied)' : '') + (t.hot && t.flag ? ' \u00b7 needs you' : t.hot && t.kind === 'due' ? ' \u00b7 due today' : '') + (t.clash ? ' \u00b7 double-booked' : ''),
+      title: txt(t) + (t.note ? ' \u2014 ' + t.note : ''),
+      style: clamp2 + (t.hot ? 'color:' + FOCT + ';font-weight:600;' : t.copied || t.done ? 'color:' + MUT + ';' : t.kind === 'other' ? 'font-weight:600;' : '') + (t.done ? 'text-decoration:line-through;' : '')
+    }));
+    const wcells = [0, 1, 2, 3, 4].map((i) => {
+      const d = add(wk, i), L = (fullDay[d] || []).filter((t) => !t.copied);
+      const hot = L.some((t) => t.hot);
+      const its = L.slice(0, 3).map((t) => ({ text: t.label, style: 'font-size:12.5px;line-height:1.3;margin-top:4px;' + clamp2 + (t.hot ? 'color:' + FOCT + ';font-weight:600;' : t.done ? 'color:' + MUT + ';text-decoration:line-through;' : 'color:' + INK + ';') }));
+      return { items: its, more: L.length > 3 ? '+' + (L.length - 3) + ' more' : '', label: (d === today ? 'Today' : dlab(d)), n: String(L.length), style: 'border-radius:3px;padding:8px 10px;min-width:0;' + (hot ? 'background:' + FOCS + ';border:1px solid ' + FOC + ';color:' + FOCT + ';' : 'background:#FFFFFF;border:1px solid ' + GRID + ';color:' + INK + ';') + (d === today ? 'outline:2px solid ' + INK + ';outline-offset:-1px;' : '') };
+    });
+
+    // views
+    const step = { day: 1, workweek: 7, week: 7, fortnight: 14 };
+    const shift = (n) => view === 'month' ? ymShift(anchor, n) : view === 'quarter' ? ymShift(anchor, 3 * n) : add(anchor, (step[view] || 1) * n);
+    const goDay = (d) => () => this.setState(views.indexOf('day') >= 0 ? { view: 'day', anchor: d, sel: null } : { sel: d });
+    let days = [];
+    if (view === 'day') days = [anchor];
+    if (view === 'workweek') days = [0, 1, 2, 3, 4].map((i) => add(mon(anchor), i));
+    if (view === 'week') days = [0, 1, 2, 3, 4, 5, 6].map((i) => add(mon(anchor), i));
+    const isGrid = days.length > 0;
+    let g = { cols: [], hours: [], lines: [], hasAllday: false, gridCols: '52px', hoursStyle: '', wrapStyle: '' };
+    if (isGrid) {
+      const isDay = days.length === 1;
+      const tm = [];
+      days.forEach((d) => (byDay[d] || []).forEach((t) => { if (t.from !== undefined) tm.push(t); }));
+      const E = Math.min(8, ...tm.map((t) => Math.floor(t.from / 60)));
+      const M = Math.max(18, ...tm.map((t) => Math.ceil(t.to / 60)));
+      const T = (M - E) * 60, hp = isDay ? 64 : 52, H = (M - E) * hp;
+      g = {
+        wrapStyle: days.length > 1 ? 'min-width:560px' : '',
+        gridCols: '52px repeat(' + days.length + ', minmax(0, 1fr))',
+        hoursStyle: 'position:relative;height:' + H + 'px',
+        hours: Array.from({ length: M - E }, (_, a) => ({ label: String(E + a).padStart(2, '0') + ':00', style: 'position:absolute;right:6px;top:' + (a * 60 / T * 100).toFixed(2) + '%;font-size:12px;color:' + MUT + ';font-variant-numeric:tabular-nums;' + (a ? 'transform:translateY(-50%)' : '') })),
+        lines: Array.from({ length: M - E - 1 }, (_, a) => ({ style: 'position:absolute;left:0;right:0;border-top:1px solid ' + GRID + ';top:' + ((a + 1) * 60 / T * 100).toFixed(2) + '%' })),
+        cols: days.map((d) => {
+          const L = byDay[d] || [];
+          return {
+            head: dlab(d) + (d === today ? ' · today' : ''),
+            headStyle: 'font:700 13.5px Inter,system-ui,sans-serif;text-align:left;padding:2px 4px;min-height:32px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#FFFFFF;border:1px solid ' + (d === today ? INK : GRID) + ';border-radius:3px;cursor:pointer;color:' + (d === today ? INK : MUT),
+            goDay: goDay(d),
+            alldayStyle: 'background:#FFFFFF;border:1px solid ' + GRID + ';border-radius:3px;padding:3px 5px;min-height:26px;' + (d === today ? 'outline:2px solid ' + INK + ';outline-offset:-1px;' : ''),
+            allday: L.filter((t) => t.from === undefined).map((t) => ({ text: (KIND[t.kind] ? KIND[t.kind] + ': ' : '') + t.label, style: liS(t, true).replace('font-size:14px', 'font-size:13px') + 'display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;' })),
+            colStyle: 'position:relative;height:' + H + 'px;background:#FFFFFF;border:1px solid ' + GRID + ';border-radius:3px;' + (d === today ? 'outline:2px solid ' + INK + ';outline-offset:-1px;' : '') + (d < today ? 'opacity:.75;' : ''),
+            events: L.filter((t) => t.from !== undefined).map((t) => {
+              const w = 100 / (t.lanes || 1), top = (t.from - E * 60) / T * 100, h = Math.max((t.to - t.from) / T * 100, (isDay ? 26 : 20) / H * 100);
+              const flag = t.clash ? 'Double-booked' : t.hot && t.kind === 'due' ? (t.date < today ? 'Overdue' : 'Due today') : t.hot && t.flag ? 'Needs you' : '';
+              const look = t.copied ? 'background:' + HATCH + ';border-left:3px dashed ' + AXIS + ';color:' + MUT + ';' : t.hot ? 'background:' + FOCS + ';border-left:3px solid ' + FOC + ';color:' + INK + ';' : t.kind === 'other' ? 'background:#FFFFFF;box-shadow:inset 0 0 0 1px ' + INK + ';border-left:3px solid ' + INK + ';color:' + INK + ';' : 'background:' + WASH + ';border-left:3px solid ' + AXIS + ';color:' + INK + ';';
+              const px = h / 100 * H, lh = isDay ? 17.5 : 15.6, lines = Math.max(1, Math.floor((px - (isDay ? 8 : 4)) / lh));
+              const fit = lines <= 1 ? 'white-space:nowrap;text-overflow:ellipsis;' : 'white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:' + lines + ';';
+              return {
+                open: () => this.setState({ sel: d }),
+                style: 'position:absolute;box-sizing:border-box;border:0;margin:0;text-align:left;font-family:Inter,system-ui,sans-serif;cursor:pointer;padding:' + (isDay ? '4px 8px' : '2px 5px') + ';font-size:' + (isDay ? '14px' : '12.5px') + ';line-height:1.25;overflow:hidden;overflow-wrap:anywhere;border-radius:2px;' + fit + look + (t.done ? 'color:' + MUT + ';text-decoration:line-through;' : '') + 'top:' + top.toFixed(2) + '%;height:' + h.toFixed(2) + '%;left:' + ((t.lane || 0) * w).toFixed(2) + '%;width:' + w.toFixed(2) + '%',
+                time: lines <= 1 ? '' : t.hasEnd ? hm(t.from) + '–' + hm(t.to) : hm(t.from),
+                label: (KIND[t.kind] && t.kind !== 'meeting' ? KIND[t.kind] + ': ' : '') + t.label,
+                flag: flag,
+                note: isDay && (t.copied || t.note) ? ' \u00b7 ' + (t.copied ? 'copied' + (t.note ? ', ' : '') : '') + (t.note || '') : '',
+                title: txt(t) + (t.note ? ' — ' + t.note : '')
+              };
+            })
+          };
+        })
+      };
+      g.hasAllday = g.cols.some((c) => c.allday.length);
+    }
+
+    const cellOf = (d, max, h) => {
+      const L = byDay[d] || [];
+      const hot = L.some((t) => t.hot), busy = L.length > 0;
+      return {
+        n: String(Number(d.slice(8))),
+        aria: long(d) + (busy ? ', ' + L.length + ' item' + (L.length === 1 ? '' : 's') : ''),
+        pick: () => { if (busy) this.setState({ sel: d }); },
+        btnStyle: 'font:inherit;font-weight:700;font-size:13.5px;color:' + (hot ? FOCT : INK) + ';background:none;border:0;padding:0 2px;cursor:' + (busy ? 'pointer' : 'default') + ';text-decoration:' + (busy ? 'underline' : 'none') + ';text-underline-offset:3px',
+        style: 'box-sizing:border-box;min-height:' + h + 'px;padding:6px 7px;border-radius:3px;font-size:13.5px;overflow:hidden;' + (hot ? 'background:' + FOCS + ';border:1px solid ' + FOC + ';' : busy ? 'background:' + WASH + ';border:1px solid ' + GRID + ';' : 'background:#FFFFFF;border:1px solid ' + GRID + ';') + (d === today || d === this.state.sel ? 'outline:2px solid ' + INK + ';outline-offset:-1px;' : '') + (d < today && !hot ? 'opacity:.7;' : ''),
+        items: L.slice(0, max).map((t) => ({ text: (t.kind === 'due' ? 'Due: ' : '') + t.label + (t.from !== undefined ? ' \u00b7 ' + hm(t.from) : '') + (t.copied ? ' (copied)' : ''), style: liS(t, false).replace('white-space:nowrap;', '') + clamp2 })),
+        more: L.length > max ? '+' + (L.length - max) + ' more' : ''
+      };
+    };
+    const blank = (h) => ({ n: '', aria: '', pick: () => {}, btnStyle: 'display:none', style: 'min-height:' + h + 'px;border:1px solid transparent', items: [], more: '' });
+    const isTable = view === 'month' || view === 'fortnight';
+    let mcells = [], mtitle = '';
+    if (view === 'fortnight') {
+      const s = mon(anchor);
+      mcells = Array.from({ length: 14 }, (_, i) => cellOf(add(s, i), 4, 120));
+      mtitle = long(s) + ' to ' + long(add(s, 13));
+    }
+    const monthCells = (ym, fn, fill) => {
+      const first = ym + '-01';
+      const last = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).toISOString().slice(0, 10);
+      const out = [];
+      for (let i = 0; i < dow(first); i++) out.push(fill());
+      for (let d = first; d <= last; d = add(d, 1)) out.push(fn(d));
+      while (out.length % 7) out.push(fill());
+      return out;
+    };
+    if (view === 'month') {
+      const ym = anchor.slice(0, 7);
+      mcells = monthCells(ym, (d) => cellOf(d, 3, 92), () => blank(92));
+      mtitle = MONTHS[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
+    }
+    let qmonths = [];
+    if (view === 'quarter') {
+      const y = anchor.slice(0, 4), q0 = Math.floor((+anchor.slice(5, 7) - 1) / 3) * 3 + 1;
+      qmonths = [0, 1, 2].map((k) => {
+        const ym = y + '-' + String(q0 + k).padStart(2, '0');
+        return {
+          title: MONTHS[q0 + k - 1],
+          cells: monthCells(ym, (d) => {
+            const L = byDay[d] || [], hot = L.some((t) => t.hot);
+            return { n: String(Number(d.slice(8))), count: L.length ? String(L.length) : '', cntStyle: 'position:absolute;right:4px;bottom:3px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;color:' + (hot ? FOCT : '#3D434B'), style: 'position:relative;box-sizing:border-box;height:40px;padding:3px 4px;font-size:12.5px;border-radius:2px;' + (hot ? 'background:' + FOCS + ';border:1px solid ' + FOC + ';' : L.length ? 'background:' + WASH + ';border:1px solid ' + GRID + ';' : 'background:#FFFFFF;border:1px solid ' + GRID + ';') + (d === today ? 'outline:2px solid ' + INK + ';outline-offset:-1px;' : '') };
+          }, () => ({ n: '', count: '', cntStyle: '', style: 'height:40px' }))
+        };
+      });
+    }
+
+    let pos = '';
+    if (view === 'day') pos = WD[dow(anchor)] + ' ' + long(anchor) + (anchor === today ? ' (today)' : '');
+    if (view === 'workweek') pos = 'Work week of ' + long(mon(anchor));
+    if (view === 'week') pos = 'Week of ' + long(mon(anchor));
+    if (view === 'fortnight') pos = mtitle;
+    if (view === 'month') pos = mtitle;
+    if (view === 'quarter') { const q0 = Math.floor((+anchor.slice(5, 7) - 1) / 3); pos = 'Q' + (q0 + 1) + ' ' + anchor.slice(0, 4) + ' (' + MON[q0 * 3] + ' to ' + MON[q0 * 3 + 2] + ')'; }
+
+    const kinds = Object.keys(KIND).filter((k) => all.some((t) => t.kind === k));
+    const kbtns = kinds.map((k) => ({ label: KIND[k] || 'Other', pressed: off[k] ? 'false' : 'true', style: btn(!off[k]), go: () => { const o = Object.assign({}, off); o[k] = !off[k]; this.setState({ off: o }); } }));
+    if (all.some((t) => t.copied)) kbtns.push({ label: 'Copied or lists', pressed: off.copied ? 'false' : 'true', style: btn(!off.copied), go: () => { const o = Object.assign({}, off); o.copied = !off.copied; this.setState({ off: o }); } });
+
+    const sel = this.state.sel;
+    const selL = sel ? byDay[sel] || [] : [];
+    return {
+      title: P.title || 'Today', summary: P.summary || '3 meetings you are needed in, 1 optional', appLabel: P.appLabel || 'Open in Outlook',
+      btnS: btn(false), btnLinkS: btn(false) + ';display:inline-flex;align-items:center;text-decoration:none',
+      open: open, openStr: open ? 'true' : 'false',
+      toggle: () => this.setState({ open: !open }), toggleLabel: open ? 'Collapse' : 'Expand',
+      showDayStrip: !open && (P.strip || 'day') === 'day', showWeekStrip: !open && P.strip === 'week',
+      segs: segs, wcells: wcells, agenda: agenda,
+      vbtns: views.map((v) => ({ label: NAMES[v], pressed: v === view ? 'true' : 'false', style: btn(v === view), go: () => this.setState({ view: v, sel: null }) })),
+      kbtns: kbtns,
+      prev: () => this.setState({ anchor: shift(-1), sel: null }), next: () => this.setState({ anchor: shift(1), sel: null }), goToday: () => this.setState({ anchor: today, sel: null }),
+      pos: pos, isGrid: isGrid, g: g, isTable: isTable, mtitle: mtitle, mcells: mcells, wdays: WD, isQuarter: view === 'quarter', qmonths: qmonths, wd1: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+      hasSel: !!sel && selL.length > 0, selHead: sel ? long(sel) + (sel === today ? ' (today)' : '') : '',
+      selItems: selL.map((t) => ({ text: txt(t) + (t.done ? ' (done)' : '') + (t.note ? ' — ' + t.note : ''), style: liS(t, true) })),
+      closeSel: () => this.setState({ sel: null })
+    };
+  }
+}
+</script>
+<script>
+// This design board is also a standalone preview; its canvas runtime is not shipped.
+(() => {
+  const root = document.querySelector('x-dc');
+  const source = document.querySelector('script[data-dc-script]');
+  if (!root || !source) return;
+
+  const template = root.cloneNode(true);
+  const helmet = template.querySelector('helmet');
+  if (helmet) {
+    for (const child of helmet.children) document.head.append(child.cloneNode(true));
+    helmet.remove();
+  }
+
+  class DCLogic {
+    constructor(props) { this.props = props; this.state = {}; }
+    setState(patch) { Object.assign(this.state, patch); draw(); }
+  }
+  const Component = new Function('DCLogic', `${source.textContent}\nreturn Component;`)(DCLogic);
+  const component = new Component({});
+  const value = (path, scope) => path.trim().split('.').reduce((item, key) => item == null ? undefined : item[key], scope);
+  const interpolate = (text, scope) => text.replace(/{{\s*([^}]+)\s*}}/g, (_, path) => {
+    const result = value(path, scope);
+    return result == null ? '' : String(result);
+  });
+  const expression = (text, scope) => {
+    const match = /^{{\s*([^}]+)\s*}}$/.exec(text || '');
+    return match ? value(match[1], scope) : text;
+  };
+
+  function render(node, scope) {
+    if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(interpolate(node.textContent, scope));
+    if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+    if (node.localName === 'sc-if') {
+      const fragment = document.createDocumentFragment();
+      if (expression(node.getAttribute('value'), scope)) {
+        for (const child of node.childNodes) fragment.append(render(child, scope));
+      }
+      return fragment;
+    }
+    if (node.localName === 'sc-for') {
+      const fragment = document.createDocumentFragment();
+      const items = expression(node.getAttribute('list'), scope);
+      if (Array.isArray(items)) for (const item of items) {
+        const row = { ...scope, [node.getAttribute('as')]: item };
+        for (const child of node.childNodes) fragment.append(render(child, row));
+      }
+      return fragment;
+    }
+    const element = document.createElement(node.localName);
+    for (const attribute of node.attributes) {
+      if (attribute.name.startsWith('hint-')) continue;
+      if (attribute.name.toLowerCase() === 'onclick') {
+        const handler = expression(attribute.value, scope);
+        if (typeof handler === 'function') element.addEventListener('click', (event) => { event.preventDefault(); handler(event); });
+      } else element.setAttribute(attribute.name, interpolate(attribute.value, scope));
+    }
+    for (const child of node.childNodes) element.append(render(child, scope));
+    return element;
+  }
+
+  function draw() {
+    const scope = component.renderVals();
+    root.replaceChildren(...Array.from(template.childNodes, (node) => render(node, scope)));
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+variable,type,description,values
+smm_id,Text,Stable identifier of the entry in the State Media Monitor database (SMM-0001 to SMM-0649). Identifiers are kept across editions.,SMM-0001 to SMM-0649
+region,Text,State Media Monitor region.,Europe; Eurasia; Middle East and North Africa; Sub-Saharan Africa; Asia; Latin America and the Caribbean; North America; Oceania
+subregion,Text,State Media Monitor subregion within the region.,See the Summary sheet of the XLSX file
+country,Text,Country or jurisdiction as named on statemediamonitor.com.,168 jurisdictions in 2026; 169 across all cycles
+iso3,Text,ISO 3166-1 alpha-3 code of the country or jurisdiction.,"e.g. DEU, HKG, PSE, TWN"
+entity,Text,"Name of the media organisation or owner, counted as one entity across all of its channels, titles and platforms.",
+former_names,Text,"Earlier names under which the entry appeared in previous editions, with the editions in brackets.",Empty if unchanged
+main_assets,Text,"Main media assets operated by the entity, separated by "" | "".",May be empty
+class_2022,Code,"Classification of the entry in the 2022 cycle under the State Media Matrix. ""Removed"" marks the cycle in which the entry left the mapping; empty means not mapped in that cycle.","SC, CaPu, CaPr, IP, ISF, ISFM, ISM, Removed, empty"
+class_2023,Code,"Classification of the entry in the 2023 cycle under the State Media Matrix. ""Removed"" marks the cycle in which the entry left the mapping; empty means not mapped in that cycle.","SC, CaPu, CaPr, IP, ISF, ISFM, ISM, Removed, empty"
+class_2024,Code,"Classification of the entry in the 2024 cycle under the State Media Matrix. ""Removed"" marks the cycle in which the entry left the mapping; empty means not mapped in that cycle.","SC, CaPu, CaPr, IP, ISF, ISFM, ISM, Removed, empty"
+class_2025,Code,"Classification of the entry in the 2025 cycle under the State Media Matrix. ""Removed"" marks the cycle in which the entry left the mapping; empty means not mapped in that cycle.","SC, CaPu, CaPr, IP, ISF, ISFM, ISM, Removed, empty"
+class_2026,Code,"Classification of the entry in the 2026 cycle under the State Media Matrix. ""Removed"" marks the cycle in which the entry left the mapping; empty means not mapped in that cycle.","SC, CaPu, CaPr, IP, ISF, ISFM, ISM, Removed, empty"
+status_2026,Text,Whether the entry is part of the active 2026 mapping.,"Active, Removed"
+first_cycle,Year,First cycle in this dataset in which the entry is classified. 2022 means the entry was mapped in 2022 or earlier.,2022 to 2026
+year_removed,Year,Cycle in which the entry left the mapping.,2023 to 2026; empty for active entries
+removal_reason,Text,"Reason for removal, in a controlled vocabulary.",Reassessed after change of government; Insufficient evidence; Outside scope; Closed or inactive; Merged into another entity; Not recorded
+removal_detail,Text,"Short explanation of the removal, where recorded.",May be empty
+note,Text,Additional information about the entry.,May be empty
+profile_url,URL,Profile of the entry on statemediamonitor.com.,May be empty for removed entries and a few active ones
+
+code,category,family,funding,ownership and governance,editorial line,definition
+SC,State-Controlled,Not independent,Predominantly state-funded,State-owned or state-appointed governance,Controlled,"The state funds the outlet, controls its governance and steers its editorial line."
+CaPu,Captured Public or State Managed/Owned,Not independent,Predominant state funding not established,State-owned or state-appointed governance,Controlled,"Publicly owned or state-managed outlets whose editorial line is controlled by the government, where predominant state funding cannot be established."
+CaPr,Captured Private,Not independent,Either,Privately owned,Controlled,"Privately owned outlets whose editorial agendas are captured through sustained ties to state authorities, governing parties or allied business groups."
+IP,Independent Public,Independent,Not predominantly state-funded,Free of state ownership and appointments,Independent,"Public service media created by law whose funding and governance are insulated from government, with editorial autonomy protected by statutes and independent oversight."
+ISF,Independent State-Funded,Independent,Predominantly state-funded,Free of state ownership and appointments,Independent,"Predominantly state-funded, but governed by bodies free of state appointment and editorially autonomous."
+ISFM,Independent State-Funded and State-Managed,Independent,Predominantly state-funded,State-owned or state-appointed governance,Independent,"Owned or governed by the state and predominantly funded by it, yet editorially independent."
+ISM,Independent State-Managed,Independent,Not predominantly state-funded,State-owned or state-appointed governance,Independent,"Majority state-owned or state-governed, not reliant on direct state funding, and editorially autonomous."

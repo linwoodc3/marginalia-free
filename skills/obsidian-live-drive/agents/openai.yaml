@@ -1,0 +1,4 @@
+interface:
+  display_name: "Drive the Live Obsidian App"
+  short_description: "Use Marginalia in the running app to prove a change works"
+  default_prompt: "Use $obsidian-live-drive to check this change in the running Obsidian app with real use, then report what you saw."

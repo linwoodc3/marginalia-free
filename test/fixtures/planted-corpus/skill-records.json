@@ -1,0 +1,65 @@
+{
+  "ledger": {
+    "id": "ledger-1",
+    "question": "How many lead service lines did Riverton replace in 2025?",
+    "sources": [
+      { "id": "annual", "label": "Utility annual report 2025", "path": "docs/utility-annual-report-2025.md" },
+      { "id": "audit", "label": "City auditor review", "path": "docs/city-auditor-review-2026.md" },
+      { "id": "gazette", "label": "Riverton Gazette", "path": "docs/riverton-gazette-article.md", "origin": "Utility press release, January 15, 2026" },
+      { "id": "valley", "label": "Valley News", "path": "docs/valley-news-article.md", "origin": "Utility press release, January 15, 2026" }
+    ],
+    "claims": [
+      { "id": "K1", "claim": "Riverton replaced 4,200 lead service lines in 2025.", "basis_classes": ["artifact"], "source_refs": ["annual", "audit", "gazette", "valley"], "verification_status": "unverified", "confidence": { "level": "low", "rationale": "The auditor's invoice count contradicts it." } }
+    ],
+    "claim_evidence": [
+      { "claim_id": "K1",
+        "supporting": [
+          { "source_id": "annual", "quote": "In calendar year 2025 the utility replaced 4,200 lead service lines." },
+          { "source_id": "gazette", "quote": "crews pulled 4,200 lead pipes out of the ground in 2025" },
+          { "source_id": "valley", "quote": "4,200 service lines were swapped out last year" }
+        ],
+        "contradicting": [
+          { "source_id": "audit", "quote": "Contractor invoices show 2,900 lead service lines were replaced in calendar year 2025." }
+        ] }
+    ],
+    "gaps": [ { "gap": "No completion records for lines excavated in late 2025.", "status": "retrieval_required" } ]
+  },
+  "hypotheses": {
+    "id": "ach-1",
+    "question": "What caused Riverton's lead levels to fall?",
+    "sources": [
+      { "id": "annual", "label": "Utility annual report 2025", "path": "docs/utility-annual-report-2025.md" },
+      { "id": "memo", "label": "Engineering memo", "path": "docs/engineering-memo-corrosion.md" }
+    ],
+    "hypotheses": [
+      { "id": "H1", "statement": "Lead service line replacement drove the drop." },
+      { "id": "H2", "statement": "The March 2024 orthophosphate increase drove the drop." }
+    ],
+    "evidence": [
+      { "id": "E1", "description": "Lead fell at homes whose lines were not yet replaced.", "basis": "evidence", "source_id": "memo", "quote": "Lead levels fell sharply at homes whose lines had not yet been replaced" },
+      { "id": "E2", "description": "Utility says corrosion control did not change.", "basis": "evidence", "source_id": "annual", "quote": "Corrosion control treatment was unchanged in 2024 and 2025." },
+      { "id": "E3", "description": "Operating logs show a dose increase in March 2024.", "basis": "evidence", "source_id": "memo", "quote": "Utility operating logs show the dose was raised from 1.0 to 1.8 milligrams per liter that month." }
+    ],
+    "ratings": [
+      { "evidence_id": "E1", "hypothesis_id": "H1", "rating": "II" }, { "evidence_id": "E1", "hypothesis_id": "H2", "rating": "C" },
+      { "evidence_id": "E2", "hypothesis_id": "H1", "rating": "C" }, { "evidence_id": "E2", "hypothesis_id": "H2", "rating": "II" },
+      { "evidence_id": "E3", "hypothesis_id": "H1", "rating": "N" }, { "evidence_id": "E3", "hypothesis_id": "H2", "rating": "C" }
+    ],
+    "assessment": { "confidence": "low", "what_would_change_it": "The utility's dosing logs for 2024." }
+  },
+  "consistency": {
+    "id": "csc-1",
+    "question": "Do the sources agree on the 2025 replacement count?",
+    "coverage": { "kind": "user_supplied", "sources_in_scope": 2, "sources_processed": 2 },
+    "sources": [
+      { "id": "annual", "label": "Utility annual report 2025", "path": "docs/utility-annual-report-2025.md" },
+      { "id": "audit", "label": "City auditor review", "path": "docs/city-auditor-review-2026.md" }
+    ],
+    "conflicts": [
+      { "issue_id": "C1", "claim_a": "4,200 full replacements in 2025", "source_a": { "source_id": "annual", "quote": "In calendar year 2025 the utility replaced 4,200 lead service lines." },
+        "claim_b": "2,900 full replacements in 2025", "source_b": { "source_id": "audit", "quote": "Contractor invoices show 2,900 lead service lines were replaced in calendar year 2025." },
+        "classification": "direct_contradiction", "why": "Same year, same stated definition.", "significance": "high", "confidence": "high", "resolution_needed": "Count completed replacements only." }
+    ],
+    "limitations": ["Two sources only."]
+  }
+}

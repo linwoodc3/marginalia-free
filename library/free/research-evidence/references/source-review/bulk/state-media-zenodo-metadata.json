@@ -1,0 +1,177 @@
+{
+  "created": "2026-11-01T17:39:47.351859+00:00",
+  "modified": "2026-11-01T17:39:47.838328+00:00",
+  "id": 23863495,
+  "conceptrecid": "17219014",
+  "doi": "10.5281/zenodo.23863495",
+  "conceptdoi": "10.5281/zenodo.17219014",
+  "doi_url": "https://doi.org/10.5281/zenodo.23863495",
+  "metadata": {
+    "title": "State Media Monitor Global Dataset 2026",
+    "doi": "10.5281/zenodo.23863495",
+    "publication_date": "2026-11-01",
+    "description": "<p>The State Media Monitor Global Dataset classifies state and public media worldwide by funding, ownership and governance, and editorial control, using the seven categories of the State Media Matrix, from State-Controlled to Independent Public.</p>\n<p>The 2026 edition maps 588 active entries in 168 jurisdictions. The data files record each entry's classification in every cycle from 2022 to 2026, including 61 entries that left the mapping, with the cycle and reason of removal.</p>\n<p>Files: the data as CSV and XLSX (one row per entity), a codebook, and a README describing coverage, method and changes since 2025.</p>\n<p>Every entry has a profile on statemediamonitor.com, which also publishes the Global List, the regional overviews and the annual Global Study.</p>",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Dragomir, Marius",
+        "affiliation": "Media and Journalism Research Center",
+        "orcid": "0000-0003-2078-348X"
+      }
+    ],
+    "keywords": [
+      "Public service media",
+      "State media",
+      "Journalism",
+      "Governance",
+      "Media policy",
+      "Media capture",
+      "Press freedom"
+    ],
+    "related_identifiers": [
+      {
+        "identifier": "https://statemediamonitor.com/methodology/",
+        "relation": "isDocumentedBy",
+        "resource_type": "other",
+        "scheme": "url"
+      },
+      {
+        "identifier": "https://statemediamonitor.com/global-list/",
+        "relation": "isSupplementedBy",
+        "resource_type": "other",
+        "scheme": "url"
+      }
+    ],
+    "version": "2026.1",
+    "language": "eng",
+    "resource_type": {
+      "title": "Dataset",
+      "type": "dataset"
+    },
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "relations": {
+      "version": [
+        {
+          "index": 1,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "17219014"
+          }
+        }
+      ]
+    }
+  },
+  "title": "State Media Monitor Global Dataset 2026",
+  "links": {
+    "self": "https://zenodo.org/api/records/23863495",
+    "self_html": "https://zenodo.org/records/23863495",
+    "preview_html": "https://zenodo.org/records/23863495?preview=1",
+    "doi": "https://doi.org/10.5281/zenodo.23863495",
+    "self_doi": "https://doi.org/10.5281/zenodo.23863495",
+    "self_doi_html": "https://zenodo.org/doi/10.5281/zenodo.23863495",
+    "reserve_doi": "https://zenodo.org/api/records/23863495/draft/pids/doi",
+    "parent": "https://zenodo.org/api/records/17219014",
+    "parent_html": "https://zenodo.org/records/17219014",
+    "parent_doi": "https://doi.org/10.5281/zenodo.17219014",
+    "parent_doi_html": "https://zenodo.org/doi/10.5281/zenodo.17219014",
+    "self_iiif_manifest": "https://zenodo.org/api/iiif/record:23863495/manifest",
+    "self_iiif_sequence": "https://zenodo.org/api/iiif/record:23863495/sequence/default",
+    "files": "https://zenodo.org/api/records/23863495/files",
+    "media_files": "https://zenodo.org/api/records/23863495/media-files",
+    "thumbnails": {
+      "10": "https://zenodo.org/api/iiif/record:23863495:SMM_Global_Dataset_2026_README.pdf/full/%5E10,/0/default.jpg",
+      "50": "https://zenodo.org/api/iiif/record:23863495:SMM_Global_Dataset_2026_README.pdf/full/%5E50,/0/default.jpg",
+      "100": "https://zenodo.org/api/iiif/record:23863495:SMM_Global_Dataset_2026_README.pdf/full/%5E100,/0/default.jpg",
+      "250": "https://zenodo.org/api/iiif/record:23863495:SMM_Global_Dataset_2026_README.pdf/full/%5E250,/0/default.jpg",
+      "750": "https://zenodo.org/api/iiif/record:23863495:SMM_Global_Dataset_2026_README.pdf/full/%5E750,/0/default.jpg",
+      "1200": "https://zenodo.org/api/iiif/record:23863495:SMM_Global_Dataset_2026_README.pdf/full/%5E1200,/0/default.jpg"
+    },
+    "latest": "https://zenodo.org/api/records/23863495/versions/latest",
+    "latest_html": "https://zenodo.org/records/23863495/latest",
+    "versions": "https://zenodo.org/api/records/23863495/versions",
+    "draft": "https://zenodo.org/api/records/23863495/draft",
+    "access_links": "https://zenodo.org/api/records/23863495/access/links",
+    "access_grants": "https://zenodo.org/api/records/23863495/access/grants",
+    "access_users": "https://zenodo.org/api/records/23863495/access/users",
+    "access_request": "https://zenodo.org/api/records/23863495/access/request",
+    "access": "https://zenodo.org/api/records/23863495/access",
+    "communities": "https://zenodo.org/api/records/23863495/communities",
+    "communities-suggestions": "https://zenodo.org/api/records/23863495/communities-suggestions",
+    "request_deletion": "https://zenodo.org/api/records/23863495/request-deletion",
+    "file_modification": "https://zenodo.org/api/records/23863495/file-modification",
+    "quota_increase": "https://zenodo.org/api/records/23863495/quota-increase",
+    "requests": "https://zenodo.org/api/records/23863495/requests"
+  },
+  "updated": "2026-11-01T17:39:47.838328+00:00",
+  "recid": "23863495",
+  "revision": 3,
+  "files": [
+    {
+      "id": "de0c7028-9ee0-4d01-9e02-f6f92a7a485d",
+      "key": "SMM_Global_Dataset_2026_codebook.csv",
+      "size": 4927,
+      "checksum": "md5:e957141d55e632ccd571012933572c37",
+      "links": {
+        "self": "https://zenodo.org/api/records/23863495/files/SMM_Global_Dataset_2026_codebook.csv/content"
+      }
+    },
+    {
+      "id": "aebacf22-38bd-4296-8220-f731806310a5",
+      "key": "SMM_Global_Dataset_2026.xlsx",
+      "size": 125032,
+      "checksum": "md5:1471dc2f1437c89352760e6d1b6cc7b1",
+      "links": {
+        "self": "https://zenodo.org/api/records/23863495/files/SMM_Global_Dataset_2026.xlsx/content"
+      }
+    },
+    {
+      "id": "e023aa06-2d76-489e-a09e-15f6e673dc8e",
+      "key": "SMM_Global_Dataset_2026.csv",
+      "size": 228684,
+      "checksum": "md5:52e87d03452b302df8297b60f715b302",
+      "links": {
+        "self": "https://zenodo.org/api/records/23863495/files/SMM_Global_Dataset_2026.csv/content"
+      }
+    },
+    {
+      "id": "888c411e-18a2-42de-a100-8b09e0553dca",
+      "key": "SMM_Global_Dataset_2026_README.pdf",
+      "size": 32554,
+      "checksum": "md5:a55d2f7a017c3ea40719ef5bd42066e5",
+      "links": {
+        "self": "https://zenodo.org/api/records/23863495/files/SMM_Global_Dataset_2026_README.pdf/content"
+      }
+    },
+    {
+      "id": "5434bd62-8d18-448a-97f2-559f443193cf",
+      "key": "SMM_Global_Dataset_2026_README.md",
+      "size": 6651,
+      "checksum": "md5:13bcfe7fbc064dc629fde0fa1af1bed5",
+      "links": {
+        "self": "https://zenodo.org/api/records/23863495/files/SMM_Global_Dataset_2026_README.md/content"
+      }
+    }
+  ],
+  "swh": {},
+  "owners": [
+    {
+      "id": "1346620"
+    }
+  ],
+  "status": "published",
+  "stats": {
+    "downloads": 1018,
+    "unique_downloads": 794,
+    "views": 2286,
+    "unique_views": 1704,
+    "version_downloads": 22,
+    "version_unique_downloads": 22,
+    "version_unique_views": 27,
+    "version_views": 28
+  },
+  "state": "done",
+  "submitted": true
+}

@@ -1,0 +1,80 @@
+import type { Language } from './language';
+
+const EN = [
+  'Ignored drives and network folders',
+  'No locations are hidden by default. If you hide one, new chats cannot open or change it. Shell commands (Bash, PowerShell or cmd) and local connectors will be unavailable because they could reach hidden files. Marginalia’s guarded file search, file reading and analysis still work.',
+  'Ignore this location',
+  'Enter a full drive or folder path that does not contain this vault.',
+  'This location is already hidden.',
+  'Allow access to this location',
+  'Drive change history',
+  'No changes recorded yet.',
+  'The change history could not be read. Check the plugin folder in this vault.',
+  'Private files and folders',
+  'If you hide a file or folder, new chats cannot open or change it. Shell commands (Bash, PowerShell or cmd) and local connectors will be unavailable because they could reach it. Marginalia’s guarded file search, file reading and analysis still work. Start a new chat after changing this list.',
+  'Hide file or folder',
+  'Enter a full file or folder path that does not contain the whole vault.',
+  'This file or folder is already hidden.',
+  'Location hidden from new chats. Commands and local connectors will be unavailable in those chats.',
+  'Allow access again',
+  'Keep originals',
+  'When the agent changes a Word, Excel, PowerPoint, PDF, CSV, email or calendar file already in this vault, it saves a new version beside it and leaves the original untouched. For outside files, your choice on the approval card decides where the change goes. Applies to new conversations.',
+  'Keep Marginalia files in one folder',
+  'New documents, exports, research and working copies go in a "Marginalia" folder, sorted by kind. When the agent would drop a new document in the vault root, it goes to Marginalia/Documents. Files you already have are never moved.',
+] as const;
+export type AccessLocationText = typeof EN[number];
+const COPY: Record<Language, readonly string[]> = {
+  en: EN,
+  es: [
+    'Unidades y carpetas de red ignoradas', 'De forma predeterminada no se oculta ninguna ubicación. Si ocultas una, los chats nuevos no podrán abrirla ni cambiarla. Los comandos de terminal (Bash, PowerShell o cmd) y los conectores locales dejarán de estar disponibles porque podrían acceder a archivos ocultos. La búsqueda, lectura y análisis protegidos de Marginalia seguirán funcionando.', 'Ignorar esta ubicación', 'Introduce la ruta completa de una unidad o carpeta que no contenga esta bóveda.', 'Esta ubicación ya está oculta.', 'Volver a permitir esta ubicación', 'Historial de cambios de unidades', 'Aún no se han registrado cambios.', 'No se pudo leer el historial de cambios. Revisa la carpeta del complemento en esta bóveda.', 'Archivos y carpetas privados', 'Si ocultas un archivo o carpeta, los chats nuevos no podrán abrirlo ni cambiarlo. Los comandos de terminal (Bash, PowerShell o cmd) y los conectores locales dejarán de estar disponibles porque podrían acceder a él. La búsqueda, lectura y análisis protegidos de Marginalia seguirán funcionando. Inicia un chat nuevo después de cambiar esta lista.', 'Ocultar archivo o carpeta', 'Introduce la ruta completa de un archivo o carpeta que no contenga toda la bóveda.', 'Este archivo o carpeta ya está oculto.', 'La ubicación está oculta para los chats nuevos. Los comandos y conectores locales no estarán disponibles en ellos.', 'Volver a permitir el acceso', 'Conservar los originales', 'Cuando el agente cambia un archivo de Word, Excel, PowerPoint, PDF, CSV, correo o calendario que ya está en esta bóveda, guarda una nueva versión junto al original y no lo modifica. Para archivos externos, tu elección en la tarjeta de aprobación determina dónde se guarda el cambio. Se aplica a conversaciones nuevas.', 'Guardar los archivos de Marginalia en una carpeta', 'Los documentos nuevos, exportaciones, investigaciones y copias de trabajo van a una carpeta «Marginalia», ordenados por tipo. Si el agente iba a guardar un documento nuevo en la raíz de la bóveda, se guarda en Marginalia/Documents. Los archivos existentes no se mueven.'
+  ],
+  fr: [
+    'Lecteurs et dossiers réseau ignorés', 'Aucun emplacement n’est masqué par défaut. Si vous en masquez un, les nouvelles discussions ne pourront ni l’ouvrir ni le modifier. Les commandes (Bash, PowerShell ou cmd) et les connecteurs locaux seront indisponibles, car ils pourraient accéder aux fichiers masqués. La recherche, la lecture et l’analyse protégées de Marginalia continueront à fonctionner.', 'Ignorer cet emplacement', 'Saisissez le chemin complet d’un lecteur ou dossier qui ne contient pas ce coffre.', 'Cet emplacement est déjà masqué.', 'Rétablir l’accès à cet emplacement', 'Historique des changements de lecteurs', 'Aucun changement enregistré.', 'Impossible de lire l’historique des changements. Vérifiez le dossier de l’extension dans ce coffre.', 'Fichiers et dossiers privés', 'Si vous masquez un fichier ou dossier, les nouvelles discussions ne pourront ni l’ouvrir ni le modifier. Les commandes (Bash, PowerShell ou cmd) et les connecteurs locaux seront indisponibles, car ils pourraient y accéder. La recherche, la lecture et l’analyse protégées de Marginalia continueront à fonctionner. Ouvrez une nouvelle discussion après avoir modifié cette liste.', 'Masquer le fichier ou dossier', 'Saisissez le chemin complet d’un fichier ou dossier qui ne contient pas tout le coffre.', 'Ce fichier ou dossier est déjà masqué.', 'L’emplacement est masqué pour les nouvelles discussions. Les commandes et connecteurs locaux y seront indisponibles.', 'Rétablir l’accès', 'Conserver les originaux', 'Lorsque l’agent modifie un fichier Word, Excel, PowerPoint, PDF, CSV, de courrier ou de calendrier déjà présent dans ce coffre, il enregistre une nouvelle version à côté et laisse l’original intact. Pour les fichiers externes, votre choix sur la carte d’autorisation détermine où va la modification. S’applique aux nouvelles discussions.', 'Regrouper les fichiers Marginalia dans un dossier', 'Les nouveaux documents, exportations, recherches et copies de travail vont dans un dossier « Marginalia », classés par type. Si l’agent allait placer un nouveau document à la racine du coffre, il va dans Marginalia/Documents. Les fichiers existants ne sont jamais déplacés.'
+  ],
+  de: [
+    'Ignorierte Laufwerke und Netzwerkordner', 'Standardmäßig ist kein Speicherort verborgen. Wenn du einen verbirgst, können neue Chats ihn weder öffnen noch ändern. Shell-Befehle (Bash, PowerShell oder cmd) und lokale Verbindungen sind dann nicht verfügbar, weil sie auf verborgene Dateien zugreifen könnten. Marginalias geschützte Dateisuche, Dateilektüre und Analyse funktionieren weiterhin.', 'Diesen Ort ignorieren', 'Gib den vollständigen Pfad eines Laufwerks oder Ordners ein, der diesen Vault nicht enthält.', 'Dieser Ort ist bereits verborgen.', 'Zugriff auf diesen Ort wieder erlauben', 'Verlauf der Laufwerkänderungen', 'Noch keine Änderungen erfasst.', 'Der Änderungsverlauf konnte nicht gelesen werden. Prüfe den Plugin-Ordner in diesem Vault.', 'Private Dateien und Ordner', 'Wenn du eine Datei oder einen Ordner verbirgst, können neue Chats sie weder öffnen noch ändern. Shell-Befehle (Bash, PowerShell oder cmd) und lokale Verbindungen sind dann nicht verfügbar, weil sie darauf zugreifen könnten. Marginalias geschützte Dateisuche, Dateilektüre und Analyse funktionieren weiterhin. Starte nach einer Änderung dieser Liste einen neuen Chat.', 'Datei oder Ordner verbergen', 'Gib den vollständigen Pfad einer Datei oder eines Ordners ein, der nicht den gesamten Vault enthält.', 'Diese Datei oder dieser Ordner ist bereits verborgen.', 'Der Ort ist für neue Chats verborgen. Befehle und lokale Verbindungen sind dort nicht verfügbar.', 'Zugriff wieder erlauben', 'Originale behalten', 'Wenn der Agent eine Word-, Excel-, PowerPoint-, PDF-, CSV-, E-Mail- oder Kalenderdatei ändert, die bereits in diesem Vault liegt, speichert er eine neue Version daneben und lässt das Original unverändert. Bei externen Dateien bestimmt deine Wahl auf der Genehmigungskarte den Speicherort. Gilt für neue Chats.', 'Marginalia-Dateien in einem Ordner sammeln', 'Neue Dokumente, Exporte, Recherchen und Arbeitskopien kommen nach Art sortiert in den Ordner „Marginalia“. Würde der Agent ein neues Dokument im Stammordner des Vaults ablegen, kommt es nach Marginalia/Documents. Vorhandene Dateien werden nie verschoben.'
+  ],
+  'pt-BR': [
+    'Unidades e pastas de rede ignoradas', 'Nenhum local fica oculto por padrão. Se você ocultar um, novas conversas não poderão abri-lo nem alterá-lo. Comandos de terminal (Bash, PowerShell ou cmd) e conexões locais ficarão indisponíveis porque poderiam alcançar arquivos ocultos. A busca, leitura e análise protegidas de arquivos do Marginalia continuarão funcionando.', 'Ignorar este local', 'Informe o caminho completo de uma unidade ou pasta que não contenha este cofre.', 'Este local já está oculto.', 'Permitir acesso a este local', 'Histórico de mudanças em unidades', 'Nenhuma mudança registrada ainda.', 'Não foi possível ler o histórico de mudanças. Verifique a pasta do complemento neste cofre.', 'Arquivos e pastas privados', 'Se você ocultar um arquivo ou pasta, novas conversas não poderão abri-lo nem alterá-lo. Comandos de terminal (Bash, PowerShell ou cmd) e conexões locais ficarão indisponíveis porque poderiam alcançá-lo. A busca, leitura e análise protegidas de arquivos do Marginalia continuarão funcionando. Inicie uma nova conversa após alterar esta lista.', 'Ocultar arquivo ou pasta', 'Informe o caminho completo de um arquivo ou pasta que não contenha o cofre inteiro.', 'Este arquivo ou pasta já está oculto.', 'Local oculto para novas conversas. Comandos e conexões locais ficarão indisponíveis nelas.', 'Permitir acesso novamente', 'Manter os originais', 'Quando o agente altera um arquivo do Word, Excel, PowerPoint, PDF, CSV, e-mail ou calendário que já está neste cofre, salva uma nova versão ao lado e deixa o original intacto. Para arquivos externos, sua escolha no cartão de aprovação define onde a mudança será salva. Aplica-se a novas conversas.', 'Manter arquivos do Marginalia em uma pasta', 'Documentos novos, exportações, pesquisas e cópias de trabalho vão para uma pasta “Marginalia”, separados por tipo. Quando o agente salvaria um documento novo na raiz do cofre, ele vai para Marginalia/Documents. Arquivos existentes nunca são movidos.'
+  ],
+  ja: [
+    '無視するドライブとネットワークフォルダー', '既定では非表示の場所はありません。場所を非表示にすると、新しいチャットでは開いたり変更したりできません。隠したファイルにアクセスできる可能性があるため、シェルコマンド（Bash、PowerShell、cmd）とローカル接続は使えなくなります。Marginalia の保護されたファイル検索、読み取り、分析は引き続き使えます。', 'この場所を無視', 'この保管庫を含まないドライブまたはフォルダーの完全なパスを入力してください。', 'この場所はすでに非表示です。', 'この場所へのアクセスを再び許可', 'ドライブ変更履歴', '記録された変更はまだありません。', '変更履歴を読み取れませんでした。この保管庫のプラグインフォルダーを確認してください。', '非公開のファイルとフォルダー', 'ファイルやフォルダーを非表示にすると、新しいチャットでは開いたり変更したりできません。アクセスできる可能性があるため、シェルコマンド（Bash、PowerShell、cmd）とローカル接続は使えなくなります。Marginalia の保護されたファイル検索、読み取り、分析は引き続き使えます。リストを変更したら新しいチャットを開始してください。', 'ファイルまたはフォルダーを非表示', '保管庫全体を含まないファイルまたはフォルダーの完全なパスを入力してください。', 'このファイルまたはフォルダーはすでに非表示です。', '新しいチャットではこの場所を非表示にしました。そのチャットではコマンドとローカル接続を使えません。', 'アクセスを再び許可', '元のファイルを保持', 'エージェントがこの保管庫内にある Word、Excel、PowerPoint、PDF、CSV、メール、カレンダーのファイルを変更すると、隣に新しい版を保存し、元のファイルは変更しません。外部ファイルの場合、承認カードで選んだ保存先が適用されます。新しいチャットに適用されます。', 'Marginalia のファイルを一つのフォルダーに保存', '新しい文書、書き出し、調査、作業用コピーは種類別に「Marginalia」フォルダーへ保存されます。エージェントが保管庫のルートに新しい文書を置く場合は、代わりに Marginalia/Documents に保存されます。既存ファイルは移動しません。'
+  ],
+  'zh-CN': [
+    '忽略的驱动器和网络文件夹', '默认不隐藏任何位置。隐藏后，新对话不能打开或更改该位置。终端命令（Bash、PowerShell 或 cmd）和本地连接可能访问隐藏文件，因此将不可用。Marginalia 受保护的文件搜索、读取和分析仍可使用。', '忽略此位置', '请输入不包含此库的驱动器或文件夹完整路径。', '此位置已隐藏。', '重新允许访问此位置', '驱动器更改记录', '尚无更改记录。', '无法读取更改记录。请检查此库中的插件文件夹。', '私密文件和文件夹', '隐藏文件或文件夹后，新对话不能打开或更改它。终端命令（Bash、PowerShell 或 cmd）和本地连接可能访问它，因此将不可用。Marginalia 受保护的文件搜索、读取和分析仍可使用。更改此列表后请开始新对话。', '隐藏文件或文件夹', '请输入不包含整个库的文件或文件夹完整路径。', '此文件或文件夹已隐藏。', '新对话已无法访问此位置。命令和本地连接在这些对话中将不可用。', '重新允许访问', '保留原文件', '代理更改此库中已有的 Word、Excel、PowerPoint、PDF、CSV、邮件或日历文件时，会在旁边保存一个新版本，原文件保持不变。对于库外文件，批准卡片上的选择决定更改保存在哪里。适用于新对话。', '将 Marginalia 文件集中存放', '新文档、导出、研究和工作副本按类型放在“Marginalia”文件夹中。若代理原本要把新文档放到库根目录，它会改放到 Marginalia/Documents。已有文件不会移动。'
+  ],
+  ar: [
+    'محركات الأقراص ومجلدات الشبكة المتجاهلة', 'لا تُخفى أي مواقع افتراضيًا. إذا أخفيت موقعًا، فلن تتمكن المحادثات الجديدة من فتحه أو تغييره. ستتعطل أوامر الطرفية (Bash أو PowerShell أو cmd) والاتصالات المحلية لأنها قد تصل إلى ملفات مخفية. يظل البحث المحمي عن الملفات وقراءتها وتحليلها في Marginalia متاحًا.', 'تجاهل هذا الموقع', 'أدخل المسار الكامل لمحرك أقراص أو مجلد لا يحتوي على هذه الخزنة.', 'هذا الموقع مخفي بالفعل.', 'السماح بالوصول إلى هذا الموقع مجددًا', 'سجل تغييرات محركات الأقراص', 'لم تُسجّل تغييرات بعد.', 'تعذّرت قراءة سجل التغييرات. تحقق من مجلد الإضافة في هذه الخزنة.', 'الملفات والمجلدات الخاصة', 'إذا أخفيت ملفًا أو مجلدًا، فلن تتمكن المحادثات الجديدة من فتحه أو تغييره. ستتعطل أوامر الطرفية (Bash أو PowerShell أو cmd) والاتصالات المحلية لأنها قد تصل إليه. يظل البحث المحمي عن الملفات وقراءتها وتحليلها في Marginalia متاحًا. ابدأ محادثة جديدة بعد تغيير هذه القائمة.', 'إخفاء ملف أو مجلد', 'أدخل المسار الكامل لملف أو مجلد لا يحتوي على الخزنة كلها.', 'هذا الملف أو المجلد مخفي بالفعل.', 'أُخفي الموقع عن المحادثات الجديدة. لن تتاح فيها الأوامر والاتصالات المحلية.', 'السماح بالوصول مجددًا', 'الاحتفاظ بالملفات الأصلية', 'عندما يغيّر الوكيل ملف Word أو Excel أو PowerPoint أو PDF أو CSV أو بريدًا إلكترونيًا أو تقويمًا موجودًا في هذه الخزنة، يحفظ إصدارًا جديدًا بجانبه ويترك الأصل دون تغيير. بالنسبة إلى الملفات الخارجية، يحدد اختيارك في بطاقة الموافقة مكان حفظ التغيير. ينطبق ذلك على المحادثات الجديدة.', 'حفظ ملفات Marginalia في مجلد واحد', 'تُحفظ المستندات والتصديرات والأبحاث ونسخ العمل الجديدة في مجلد «Marginalia» مرتبة حسب النوع. إذا كان الوكيل سيضع مستندًا جديدًا في جذر الخزنة، فيوضع في Marginalia/Documents بدلًا من ذلك. لا تُنقل الملفات الموجودة.'
+  ],
+  'zh-TW': [
+    '忽略的磁碟機和網路資料夾', '預設不隱藏任何位置。隱藏後，新對話不能開啟或更改該位置。終端命令（Bash、PowerShell 或 cmd）和本地連接可能訪問隱藏文件，因此將不可用。Marginalia 受保護的文件搜尋、讀取和分析仍可使用。', '忽略此位置', '請輸入不包含此儲存庫的磁碟機或資料夾完整路徑。', '此位置已隱藏。', '重新允許訪問此位置', '磁碟機更改記錄', '尚無更改記錄。', '無法讀取更改記錄。請檢查此儲存庫中的外掛程式資料夾。', '私密文件和資料夾', '隱藏文件或資料夾後，新對話不能開啟或更改它。終端命令（Bash、PowerShell 或 cmd）和本地連接可能訪問它，因此將不可用。Marginalia 受保護的文件搜尋、讀取和分析仍可使用。更改此列表後請開始新對話。', '隱藏文件或資料夾', '請輸入不包含整個庫的文件或資料夾完整路徑。', '此文件或資料夾已隱藏。', '新對話已無法訪問此位置。命令和本地連接在這些對話中將不可用。', '重新允許訪問', '保留原文件', '代理更改此儲存庫中已有的 Word、Excel、PowerPoint、PDF、CSV、電子郵件或日曆文件時，會在旁邊儲存一個新版本，原文件保持不變。對於儲存庫外文件，核准卡片上的選擇決定更改儲存在哪裡。適用於新對話。', '將 Marginalia 文件集中存放', '新文件、導出、研究和工作副本按類型放在“Marginalia”資料夾中。若代理原本要把新文件放到庫根目錄，它會改放到 Marginalia/Documents。已有文件不會移動。'
+  ],
+  ko: [
+  '무시하는 드라이브와 네트워크 폴더',
+  '기본으로 숨겨진 위치는 없어요. 위치를 숨기면 새 채팅에서 그 위치를 열거나 바꿀 수 없어요. 셸 명령(Bash, PowerShell 또는 cmd)과 로컬 커넥터는 숨긴 파일에 닿을 수 있어서 쓸 수 없게 돼요. Marginalia의 보호된 파일 검색, 파일 읽기, 분석은 계속 작동해요.',
+  '이 위치 무시',
+  '이 보관소를 포함하지 않는 드라이브나 폴더의 전체 경로를 입력하세요.',
+  '이 위치는 이미 숨겨져 있어요.',
+  '이 위치에 대한 접근 허용',
+  '드라이브 변경 기록',
+  '아직 기록된 변경이 없어요.',
+  '변경 기록을 읽을 수 없어요. 이 보관소의 플러그인 폴더를 확인하세요.',
+  '비공개 파일과 폴더',
+  '파일이나 폴더를 숨기면 새 채팅에서 그것을 열거나 바꿀 수 없어요. 셸 명령(Bash, PowerShell 또는 cmd)과 로컬 커넥터는 그곳에 닿을 수 있어서 쓸 수 없게 돼요. Marginalia의 보호된 파일 검색, 파일 읽기, 분석은 계속 작동해요. 이 목록을 바꾼 뒤에는 새 채팅을 시작하세요.',
+  '파일 또는 폴더 숨기기',
+  '보관소 전체를 포함하지 않는 파일이나 폴더의 전체 경로를 입력하세요.',
+  '이 파일이나 폴더는 이미 숨겨져 있어요.',
+  '새 채팅에서 위치를 숨겼어요. 그 채팅에서는 명령과 로컬 커넥터를 쓸 수 없어요.',
+  '다시 접근 허용',
+  '원본 유지',
+  '에이전트가 이 보관소에 이미 있는 Word, Excel, PowerPoint, PDF, CSV, 이메일 또는 캘린더 파일을 바꾸면, 옆에 새 버전을 저장하고 원본은 그대로 둬요. 외부 파일은 승인 카드에서 고른 대로 변경이 저장돼요. 새 대화부터 적용돼요.',
+  'Marginalia 파일을 한 폴더에 모으기',
+  '새 문서, 내보내기, 리서치, 작업용 사본은 “Marginalia” 폴더에 종류별로 정리돼요. 에이전트가 새 문서를 보관소 최상위에 두려고 하면 Marginalia/Documents로 가요. 이미 있는 파일은 절대 옮기지 않아요.',
+],
+};
+
+export function accessLocationCopy(language: Language, key: AccessLocationText): string { return COPY[language][EN.indexOf(key)]; }
+export function accessLocationCoverage(): Record<Language, number> {
+  return Object.fromEntries(Object.entries(COPY).map(([language, values]) => [language, values.length])) as Record<Language, number>;
+}
+export const ACCESS_LOCATION_KEY_COUNT = EN.length;

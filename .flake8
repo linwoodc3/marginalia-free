@@ -1,0 +1,7 @@
+[flake8]
+# src/agent/python/*.py are sandbox scripts assembled at run time by
+# src/agent/officeAnalysisTools.ts: an `ARGS = ...` line, then
+# ooxml_common.py, then the tool script. Names from the shared helper file
+# therefore look undefined to a per-file linter (F821).
+per-file-ignores =
+    src/agent/python/*.py: F821, E501

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From ZIP to hello · Marginalia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#fbf8f1; --ink:#2f2c28; --muted:#8a847a; --frame:#e9e3d6; --blue:#5b8def; --yellow:#f4c542; --coral:#ee7b62; --green:#5aac72; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; background:var(--frame); color:var(--ink); font-family:'Patrick Hand','Comic Sans MS','Segoe Print',cursive; }
+  body { display:flex; flex-direction:column; align-items:center; padding:20px 16px; gap:12px; }
+  .stage { position:relative; width:min(100%,calc((100vh - 115px)*16/9),1120px); aspect-ratio:16/9; overflow:hidden; border-radius:14px; background:var(--paper); box-shadow:0 2px 0 #d8d0c0,0 10px 30px #3c321e2e; container-type:inline-size; }
+  .stage::before { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; opacity:.5; background-image:radial-gradient(#78644619 1px,transparent 1px); background-size:7px 7px; }
+  .scene { position:absolute; inset:0; display:none; }
+  .scene.active { display:block; }
+  .title { position:absolute; z-index:2; top:5%; left:4%; right:4%; margin:0; text-align:center; font:700 clamp(25px,4.7cqw,53px)/1 'Caveat','Segoe Print',cursive; }
+  .step { position:absolute; top:4%; left:4%; z-index:2; color:#756f65; font-size:clamp(11px,1.6cqw,18px); }
+  .art { position:absolute; width:100%; height:100%; inset:0; filter:url(#pencil); }
+  .art path,.art rect,.art circle,.art ellipse,.art line,.art polyline { stroke-linecap:round; stroke-linejoin:round; }
+  .ink { stroke:var(--ink); stroke-width:5; }
+  .soft { fill:#fffdf7; }
+  .blue { fill:#a9c8f5; } .yellow { fill:#f4c542; } .coral { fill:#ee9a89; } .green { fill:#9fd6c2; }
+  .art text { font:700 34px 'Caveat','Segoe Print',cursive; fill:var(--ink); }
+  .art .small { font:26px 'Patrick Hand','Comic Sans MS',cursive; }
+  .art .tiny { font:21px 'Patrick Hand','Comic Sans MS',cursive; }
+  .art .path { fill:none; stroke:var(--ink); stroke-width:4; stroke-dasharray:9 9; }
+  .art .swoosh { fill:none; stroke:var(--blue); stroke-width:9; stroke-dasharray:1100; stroke-dashoffset:1100; animation:draw 1.4s ease-out forwards; }
+  .art .bounce { transform-box:fill-box; transform-origin:center bottom; animation:bob 2.1s ease-in-out infinite; }
+  .art .tilt { transform-box:fill-box; transform-origin:center; animation:tilt 2.3s ease-in-out infinite; }
+  .art .pop { transform-box:fill-box; transform-origin:center; animation:pop .65s both; }
+  .art .spark { transform-box:fill-box; transform-origin:center; animation:twinkle 1.5s ease-in-out infinite; }
+  .caption { position:absolute; z-index:2; left:4%; right:4%; bottom:3.2%; min-height:9cqw; display:flex; align-items:center; justify-content:center; text-align:center; padding:.8cqw 2cqw; border:2px solid #d9d1c1; border-radius:1.4cqw; background:#fffdf7eb; font-size:clamp(13px,2.1cqw,24px); line-height:1.3; word-spacing:.08em; }
+  .caption strong { color:#2f5fc4; font-weight:400; padding:0 .08em; }
+  .pencil-overlay { position:absolute; inset:0; z-index:2; width:100%; height:100%; pointer-events:none; }
+  .stage.paused .bounce,.stage.paused .tilt,.stage.paused .spark { animation-play-state:paused; }
+  .breadcrumb { position:absolute; z-index:2; left:4%; right:4%; bottom:21%; width:max-content; max-width:92%; margin:auto; padding:8px 16px; border:2px solid #d9d1c1; border-radius:12px; background:#fffdf7f2; text-align:center; font:clamp(13px,1.7cqw,19px)/1.25 'Patrick Hand','Comic Sans MS',cursive; }
+  .breadcrumb b { color:#2f5fc4; font-weight:400; }
+  .signature video { width:100%; height:100%; object-fit:contain; background:white; }
+  .bar { width:min(100%,calc((100vh - 115px)*16/9),1120px); display:flex; gap:10px; align-items:center; padding:8px 12px; border-radius:12px; background:white; box-shadow:0 1px 0 #d8d0c0; font-size:18px; }
+  .bar button { min-width:44px; border:2px solid var(--ink); border-radius:10px; background:white; padding:4px 12px; color:var(--ink); font:inherit; cursor:pointer; }
+  .bar button:focus-visible,.bar input:focus-visible { outline:3px solid #3b6fd8; outline-offset:2px; }
+  .bar input { flex:1; min-width:0; accent-color:#3b6fd8; }
+  .time { min-width:92px; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .note { width:min(100%,calc((100vh - 115px)*16/9),1120px); display:flex; justify-content:space-between; gap:12px; font:13px/1.4 system-ui,sans-serif; color:#68635a; }
+  .note a { color:#2f5fc4; }
+  @keyframes bob { 50% { transform:translateY(-12px); } }
+  @keyframes tilt { 50% { transform:rotate(7deg); } }
+  @keyframes pop { from { transform:scale(.7); opacity:0; } to { transform:scale(1); opacity:1; } }
+  @keyframes twinkle { 50% { transform:scale(1.2) rotate(15deg); } }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  @media (prefers-reduced-motion:reduce) { .art * { animation:none!important; } .art .swoosh { stroke-dashoffset:0!important; } }
+  @media (max-width:650px) { .breadcrumb { bottom:28%; padding:5px 8px; font-size:12px; } body { padding:8px; gap:8px; } .stage { width:100%; aspect-ratio:4/3; } .bar { width:100%; gap:5px; padding:6px; font-size:14px; } .bar button { min-width:32px; padding:4px 7px; } .time { min-width:73px; font-size:12px; } .note { flex-direction:column; gap:2px; } .title { top:5%; font-size:clamp(22px,5cqw,34px); } .caption { min-height:65px; border-radius:8px; padding:6px 8px; font-size:clamp(13px,2.4cqw,17px); } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="pencil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="1" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
+<div class="stage" aria-label="Cartoon installation walkthrough">
+  <section class="scene active" data-seconds="5"><span class="step">1 of 6</span><h1 class="title">Pick the built ZIP</h1><svg class="art" viewBox="0 0 1600 900" role="img" aria-label="A smiling ZIP file is downloaded from release assets"><g class="bounce"><path d="M650 245 L930 245 L1000 315 L1000 600 Q1000 625 975 625 L650 625 Q625 625 625 600 L625 270 Q625 245 650 245Z" class="soft ink"/><path d="M930 245 L930 315 L1000 315" fill="none" class="ink"/><path d="M685 330 H890 M685 370 H855" fill="none" class="ink"/><rect x="682" y="404" width="255" height="109" rx="20" class="yellow ink"/><text x="810" y="473" text-anchor="middle" style="font-size:63px">ZIP</text><circle cx="738" cy="555" r="7" fill="#2f2c28"/><circle cx="862" cy="555" r="7" fill="#2f2c28"/><path d="M765 570 Q800 599 835 570" fill="none" class="ink"/></g><path d="M800 150 V230 M772 203 L800 231 L828 203" fill="none" stroke="#3b6fd8" stroke-width="11" stroke-linecap="round"/><rect x="1080" y="295" width="350" height="258" rx="22" class="soft ink"/><text x="1110" y="345">Release · Assets</text><path d="M1110 366 H1390" fill="none" stroke="#d9d1c1" stroke-width="5"/><text x="1110" y="408" class="tiny">✓ Plugin ZIP for your computer</text><text x="1110" y="463" class="tiny">✗ Code → Download ZIP</text><text x="1110" y="517" class="tiny">(source files only)</text><text x="800" y="695" text-anchor="middle" class="small">marginalia-plugin-&lt;os&gt;-&lt;arch&gt;.zip</text></svg><div class="caption"><span>Download the <strong>prebuilt plugin ZIP</strong> under the release’s Assets. Skip “Code → Download ZIP.”</span></div></section>
+  <section class="scene" data-seconds="5"><span class="step">2 of 6</span><h2 class="title">Create or find your vault</h2><svg class="art" viewBox="0 0 1600 900" role="img" aria-label="A folder of notes with a hand-drawn path from Obsidian settings"><g class="tilt"><path d="M460 300 H690 L735 340 H1110 Q1130 340 1130 360 V600 Q1130 625 1105 625 H465 Q440 625 440 600 V325 Q440 300 460 300Z" class="yellow ink"/><path d="M440 387 H1130" fill="none" class="ink"/><rect x="700" y="240" width="145" height="145" rx="7" class="soft ink" transform="rotate(5 700 240)"/><path d="M735 278 H810 M735 309 H800" fill="none" class="ink"/></g><text x="785" y="493" text-anchor="middle" style="font-size:61px">Your vault</text><rect x="1160" y="340" width="390" height="192" rx="20" class="soft ink"/><text x="1190" y="390" class="small">Create new vault</text><path d="M1190 411 H1510" fill="none" stroke="#d9d1c1" stroke-width="5"/><text x="1190" y="450" class="tiny">Name: My Notes</text><text x="1190" y="490" class="tiny">Location: Documents</text><text x="785" y="700" text-anchor="middle" class="small">Open My Notes in Finder or File Explorer</text></svg><div class="caption"><span>First time? Create a vault named My Notes in Documents. Then open the My Notes folder on your computer.</span></div></section>
+  <section class="scene" data-seconds="6"><span class="step">3 of 6</span><h2 class="title">Open the ZIP, then move the folder</h2><svg class="art" viewBox="0 0 1600 900" role="img" aria-label="The ZIP folder moves into the vault's plugins folder"><g class="bounce"><path d="M285 343 L465 343 L500 375 H650 V586 H285Z" class="blue ink"/><path d="M285 405 H650" fill="none" class="ink"/><text x="467" y="514" text-anchor="middle">marginalia</text></g><path d="M695 466 H909 M875 435 L910 466 L875 497" fill="none" stroke="#3b6fd8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M970 340 H1175 L1215 375 H1370 V600 H970Z" class="yellow ink"/><path d="M970 408 H1370" fill="none" class="ink"/><text x="1170" y="493" text-anchor="middle">plugins</text><text x="1004" y="544" class="tiny">marginalia/</text><text x="1004" y="575" class="tiny">↳ manifest.json · main.js · styles.css</text></svg><div class="breadcrumb">Put it here: <b>My Notes › .obsidian › plugins</b></div><div class="caption"><span>Open the ZIP. Move its <strong>marginalia</strong> folder into plugins. Check: <strong>marginalia/manifest.json</strong>.</span></div></section>
+  <section class="scene" data-seconds="5"><span class="step">4 of 6</span><h2 class="title">Switch it on</h2><svg class="art" viewBox="0 0 1600 900" role="img" aria-label="A hand-drawn switch turns the Marginalia plugin on"><path d="M480 290 H1120 Q1160 290 1160 330 V590 Q1160 630 1120 630 H480 Q440 630 440 590 V330 Q440 290 480 290Z" class="soft ink"/><text x="570" y="394">Community plugins</text><text x="540" y="448" class="tiny">Turn on community plugins, if asked</text><path d="M515 430 H1085" fill="none" stroke="#d9d1c1" stroke-width="5"/><text x="540" y="528" style="font-size:52px">marginalia</text><rect x="936" y="465" width="165" height="80" rx="40" class="green ink"/><circle cx="1055" cy="505" r="32" class="soft ink pop"/><path d="M1039 505 L1052 519 L1073 488" fill="none" stroke="#2f2c28" stroke-width="5" stroke-linecap="round"/><text x="800" y="702" text-anchor="middle" class="small">Settings → Community plugins</text></svg><div class="caption"><span>Enable <strong>Marginalia</strong> under Community plugins. If it is missing, restart Obsidian and check the folder.</span></div></section>
+  <section class="scene" data-seconds="7"><span class="step">5 of 6</span><h2 class="title">Connect your AI</h2><svg class="art" viewBox="0 0 1600 900" role="img" aria-label="A friendly hand-drawn AI character connects to a provider and passes a reply test"><g class="bounce"><rect x="403" y="341" width="205" height="182" rx="37" class="yellow ink"/><path d="M505 341 V310 M505 310 L505 288" fill="none" class="ink"/><path d="M505 284 l-10 -15 l10 -15 l10 15Z" class="coral ink"/><circle cx="465" cy="420" r="9" fill="#2f2c28"/><circle cx="545" cy="420" r="9" fill="#2f2c28"/><path d="M475 466 Q505 490 535 466" fill="none" class="ink"/><circle cx="438" cy="451" r="11" fill="#ee9a89"/><circle cx="571" cy="451" r="11" fill="#ee9a89"/></g><path d="M635 433 H811" class="swoosh"/><path d="M782 412 L814 433 L782 456" fill="none" stroke="#3b6fd8" stroke-width="8"/><rect x="834" y="277" width="479" height="352" rx="20" class="soft ink"/><text x="870" y="327" class="small">Settings → Marginalia</text><path d="M870 348 H1276" fill="none" stroke="#d9d1c1" stroke-width="5"/><text x="870" y="388" class="tiny">Chat runtime: Built in</text><text x="870" y="432" class="tiny">API providers: choose service</text><text x="870" y="476" class="tiny">API key: ••••••••••••</text><rect x="870" y="501" width="155" height="44" rx="12" class="green ink"/><text x="947" y="531" text-anchor="middle" class="tiny">Connect</text><rect x="1043" y="501" width="225" height="44" rx="12" class="blue ink"/><text x="1155" y="531" text-anchor="middle" class="tiny">Test connection</text><text x="870" y="592" class="tiny">✓ A model replied</text><text x="800" y="703" text-anchor="middle" class="small">No separate Node install for the built-in engine</text></svg><div class="caption"><span>In <strong>Settings → Marginalia</strong>, add an API provider, enter your key, select Connect, then <strong>Test connection</strong>.</span></div></section>
+  <section class="scene" data-seconds="7"><span class="step">6 of 6</span><h2 class="title">Say hello</h2><svg class="art" viewBox="0 0 1600 900" role="img" aria-label="A hand-drawn hello message and a friendly reply"><path d="M328 292 H1040 Q1070 292 1070 322 V432 Q1070 462 1040 462 H522 L442 505 V462 H328 Q298 462 298 432 V322 Q298 292 328 292Z" class="blue ink"/><text x="684" y="270" text-anchor="middle" class="small">Feather icon or Cmd/Ctrl+P → Open AI Partner</text><text x="684" y="391" text-anchor="middle" style="font-size:54px">Hello! What can you do with my notes?</text><g class="bounce"><rect x="1067" y="443" width="125" height="110" rx="26" class="yellow ink"/><circle cx="1105" cy="485" r="6" fill="#2f2c28"/><circle cx="1151" cy="485" r="6" fill="#2f2c28"/><path d="M1111 512 Q1128 526 1145 512" fill="none" class="ink"/></g><path d="M390 540 H995 Q1024 540 1024 566 V607 Q1024 634 995 634 H390 Q365 634 365 607 V566 Q365 540 390 540Z" class="soft ink"/><text x="695" y="599" text-anchor="middle" class="small">Open a note or attach a file. I can help.</text></svg><div class="caption"><span>Open <strong>AI Partner</strong> from the feather icon or command palette. Send a hello. A reply means chat is ready.</span></div></section>
+  <section class="scene signature" data-seconds="4.03" aria-label="Marginalia signature"><video id="signature" muted playsinline preload="metadata" src="../skills/video-creation/assets/marginalia-onboarding-signature.mp4"></video></section>
+  <svg class="pencil-overlay" id="pencilOverlay" viewBox="0 0 1600 900" aria-hidden="true"><g id="pencilTool" opacity="0"><g transform="rotate(-38)"><path d="M0 0 L14 -7 L14 7Z" fill="#2f2c28"/><path d="M14 -7 L40 -14 L40 14 L14 7Z" fill="#f0d3a8" stroke="#2f2c28" stroke-width="2"/><path d="M40 -14 H160 V14 H40Z" fill="#f4c542" stroke="#2f2c28" stroke-width="2.5"/><path d="M40 -5 H160 M40 5 H160" fill="none" stroke="#d9a92a" stroke-width="2"/><path d="M160 -14 H176 V14 H160Z" fill="#b9b2a6" stroke="#2f2c28" stroke-width="2.5"/><path d="M176 -14 H192 Q198 -14 198 -8 V8 Q198 14 192 14 H176Z" fill="#ef9a9a" stroke="#2f2c28" stroke-width="2.5"/></g></g></svg>
+</div>
+<div class="bar"><button id="play" type="button" aria-label="Play video">▶</button><button id="restart" type="button" aria-label="Restart video">↺</button><input id="seek" type="range" min="0" max="3903" value="0" aria-label="Video position"><span class="time" id="time">0:00 / 0:39</span></div>
+<div class="note"><span>Illustrated steps · silent · pause or scrub through the video</span><a href="../README.md#install-download-to-first-hello">Read the install steps</a></div>
+<script>
+  const scenes=[...document.querySelectorAll('.scene')],durations=scenes.map(s=>Number(s.dataset.seconds)),total=durations.reduce((a,b)=>a+b,0);
+  const drawings=scenes.slice(0,-1).map((scene,sceneIndex)=>{
+    const marks=[...scene.querySelectorAll('.art path,.art rect,.art circle,.art line,.art polyline')]
+      .filter(mark=>!mark.classList.contains('swoosh')&&(mark.classList.contains('ink')||mark.hasAttribute('stroke')));
+    const windowSeconds=Math.min(3.7,durations[sceneIndex]*.65);
+    return marks.map((mark,i)=>{
+      const length=mark.getTotalLength();
+      mark.style.strokeDasharray=`${length+4} ${length+4}`;
+      return {mark,length,start:.18+i*windowSeconds/marks.length,duration:windowSeconds/marks.length+.07};
+    });
+  });
+  const play=document.getElementById('play'),seek=document.getElementById('seek'),time=document.getElementById('time'),signature=document.getElementById('signature');
+  const pencil=document.getElementById('pencilTool'),pencilOverlay=document.getElementById('pencilOverlay'),stage=document.querySelector('.stage');
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let current=0,playing=false,last=0,index=-1;
+  seek.max=String(Math.round(total*100));
+  const stamp=n=>`${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`;
+  function render(){
+    current=Math.max(0,Math.min(total,current));let elapsed=0,next=scenes.length-1;
+    for(let i=0;i<durations.length;i++){if(current<elapsed+durations[i]){next=i;break;}elapsed+=durations[i];}
+    if(next!==index){scenes.forEach((scene,i)=>scene.classList.toggle('active',i===next));index=next;}
+    const local=current-elapsed;
+    let tip=null;
+    if(next<drawings.length){
+      for(const item of drawings[next]){
+        const p=reducedMotion.matches?1:Math.max(0,Math.min(1,(local-item.start)/item.duration));
+        item.mark.style.strokeDashoffset=String((item.length+4)*(1-p));
+        item.mark.style.fillOpacity=String(Math.max(0,Math.min(1,(p-.72)/.28)));
+        if(!reducedMotion.matches&&p>0&&p<1){
+          const point=item.mark.getPointAtLength(item.length*p);
+          const screen=new DOMPoint(point.x,point.y).matrixTransform(item.mark.getScreenCTM());
+          tip=screen.matrixTransform(pencilOverlay.getScreenCTM().inverse());
+        }
+      }
+    }
+    pencil.setAttribute('opacity',tip?'1':'0');
+    if(tip)pencil.setAttribute('transform',`translate(${tip.x.toFixed(1)},${tip.y.toFixed(1)})`);
+    stage.classList.toggle('paused',!playing);
+    if(next===scenes.length-1){const t=Math.max(0,current-elapsed);if(Math.abs(signature.currentTime-t)>.35)signature.currentTime=Math.min(t,Math.max(0,signature.duration||4.03));if(playing&&signature.paused)signature.play().catch(()=>{});}else signature.pause();
+    seek.value=String(Math.round(current*100));time.textContent=`${stamp(current)} / ${stamp(total)}`;
+    play.textContent=playing?'Ⅱ':'▶';play.setAttribute('aria-label',playing?'Pause video':'Play video');
+  }
+  function tick(now){if(playing){if(last)current+=(now-last)/1000;last=now;if(current>=total){current=total;playing=false;last=0;}render();}requestAnimationFrame(tick);}
+  play.onclick=()=>{if(!playing&&current>=total)current=0;playing=!playing;last=0;render();};
+  document.getElementById('restart').onclick=()=>{current=0;last=0;render();};
+  seek.oninput=()=>{current=Number(seek.value)/100;last=0;render();};
+  document.addEventListener('keydown',event=>{if(event.target===seek)return;if(event.code==='Space'){event.preventDefault();play.click();}if(event.code==='ArrowRight'){current+=5;last=0;render();}if(event.code==='ArrowLeft'){current-=5;last=0;render();}});
+  render();requestAnimationFrame(tick);
+</script>
+</body>
+</html>

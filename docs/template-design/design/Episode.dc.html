@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Episode note</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1F2328;background:#F2F2F2}
+a{color:#1F2328;text-decoration:underline;text-underline-offset:2px}a:hover{color:#000000}
+.btn{font:500 13px Inter,system-ui,sans-serif;padding:0 14px;min-height:44px;border-radius:3px;border:1px solid #CCCCCC;background:#FFFFFF;color:#1F2328;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn.p{background:#1F2328;border-color:#1F2328;color:#FFFFFF}
+.btn.q{border-color:#1F2328;font-weight:600}
+.btn.on{background:#1F2328;color:#FFFFFF;border-color:#1F2328}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:36px 0 10px}
+.sh h2{font-size:16px;font-weight:700;margin:0}
+.c{font-size:13px;color:#4D4D4D}
+.card{background:#FFFFFF;border:1px solid #E3E5E8;border-radius:12px;padding:18px 20px}
+.gl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.gc{background:#FFFFFF;border:1px solid #E3E5E8;border-radius:3px;padding:12px 14px}
+.gv{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gk{font-size:13px;color:#4D4D4D;margin-top:4px}
+.gc.al{border-color:#E3120B;background:#FDECEB}.gc.al .gv{color:#B00D08}
+.lane{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.lane.to{background:#1A1A1A;color:#FFFFFF}
+.lane.tm{background:#FFFFFF;color:#1A1A1A;border:1px solid #808080}
+.lane.cc{background:#FFFFFF;color:#4D4D4D;border:1px dashed #808080}
+.ev{display:grid;grid-template-columns:72px 16px minmax(0,1fr);gap:0 12px;padding:12px 0;border-top:1px solid #E3E5E8}
+.ev.first{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%;background:#808080;margin-top:6px}
+.dot.key{background:#1F2328;width:12px;height:12px;margin-top:5px}
+.et{font-size:15px;line-height:1.45}
+.em{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13px;color:#4D4D4D;align-items:center}
+.fy{display:flex;align-items:center;gap:12px;margin:6px 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4D4D4D}
+.fy::before,.fy::after{content:"";flex:1;border-top:2px dashed #B8BDC4}
+.chip{display:inline-flex;font-size:12px;font-weight:600;padding:3px 8px;border-radius:3px;background:#F3F4F6;border:1px solid #E3E5E8}
+td,th{padding:12px 14px;text-align:left;vertical-align:top;line-height:1.45}
+th{font-weight:600;color:#4D4D4D;font-size:13px}
+.q{font-size:15px;font-weight:600;line-height:1.45}
+.why{font-size:13px;color:#4D4D4D;margin-top:4px;line-height:1.5}
+@media (max-width:640px){.gl{grid-template-columns:repeat(2,minmax(0,1fr))}.ev{grid-template-columns:60px 12px minmax(0,1fr)}}
+</style>
+</helmet>
+<div style="max-width: 1000px; margin: 0 auto; padding: 40px 32px 64px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: baseline">
+    <div style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #4D4D4D">Episode · ep:p3st · Sep 15 to Oct 2, 2026 · spans FY2026 and FY2027</div>
+    <div style="font-size: 13px; color: #4D4D4D">Started from: the paper you pointed at · 3 threads joined · last rebuilt Nov 11</div>
+  </div>
+  <div style="margin-top: 10px; font-size: 13px; color: #4D4D4D; background: #F3F4F6; border: 1px solid #E3E5E8; border-radius: 3px; padding: 8px 12px">Sample built from your description and the pest-control test paper. Dates, email counts and the quoted thanks are illustrative, not from real mail.</div>
+  <h1 style="font-size: 30px; font-weight: 700; line-height: 1.25; margin: 10px 0 0; max-width: 840px">You gave the post office watch board 8 days' warning of a likely pest-control closure, time enough to reroute traffic, and the board thanked you in writing.</h1>
+  <div class="gl" role="list">
+    <div class="gc" role="listitem"><div class="gv">8 days</div><div class="gk">Warning before the closure</div></div>
+    <div class="gc" role="listitem"><div class="gv">3 · 17</div><div class="gk">Threads · emails joined</div></div>
+    <div class="gc" role="listitem"><div class="gv">2</div><div class="gk">Brag entries, across 2 fiscal years</div></div>
+    <div class="gc al" role="listitem"><div class="gv">2</div><div class="gk">Claims to back before sharing</div></div>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px">
+    <a class="btn p" href="#">Open note in Obsidian</a>
+    <a class="btn" href="#">Open the paper in Word</a>
+    <a class="btn" href="#">Open the thanks email</a>
+    <button class="btn">Export episode to Word</button>
+  </div>
+
+  <div class="sh"><h2>The story</h2>
+    <div style="display: inline-flex; gap: 6px" role="group" aria-label="Shape">
+      <button class="{{ starCls }}" onClick="{{ showStar }}" aria-pressed="{{ starOn }}">Situation, task, action, result</button>
+      <button class="{{ safiCls }}" onClick="{{ showSafi }}" aria-pressed="{{ safiOn }}">Situation, action, frequency, impact</button>
+    </div>
+  </div>
+  <div class="card">
+    <sc-if value="{{ isStar }}" hint-placeholder-val="{{ true }}">
+      <dl style="margin: 0; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px 16px; font-size: 15px; line-height: 1.55">
+        <dt style="font-weight: 700">Situation</dt><dd style="margin: 0">Signs of a pest infestation at the post office raised the question of whether treatment would disrupt its hours.</dd>
+        <dt style="font-weight: 700">Task</dt><dd style="margin: 0">Estimate the likely effect of pest-control activity on post office hours.</dd>
+        <dt style="font-weight: 700">Action</dt><dd style="margin: 0">Led the analysis: culled the evidence, tested assumptions, and assessed recent activity at the site. Worked with partners to read the employee-room bulletin board, a source <span style="background: #FDECEB; border-bottom: 2px solid #E3120B">new to analysts in this role</span>, which sharpened the judgment on timing. Wrote the assessment for the watch board.</dd>
+        <dt style="font-weight: 700">Result</dt><dd style="margin: 0">The watch board had 8 days' warning of a likely closure on Sep 30 and time to plan and reroute traffic. The board thanked you in writing and copied your manager.</dd>
+      </dl>
+    </sc-if>
+    <sc-if value="{{ isSafi }}" hint-placeholder-val="{{ false }}">
+      <dl style="margin: 0; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px 16px; font-size: 15px; line-height: 1.55">
+        <dt style="font-weight: 700">Situation</dt><dd style="margin: 0">Pest-control activity threatened post office hours, with no confirmed scope or date.</dd>
+        <dt style="font-weight: 700">Action</dt><dd style="margin: 0">Led the analysis, brought in a new partner source (the employee-room bulletin board), and wrote the early-warning assessment.</dd>
+        <dt style="font-weight: 700">Frequency</dt><dd style="margin: 0"><span style="background: #FDECEB; border-bottom: 2px solid #E3120B">[One-time, or a method the team now reuses? Not stated yet.]</span></dd>
+        <dt style="font-weight: 700">Impact</dt><dd style="margin: 0">8 days of decision space for the watch board to plan and reroute traffic; written thanks to you and your manager.</dd>
+      </dl>
+    </sc-if>
+    <div style="font-size: 13px; color: #4D4D4D; margin-top: 14px">Red marks a claim that needs backing before this goes to anyone. Edit any line here or in the note; both stay in step.</div>
+  </div>
+
+  <div class="sh"><h2>Claims to back</h2><span class="c">answer once; the note keeps the answer</span></div>
+  <div style="display: grid; gap: 12px">
+    <div class="card" style="border: 1.5px solid #1F2328">
+      <div class="q">You described the bulletin-board insight as one "never before had by people in my position." What shows that?</div>
+      <div class="why">A reviewer will ask. A partner saying so in writing is evidence; your own sense of it is not, and "new to analysts in this role" may be the safer claim.</div>
+      <sc-if value="{{ c1Open }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="btn q" onClick="{{ c1a }}">A partner said so: find the email</button><button class="btn" onClick="{{ c1b }}">Use "new to our team"</button><button class="btn" onClick="{{ c1c }}">Drop the claim</button></div>
+      </sc-if>
+      <sc-if value="{{ c1Done }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 12px; font-size: 14px; font-weight: 600">Recorded: {{ c1Text }}</div></sc-if>
+    </div>
+    <div class="card" style="border: 1.5px solid #1F2328">
+      <div class="q">Was this a one-time warning, or did the method become something the team reuses?</div>
+      <div class="why">Frequency turns one good paper into a pattern. If the bulletin-board source is now checked routinely, that belongs in the story.</div>
+      <sc-if value="{{ c2Open }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="btn q" onClick="{{ c2a }}">Reused since: add how often</button><button class="btn" onClick="{{ c2b }}">One-time</button></div>
+      </sc-if>
+      <sc-if value="{{ c2Done }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 12px; font-size: 14px; font-weight: 600">Recorded: {{ c2Text }}</div></sc-if>
+    </div>
+  </div>
+
+  <div class="sh"><h2>What it shows</h2><span class="c">competencies for your discipline, then the year's goals</span></div>
+  <div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 12px; overflow-x: auto">
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 700px">
+      <thead><tr><th style="width: 30%">Competency or goal</th><th>Evidence in this episode</th><th style="width: 16%">Strength</th></tr></thead>
+      <tbody>
+        <tr style="border-top: 1px solid #E3E5E8"><td><strong>[Analytic rigor]</strong><div class="c">competency, placeholder name</div></td><td>Culled evidence and tested assumptions; review caught a date conflict and two empty source notes, fixed before release. <a href="#">Review findings, Sep 22</a></td><td>Shown</td></tr>
+        <tr style="border-top: 1px solid #E3E5E8"><td><strong>[Collaboration with partners]</strong><div class="c">competency, placeholder name</div></td><td>Worked with facilities partners to gain the bulletin-board source. <a href="#">Thread: RE: employee room notices</a></td><td>Shown</td></tr>
+        <tr style="border-top: 1px solid #E3E5E8"><td><strong>[Communicating judgments]</strong><div class="c">competency, placeholder name</div></td><td>Early-warning paper to the watch board; board acted on it and thanked you. <a href="#">Thanks email, Oct 2</a></td><td>Shown</td></tr>
+        <tr style="border-top: 1px solid #E3E5E8"><td><strong>FY2027 · G2</strong> Brief senior leaders in fewer, clearer pages<div class="c">goal from Sam, Oct 15</div></td><td>The thanks arrived in FY2027; the paper itself was FY2026 work. Whether it counts toward G2 is your call with Sam.</td><td>Supports</td></tr>
+        <tr style="border-top: 1px solid #E3E5E8"><td><strong>FY2026 · G1</strong> <span class="c">[goal text from your FY2026 sheet]</span></td><td>The analysis and paper fall in FY2026.</td><td>To confirm</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="font-size: 13px; color: #4D4D4D; margin-top: 8px">Goal ids carry their year (FY2027 · G2) because G1 to G3 restart each year. Competencies come from your discipline's list once it is defined; nothing is matched to a competency without evidence in the episode.</div>
+
+  <div class="sh"><h2>Timeline</h2><span class="c">every step opens its original</span></div>
+  <div class="card" style="padding-top: 8px; padding-bottom: 8px">
+    <div class="ev first"><div class="c" style="padding-top: 2px">Sep 15</div><span class="dot key" aria-hidden="true"></span><div><div class="et">Tasked to estimate the effect of pest-control activity on post office hours.</div><div class="em"><span class="lane to">To you</span><a href="#">Email from Sam</a><span class="chip">Thread A</span></div></div></div>
+    <div class="ev"><div class="c" style="padding-top: 2px">Sep 16 to 18</div><span class="dot" aria-hidden="true"></span><div><div class="et">Partners shared what the employee-room bulletin board showed: a shutdown notice and a contractor visit.</div><div class="em"><span class="lane to">To you</span><a href="#">RE: employee room notices (6 emails)</a><span class="chip">Thread B</span></div></div></div>
+    <div class="ev"><div class="c" style="padding-top: 2px">Sep 18</div><span class="dot" aria-hidden="true"></span><div><div class="et">Evidence and assumptions logged: purchases, notices, contractor scheduling.</div><div class="em"><a href="#">Evidence ledger note</a></div></div></div>
+    <div class="ev"><div class="c" style="padding-top: 2px">Sep 21 to 22</div><span class="dot" aria-hidden="true"></span><div><div class="et">Drafted the assessment; review fixed the date conflict and filled the source notes.</div><div class="em"><a href="#">Planned Pest_Event_Assessment.docx, v1 and v2</a><a href="#">Review findings</a></div></div></div>
+    <div class="ev"><div class="c" style="padding-top: 2px">Sep 22</div><span class="dot key" aria-hidden="true"></span><div><div class="et"><strong>Paper sent to the watch board.</strong></div><div class="em"><span class="lane to">Sent by you</span><a href="#">Sent mail, 4:10 PM</a><span class="chip">Thread C</span></div></div></div>
+    <div class="ev"><div class="c" style="padding-top: 2px">Sep 28</div><span class="dot" aria-hidden="true"></span><div><div class="et">Watch board announced rerouting for Sep 30.</div><div class="em"><span class="lane cc">Copied · board list</span><a href="#">Board notice</a><span class="chip">Thread C</span></div></div></div>
+    <div class="ev"><div class="c" style="padding-top: 2px">Sep 30</div><span class="dot key" aria-hidden="true"></span><div><div class="et"><strong>Post office closed for treatment, as assessed.</strong></div><div class="em"><a href="#">Facility notice</a></div></div></div>
+    <div class="fy">FY2026 ends · FY2027 begins</div>
+    <div class="ev"><div class="c" style="padding-top: 2px">Oct 2</div><span class="dot key" aria-hidden="true"></span><div><div class="et">Watch board thanked you in writing and copied Sam: "gave us the time we needed."</div><div class="em"><span class="lane to">To you</span><a href="#">RE: pest assessment (thanks)</a><span class="chip">Thread C</span></div></div></div>
+  </div>
+
+  <div class="sh"><h2>How the threads were joined</h2><span class="c">rules you set, plus one question</span></div>
+  <div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 12px; overflow-x: auto">
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 700px">
+      <thead><tr><th style="width: 14%">Thread</th><th>Subject</th><th style="width: 34%">Joined because</th></tr></thead>
+      <tbody>
+        <tr style="border-top: 1px solid #E3E5E8"><td><span class="chip">A</span></td><td>Pest control and post office hours (4 emails)</td><td>Where you started; replies kept the subject with RE:</td></tr>
+        <tr style="border-top: 1px solid #E3E5E8"><td><span class="chip">B</span></td><td>RE: employee room notices (6 emails)</td><td>Different subject; same topic and people, and it is cited in the paper</td></tr>
+        <tr style="border-top: 1px solid #E3E5E8"><td><span class="chip">C</span></td><td>Planned pest event assessment; RE: pest assessment (thanks) (7 emails)</td><td>Same document, Planned Pest_Event_Assessment.docx, attached or named</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top: 12px; border: 1.5px solid #1F2328">
+    <div class="q">A Sep 25 thread about building maintenance mentions the post office but not the paper. Is it part of this episode?</div>
+    <div class="why">It matches the topic only, so it was not joined automatically. Your answer becomes a rule for this episode.</div>
+    <sc-if value="{{ c3Open }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><a class="btn" href="#">Open it first</a><button class="btn q" onClick="{{ c3a }}">Yes: join it</button><button class="btn" onClick="{{ c3b }}">No: leave it out</button></div>
+    </sc-if>
+    <sc-if value="{{ c3Done }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 12px; font-size: 14px; font-weight: 600">Recorded: {{ c3Text }}</div></sc-if>
+  </div>
+
+  <div class="sh"><h2>Where this lives and what points to it</h2><span class="c">one note, many links</span></div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+    <div class="card">
+      <div style="font-size: 13px; font-weight: 700; color: #4D4D4D">The episode note</div>
+      <div style="font-size: 15px; margin-top: 6px; line-height: 1.5"><a href="#">Career/Episodes/2026-09 Pest-control closure warning.md</a></div>
+      <div style="font-size: 13px; color: #4D4D4D; margin-top: 6px; line-height: 1.5">Holds the story, timeline, joins and answers. Links and short quotes only; the emails and files stay where they are.</div>
+    </div>
+    <div class="card">
+      <div style="font-size: 13px; font-weight: 700; color: #4D4D4D">Pointing to it</div>
+      <ul style="margin: 6px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7">
+        <li><a href="BragSheet.dc.html">Brag sheet FY2026</a> · Delivered, Sep 22</li>
+        <li><a href="BragSheet.dc.html">Brag sheet FY2027</a> · Praise, Oct 2</li>
+        <li>Career record · 3 competencies list this episode</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top: 36px; padding-top: 16px; border-top: 1px solid #CCCCCC; font-size: 13px; color: #4D4D4D; line-height: 1.6">
+    <strong style="color: #1F2328">Sources.</strong> 3 email threads (17 messages, Sep 15 to Oct 2), 2 versions of the paper, 1 review note, 1 evidence note. Not checked: chat. Built from what you approved; nothing was sent.
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { shape: 'star', c1: '', c2: '', c3: '' }; }
+  renderVals() {
+    const st = this.state;
+    const set = (k, v) => () => { const o = {}; o[k] = v; this.setState(o); };
+    return {
+      isStar: st.shape === 'star', isSafi: st.shape === 'safi',
+      starOn: st.shape === 'star' ? 'true' : 'false', safiOn: st.shape === 'safi' ? 'true' : 'false',
+      starCls: st.shape === 'star' ? 'btn on' : 'btn', safiCls: st.shape === 'safi' ? 'btn on' : 'btn',
+      showStar: set('shape', 'star'), showSafi: set('shape', 'safi'),
+      c1Open: !st.c1, c1Done: !!st.c1, c1Text: st.c1,
+      c1a: set('c1', 'searching your mail for a partner saying so'), c1b: set('c1', 'claim changed to "new to our team"'), c1c: set('c1', 'claim dropped'),
+      c2Open: !st.c2, c2Done: !!st.c2, c2Text: st.c2,
+      c2a: set('c2', 'reused since; add how often in the note'), c2b: set('c2', 'one-time'),
+      c3Open: !st.c3, c3Done: !!st.c3, c3Text: st.c3,
+      c3a: set('c3', 'joined; topic matches with these people now join automatically'), c3b: set('c3', 'left out')
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OrgSignal",
+  "type": "object",
+  "required": [
+    "id",
+    "observed_at",
+    "signal_type",
+    "summary",
+    "evidence"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "observed_at": {
+      "type": "string"
+    },
+    "signal_type": {
+      "enum": [
+        "dependency",
+        "capacity",
+        "coordination",
+        "ownership",
+        "decision_latency",
+        "stakeholder_need",
+        "process",
+        "opportunity",
+        "other"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "scope": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "low",
+        "moderate",
+        "high",
+        "unknown"
+      ]
+    },
+    "interpretation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "requires_attention": {
+      "type": "boolean"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+node_modules/
+# Build output is committed (main.js, the .cjs bundles, pdf.worker.mjs, fonts/*.ttf,
+# sql-wasm.wasm) so the plugin folder installs as-is. Rebuild before committing.
+.marginalia-python/
+.marginalia-r/
+.marginalia-r.tar.gz
+*.js.map
+dist/
+
+.research-live.cjs
+research-workspaces/
+
+__pycache__/
+
+src/movie/generated/
+video-toolkit/node_modules/
+video-toolkit/src/compositions.generated.js
+video-toolkit/chrome-headless-shell/
+
+# Built by scripts/bundle-knowledge-work.mjs on every build (reference PDFs inside are not ours to publish)
+/knowledge-work-suite/
+# Check-script output
+/tmp-artifacts/
+/test-results/last-test.log
+/test-results/planted-prompt.txt
+.DS_Store
+# Standalone Python build leftovers
+/.marginalia-python.building-*
+/.marginalia-python.failed-*
+# Local pre-sync suite backups
+/knowledge-work-suite.pre-sync-*/
+
+# Copied from node_modules/sql.js by the build (esbuild.config.mjs); binary, so not committed.
+/sql-wasm.wasm
+
+# Windows scripts: their only committed copy is deploy/windows/make_windows_setup.py
+# (python make_windows_setup.py writes them). Not committed as files.
+/deploy/windows/*[.]cmd
+/deploy/windows/*[.]ps1
+
+# Which Marginalia this checkout builds: personal, free or pro (scripts/font-editions.mjs). Never commit it:
+# a clone without it builds the free edition.
+/.marginalia-edition
+
+# Marginalia's own Google/Microsoft sign-in app IDs (src/services/signInApps.ts); built in, never committed.
+/sign-in-apps.local.json
+/.marginalia-build.json
+
+# Public repo: CI builds these for each release (they are committed only in the private repo).
+/main.js
+/doc-tools.cjs
+/marginalia-analysis-mcp.cjs
+/marginalia-research-mcp.cjs
+/marginalia-tool-shim.cjs
+/pdf.worker.mjs
+/sql-wasm.wasm
+/fonts/

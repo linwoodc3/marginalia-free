@@ -1,0 +1,14 @@
+{
+  "name": "core-skills",
+  "version": "1.10.0",
+  "description": "Core judgment, evidence, writing, performance and response methods; one maintained source across hosts.",
+  "author": {
+    "name": "Linwood Creekmore"
+  },
+  "keywords": [
+    "core",
+    "methods",
+    "judgment",
+    "writing"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProductivityRoleProfile",
+  "type": "object",
+  "required": [
+    "supervises_people",
+    "supervises_managers",
+    "sets_org_direction",
+    "primary_work",
+    "derived_role",
+    "user_confirmed",
+    "updated_at"
+  ],
+  "properties": {
+    "supervises_people": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "supervises_managers": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "supervises_senior_managers": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Managers of managers report to the person (three or more layers counting them)."
+    },
+    "sets_org_direction": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "org_scope": {
+      "enum": [
+        "function",
+        "deputy",
+        "head",
+        null
+      ],
+      "description": "For executives: organization-wide function (L4), deputy head (L5) or organization head (L6)."
+    },
+    "primary_work": {
+      "type": "string"
+    },
+    "derived_role": {
+      "enum": [
+        "individual_contributor",
+        "manager",
+        "manager_of_managers",
+        "executive"
+      ]
+    },
+    "user_confirmed": {
+      "type": "boolean"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "management_layers": {
+      "enum": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "description": "Layers of management counting the person: 0 individual contributor, 1 first-line manager, 2 manages first-line managers, 3 three or more."
+    },
+    "management_level": {
+      "enum": [
+        "none",
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "unknown"
+      ],
+      "description": "Responsibility scope (work-profile-model.md); not a chain of command, a ranking or an access grant."
+    }
+  }
+}

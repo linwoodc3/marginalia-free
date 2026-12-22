@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review timeline</title><style>
+:root{--bg:#f3f1eb;--paper:#fffefb;--ink:#222;--muted:#6d6a64;--hair:#ddd8cf;--focus:#b12b26;--quiet:#f2efe8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;line-height:1.5}
+main{max-width:1060px;margin:auto;background:var(--paper);min-height:100vh;padding:52px 64px 80px}
+h1{font-size:40px;line-height:1.08;margin:.4rem 0 .6rem}.dek{font-size:19px;color:var(--muted);max-width:60ch}
+.kicker{font:600 12px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.controls{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.2rem 0}.controls button{font:12px Arial,sans-serif;background:white;border:1px solid #ccc;padding:.45rem .65rem}
+.timeline{margin:2rem 0;border-top:1px solid var(--hair);padding-top:1rem}.event{display:grid;grid-template-columns:9rem 8rem 1fr;gap:1rem;padding:.8rem 0;border-bottom:1px solid var(--hair)}
+.event .date,.event .lane{font:12px Arial,sans-serif;color:var(--muted)}.event[data-material="true"] .summary{font-weight:600}.event[data-selected="true"]{background:var(--quiet);border-left:3px solid var(--focus);padding-left:.6rem}
+table{width:100%;border-collapse:collapse;font:14px Arial,sans-serif}th,td{text-align:left;border-bottom:1px solid var(--hair);padding:8px}th{font-size:12px;color:var(--muted)}
+@media(max-width:640px){main{padding:28px 20px}.event{grid-template-columns:1fr}.event .date,.event .lane{display:inline}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{body{background:white}main{max-width:none;padding:0}.controls{display:none}}
+</style></head><body><main>
+<p class="kicker">Review coordination · timeline</p>
+<h1 contenteditable="true" data-author-editable="true">How the review evolved</h1>
+<p class="dek" contenteditable="true" data-author-editable="true">Coordination events and author decisions, with source traceability and manuscript edition context.</p>
+<div class="controls"><button data-filter="all">All</button><button data-filter="reviewers">Reviewers</button><button data-filter="reasoning">Reasoning</button><button data-filter="manuscript">Manuscript</button><button id="exportDocx">Export DOCX</button></div>
+<div class="timeline" data-bind="review-events">
+<div class="event" data-lane="reviewers" data-material="true"><div class="date">Sep 12</div><div class="lane">Reviewers</div><div class="summary">RAND review received — 4 substantive items.</div></div>
+<div class="event" data-lane="reasoning" data-material="true"><div class="date">Sep 15</div><div class="lane">Reasoning</div><div class="summary">Author retained “likely” after considering source independence.</div></div>
+<div class="event" data-lane="manuscript"><div class="date">Sep 17</div><div class="lane">Manuscript</div><div class="summary">Approved changes applied to Draft 6.</div></div>
+</div>
+<h2>Exact event ledger</h2>
+<table><thead><tr><th>Date</th><th>Type</th><th>Actor / org</th><th>Event</th><th>Source</th></tr></thead><tbody data-bind="event-ledger"></tbody></table>
+<script>
+const root=document.querySelector('main');
+root.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
+ const f=b.dataset.filter;
+ root.querySelectorAll('.event').forEach(e=>e.hidden=f!=='all'&&e.dataset.lane!==f);
+}));
+document.getElementById('exportDocx').addEventListener('click',()=>window.dispatchEvent(new CustomEvent('marginalia:export-docx',{detail:{template:'review-timeline'}})));
+</script></main></body></html>

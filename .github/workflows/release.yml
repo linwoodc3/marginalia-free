@@ -1,0 +1,75 @@
+# Builds the free (store) edition and drafts a GitHub release when a tag is
+# pushed. The tag must equal manifest.json "version" (x.y.z), because Obsidian
+# downloads main.js, manifest.json and styles.css from the release whose tag
+# matches the manifest. Based on Obsidian's "Release your plugin with GitHub
+# Actions" guide, with an artifact attestation as the community directory
+# recommends.
+name: Release Obsidian plugin
+
+on:
+  push:
+    tags:
+      - "*"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+
+      - name: Check the tag matches manifest.json
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          version="$(node -p "require('./manifest.json').version")"
+          if [ "$tag" != "$version" ]; then
+            echo "Tag $tag does not match manifest.json version $version" >&2
+            exit 1
+          fi
+
+      # The free skill library is in the repo (library/free), so nothing else is checked out.
+      - name: Install
+        run: npm ci
+
+      # Obsidian's automated review runs its ESLint plugin on every version; a release with lint
+      # errors would be pulled from search. eslint exits non-zero on errors only, not warnings.
+      - name: Lint with Obsidian's rules
+        run: npm run lint
+
+      - name: Test the Free release paths
+        run: node --import ./test/helpers/i18nGlobals.mjs --test test/freeRuntimeBoundary.test.mjs test/releaseEdition.test.mjs test/licenseBypass.test.mjs test/selfContained.test.mjs test/runtimeInstall.test.mjs
+
+      - name: Audit dependencies
+        run: node scripts/audit-check.mjs
+
+      - name: Build the free edition
+        env:
+          MARGINALIA_EDITION: free
+        run: npm run build
+
+      - name: Generate artifact attestation
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+
+      - name: Create draft release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          gh release create "$tag" \
+            --title="$tag" \
+            --draft \
+            main.js manifest.json styles.css
