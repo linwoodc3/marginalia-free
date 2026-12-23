@@ -38,7 +38,7 @@ const fakeOpencode = fixturePath;
 
 test.after(async () => {
   await rm(bundlePath, { force: true });
-  await rm(fixtureDir, { recursive: true, force: true });
+  await rm(fixtureDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
 function baseConfig(vaultPath, sessionDir) {
@@ -113,8 +113,8 @@ test('a stale close event from a cancelled turn does not corrupt the turn starte
     assert.equal(state.isStreaming, false, 'after turn two really finishes, no turn should still be marked as running');
   } finally {
     await runtime.disposeAll().catch(() => {});
-    await rm(vaultPath, { recursive: true, force: true });
-    await rm(sessionDir, { recursive: true, force: true });
+    await rm(vaultPath, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    await rm(sessionDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     delete process.env.FAKE_OPENCODE_EXIT_DELAY_MS;
     delete process.env.FAKE_OPENCODE_LINE;
     delete process.env.FAKE_OPENCODE_READY_FILE;
@@ -141,8 +141,8 @@ async function fastModeTurn(profile, env) {
     // Always stop the server, even when an assertion above failed, so the test run can exit.
     await runtime.dispose(id).catch(() => {});
     for (const key of ['FAKE_FORBID_RUN', 'FAKE_SERVER_TEXT', ...Object.keys(env)]) delete process.env[key];
-    await rm(vaultPath, { recursive: true, force: true });
-    await rm(sessionDir, { recursive: true, force: true });
+    await rm(vaultPath, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    await rm(sessionDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }
 
@@ -244,8 +244,8 @@ test('a very long message is sent as an attached file with a short note, never i
   } finally {
     await runtime.dispose('long-message').catch(() => {});
     for (const key of ['FAKE_FORBID_RUN', 'FAKE_SERVER_TEXT', 'FAKE_PROMPT_FILE']) delete process.env[key];
-    await rm(vaultPath, { recursive: true, force: true });
-    await rm(sessionDir, { recursive: true, force: true });
+    await rm(vaultPath, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    await rm(sessionDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 });
 
@@ -283,8 +283,8 @@ test('narration from tool-calling steps goes to Activity; only the final step re
     ]);
   } finally {
     await runtime.disposeAll().catch(() => {});
-    await rm(vaultPath, { recursive: true, force: true });
-    await rm(sessionDir, { recursive: true, force: true });
+    await rm(vaultPath, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    await rm(sessionDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     delete process.env.FAKE_OPENCODE_LINE;
   }
 });
@@ -352,6 +352,6 @@ test('read-only conversations share one OpenCode server; each message carries it
     runtime.stopAllNow();
     await runtime.disposeAll().catch(() => {});
     for (const key of ['FAKE_FORBID_RUN', 'FAKE_SERVER_TEXT', 'FAKE_SERVE_LOG', 'FAKE_CONFIG_FILE', 'FAKE_PROMPT_DIR']) delete process.env[key];
-    await rm(work, { recursive: true, force: true });
+    await rm(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 });

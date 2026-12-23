@@ -23,9 +23,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-15, not macos-latest: on 2026-12-23 macos-latest jobs in the public repo waited
-        # 15 minutes for a runner and were cancelled, while macos-15 started at once.
-        os: [ubuntu-latest, windows-latest, macos-15]
+        # Public repos share GitHub's scarce Apple-silicon Macs: on 2026-12-23 every arm64
+        # macOS job in the public Free repo was cancelled ("not acquired by Runner ... capacity
+        # constraints"), while the Intel image started at once. The private dev repo keeps
+        # Apple silicon, so the same code is tested on both kinds of Mac.
+        os: [ubuntu-latest, windows-latest, "${{ github.event.repository.private && 'macos-15' || 'macos-15-intel' }}"]
     runs-on: ${{ matrix.os }}
     env:
       # The private dev repo builds and tests the personal edition, as on the developer's
