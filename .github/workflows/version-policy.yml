@@ -46,13 +46,12 @@ jobs:
       - name: Test
         run: npm test
 
-      # npm audit's own --audit-level flag does real severity filtering
-      # (unlike OSV-Scanner's reusable workflow below, which has no
-      # severity-threshold input per its own docs) — this is the actual
-      # "a HIGH or CRITICAL advisory fails the build" gate the version
-      # policy calls for. A moderate/low finding does not fail this step.
-      - name: Audit (fails on high/critical only)
-        run: npm audit --audit-level=high
+      # The "a HIGH or CRITICAL advisory fails the build" gate the version
+      # policy calls for, shared with test.yml: any high or critical advisory
+      # fails unless scripts/audit-allowlist.json accepts it with a reason and
+      # a review date. A moderate/low finding does not fail this step.
+      - name: Audit (fails on high/critical not accepted in scripts/audit-allowlist.json)
+        run: node scripts/audit-check.mjs
 
       - name: Open pull request with the version changes
         uses: peter-evans/create-pull-request@v6
