@@ -40,6 +40,8 @@
 
 ## 変更、解約、請求書払い
 
+プラン変更、請求書、返金、Team の人数追加については、[billing@marginalia-plugin.com](mailto:billing@marginalia-plugin.com?subject=Marginalia%20billing) にメールしてください。
+
 - **変更または解約:** 購入後に表示されたお礼のページにある **Manage your subscription** を使うか、支払いに使ったアドレスからサポートにメールしてください。解約は支払い済みの期間の終了時に有効になります。
 - **請求書または発注書:** プラン、人数、請求先の担当者を添えてサポートにメールしてください。Stripe が請求書を送ります。
 - **返金:** サポートにメールしてください。

@@ -83,7 +83,7 @@ Images and screenshots, yes, with a vision-capable model. Audio, yes, once you t
 <details>
 <summary>Can several models check each other's findings?</summary>
 
-Yes, in Pro. **Agentic research** has models from different makers research and challenge each other, keeping every source passage. Use it when you need independent checks, and read the key sources yourself.
+Yes. **Agentic research** has models from different makers research and challenge each other, keeping every source passage. Free runs one full round and starts the second, then pauses; Pro continues to the end. Use it when you need independent checks, and read the key sources yourself.
 </details>
 
 ## Academics and researchers

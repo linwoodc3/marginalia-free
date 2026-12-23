@@ -40,6 +40,8 @@
 
 ## 變更方案、取消或使用發票付款
 
+方案變更、發票、退款或增加 Team 成員，請寄信至 [billing@marginalia-plugin.com](mailto:billing@marginalia-plugin.com?subject=Marginalia%20billing)。
+
 - **變更或取消：** 使用結帳後感謝頁面的 **管理訂閱**，或以付款時使用的電子郵件地址聯絡支援團隊。取消會在已付款期間結束時生效。
 - **發票或採購單：** 將方案、人數和帳單聯絡人寄給支援團隊。Stripe 會寄送發票。
 - **退款：** 請聯絡支援團隊。

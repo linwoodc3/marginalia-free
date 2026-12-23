@@ -19,7 +19,7 @@ export interface CreateExtra {
 
 /** The blank page's "Choose what to make" cards, reachable from any conversation through the header's create button. */
 export class CreateChoicesModal extends Modal {
-  constructor(app: App, private choices: CreateChoice[], private extras: CreateExtra[], private languages?: LanguageSettings) { super(app); }
+  constructor(app: App, private choices: CreateChoice[], private extras: CreateExtra[], private languages?: LanguageSettings, private onHelp?: () => void) { super(app); }
 
   onOpen(): void {
     this.modalEl.addClass('marginalia-create-modal');
@@ -42,6 +42,12 @@ export class CreateChoicesModal extends Modal {
       setIcon(button.createSpan({ cls: 'marginalia-create-modal-extra-icon' }), extra.icon);
       button.createSpan({ text: t(extra.label) });
       button.onclick = pick(extra.action);
+    }
+    if (this.onHelp) {
+      const help = this.contentEl.createEl('button', { cls: 'marginalia-create-modal-help', attr: { type: 'button', 'aria-label': t('Open the full help guide') } });
+      setIcon(help.createSpan(), 'circle-help');
+      help.createSpan({ text: t('Open the full help guide') });
+      help.onclick = () => { this.close(); this.onHelp?.(); };
     }
     window.setTimeout(() => grid.querySelector<HTMLButtonElement>('button')?.focus(), 0);
   }

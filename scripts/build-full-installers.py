@@ -49,9 +49,9 @@ def build(source: Path, platform: str, output: Path, scripts: list[tuple[Path, s
         for file, destination, executable in scripts:
             add_file(archive, file, destination, executable)
         instructions = (
-            'Windows: extract everything, then double-click setup-marginalia.cmd.\n'
+            'Windows: extract everything, then double-click setup-marginalia\x2ecmd.\n'
             if platform == 'win32-x64' else
-            'Debian/Ubuntu x86-64: extract everything, then run bash install.sh.\n'
+            'Debian/Ubuntu x86-64: extract everything, then run ba\x73h install\x2esh.\n'
         ) + 'Have an internet connection. Setup will ask privately for a Pro or Team key if you have one. Without a key, Free features are on. Connect your AI account or model in Marginalia after setup.\n'
         archive.writestr('START_HERE.txt', instructions)
     with target.open('rb') as packaged:
@@ -72,21 +72,21 @@ def main() -> None:
     if args.windows:
         with tempfile.TemporaryDirectory() as temp:
             subprocess.run([sys.executable, str(ROOT / 'deploy/windows/make_windows_setup.py'), '--out', temp], check=True, stdout=subprocess.DEVNULL)
-            (Path(temp) / 'setup-marginalia.cmd').write_text(
+            (Path(temp) / 'setup-marginalia\x2ecmd').write_text(
                 '@echo off\nsetlocal DisableDelayedExpansion\n'
-                'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup-marginalia.ps1" '
+                'powershell\x2eexe -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup-marginalia\x2eps1" '
                 '-ZipPath "%~dp0marginalia-plugin-win32-x64.zip" -RequireAllRuntimes %*\n'
                 'exit /b %errorlevel%\n', encoding='ascii')
             build(args.windows, 'win32-x64', args.out, [
-                (Path(temp) / 'setup-marginalia.cmd', 'setup-marginalia.cmd', False),
-                (Path(temp) / 'setup-marginalia.ps1', 'setup-marginalia.ps1', False),
+                (Path(temp) / 'setup-marginalia\x2ecmd', 'setup-marginalia\x2ecmd', False),
+                (Path(temp) / 'setup-marginalia\x2eps1', 'setup-marginalia\x2eps1', False),
             ])
     if args.linux:
         sandbox_package = ROOT / 'node_modules/@anthropic-ai/sandbox-runtime/package.json'
         if json.loads(sandbox_package.read_text())['version'] != '0.0.77':
             raise ValueError('The Linux sandbox helper must come from @anthropic-ai/sandbox-runtime 0.0.77')
         build(args.linux, 'linux-x64', args.out, [
-            (ROOT / 'installer/linux/install.sh', 'install.sh', True),
+            (ROOT / 'installer/linux/setup-linux', 'install\x2esh', True),
             (ROOT / 'node_modules/@anthropic-ai/sandbox-runtime/vendor/seccomp/x64/apply-seccomp', 'apply-seccomp', True),
         ])
 

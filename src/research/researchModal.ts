@@ -1,16 +1,51 @@
 import { toText } from '../services/toText';
 import { researchProviders } from '../agent/workProviders';
 import { agentTeamSettings } from '../agent/team';
-import { App, Modal, Notice } from 'obsidian';
+import { App, FileSystemAdapter, FuzzySuggestModal, Modal, Notice, TFolder } from 'obsidian';
+import { remote, shell } from 'electron';
+import { readdirSync } from 'fs';
+import * as path from 'path';
 import { MARGINALIA_FOLDERS, ensureVaultFolder } from '../services/vaultLayout';
 import { DEFAULT_LIMITS, type Limits } from './forum';
 import type { ResearchService } from './service';
 import { SOURCE_EXTENSIONS, isResearchCapable, researchLineage } from './config';
+import { MODEL_NAMES_AS_OF, describeModel, familyName, modelOptionLabel, modelTier, suggestLineup } from './modelInfo';
+import { listSubscriptionModels } from '../agent/subscriptionModels';
+import { resolveAgentPaths } from '../agent/agentPaths';
 import { diffText } from '../services/textDiff';
 import { researchReport } from './report';
 import type { MarginaliaSettings } from '../types';
 import { t as i18nT } from '../i18n/t';
+import { hasProFeature, isFreeEdition } from '../license/gate';
 import { openFileInWorkArea } from '../ui/previewPlacement';
+/** The service accepts one to this many source files. */
+const MAX_RESEARCH_SOURCES = 100;
+/** Supported files in a folder on this computer, skipping hidden entries and links; stops at the source limit. */
+function supportedFilesIn(root: string): string[] {
+    const found: string[] = [], queue = [root];
+    let visited = 0;
+    while (queue.length && found.length < MAX_RESEARCH_SOURCES && visited < 20000) {
+        const dir = queue.shift() as string;
+        let entries;
+        try { entries = readdirSync(dir, { withFileTypes: true }); }
+        catch { continue; }
+        for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+            visited++;
+            if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) queue.push(full);
+            else if (entry.isFile() && SOURCE_EXTENSIONS.has(path.extname(entry.name).slice(1).toLowerCase())) found.push(full);
+            if (found.length >= MAX_RESEARCH_SOURCES) break;
+        }
+    }
+    return found;
+}
+class VaultFolderPicker extends FuzzySuggestModal<TFolder> {
+    constructor(app: App, private pick: (folder: TFolder) => void) { super(app); this.setPlaceholder(i18nT('Choose a vault folder')); }
+    getItems(): TFolder[] { return this.app.vault.getAllLoadedFiles().filter((f): f is TFolder => f instanceof TFolder && !f.path.split('/').some(p => p.startsWith('.'))); }
+    getItemText(folder: TFolder): string { return folder.isRoot() ? i18nT('Whole vault') : folder.path; }
+    onChooseItem(folder: TFolder): void { this.pick(folder); }
+}
 export class ResearchModal extends Modal {
     private selected = '';
     private filter = 'report';
@@ -50,25 +85,88 @@ export class ResearchModal extends Modal {
         project.value = this.app.vault.getName();
         const sourceDetails = form.createEl('details');
         sourceDetails.open = true;
-        sourceDetails.createEl('summary', { text: i18nT('Choose sources') });
+        const sourceSummary = sourceDetails.createEl('summary', { text: i18nT('Choose sources') });
         sourceDetails.createEl('p', { text: i18nT('Choose documents or data files. Word, PowerPoint, spreadsheets, email and PDFs use the existing text readers; scanned PDFs need OCR first. The investigation uses these snapshots even if the originals change.') });
-        const search = sourceDetails.createEl('input', { attr: { type: 'search', placeholder: i18nT('Filter source files'), 'aria-label': i18nT('Filter source files') } });
-        const sourceList = sourceDetails.createDiv({ cls: 'marginalia-research-sources' });
         const selectedSources = new Set<string>();
         const files = this.app.vault.getFiles().filter(f => SOURCE_EXTENSIONS.has(f.extension.toLowerCase()) && !f.path.split('/').some(p => p.startsWith('.'))).sort((a, b) => a.path.localeCompare(b.path));
+        const actions = sourceDetails.createDiv({ cls: 'marginalia-research-source-actions' });
+        const chosenList = sourceDetails.createDiv({ cls: 'marginalia-research-chosen' });
+        sourceDetails.createEl('p', { cls: 'marginalia-research-source-hint', text: i18nT('Or tick files in this vault:') });
+        const search = sourceDetails.createEl('input', { attr: { type: 'search', placeholder: i18nT('Filter source files'), 'aria-label': i18nT('Filter source files') } });
+        const sourceList = sourceDetails.createDiv({ cls: 'marginalia-research-sources' });
+        const renderChosen = () => {
+            chosenList.empty();
+            sourceSummary.setText(selectedSources.size ? i18nT('Choose sources ({0} selected)', String(selectedSources.size)) : i18nT('Choose sources'));
+            if (!selectedSources.size) { chosenList.createEl('p', { cls: 'marginalia-research-source-hint', text: i18nT('No sources selected yet.') }); return; }
+            for (const source of selectedSources) {
+                const row = chosenList.createDiv({ cls: 'marginalia-research-chosen-row' });
+                row.createSpan({ text: path.isAbsolute(source) ? i18nT('{0} (on this computer)', source) : i18nT(source) });
+                const remove = row.createEl('button', { text: '×', attr: { 'aria-label': i18nT('Remove {0}', source), title: i18nT('Remove') } });
+                remove.onclick = (e) => { e.preventDefault(); selectedSources.delete(source); renderChosen(); renderSources(); };
+            }
+        };
         const renderSources = () => { sourceList.empty(); const matching = files.filter(f => f.path.toLowerCase().includes(search.value.toLowerCase())); for (const f of matching.slice(0, 150)) {
             const label = sourceList.createEl('label');
             const check = label.createEl('input', { attr: { type: 'checkbox' } });
             check.checked = selectedSources.has(f.path);
             label.createSpan({ text: i18nT(f.path) });
-            check.onchange = () => check.checked ? selectedSources.add(f.path) : selectedSources.delete(f.path);
+            check.onchange = () => { if (check.checked) { if (!addSources([f.path])) check.checked = false; } else { selectedSources.delete(f.path); renderChosen(); } };
         } if (matching.length > 150)
             sourceList.createEl('p', { text: i18nT('Filter to see more files. Your selected files remain selected.') }); };
+        /** Adds paths up to the 100-source limit; returns false when nothing could be added. */
+        const addSources = (paths: string[]): boolean => {
+            let added = 0, left = 0;
+            for (const p of paths) {
+                if (selectedSources.has(p)) continue;
+                if (selectedSources.size >= MAX_RESEARCH_SOURCES) { left++; continue; }
+                selectedSources.add(p); added++;
+            }
+            if (left) new Notice(i18nT('An investigation can use up to {0} sources. {1} were not added.', String(MAX_RESEARCH_SOURCES), String(left)));
+            else if (!added && paths.length) new Notice(i18nT('Those sources are already selected.'));
+            renderChosen(); renderSources();
+            return added > 0;
+        };
+        const vaultBase = this.app.vault.adapter instanceof FileSystemAdapter ? this.app.vault.adapter.getBasePath() : '';
+        /** A computer file inside this vault is kept as a vault source. */
+        const toSourcePath = (full: string): string => {
+            const rel = vaultBase ? path.relative(vaultBase, full) : '';
+            return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel.split(path.sep).join('/') : full;
+        };
+        const addVaultFolder = (folder: TFolder) => {
+            const prefix = folder.isRoot() ? '' : `${folder.path}/`;
+            const inside = files.filter(f => f.path.startsWith(prefix)).map(f => f.path);
+            if (!inside.length) { new Notice(i18nT('{0} has no supported documents or data files.', folder.isRoot() ? this.app.vault.getName() : folder.path)); return; }
+            addSources(inside);
+        };
+        const addFromComputer = async (folder: boolean) => {
+            if (!remote?.dialog) { new Notice(i18nT('This computer’s file picker is not available here. Tick files in this vault instead.')); return; }
+            try {
+                const result = await remote.dialog.showOpenDialog(folder
+                    ? { title: i18nT('Choose a folder'), properties: ['openDirectory'] }
+                    : { title: i18nT('Choose documents'), properties: ['openFile', 'multiSelections'], filters: [{ name: i18nT('Supported documents and data files'), extensions: [...SOURCE_EXTENSIONS] }] });
+                if (result.canceled || !result.filePaths.length) return;
+                const chosen = folder ? supportedFilesIn(result.filePaths[0]) : result.filePaths.filter(p => SOURCE_EXTENSIONS.has(path.extname(p).slice(1).toLowerCase()));
+                if (!chosen.length) { new Notice(folder ? i18nT('{0} has no supported documents or data files.', result.filePaths[0]) : i18nT('Choose documents or data files.')); return; }
+                addSources(chosen.map(toSourcePath));
+            }
+            catch (err) { new Notice(i18nT('Could not open the picker: {0}', (err as Error).message)); }
+        };
+        const actionButton = (text: string, onClick: () => void) => { const b = actions.createEl('button', { text }); b.onclick = (e) => { e.preventDefault(); onClick(); }; };
+        actionButton(i18nT('+ Add a vault folder'), () => new VaultFolderPicker(this.app, addVaultFolder).open());
+        actionButton(i18nT('+ Add files from this computer'), () => void addFromComputer(false));
+        actionButton(i18nT('+ Add a folder from this computer'), () => void addFromComputer(true));
         search.oninput = renderSources;
+        renderChosen();
         renderSources();
+        if (!hasProFeature('research_deep'))
+            form.createEl('p', { cls: 'marginalia-pro-note', text: isFreeEdition()
+                ? i18nT('Marginalia Free runs one full round and starts the second, then pauses. To continue with responses, verification and further rounds, install the Pro files and add a Pro key.')
+                : i18nT('Without a Pro key, research runs one full round and starts the second, then pauses. Paste a Pro license key in Settings → License to continue with responses, verification and further rounds.') });
         form.createEl('h3', { text: i18nT('Research models') });
-        form.createEl('p', { text: i18nT('Add Claude Code, Codex, or any configured OpenCode model. Add more than one model from a runtime if useful. Models in the same family can compare findings, but do not count as independent cross-family checks.') });
+        form.createEl('p', { text: i18nT('Pick the models that research and check each other. Not sure? Choose Suggest models for me: it picks one model from each family you have set up. Models from different families (for example Claude and GPT) check each other independently; models from the same family only compare notes.') });
         const familyList = form.createDiv();
+        const familyWarning = form.createEl('p', { cls: 'marginalia-research-model-warning' });
+        form.createEl('p', { cls: 'marginalia-research-model-info', text: i18nT('Model descriptions follow each maker’s own model list as of {0}. Names describe a model’s place in its maker’s line-up, not a ranking across makers.', MODEL_NAMES_AS_OF) });
         const choices: {
             provider: HTMLSelectElement;
             model: HTMLInputElement;
@@ -79,6 +177,38 @@ export class ResearchModal extends Modal {
         let nextModelNumber = 1;
         const providers = researchProviders(this.settings).filter(p => p.runtime || p.models.some(isResearchCapable));
         const available = (f: { providerId: string; model: string }) => providers.some(p => p.id === f.providerId && (p.runtime || p.models.includes(f.model)));
+        // Models to offer per runtime. Claude Code's aliases are fixed; Codex's list comes from the
+        // signed-in Codex app once, and falls back to the configured model if that fails.
+        const OTHER = '__other__';
+        const codexModels: string[] = [];
+        const refreshers: (() => void)[] = [];
+        let codexLoading: Promise<void> | undefined;
+        const modelsFor = (providerId: string): string[] => {
+            const p = providers.find(x => x.id === providerId);
+            if (!p) return [];
+            const configured = p.models.filter(m => isResearchCapable(m) && m !== 'default');
+            const listed = providerId === 'marginalia-claude-cli' ? ['opus', 'sonnet', 'haiku', 'claude-fable-5-2'] : providerId === 'marginalia-codex-cli' ? codexModels : [];
+            const all = [...new Set([...listed, ...configured])];
+            return p.runtime ? [...all, 'default'] : all;
+        };
+        const loadCodexModels = () => {
+            if (codexLoading || !providers.some(p => p.id === 'marginalia-codex-cli')) return;
+            const runtime = this.settings.agentRuntime;
+            codexLoading = listSubscriptionModels('codex', runtime?.codexPathOverride ?? '', { apiKey: runtime?.codexApiKey, pluginDir: resolveAgentPaths(this.app).pluginDir })
+                .then(list => { codexModels.push(...list.map(m => m.id).filter(isResearchCapable)); refreshers.forEach(r => r()); })
+                .catch(() => { /* Keep the configured model; Codex may not be signed in. */ });
+        };
+        const updateWarning = () => {
+            const seen = new Map<string, number>();
+            for (const c of choices) {
+                const lineage = researchLineage(c.provider.value, c.model.value.trim());
+                if (lineage !== 'unknown') seen.set(lineage, (seen.get(lineage) ?? 0) + 1);
+            }
+            const repeated = [...seen.entries()].filter(([, n]) => n > 1).map(([f]) => familyName('', f));
+            familyWarning.setText(repeated.length
+                ? i18nT('More than one {0} model: they can compare findings but are not an independent check. Add a model from another family for that.', repeated.join(', '))
+                : choices.length === 1 ? i18nT('Tip: add a model from a different family so findings are checked independently.') : '');
+        };
         const addFamily = (initial?: { providerId: string; model: string; family?: string }) => {
             if (choices.length >= 8)
                 return;
@@ -88,28 +218,53 @@ export class ResearchModal extends Modal {
             for (const p of providers) provider.createEl('option', { text: p.runtime ? i18nT(p.displayName) : i18nT("OpenCode · {0}", p.displayName || p.id), value: p.id });
             if (initial && available(initial)) provider.value = initial.providerId;
             else if (choices.length === 0 && providers.some(p => p.id === this.settings.primaryProviderId)) provider.value = this.settings.primaryProviderId;
-            const model = row.createEl('input', { attr: { 'aria-label': i18nT('Research model'), placeholder: i18nT('Model ID') } });
+            const modelCell = row.createDiv({ cls: 'marginalia-research-model-cell' });
+            const picker = modelCell.createEl('select', { attr: { 'aria-label': i18nT('Research model') } });
+            const model = modelCell.createEl('input', { attr: { 'aria-label': i18nT('Other model ID'), placeholder: i18nT('Model ID') } });
             const suggestions = form.createEl('datalist');
             const listId = `marginalia-research-models-${modelNumber}-${Date.now()}`;
             suggestions.id = listId;
             model.setAttribute('list', listId);
             const family = row.createEl('input', { attr: { placeholder: i18nT('Name'), 'aria-label': i18nT('Research model name') } });
+            const info = row.createEl('p', { cls: 'marginalia-research-model-info' });
             const selected = () => providers.find(p => p.id === provider.value)!;
             const suggestedName = () => `${selected().runtime || researchLineage(provider.value, model.value)}-${modelNumber}`;
-            const updateModels = (keep = false) => {
+            let nameEdited = Boolean(initial?.family);
+            const showModel = () => {
+                const other = picker.value === OTHER;
+                model.toggleClass('marginalia-hidden', !other);
+                if (!other) model.value = picker.value;
+                info.setText(model.value.trim() ? i18nT(describeModel(provider.value, model.value.trim())) : i18nT('Type the model ID your provider uses.'));
+                if (!nameEdited) family.value = suggestedName();
+                updateWarning();
+            };
+            // Rebuild the dropdown, keeping the current model (listed or typed).
+            const fillPicker = (want: string) => {
+                picker.empty();
+                const options = modelsFor(provider.value);
+                for (const m of options) picker.createEl('option', { text: i18nT(modelOptionLabel(m)), value: m });
+                picker.createEl('option', { text: i18nT('Other model ID…'), value: OTHER });
                 suggestions.empty();
                 for (const m of selected().models.filter(isResearchCapable)) suggestions.createEl('option', { value: m });
-                if (!keep) model.value = selected().models.find(isResearchCapable) || 'default';
-                if (!keep) family.value = suggestedName();
+                picker.value = options.includes(want) ? want : want ? OTHER : (options[0] ?? OTHER);
+                if (picker.value === OTHER) model.value = want;
+                showModel();
             };
-            updateModels();
-            if (initial && available(initial)) { model.value = initial.model; family.value = initial.family || suggestedName(); }
-            provider.onchange = () => updateModels();
-            model.onchange = () => { if (!initial?.family) family.value = suggestedName(); };
+            const preferred = () => modelsFor(provider.value).find(m => modelTier(m) === 'balanced') ?? selected().models.find(isResearchCapable) ?? modelsFor(provider.value)[0] ?? '';
+            fillPicker(initial && available(initial) ? initial.model : preferred());
+            if (initial?.family) family.value = initial.family;
+            if (provider.value === 'marginalia-codex-cli') loadCodexModels();
+            const refresh = () => { if (provider.value === 'marginalia-codex-cli') fillPicker(model.value.trim()); };
+            refreshers.push(refresh);
+            provider.onchange = () => { if (provider.value === 'marginalia-codex-cli') loadCodexModels(); fillPicker(preferred()); };
+            picker.onchange = showModel;
+            model.oninput = showModel;
+            family.oninput = () => { nameEdited = true; };
             const entry = { provider, model, family, row, suggestions };
             choices.push(entry);
             const remove = row.createEl('button', { text: i18nT('Remove'), attr: { type: 'button' } });
-            remove.onclick = () => { choices.splice(choices.indexOf(entry), 1); row.remove(); suggestions.remove(); };
+            remove.onclick = () => { choices.splice(choices.indexOf(entry), 1); refreshers.splice(refreshers.indexOf(refresh), 1); row.remove(); suggestions.remove(); updateWarning(); };
+            updateWarning();
         };
         if (!providers.length)
             form.createEl('p', { cls: 'marginalia-research-error', text: i18nT('No research runtimes are available. Set up Claude Code, Codex, or a provider in Settings first.') });
@@ -122,11 +277,18 @@ export class ResearchModal extends Modal {
             addFamily(available({ providerId: this.settings.primaryProviderId, model: this.settings.primaryModel }) ? { providerId: this.settings.primaryProviderId, model: this.settings.primaryModel } : undefined);
         const add = form.createEl('button', { text: i18nT('Add a model'), attr: { type: 'button' } });
         add.onclick = () => addFamily();
+        if (providers.length) this.button(form, i18nT('Suggest models for me'), () => {
+            const lineup = suggestLineup(providers.map(p => ({ id: p.id, models: modelsFor(p.id).filter(m => m !== 'default') })));
+            if (!lineup.length) { new Notice(i18nT('No models to suggest yet. Add a provider in Settings.')); return; }
+            familyList.empty(); for (const choice of choices) choice.suggestions.remove(); choices.splice(0); refreshers.splice(0);
+            for (const pick of lineup) addFamily(pick);
+            if (lineup.length === 1) new Notice(i18nT('Only one model family is set up, so findings will not be checked by an independent family. Add another provider in Settings for that.'));
+        });
         const savedTeam = agentTeamSettings(this.settings);
         const team = savedTeam ? { ...savedTeam, agents: savedTeam.agents.filter(a => !a.purpose || a.purpose === 'research') } : undefined;
         if (team?.agents.length) this.button(form, i18nT('Use research agent models'), () => {
             const valid = team.agents.filter(a => available(a));
-            familyList.empty(); for (const choice of choices) choice.suggestions.remove(); choices.splice(0);
+            familyList.empty(); for (const choice of choices) choice.suggestions.remove(); choices.splice(0); refreshers.splice(0);
             for (const agent of valid) {
                 if (choices.some(c => c.provider.value === agent.providerId && c.model.value === agent.model)) continue;
                 addFamily({ providerId: agent.providerId, model: agent.model });
@@ -308,7 +470,8 @@ export class ResearchModal extends Modal {
             details.createEl('summary', { text: item.kind === 'source' ? i18nT('Read immutable source snapshot') : i18nT('Evidence, reasoning and provenance') });
             if (item.kind === 'source') {
                 details.createEl('pre', { text: i18nT(String(item.data.content)) });
-                if (typeof item.data.originalPath === 'string') this.button(details, i18nT('Open current source file'), () => { const file = this.app.metadataCache.getFirstLinkpathDest(String(item.data.originalPath), ''); if (file) void openFileInWorkArea(this.app, file); else new Notice(i18nT('This file is no longer in the vault.')); });
+                if (typeof item.data.originalPath === 'string' && path.isAbsolute(item.data.originalPath)) { const original = item.data.originalPath; this.button(details, i18nT('Open current source file'), () => { void shell.openPath(original).then(error => { if (error) new Notice(i18nT('Could not open {0}: {1}', original, error)); }); }); }
+                else if (typeof item.data.originalPath === 'string') this.button(details, i18nT('Open current source file'), () => { const file = this.app.metadataCache.getFirstLinkpathDest(String(item.data.originalPath), ''); if (file) void openFileInWorkArea(this.app, file); else new Notice(i18nT('This file is no longer in the vault.')); });
                 if (item.data.provenance === 'agent-submitted') details.createEl('p', { text: i18nT("Connector passage submitted by an agent; remote content has not been independently verified. Source: {0}. Query: {1}. Tool: {2}.", String(item.data.url), String(item.data.query), String(item.data.tool)) });
             }
             else

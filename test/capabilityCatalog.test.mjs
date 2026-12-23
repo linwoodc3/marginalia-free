@@ -142,6 +142,7 @@ test('a skill whose scripts call a web API reaches outside; one that only mentio
   const reach = await m.detectSkillReach(info(crs, 'crs-report-search', 'Find Congressional Research Service reports.', 'Use WebSearch to find candidates.'));
   assert.deepEqual(reach.hosts, ['api.congress.gov']);
   assert.deepEqual(reach.via, ['network calls', 'web search']);
+  assert.equal(reach.connection, false, 'a report-finding workflow is not itself an API connection');
   assert.equal(m.describeReach(reach), 'Reaches api.congress.gov through network calls, web search');
 
   assert.equal(await m.detectSkillReach(info(prose, 'style-guide', 'House writing style.', 'See https://www.plainlanguage.gov for background.')), null);
@@ -149,6 +150,21 @@ test('a skill whose scripts call a web API reaches outside; one that only mentio
   assert.equal(await m.detectSkillReach(info(prose, 'collect-reviews', 'If email access exists, gather threads.', '')), null, 'a description that mentions email is not enough');
   assert.deepEqual((await m.detectSkillReach(info(prose, 'gmail-triage', 'Sort mail.', ''))).via, ['a connector to another app']);
   assert.deepEqual((await m.detectSkillReach(info(mail, 'inbox-digest', 'Summarize recent mail.', 'Call mcp__gmail__search_threads for the last day.'))).via, ['the gmail connector']);
+  assert.equal((await m.detectSkillReach(info(mail, 'inbox-digest', 'Summarize recent mail.', 'Call mcp__gmail__search_threads for the last day.'))).connection, false);
+  const api = await m.detectSkillReach(info(mail, 'gmail-connector', 'Interface to the Gmail API.', 'Call mcp__gmail__search_threads.'));
+  assert.equal(api.connection, true);
+  const declared = await m.detectSkillReach(info(mail, 'company-search', 'Search company records.', '---\nmetadata:\n  connection: true\n---\nUse the company API.'));
+  assert.equal(declared.connection, true, 'an author can identify a dedicated API interface');
+  const excluded = await m.detectSkillReach(info(mail, 'github-client', 'GitHub client.', '---\nmetadata:\n  connection: false\n---\nCall mcp__github__search.'));
+  assert.equal(excluded.connection, false, 'an author can exclude an incidental integration');
+  const catalog = m.buildCatalog({
+    plugins: [],
+    skills: [info(crs, 'crs-report-search', 'Find Congressional Research Service reports.', ''), info(mail, 'gmail-connector', 'Interface to the Gmail API.', '')],
+    connectors: {}, connectorSources: {},
+    reach: new Map([[path.join(crs, 'SKILL.md'), reach], [path.join(mail, 'SKILL.md'), api]]),
+  }, settingsFor());
+  assert.deepEqual(catalog.reachingSkills.map((s) => s.skill.name), ['crs-report-search', 'gmail-connector']);
+  assert.deepEqual(catalog.connectionSkills.map((s) => s.skill.name), ['gmail-connector']);
   await rm(root, { recursive: true, force: true });
 });
 

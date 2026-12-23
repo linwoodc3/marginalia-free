@@ -41,20 +41,34 @@ test('the page needs no network: search, every topic and language work from the 
   page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); });
   page.on('request', (request) => { if (/^https?:/.test(request.url())) problems.push(request.url()); });
   await page.setContent(buildHelp(root).replace('/*__START__*/', 'window.marginaliaStart={"lang":"en","page":"chat-and-files","anchor":"ask-it-to-show-its-basis"};'));
-  assert.equal(await page.locator('#topics a').count(), Object.keys(english).length);
   assert.ok(await page.locator('#ask-it-to-show-its-basis').isVisible());
+  assert.ok(await page.locator('.help-layout .help-sidebar').isVisible(), 'article uses the website help layout');
+  assert.ok(await page.locator('.help-prose .help-key').isVisible(), 'key point uses the website callout');
   for (const code of Object.keys(data.langs)) {
-    await page.selectOption('#lang', code);
+    await page.locator('.help-lang button', { hasText: data.langs[code].name }).first().click();
     for (const slug of Object.keys(english)) {
       await page.evaluate((s) => { location.hash = `#/${s}`; }, slug);
       await page.waitForFunction(() => [...document.images].every((img) => img.complete));
       assert.equal(await page.evaluate(() => [...document.images].filter((img) => !img.naturalWidth).length), 0, `${code}/${slug}: broken image`);
     }
   }
-  await page.selectOption('#lang', 'en');
+  await page.locator('.help-lang button', { hasText: 'English' }).first().click();
+  await page.evaluate(() => { location.hash = '#/'; });
+  assert.equal(await page.locator('.help-start a').count(), 3, 'index has the website start cards');
+  assert.equal(await page.locator('.marginalia-filters button').count(), 4, 'index has plan filters');
+  assert.equal(await page.locator('#topics .help-list a').count(), Object.keys(english).length);
+  await page.locator('.marginalia-filters button', { hasText: 'Free' }).click();
+  assert.ok(await page.locator('#topics .help-list a').count() < Object.keys(english).length);
+  await page.locator('.marginalia-filters button', { hasText: 'All plans' }).click();
   await page.fill('#search', 'proxy');
   assert.ok(await page.locator('#topics a', { hasText: 'networks' }).count());
   await page.fill('#search', 'zzzqqq');
-  assert.equal(await page.locator('#topics').textContent(), 'No matches');
+  assert.match(await page.locator('#topics').textContent(), /No pages found/);
+  await page.locator('#theme-toggle').click();
+  await page.locator('#theme-toggle').click();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  assert.equal(await page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(21, 20, 15)');
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.equal(await page.locator('.help-start').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length), 1, 'start cards stack on a narrow window');
   assert.deepEqual(problems, []);
 });

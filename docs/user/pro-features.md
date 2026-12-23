@@ -26,7 +26,7 @@ Free reviews one Word file with one reviewer: open the file, choose **Review wit
 ## Deeper research
 
 - **Investigate a question** runs up to four rounds in Pro and stops early when a round finds nothing new. Free runs one round.
-- **Agentic research** has several models research and challenge each other, keeping every source passage. Use it when the answer matters and you want independent checks.
+- **Agentic research** has several models research and challenge each other, keeping every source passage. Use it when the answer matters and you want independent checks. Free runs one full round and starts the second, then pauses; with Pro, choose **Resume** to continue the same research.
 - **Evidence explorer** turns the sources behind an answer into an interactive page where each claim links to its exact passage.
 
 <details>
@@ -59,4 +59,4 @@ Everything else. Marginalia reads and writes PDF, Word, Excel, PowerPoint, CSV, 
 
 ## Organization policy
 
-IT teams can lock settings such as the widest access level, allowed AI services, and connectors. See [For IT and administrators](for-it-admins.md).
+IT teams can lock settings such as the widest access level, allowed AI services, and connectors in every plan, including Free. Pro and Team add a required Word template and writing guide for everyone. See [For IT and administrators](for-it-admins.md).

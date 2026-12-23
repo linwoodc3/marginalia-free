@@ -1,5 +1,6 @@
 import path from 'path';
 import { readdir, readFile, stat } from 'fs/promises';
+import { parse as parseYaml } from 'yaml';
 import { scanFolder, type SkillInfo } from './skillRegistry';
 
 import { t } from '../i18n/t';
@@ -65,6 +66,8 @@ export interface SkillReach {
   hosts: string[];
   /** Plain words for how: "web search", "network calls", "the gmail connector". */
   via: string[];
+  /** The skill itself is an interface to a service, rather than a workflow that uses one. */
+  connection: boolean;
 }
 
 const NETWORK_CODE = /\b(?:requests\.(?:get|post|put|patch|delete|Session)|urllib\.request|urlopen|httpx\.|aiohttp|axios|XMLHttpRequest|http\.client|smtplib|imaplib|Invoke-WebRequest|Invoke-RestMethod)\b|\bfetch\(\s*['"`h]|\bcurl\s+-|\bwget\s+/;
@@ -75,6 +78,20 @@ const URL_HOST = /https?:\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi;
 const NOT_A_SERVICE = /^(?:localhost|127\.|0\.0\.0\.0|example\.(?:com|org|net)|.*\.example\.com|json-schema\.org|www\.w3\.org|schemas\.openxmlformats\.org|purl\.org|github\.com|raw\.githubusercontent\.com|claude\.com|anthropic\.com)$/i;
 /** App names that, in a skill's name, mean it works through a connector (gmail-triage, slack-digest). */
 const CONNECTING_SKILL = /\b(e-?mail|inbox|gmail|outlook|mailbox|calendar|drive|onedrive|sharepoint|dropbox|box\.com|slack|teams|jira|confluence|github|connector|mcp|workspace)\b/i;
+const SERVICE_NAME = /^(?:gmail|outlook|onedrive|sharepoint|dropbox|slack|jira|confluence|github|google[-_ ](?:drive|calendar)|microsoft[-_ ]teams)$/i;
+const INTERFACE_NAME = /(?:^|[-_: ])(?:api|connector|client|integration|gateway)(?:$|[-_: ])/i;
+const INTERFACE_DESCRIPTION = /\b(?:interface|connector|client|integration|gateway)\s+(?:to|for|with)\b|\b(?:connects? to|provides access to)\s+(?:the\s+)?[\w .-]+\b(?:api|service)\b/i;
+
+function declaredConnection(source: string): boolean | undefined {
+  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!match) return undefined;
+  try {
+    const front = parseYaml(match[1]) as Record<string, unknown> | null;
+    const metadata = front?.metadata && typeof front.metadata === 'object' ? front.metadata as Record<string, unknown> : {};
+    const value = metadata.connection ?? front?.connection;
+    return typeof value === 'boolean' ? value : undefined;
+  } catch { return undefined; }
+}
 
 const CODE_FILE = /\.(?:py|js|mjs|cjs|ts|sh|bash|zsh|ps1|rb|go)$/i;
 const MAX_FILES = 40;
@@ -130,14 +147,18 @@ export async function detectSkillReach(skill: SkillInfo): Promise<SkillReach | n
   }
   // Only the name: descriptions mention mail or drives in passing ("if email access exists").
   const named = CONNECTING_SKILL.test(skill.name.replace(/[-_:]/g, ' '));
-  if (!found.network && !found.web && !found.connectors.size && !named) return null;
+  const declared = declaredConnection(skill.body);
+  if (!found.network && !found.web && !found.connectors.size && !named && declared !== true) return null;
   const via: string[] = [];
   if (found.network) via.push('network calls');
   if (found.web) via.push('web search');
   for (const c of [...found.connectors].sort()) via.push(`the ${c} connector`);
   if (!via.length) via.push('a connector to another app');
   const hosts = found.network ? new Set([...found.hosts, ...found.proseHosts]) : found.hosts;
-  return { hosts: [...hosts].sort().slice(0, 4), via };
+  // Tool use alone does not make a workflow a connection. Skill authors can
+  // settle ambiguous cases with `metadata.connection: true` (or false).
+  const connection = declared ?? (INTERFACE_NAME.test(skill.name) || SERVICE_NAME.test(skill.name) || INTERFACE_DESCRIPTION.test(skill.description));
+  return { hosts: [...hosts].sort().slice(0, 4), via, connection };
 }
 
 export function describeReach(reach: SkillReach): string {
@@ -181,6 +202,8 @@ export interface CapabilityCatalog {
   connectors: CatalogConnector[];
   /** Skills that reach outside services, from every plugin. */
   reachingSkills: CatalogSkill[];
+  /** Skills whose primary purpose is access to an outside API or service. */
+  connectionSkills: CatalogSkill[];
 }
 
 export interface ToggleSettings {
@@ -229,7 +252,8 @@ export function buildCatalog(inputs: CatalogInputs, settings: ToggleSettings): C
   });
   const reachingSkills = plugins.flatMap((plugin) => plugin.skills).filter((entry) => entry.reach)
     .sort((a, b) => a.skill.name.localeCompare(b.skill.name));
-  return { plugins, connectors, reachingSkills };
+  const connectionSkills = reachingSkills.filter((entry) => entry.reach?.connection);
+  return { plugins, connectors, reachingSkills, connectionSkills };
 }
 
 // ---------- switches ----------

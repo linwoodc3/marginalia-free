@@ -55,9 +55,10 @@ import { approvalCopy } from './services/approvalCopy';
 import { approvalActionCopy, approvalFlowCopy } from './services/approvalFlowCopy';
 import { localizeApprovalRisk } from './services/approvalRiskCopy';
 import { journeyCopy } from './services/journeyCopy';
-import { resolveAgentTeam } from './agent/team';
+import { agentRuntimeName, agentTeamSettings, resolveAgentTeam } from './agent/team';
 import { createActivityLine, updateActivityLine, taskActivityIcon, type ActivityLine } from './ui/activityLine';
 import { renderTaskIcon, setTaskHeader } from './ui/taskIcons';
+import { identifyHelper, isHelperRole, type KnownHelper } from './ui/helperRoles';
 import { saveEditorBytesAs } from './services/editorSaveAs';
 import { ModelRegistry, type ResolvedModel } from './services/modelRegistry';
 import { comparisonPrompt, resolveSkillPick, skillNameForPath, skillNamedInPrompt, taskAfterSkillPrefix, withSkillPick } from './services/skillModelPreference';
@@ -159,6 +160,7 @@ import { approveYearNote, decideAwardFit, dismissYearNote, isAwardFit } from './
 import { editedWording, renderYearNotesApprovalCard, type YearNotesCardContext } from './ui/yearNotesApprovalCard';
 import { messageTimeLabel, messageTimeTitle } from './ui/messageTime';
 import { writeWorkHabitsSummary } from './services/habitsStore';
+import { WHAT_ELSE_GUIDANCE } from './agent/whatElseRule';
 import { normalizeType, pendingOffer, answerOffer, preferenceGuidance, prefers, recordHabit, REVISION_KINDS, type HabitEvent, type Offer, type OfferAnswer, type RevisionKind } from './services/workHabits';
 import type { TaskLabel } from './agent/viz/artifacts';
 import { setReportAccent } from './agent/viz/viz';
@@ -779,6 +781,10 @@ function docToolsGuidance(scriptPath: string, nodePath: string | null): string {
     '- docx-review-write: {"inputPath": string, "outputPath": string, "sourceHash": string, "edits": [{"index": number,"text": string}], "author"?: string} — save a separate reviewed copy with native tracked paragraph replacements. Preserves and verifies every other package part, including comments, footnotes, endnotes, citation/source custom XML, styles and relationships. Edits to protected paragraphs, line breaks, stale sources and signed files are blocked. New text inherits the first run’s formatting. Use these tools for existing documents/templates; NEVER rebuild them with docx-write or docx-write-rich. Do not claim support for moving a document into a different template, structural edits, editing comments or note text, or accepting/rejecting existing changes. Those require Word.\n' +
     '- docx-template-fill: {"markdown": string, "outputPath": string, "templatePath"?: string, "fields"?: {"Title": string, ...}} — put content into the organization\'s own Word template (.dotx or .docx): its styles, header, footer, logo and cover kept exactly, content in its Heading/List/Quote/Table styles, at its {{body}} placeholder or Body content control. Fills {{Field}} placeholders and named content controls from fields; reports fieldsMissing (left visible: ask the person or say so, never invent) and stylesMissing. The template is never changed. Without templatePath it uses the one in Marginalia/Templates/ (Settings, Word template).\n' +
     '- docx-track-revision: {"originalPath": string, "revisedMarkdown"?: string, "revisedPath"?: string (a .docx), "author"?: string, "outputPath"?: string} — suggested edits to someone\'s Word file as a copy with every change tracked in author\'s name (default "Marginalia (suggested)"), saved as "<name> (v2).docx"; the original is never touched. Use it whenever you revise a document the person was sent or wrote, so they accept or reject each change in Word. Tell them the copy\'s name and that nothing changed in the original.\n' +
+    '- style-profile-extract: {"folderPath": string, "outputDir": string, "author"?: string, "holdBack"?: number} — for a style profile (writing-deliverables first-pass-as skill): reads .docx/.md/.txt examples, keeps the tracked changes and comments by author (all when omitted), holds back a share (default 0.2) for testing and writes their originals to outputDir/originals, and saves outputDir/corpus.json. Report its warnings to the person.\n' +
+    '- style-profile-count: {"corpusPath": string, "pattern": string (regular expression), "ignoreCase"?: boolean, "includeHeldBack"?: boolean} -> deleted/inserted/kept, each with documents, occurrences and example locations. Every count in a profile comes from this, never from estimating.\n' +
+    '- style-profile-verify: {"profilePath": string, "rootDir": string} — checks every quoted evidence line word for word against the file it cites; fix or drop each problem before saving the profile.\n' +
+    '- style-profile-score: {"expectedPath": string (the subject\'s edited .docx), "revisedPath": string (the first pass, .md/.txt/.docx), "author"?: string} or {"pairsPath": string, "author"?: string} — how many of the subject\'s edits the first pass made in the same place and the same way, and how many extra. Report its summary as written, including "too few to judge".\n' +
     '- docx-write: {"outputPath": string, "markdown"?: string, "inputPath"?: string, "style"?: "economist"|"reuters"|"nyt"|"clean", "template"?: false|string, "fields"?: {...}} — when the person has a Word template in Marginalia/Templates/, docx-write uses it automatically (result templateUsed; templateSkipped says why not, e.g. images); "template": false opts out for one document. Otherwise: Markdown, or a .md note ' +
     'given as inputPath, to a new Word file: headings, bold/italic/strikethrough/inline code, nested bullet/numbered/task lists, ' +
     'fenced code, blockquotes and callouts, tables, real hyperlinks, footnotes, and local images (PNG/JPEG/GIF/BMP, ![[embeds]] too). ' +
@@ -2037,6 +2043,7 @@ export class MarginaliaView extends ItemView {
       teamNoteRule(localIsoDate(), onDemand.has('team-notes')),
       inline('team-notes', teamGuidance(localIsoDate(), periodOf(localIsoDate(), 'year', normalizeTeamConfig(this.plugin.settings.team).fiscalYearStart))),
       preferenceGuidance(this.plugin.habits),
+      WHAT_ELSE_GUIDANCE,
       OBSIDIAN_GRAPH_GUIDANCE,
       VAGUE_FIX_INSTRUCTION_GUIDANCE,
       buildSubagentGuidance(this.permissionProfile),
@@ -4393,7 +4400,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     new CreateChoicesModal(this.app, this.createChoices(), [
       { label: coreText(locale, 'Summarize documents'), icon: 'scan-text', action: () => { void this.openSummarySources(); } },
       ...this.moreCreateChoices(),
-    ], normalizeLanguageSettings(this.plugin.settings.language)).open();
+    ], normalizeLanguageSettings(this.plugin.settings.language), () => { void this.openHelp('workflows'); }).open();
   }
 
   private setCoach(kind: 'skill' | 'plugin' | null): void {
@@ -6022,6 +6029,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
         const card = replay.toolsEl.createEl(step.detail ? 'details' : 'div', { cls: `marginalia-chat-tool-card${step.failed ? ' is-error' : ''}` });
         const header = card.createEl(step.detail ? 'summary' : 'div', { cls: `marginalia-chat-tool-header${step.failed ? ' is-error' : ''}` });
         setTaskHeader(header, step.label, step.icon);
+        if (isHelperRole(step.helper)) header.dataset.helperRole = step.helper;
         if (step.detail) this.addProgressDetail(card, step.detail);
       }
       this.updateToolDisclosure(replay);
@@ -6109,6 +6117,29 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     }
   }
 
+  /** A step's label and icon; a delegated step names its helper (ui/helperRoles.ts). */
+  private drawToolStep(block: ToolBlock, toolName: string, args: unknown): void {
+    if (toolName !== 'task') {
+      drawStepHeader(block, formatToolStep(toolName, args), taskActivityIcon(toolName, args));
+      return;
+    }
+    const helper = identifyHelper(args, this.knownHelpers());
+    drawStepHeader(block, helper.label, helper.icon);
+    block.header.dataset.helperRole = helper.role;
+  }
+
+  /** The configured agent team, as the coordinator addresses its members. */
+  private knownHelpers(): KnownHelper[] {
+    const team = agentTeamSettings(this.plugin.settings);
+    if (!team?.enabled) return [];
+    try {
+      const agents = team.selection === 'automatic' ? resolveAgentTeam(this.plugin.settings, {})?.agents ?? [] : team.agents;
+      return agents.map(agent => ({ runtimeName: agentRuntimeName(agent), name: agent.name, purpose: agent.purpose, model: agent.model, automatic: team.selection === 'automatic' }));
+    } catch {
+      return [];
+    }
+  }
+
   /** Updates the current task in place; concurrent tools retain a running label. */
   private showWorkingIndicator(bubble: AssistantBubble, label?: string, icon = 'sparkles'): void {
     const running = bubble.toolsEl.querySelectorAll<HTMLElement>('.marginalia-chat-tool-header.is-running');
@@ -6131,6 +6162,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
       label: [header.querySelector('.marginalia-chat-task-label')?.textContent, header.querySelector('.marginalia-step-approval')?.textContent].filter(Boolean).join(' · '), icon: header.dataset.activityIcon ?? 'wrench',
       ...(header.parentElement?.querySelector('.marginalia-progress-detail')?.textContent ? { detail: header.parentElement.querySelector('.marginalia-progress-detail')!.textContent } : {}),
       ...(header.hasClass('is-error') ? { failed: true } : {}),
+      ...(isHelperRole(header.dataset.helperRole) ? { helper: header.dataset.helperRole } : {}),
     }));
     return { steps, ...(bubble.basisChecks?.length ? { basisChecks: [...bubble.basisChecks] } : {}), ...(durationSeconds !== null ? { durationSeconds } : {}), ...(stopped ? { stopped: true } : {}) };
   }
@@ -8526,14 +8558,13 @@ ${LEARNING_NUDGE}`
           else this.scrollToBottom();
         }
 
-        const stepLabel = formatToolStep(event.toolName, event.args);
         const card = toolsEl.createDiv({ cls: 'marginalia-chat-tool-card' });
         const header = card.createDiv({ cls: 'marginalia-chat-tool-header is-running' });
         const out = card.createEl('pre', { cls: 'marginalia-chat-tool-output' });
         const filePath = extractPath(event.args);
         if (filePath) this.wireArtifactPath(header, filePath);
-        const block: ToolBlock = { movieTask: isMovieTask(event.toolName), header, out, card, path: filePath, detailsText: '', stepLabel, command: fullCommand(event.args) };
-        drawStepHeader(block, stepLabel, taskActivityIcon(event.toolName, event.args));
+        const block: ToolBlock = { movieTask: isMovieTask(event.toolName), header, out, card, path: filePath, detailsText: '', stepLabel: '', command: fullCommand(event.args) };
+        this.drawToolStep(block, event.toolName, event.args);
         this.currentToolBlocks.set(event.toolCallId, block);
         this.showWorkingIndicator(bubbleRef);
         if (this.currentAssistantBuffer) this.scrollResponseTextIntoView(textEl);
@@ -8555,7 +8586,7 @@ ${LEARNING_NUDGE}`
           block.path = filePath;
           this.wireArtifactPath(block.header, filePath);
         }
-        drawStepHeader(block, formatToolStep(event.toolName, event.args), taskActivityIcon(event.toolName, event.args));
+        this.drawToolStep(block, event.toolName, event.args);
         return;
       }
       case 'toolProgress': {

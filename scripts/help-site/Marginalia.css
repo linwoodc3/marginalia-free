@@ -1,0 +1,200 @@
+.marginalia-page { max-width: 1420px; }
+.marginalia-nav { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 20px 0 42px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.marginalia-nav-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; flex-shrink: 0; }
+.marginalia-nav-brand img { width: 39px; height: 39px; border-radius: 9px; }
+.marginalia-nav-brand .marginalia-wordmark { margin: 0; font-size: 1.6875rem; }
+.marginalia-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 14px; }
+.marginalia-nav-links a { color: var(--text-muted); text-decoration: none; font-size: 1rem; font-weight: 600; padding: 7px 2px; white-space: nowrap; }
+.marginalia-nav-links a:hover, .marginalia-nav-links a[aria-current='page'] { color: var(--accent); }
+.marginalia-nav-links a[aria-current='page'] { box-shadow: inset 0 -2px var(--accent); }
+.marginalia-hero { margin: 12px 0 36px; max-width: 1050px; }
+.marginalia-wordmark { font: 750 2rem/1 MarginaliaSans, system-ui, sans-serif; letter-spacing: -0.045em; margin: 0 0 20px; }
+.marginalia-hero h1 { font: 700 clamp(1.875rem, 3.5vw + 0.75rem, 2.875rem)/1.12 MarginaliaSans, system-ui, sans-serif; letter-spacing: -0.035em; max-width: 770px; margin: 0 0 14px; }
+.marginalia-hero p { color: var(--text-muted); font-size: 1.1875rem; max-width: 720px; line-height: 1.6; }
+.marginalia-hero .marginalia-eyebrow { margin: 0 0 8px; font-size: 0.875rem; color: var(--accent); }
+.marginalia-hero .marginalia-hero-sub { color: var(--text); font-size: 1.4375rem; font-weight: 600; margin: 0 0 6px; }
+.marginalia-hero .marginalia-hero-note { font-size: 1rem; margin-top: 12px; }
+.marginalia-journey { margin: 0 0 36px; padding: 24px 26px 20px; border-top: 2px solid var(--accent); border-bottom: 1px solid var(--border); background: var(--bg-card); }
+.marginalia-journey-heading h2 { margin: 4px 0 6px; font-size: 1.5rem; line-height: 1.25; }
+.marginalia-journey-heading p:last-child { margin: 0 0 20px; color: var(--text-muted); }
+.marginalia-journey ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 0; margin: 0; list-style: none; }
+.marginalia-journey li { position: relative; display: flex; flex-direction: column; min-width: 0; gap: 5px; padding: 14px 18px 8px 0; border-top: 1px solid var(--border); }
+.marginalia-journey li + li { padding-inline-start: 18px; }
+.marginalia-journey li + li::before { content: '→'; position: absolute; inset-inline-start: -5px; top: 12px; color: var(--text-muted); }
+.marginalia-journey-number { color: var(--accent); font-size: .875rem; font-weight: 750; }
+.marginalia-journey li strong { font-size: 1.0625rem; line-height: 1.3; }
+.marginalia-journey li small { color: var(--text-muted); font-size: 1rem; line-height: 1.45; }
+.marginalia-journey-link { margin: 16px 0 0; }
+.marginalia-journey-link a { color: var(--accent); font-weight: 650; }
+.marginalia-maker blockquote p + p { margin-top: 12px; }
+.marginalia-workflow { margin: 0 0 30px; padding: 22px 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
+.marginalia-eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .11em; font-size: 0.875rem; font-weight: 750; }
+.marginalia-workflow h2 { margin: 6px 0 20px; font: 650 1.375rem/1.3 MarginaliaSans, system-ui, sans-serif; }
+.marginalia-workflow ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 0; margin: 0; list-style: none; }
+.marginalia-workflow li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-content: start; column-gap: 8px; border-top: 2px solid var(--border); padding-top: 12px; }
+.marginalia-workflow li span { color: var(--accent); font: 700 0.875rem/1.4 MarginaliaSans, system-ui, sans-serif; }
+.marginalia-workflow li strong { font-size: 1.0625rem; }
+.marginalia-workflow li small { grid-column: 2; color: var(--text-muted); font-size: 1rem; line-height: 1.5; }
+.marginalia-team-note { margin: 18px 0 0; color: var(--text-muted); font-size: 1rem; line-height: 1.5; }
+.marginalia-maker { max-width: 980px; margin: 0 0 32px; padding: 22px 26px; border-inline-start: 3px solid var(--accent); background: var(--bg-card); }
+.marginalia-maker .marginalia-eyebrow { margin: 0 0 10px; }
+.marginalia-maker blockquote { margin: 0; }
+.marginalia-maker blockquote p { margin: 0; font: 450 1.1875rem/1.65 MarginaliaSans, system-ui, sans-serif; }
+.marginalia-maker blockquote footer { margin-top: 10px; color: var(--text-muted); font-weight: 650; }
+.marginalia-about { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+.marginalia-about h2 { margin: 0 0 7px; font-size: 1.125rem; }
+.marginalia-about p { margin: 0; color: var(--text-muted); line-height: 1.6; }
+.marginalia-about a { color: var(--accent); }
+.marginalia-audience { margin: 44px 0 50px; }
+.marginalia-audience h2 { margin: 0 0 15px; font-size: 1.8125rem; }
+.marginalia-audience-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.marginalia-audience-grid > div { border: 1px solid var(--border); border-radius: 12px; padding: 19px 22px; background: var(--bg-card); }
+.marginalia-audience-grid h3 { margin: 0 0 10px; font-size: 1.1875rem; }
+.marginalia-audience-grid ul { margin: 0; padding-inline-start: 19px; color: var(--text-muted); line-height: 1.55; }
+.marginalia-audience-grid li + li { margin-top: 7px; }
+.marginalia-preview { scroll-margin-top: 20px; margin: 0 0 50px; }
+.marginalia-preview-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(270px, .8fr); gap: 16px; }
+.marginalia-preview-player { overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); box-shadow: var(--shadow); }
+.marginalia-preview-player video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #101820; object-fit: contain; }
+.marginalia-preview-player p { display: flex; flex-wrap: wrap; gap: 5px 12px; align-items: baseline; margin: 0; padding: 13px 17px; }
+.marginalia-preview-player p span { color: var(--text-muted); font-size: 1rem; }
+.marginalia-preview-list { display: grid; grid-template-rows: repeat(4, 1fr); gap: 8px; }
+.marginalia-preview-list button { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: start; gap: 8px; text-align: start; padding: 13px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-card); color: var(--text); font: inherit; cursor: pointer; }
+.marginalia-preview-list button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
+.marginalia-preview-list button strong { display: block; font-size: 1rem; }
+.marginalia-preview-list button small { display: block; margin-top: 3px; color: var(--text-muted); font-size: 1rem; line-height: 1.4; }
+.marginalia-preview-number { color: var(--accent); font: 700 0.875rem/1.4 MarginaliaSans, system-ui, sans-serif; }
+.marginalia-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.marginalia-action-primary, .marginalia-action-secondary { display: inline-block; padding: 10px 16px; border-radius: 8px; font-weight: 650; text-decoration: none; }
+.marginalia-action-primary { background: var(--accent); color: var(--bg); }
+.marginalia-action-secondary { border: 1px solid var(--border); color: var(--accent); background: var(--bg-card); }
+.marginalia-action-primary:hover, .marginalia-action-secondary:hover { filter: brightness(.94); }
+.marginalia-plan-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 50px; }
+.marginalia-plan-overview > div { display: flex; flex-direction: column; gap: 10px; padding: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); box-shadow: var(--shadow); }
+.marginalia-plan-overview h2 { margin: 0; font-size: 1.4375rem; }
+.marginalia-plan-overview p { color: var(--text-muted); flex: 1; line-height: 1.55; }
+.marginalia-plan-overview a, .marginalia-plan-overview strong { color: var(--accent); font-size: 1rem; }
+.marginalia-compare { scroll-margin-top: 20px; }
+.marginalia-compare h2, .marginalia-payment h2 { font-size: 1.8125rem; line-height: 1.2; margin: 0 0 10px; }
+.marginalia-copy { color: var(--text-muted); max-width: 760px; }
+.marginalia-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 14px; }
+.marginalia-filters button { font: inherit; font-size: 1rem; padding: 7px 11px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: var(--bg-card); cursor: pointer; }
+.marginalia-filters button[aria-pressed='true'] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.marginalia-filters button:focus-visible, .marginalia-page a:focus-visible, .marginalia-capabilities summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.marginalia-table-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.marginalia-capabilities { width: 100%; border-collapse: collapse; }
+.marginalia-capabilities th, .marginalia-capabilities td { border-bottom: 1px solid var(--border); padding: 10px 12px; }
+.marginalia-capabilities thead th { background: var(--accent-soft); text-align: center; }
+.marginalia-capabilities thead th:first-child { text-align: start; width: 52%; }
+.marginalia-capabilities tbody th { text-align: start; font-weight: 500; }
+.marginalia-capabilities tbody tr:last-child th, .marginalia-capabilities tbody tr:last-child td { border-bottom: 0; }
+.marginalia-capabilities .marginalia-section th { background: var(--accent-soft); color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; font-size: 0.875rem; padding: 9px 12px; }
+.marginalia-feature td { text-align: center; width: 16%; }
+.marginalia-feature summary { color: var(--accent); font-weight: 650; cursor: pointer; list-style: none; }
+.marginalia-feature summary::-webkit-details-marker { display: none; }
+.marginalia-feature summary::after { content: '⌄'; padding-inline-start: 8px; font-weight: 400; }
+.marginalia-feature details[open] summary::after { content: '⌃'; }
+.marginalia-feature details p { color: var(--text-muted); padding: 9px 0 2px; max-width: 680px; line-height: 1.5; font-size: 1rem; }
+.capability-yes, .capability-no { font-size: 1.3125rem; font-weight: 750; }
+.capability-yes { color: var(--success, #28664a); }
+.capability-no { color: var(--text-muted); }
+.marginalia-payment { margin: 44px 0 0; padding: 26px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); max-width: 900px; }
+.marginalia-payment p { margin: 0 0 13px; color: var(--text-muted); line-height: 1.6; }
+.marginalia-payment .marginalia-action-primary { margin-top: 8px; }
+.marginalia-help-section { scroll-margin-top: 20px; margin: 58px 0 0; }
+.marginalia-section-heading h2, .marginalia-support h2 { font-size: 1.8125rem; margin: 0 0 8px; }
+.marginalia-section-heading p { color: var(--text-muted); margin: 0 0 20px; }
+.marginalia-faq { max-width: 900px; }
+.marginalia-faq details { border-bottom: 1px solid var(--border); }
+.marginalia-faq summary { padding-block: 16px; padding-inline: 0 8px; color: var(--text); font-weight: 650; cursor: pointer; }
+.marginalia-faq details p { margin: 0 0 16px; margin-inline-end: 30px; color: var(--text-muted); line-height: 1.6; }
+.marginalia-faq details a { color: var(--accent); }
+.marginalia-support { max-width: 900px; padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
+.marginalia-support p { color: var(--text-muted); line-height: 1.6; margin: 0 0 10px; }
+.marginalia-support p:last-child { margin-bottom: 0; }
+.marginalia-support a { color: var(--accent); }
+.marginalia-requests { display: grid; grid-template-columns: minmax(210px, .8fr) minmax(0, 1.6fr); gap: 28px; max-width: 1000px; margin: 50px 0 0; padding: 25px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.marginalia-requests h2 { margin: 8px 0 0; font-size: 1.8125rem; }
+.marginalia-requests p { margin: 0; color: var(--text-muted); line-height: 1.65; }
+.marginalia-requests a { color: var(--accent); }
+.marginalia-why-pay { scroll-margin-top: 20px; margin: 56px 0 0; }
+.marginalia-why-pay .marginalia-section-heading p { max-width: 750px; line-height: 1.6; }
+.marginalia-why-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.marginalia-why-grid > div { padding: 19px 21px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); }
+.marginalia-why-grid h3 { margin: 0 0 8px; font-size: 1.1875rem; }
+.marginalia-why-grid p { margin: 0; color: var(--text-muted); line-height: 1.55; font-size: 1rem; }
+.marginalia-why-limits { max-width: 850px; margin: 16px 0 0; color: var(--text-muted); line-height: 1.6; font-size: 1rem; }
+
+/* Language picker, shared by the help center, overview, pricing and thank-you pages. */
+.help-lang { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 18px; font-size: 1rem; }
+.help-lang a { padding: 4px 9px; border: 1px solid var(--border); border-radius: 7px; color: var(--text); text-decoration: none; }
+.help-lang a[aria-current='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+.help-lang-note { margin: 0 0 18px; color: var(--text-muted); font-size: 1rem; }
+
+.marginalia-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 1rem; }
+.marginalia-footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.marginalia-footer a { color: var(--text-muted); text-decoration: none; font-weight: 600; }
+.marginalia-footer a:hover { color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes marginalia-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes marginalia-letter { from { opacity: .35; transform: translateY(5px); color: var(--accent); } to { opacity: 1; transform: none; color: inherit; } }
+  .marginalia-nav, .marginalia-hero { animation: marginalia-enter .45s cubic-bezier(.2,.8,.2,1) both; }
+  .marginalia-brand-letter { display: inline-block; animation: marginalia-letter .5s cubic-bezier(.2,.8,.2,1) both; }
+  .marginalia-hero { animation-delay: .06s; }
+  .marginalia-reveal[data-reveal='pending'] { opacity: 0; transform: translateY(12px); }
+  .marginalia-reveal[data-reveal='visible'] { animation: marginalia-enter .42s cubic-bezier(.2,.8,.2,1) both; }
+  .marginalia-workflow[data-reveal='visible'] li, .marginalia-preview[data-reveal='visible'] .marginalia-preview-list button { animation: marginalia-enter .35s cubic-bezier(.2,.8,.2,1) both; }
+  .marginalia-workflow li:nth-child(2), .marginalia-preview-list button:nth-child(2) { animation-delay: .07s; }
+  .marginalia-workflow li:nth-child(3), .marginalia-preview-list button:nth-child(3) { animation-delay: .14s; }
+  .marginalia-workflow li:nth-child(4), .marginalia-preview-list button:nth-child(4) { animation-delay: .21s; }
+  .marginalia-plan-overview > div, .marginalia-preview-list button, .marginalia-faq details { transition: border-color .18s ease, transform .18s ease, background-color .18s ease; }
+  .marginalia-plan-overview > div:hover, .marginalia-preview-list button:hover { transform: translateY(-2px); border-color: var(--accent); }
+  @keyframes marginalia-video-in { from { opacity: .5; transform: scale(.985); } to { opacity: 1; transform: none; } }
+  .marginalia-preview-player video { animation: marginalia-video-in .35s cubic-bezier(.2,.8,.2,1); }
+  .marginalia-faq details:hover { border-color: var(--accent); }
+}
+
+@media (max-width: 800px) {
+  .marginalia-journey ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .marginalia-journey li:nth-child(3) { padding-inline-start: 0; }
+  .marginalia-journey li:nth-child(3)::before { content: none; }
+  .marginalia-nav { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .marginalia-nav-links { gap: 2px 14px; }
+  .marginalia-preview-layout { grid-template-columns: 1fr; }
+  .marginalia-preview-list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
+  .marginalia-audience-grid, .marginalia-why-grid { grid-template-columns: 1fr; }
+  .marginalia-requests { grid-template-columns: 1fr; gap: 12px; }
+  .marginalia-workflow ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .marginalia-wordmark { font-size: 1.8125rem; margin-bottom: 12px; }
+  .marginalia-plan-overview { grid-template-columns: 1fr; gap: 10px; margin-bottom: 38px; }
+  .marginalia-plan-overview > div { padding: 15px; }
+  .marginalia-table-wrap { border: 0; overflow: visible; }
+  .marginalia-capabilities thead { display: none; }
+  .marginalia-capabilities .marginalia-section { display: block; margin-top: 17px; }
+  .marginalia-capabilities .marginalia-section th { display: block; border: 1px solid var(--border); border-radius: 8px 8px 0 0; }
+  .marginalia-capabilities .marginalia-feature { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--border); border-top: 0; background: var(--bg-card); }
+  .marginalia-capabilities .marginalia-feature th { grid-column: 1 / -1; border-bottom: 1px solid var(--border); padding: 10px 12px; }
+  .marginalia-capabilities .marginalia-feature td { display: flex; flex-direction: column; align-items: center; width: auto; padding: 6px 3px; border-bottom: 0; border-inline-end: 1px solid var(--border); line-height: 1.1; }
+  .marginalia-capabilities .marginalia-feature td:last-child { border-inline-end: 0; }
+  .marginalia-capabilities .marginalia-feature td::before { content: attr(data-tier); text-transform: capitalize; font-size: 0.875rem; color: var(--text-muted); }
+}
+
+@media (max-width: 520px) {
+  .marginalia-journey { padding: 20px 18px; }
+  .marginalia-journey ol { grid-template-columns: 1fr; }
+  .marginalia-journey li + li { padding-inline-start: 0; }
+  .marginalia-journey li + li::before { content: none; }
+  .marginalia-page { padding-top: 54px; }
+  .marginalia-nav { margin-top: 10px; margin-bottom: 28px; }
+  .marginalia-nav-links a { font-size: 1rem; }
+  .marginalia-workflow { padding: 18px; }
+  .marginalia-workflow ol { grid-template-columns: 1fr; gap: 12px; }
+  .marginalia-maker { padding: 18px; }
+  .marginalia-maker blockquote p { font-size: 1.0625rem; }
+  .marginalia-preview-list { grid-template-columns: 1fr; }
+  .marginalia-hero p { font-size: 1.0625rem; }
+  .marginalia-filters { gap: 6px; }
+  .marginalia-filters button { font-size: 1rem; padding: 6px 9px; }
+  .marginalia-payment { padding: 18px; }
+}

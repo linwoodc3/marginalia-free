@@ -39,14 +39,14 @@ Keys are signed by hand and checked offline, so Marginalia never contacts a serv
 
 ## Change, cancel, or pay by invoice
 
-- **Change or cancel:** use **Manage your subscription** on the thank-you page you saw after checkout, or email support with the address you paid with. A cancellation takes effect at the end of the period you paid for.
-- **Invoice or purchase order:** email support with the plan, the number of people, and your billing contact. Stripe sends the invoice.
-- **Refunds:** email support.
+- **Change or cancel:** use **Manage your subscription** on the thank-you page you saw after checkout, or email [billing@marginalia-plugin.com](mailto:billing@marginalia-plugin.com?subject=Marginalia%20subscription) from the address you paid with. A cancellation takes effect at the end of the period you paid for.
+- **Invoice or purchase order:** email [billing@marginalia-plugin.com](mailto:billing@marginalia-plugin.com?subject=Marginalia%20invoice) with the plan, the number of people, and your billing contact. Stripe sends the invoice.
+- **Refunds:** email [billing@marginalia-plugin.com](mailto:billing@marginalia-plugin.com?subject=Marginalia%20refund).
 
 <details>
 <summary>Team: 5 people, then more</summary>
 
-One Team plan covers 5 people. Add more people at checkout, at $29.99 a year or $3.99 a month each. To add people later, email support from the address you paid with. Each person on the team pastes the Team key into their own Marginalia. For a larger organization, email support for a quote.
+One Team plan covers 5 people. Add more people at checkout, at $29.99 a year or $3.99 a month each. To add people later, email billing from the address you paid with. Each person on the team pastes the Team key into their own Marginalia. For a larger organization, email billing for a quote.
 </details>
 
 <details>

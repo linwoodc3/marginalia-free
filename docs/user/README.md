@@ -19,6 +19,7 @@ Screenshots show an English desktop build captured in December 2026. Labels and 
 | Goal | Guide |
 | --- | --- |
 | Install, connect AI, and get a first reply | [Install and first chat](getting-started.md) |
+| Choose a task, from a first try to a repeatable workflow | [Ways to work](workflows.md) |
 | Choose Claude, ChatGPT, a key, free AI, or a local model | [Choose and connect your AI](ai-setup.md) |
 | Ask about notes, keep chats running, compare models, and save work | [Chat, files, and results](chat-and-files.md) |
 | Find a button, setting, or command | [Screen and settings reference](reference.md) |

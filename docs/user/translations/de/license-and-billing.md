@@ -40,6 +40,8 @@ Schlüssel werden von Hand signiert und offline geprüft, daher fragt Marginalia
 
 ## Ändern, kündigen oder per Rechnung zahlen
 
+Für Änderungen, Rechnungen, Erstattungen und zusätzliche Team-Mitglieder schreiben Sie an [billing@marginalia-plugin.com](mailto:billing@marginalia-plugin.com?subject=Marginalia%20Abrechnung).
+
 - **Ändern oder kündigen:** Nutzen Sie **Abo verwalten** auf der Dankesseite, die Sie nach dem Kauf gesehen haben, oder schreiben Sie dem Support von der Adresse, mit der Sie bezahlt haben. Eine Kündigung wird zum Ende des bezahlten Zeitraums wirksam.
 - **Rechnung oder Bestellung:** Schreiben Sie dem Support mit dem Plan, der Zahl der Personen und Ihrem Ansprechpartner für die Abrechnung. Stripe schickt die Rechnung.
 - **Rückerstattungen:** Schreiben Sie dem Support.

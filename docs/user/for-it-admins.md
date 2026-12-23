@@ -1,6 +1,6 @@
 # For IT and administrators
 
-**In short:** Marginalia is a desktop Obsidian plugin that runs on each person's computer. It has no Marginalia server. Licenses are checked offline. With a Pro or Team license, a `policy.json` file can set access, AI services, connectors, marketplaces, a Word template, and a writing guide for everyone on a computer.
+**In short:** Marginalia is a desktop Obsidian plugin that runs on each person's computer. It has no Marginalia server. Licenses are checked offline. A `policy.json` file can set access, AI services, connectors, hidden folders, marketplaces and image generation for everyone on a computer, in every plan, including Free. Requiring a Word template and a writing guide needs a Pro or Team license.
 
 ## What to approve
 

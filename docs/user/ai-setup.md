@@ -24,7 +24,7 @@ After installing, return to **Settings → Marginalia → Chat runtime → Check
 
 The **built-in** chat engine needs no separate runtime program. It still needs a connected AI provider or local model. Confirm that setup reports a working model, then send a short hello before your first real task. Changing runtimes starts a new chat; earlier conversations stay in the conversation list.
 
-The full runtime integrations Marginalia has tested are OpenCode, Claude Code, and Codex. You can connect other AI services through **API providers** or a local model, but that is different from a tested full runtime integration. Pro purchases help fund testing additional services and subscriptions; they do not guarantee support for an untested runtime.
+I have only tested Marginalia with Claude Code and Codex. If you use OpenCode, the built-in engine, another API provider, or a local model, test the connection and a small request before relying on it. [Troubleshooting](troubleshooting.md#using-an-ai-option-other-than-claude-code-or-codex) has the steps. A Pro or Team purchase does not include an AI subscription or guarantee an untested setup.
 
 Using Azure, Amazon Bedrock, Mistral, an internal server, or a work proxy? See [Your own models and networks](own-models-and-network.md).
 

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 const allow = JSON.parse(readFileSync(new URL('./audit-allowlist.json', import.meta.url), 'utf8')).accepted;
 let raw;
-// On Windows npm is npm.cmd, which Node runs only through a shell.
+// On Windows npm is npm[.]cmd, which Node runs only through a shell.
 try { raw = execFileSync('npm', ['audit', '--json'], { encoding: 'utf8', maxBuffer: 64 << 20, shell: process.platform === 'win32' }); }
 catch (error) { raw = error.stdout; } // npm audit exits non-zero when it finds anything
 if (!raw) { console.error('npm audit did not run: no output.'); process.exit(1); }

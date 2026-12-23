@@ -46,6 +46,10 @@ video-toolkit/chrome-headless-shell/
 /sign-in-apps.local.json
 /.marginalia-build.json
 
+# Machine-move handoff artifacts (kept locally, never committed)
+move_ready*
+PORTING_CHANGES*
+
 # Public repo: CI builds these for each release (they are committed only in the private repo).
 /main.js
 /doc-tools.cjs

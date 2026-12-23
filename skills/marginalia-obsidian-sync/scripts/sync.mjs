@@ -29,7 +29,7 @@ const options = {
   sourceProvided: false,
   source: process.env.MARGINALIA_CHECKOUT || saved.source || (existsSync(path.join(checkoutHere, 'esbuild.config.mjs')) ? checkoutHere : ''),
   vault: process.env.MARGINALIA_VAULT || saved.vault || '',
-  dryRun: false, noBuild: false, syncPython: true, release: false, allowDowngrade: false, linkedTarget: null, suite: true, toolkit: true, pruneSkills: true,
+  dryRun: false, noBuild: false, syncPython: true, release: false, allowDowngrade: false, allowEditionChange: false, linkedTarget: null, suite: true, toolkit: true, pruneSkills: true,
 };
 for (let i = 2; i < process.argv.length; i++) {
   const arg = process.argv[i];
@@ -42,13 +42,14 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (arg === '--no-build') options.noBuild = true;
   else if (arg === '--release') { options.release = true; options.noBuild = true; options.syncPython = false; }
   else if (arg === '--allow-downgrade') options.allowDowngrade = true;
+  else if (arg === '--allow-edition-change') options.allowEditionChange = true;
   else if (arg === '--sync-python') options.syncPython = true;
   else if (arg === '--no-python') options.syncPython = false;
   else if (arg === '--no-suite') options.suite = false;
   else if (arg === '--no-toolkit') options.toolkit = false;
   else if (arg === '--no-prune-skills') options.pruneSkills = false;
   else if (arg === '--help') {
-    console.log('node sync.mjs [--source PATH] [--vault PATH] [--dry-run] [--no-build] [--no-python] [--sync-python] [--release] [--allow-downgrade] [--linked-target PATH] [--no-suite] [--no-toolkit] [--no-prune-skills]');
+    console.log('node sync.mjs [--source PATH] [--vault PATH] [--dry-run] [--no-build] [--no-python] [--sync-python] [--release] [--allow-downgrade] [--allow-edition-change] [--linked-target PATH] [--no-suite] [--no-toolkit] [--no-prune-skills]');
     console.log('Dry run performs no build or writes. Developer sync includes the standalone Python runtime by default; --no-python skips it.');
     process.exit(0);
   } else throw new Error(`Unknown option: ${arg}`);
@@ -251,6 +252,20 @@ async function install() {
     if (current.id !== metadata.id) throw new Error('Installed manifest belongs to another plugin.');
     const compare = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number);for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0); }return 0; };
     console.log(`Version: ${current.version} → ${metadata.version}`);
+    // Free is always 0.x and Pro/Team 1.x or higher; a release manifest, when present, says so directly.
+    // Free → paid is the normal upgrade after buying. Paid → Free turns paid features off, so it needs asking.
+    const editionOf = async (dir, version) => {
+      try { const e = JSON.parse(await fs.readFile(path.join(dir, 'RELEASE_MANIFEST.json'), 'utf8')).edition; if (e) return e === 'free' ? 'free' : 'paid'; } catch { /* no manifest: use the version */ }
+      return Number(String(version ?? '').split('.')[0]) >= 1 ? 'paid' : 'free';
+    };
+    if (options.release) {
+      const from = await editionOf(destination, current.version), to = await editionOf(source, metadata.version);
+      if (from === 'paid' && to === 'free') {
+        if (!options.allowEditionChange) throw new Error('This is the Free download, and this vault has Marginalia Pro or Team. Installing it would turn paid features off (settings and the key are kept). For a Pro or Team update, use the download from your update notice or key email. To switch to Free on purpose, add --allow-edition-change.');
+        options.allowDowngrade = true;
+        console.log('Edition: Pro/Team → Free, as requested. Paid features turn off; settings and the key are kept.');
+      } else if (from === 'free' && to === 'paid') console.log('Edition: Free → Pro/Team. Paste your license key in Settings → Marginalia → License if it is not there yet.');
+    }
     if (options.release && /^\d+\.\d+\.\d+(?:\.\d+)?$/.test(current.version ?? '') && compare(metadata.version, current.version) < 0 && !options.allowDowngrade) throw new Error('This release is older than the installed plugin. Use --allow-downgrade only when explicitly requested.');
   }
   console.log(`Source: ${source}\nVault: ${vault}\nPlugin: ${destination}`);

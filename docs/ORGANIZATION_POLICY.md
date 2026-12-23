@@ -1,6 +1,6 @@
 # Organization policy (for IT teams)
 
-An organization policy sets Marginalia choices for everyone on a computer. People see them in **Settings → Marginalia → Managed by …** and cannot loosen them. Applying a policy needs a Marginalia Pro license on that computer; without one, Settings shows the policy as **Not applied**.
+An organization policy sets Marginalia choices for everyone on a computer. People see them in **Settings → Marginalia → Managed by …** and cannot loosen them. The policy's restrictions apply in every plan, including Free, so installing another edition does not get around them. The required Word template and writing guide need a Marginalia Pro or Team license on that computer; without one, Settings shows the policy as **Partly applied**.
 
 ## Where the file goes
 

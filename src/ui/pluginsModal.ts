@@ -147,7 +147,7 @@ export class CapabilityBrowser {
     if (this.options.tabs.length > 1) {
       const tabs = contentEl.createDiv({ cls: 'marginalia-panel-tabs', attr: { role: 'tablist' } });
       const plugins = catalog.plugins.filter((plugin) => plugin.key);
-      const connections = [...catalog.connectors, ...catalog.reachingSkills];
+      const connections = [...catalog.connectors, ...catalog.connectionSkills];
       if (this.options.tabs.includes('plugins')) this.tabButton(tabs, 'plugins', this.t('Plugins & skills'), `${plugins.filter((p) => p.on).length} ${this.t('of')} ${plugins.length} ${this.t('on')}`);
       if (this.options.tabs.includes('connections')) this.tabButton(tabs, 'connections', this.t('Connections'), `${connections.filter((c) => c.on).length} ${this.t('of')} ${connections.length} ${this.t('on')}`);
     }
@@ -304,7 +304,8 @@ export class CapabilityBrowser {
   private renderConnections(bulk: HTMLElement, list: HTMLElement, catalog: CapabilityCatalog, skillsOnly = false): void {
     const query = this.query.trim().toLowerCase();
     const connectors = skillsOnly ? [] : catalog.connectors.filter((c) => !query || `${c.name} ${c.origin ?? ''} ${toText(c.config.description ?? '')}`.toLowerCase().includes(query));
-    const skills = catalog.reachingSkills.filter((s) => !query || `${s.skill.name} ${s.skill.description} ${s.reach?.hosts.join(' ')}`.toLowerCase().includes(query));
+    const skills = (skillsOnly ? catalog.reachingSkills : catalog.connectionSkills)
+      .filter((s) => !query || `${s.skill.name} ${s.skill.description} ${s.reach?.hosts.join(' ')}`.toLowerCase().includes(query));
     this.bulkBar(bulk, skillsOnly ? (query ? this.t('Turns shown skills on or off') : this.t('Turns these skills on or off')) : query ? this.detail('shownConnections') : this.detail('allConnections'), connectors.length + skills.length, (on) => {
       setConnectorsOn(this.hooks.settings, connectors.map((c) => c.name), on);
       setSkillsOn(this.hooks.settings, skills.map((s) => s.skill.key), on);
@@ -315,7 +316,7 @@ export class CapabilityBrowser {
     }
     if (connectors.length) list.createDiv({ cls: 'marginalia-panel-heading', text: t(this.detail('connectors')) });
     for (const connector of connectors) this.renderConnector(list, connector);
-    if (skills.length && !skillsOnly) list.createDiv({ cls: 'marginalia-panel-heading', text: t(this.detail('outsideSkills')) });
+    if (skills.length && !skillsOnly) list.createDiv({ cls: 'marginalia-panel-heading', text: this.t('Connections') });
     for (const entry of skills) this.renderReachingSkill(list, entry);
   }
 

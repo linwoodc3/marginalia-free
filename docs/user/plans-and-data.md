@@ -2,6 +2,14 @@
 
 **In short:** Free covers chat, files, documents, research, and one-reviewer Word review. Pro adds connected accounts, scheduled jobs, deeper research, several reviewers, design styles, images, movies, and Python analysis. Team adds manager tools, Year Notes, a team journal, and shared folders. No plan includes an AI service; you connect your own.
 
+## Why pay for Marginalia?
+
+You pay for convenience: an AI tool built for knowledge work in the files, services, and routines you already use. I have put a lot of time into making research, documents, reviews, and repeat tasks work together. Pro and Team pay for the extra tools below and help fund their maintenance.
+
+Marginalia can notice preferences such as file formats and preview choices, then suggest changes for you to accept or reject. You can save current priorities for email catch-up and goals for work that calls for them. These controls are available in Free too; a paid plan adds the Pro and Team features below. Review or turn off learning under **Settings → Marginalia → How I work**.
+
+A Claude or ChatGPT subscription pays Anthropic or OpenAI for the AI used through Claude Code or Codex. A Marginalia plan is a separate payment and includes no AI service.
+
 ## Choose in 30 seconds
 
 | Your work | Start with | Move up when you need |
@@ -36,11 +44,13 @@ Launch prices stay the same for as long as you stay subscribed. Sales tax may be
 | Mail, calendar, cloud files, and work-app connections | | ✓ | ✓ |
 | Scheduled jobs | | ✓ | ✓ |
 | Several reviewers, combined comments, response letters | | ✓ | ✓ |
-| Agentic research and the evidence explorer | | ✓ | ✓ |
+| Agentic research: one full round and the start of the second | ✓ | ✓ | ✓ |
+| Agentic research past round one, and the evidence explorer | | ✓ | ✓ |
 | All design profiles and house styles | | ✓ | ✓ |
 | Image generation and interactive movies | | ✓ | ✓ |
 | Bundled Python analysis tools | | ✓ | ✓ |
-| Organization policy for IT | | ✓ | ✓ |
+| Organization policy for IT: lock access, AI services and connectors | ✓ | ✓ | ✓ |
+| Organization policy for IT: required Word template and writing guide | | ✓ | ✓ |
 | Manager start, Year Notes, team journal, shared folders | | | ✓ |
 
 See the current list in Marginalia under **Settings → Marginalia → License → Compare Free, Pro and Team**.

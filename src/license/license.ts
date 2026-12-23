@@ -22,14 +22,14 @@ export type LicenseTier = 'pro' | 'team';
 
 export const PRO_FEATURES = [
   'doc_review_multi', // more than one reviewer, merging, review workbench, ledgers, response letters
-  'research_deep', // Investigate past one round, agentic research, evidence explorer
+  'research_deep', // Investigate past one round, agentic research past round one (Free pauses after starting round two), evidence explorer
   'design_profiles', // every design profile and house-style templates
   'image_generation',
   'movies',
   'python_full', // the bundled Python analysis runtime
   'connectors',
   'scheduled_jobs',
-  'admin_policy', // planned, not built: settings an organization locks for everyone (2026-12-05: Pro, not Team)
+  'admin_policy', // the organization policy's required Word template and writing guide; its restrictions apply in every edition (2026-12-22)
 ] as const;
 // Free in every edition (decided 2026-12-05): documents in a different language from replies,
 // bilingual documents, terminology control, translation review and shared terminology.

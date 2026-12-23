@@ -58,7 +58,7 @@ Press **Cmd+P** (Mac) or **Ctrl+P** (Windows, Linux) and type **Marginalia**.
 | **Open AI Partner** | Opens the chat |
 | **Summarize a folder of documents** | Summarizes every document in a folder, with sources |
 | **Investigate a question** | Researches a question in rounds (1 in Free, up to 4 in Pro) |
-| **Agentic research** | Several models research and check each other (Pro) |
+| **Agentic research** | Several models research and check each other (Free: one round and the start of the second; Pro: to the end) |
 | **Catch up on email** | A report of what changed in a mailbox or a folder of saved emails |
 | **New Word document**, **New Excel workbook**, **New PowerPoint presentation**, **New file from a template** | Creates a blank file in the vault |
 | **Open the visual gallery** | Browses chart and page styles |

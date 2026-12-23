@@ -1,4 +1,5 @@
 import { PLAIN_TERMS_FOR_COACH } from './plainTerms';
+import { ASK_ONLY_WHEN_NEEDED } from '../agent/whatElseRule';
 import { NO_GENERIC_AI_LOOK } from './visualStyles';
 import { EDITORIAL_LABELS, editorialInstruction, normalizeEditorialChoice, type CustomDesign, type EditorialChoice } from './editorialDesign';
 
@@ -100,7 +101,7 @@ export function workProductPrompt(task: WorkTask, details: string, format: WorkF
     task === 'dashboard' ? `${DASHBOARD_GUIDANCE} Orientation: ${orientation} (spec.orientation "${orientation}")${orientation === 'portrait' ? ': one column for a printed page or phone' : ': wide screen, figures two to a row'}.` : '',
     choice ? `${editorialInstruction(choice.profile, choice.overrides)} ${NO_GENERIC_AI_LOOK}` : (format === 'html' || format === 'svg' || format === 'pptx' ? NO_GENERIC_AI_LOOK : ''),
     format === 'docx' || format === 'pdf' || format === 'pptx' ? `A ${format === 'pptx' ? 'deck' : 'document'} cannot type, animate or play a time-lapse: if the request asks for motion, give a truthful still equivalent (numbered states, a before/after) and offer an interactive movie or MP4 companion; never claim the effect.` : '',
-    'If essential source material is missing, ask one focused question or make the gap explicit. Do not manufacture a finished result. Use the files already attached; ask for more only when needed.',
+    `${ASK_ONLY_WHEN_NEEDED} Use the files already attached. If essential source material is missing, make the gap explicit; do not manufacture a finished result.`,
   ].filter(Boolean).join('\n\n');
 }
 

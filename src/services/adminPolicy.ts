@@ -4,8 +4,9 @@ import { PERMISSION_PROFILE_ORDER, type MarginaliaSettings, type PermissionProfi
 
 import { t } from '../i18n/t';
 /**
- * Organization policy (the Pro feature "admin_policy"): settings an organization's IT team sets
- * once for everyone on a computer, which a person cannot loosen in Settings.
+ * Organization policy: settings an organization's IT team sets once for everyone on a computer,
+ * which a person cannot loosen in Settings. Restrictions apply in every edition; the required Word
+ * template and writing guide are the Pro feature "admin_policy" (organizationPolicyFor).
  *
  * IT writes policy.json to a system folder that ordinary accounts cannot change:
  *   macOS    /Library/Application Support/Marginalia/policy.json
@@ -130,6 +131,20 @@ export function loadPolicy(file = policyFile()): PolicyLoad {
 
 /** The policy Marginalia is applying now (null: none, or no Pro license). Connectors and plugin commands read it. */
 let active: AdminPolicy | null = null;
+/**
+ * The part of a policy this edition applies. Restrictions (access, engines, AI services, connectors,
+ * hidden folders, marketplaces, images) apply everywhere; the required Word template and writing
+ * guide are the Pro feature "admin_policy".
+ */
+export function organizationPolicyFor(policy: AdminPolicy | null, pro: boolean): AdminPolicy | null {
+  if (!policy || pro) return policy;
+  const { requiredWordTemplate: _template, requiredStyleGuide: _guide, invalidWordTemplate: _badTemplate, invalidStyleGuide: _badGuide, ...restrictions } = policy;
+  return restrictions;
+}
+/** Policy parts that need Pro and are present in this policy. */
+export function proOnlyPolicyParts(policy: AdminPolicy | null): boolean {
+  return Boolean(policy && (policy.requiredWordTemplate || policy.requiredStyleGuide || policy.invalidWordTemplate || policy.invalidStyleGuide));
+}
 export function setActivePolicy(policy: AdminPolicy | null): void { active = policy; }
 export function activePolicy(): AdminPolicy | null { return active; }
 

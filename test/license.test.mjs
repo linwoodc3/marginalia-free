@@ -149,7 +149,7 @@ test('month arithmetic keeps month ends sensible', async () => {
   assert.equal(addMonths('2026-12-03', 12), '2027-12-03');
 });
 
-test('tiers as decided on 2026-12-05: languages and terminology are free; deep research and admin policy are Pro', async () => {
+test('tiers as decided on 2026-12-05 and 2026-12-22: languages and terminology are free; deep research and policy templates are Pro', async () => {
   assert.equal(L.PRO_FEATURES.includes('research_deep'), true);
   assert.equal(L.PRO_FEATURES.includes('admin_policy'), true);
   for (const free of ['document_language', 'terminology', 'shared_terminology']) {
@@ -158,5 +158,8 @@ test('tiers as decided on 2026-12-05: languages and terminology are free; deep r
   assert.deepEqual([...L.TEAM_ONLY_FEATURES], ['year_notes', 'manager_tools', 'team_journal', 'shared_folders']);
   const { readFile } = await import('node:fs/promises');
   assert.match(await readFile('src/skills/investigate.ts', 'utf8'), /hasProFeature\('research_deep'\) \? FULL_ROUNDS : 1/, 'free Investigate runs one round');
-  assert.match(await readFile('src/main.ts', 'utf8'), /openResearch\(openThread\?: string\): void \{\n    if \(!hasProFeature\('research_deep'\)\)/, 'agentic research needs Pro');
+  // 2026-12-22: Free opens agentic research and pauses it after one round and the start of the
+  // second; past that needs research_deep. Organization policy restrictions apply in every edition.
+  assert.match(await readFile('src/research/service.ts', 'utf8'), /freePreview: \(\) => !hasProFeature\('research_deep'\)/, 'Free agentic research stops early');
+  assert.match(await readFile('src/main.ts', 'utf8'), /organizationPolicyFor\(this\.policyLoad\.policy, hasProFeature\('admin_policy'\)\)/, 'policy restrictions apply in Free');
 });

@@ -10,6 +10,12 @@ Open **Settings → Community plugins** and make sure Marginalia is enabled. For
 
 Open **Settings → Marginalia → Chat runtime**. Check the selected program, sign-in state, and **Test connection**. If Marginalia says a program is missing, click **Download**, install it from the official page that opens, then click **Check again**. If it is already installed, set **Program location** to the executable's full path and click **Check again**. If you use the built-in engine, check **API providers** for a connected service and model. A paid Claude or ChatGPT subscription is not the same as an API key.
 
+## Using an AI option other than Claude Code or Codex
+
+I have only tested Marginalia with Claude Code and Codex. If you use OpenCode, built-in chat, an API provider, or a local model, run **Test connection** under **Settings → Marginalia → Chat runtime**, then try a small request with one file in a new chat. A successful test shows that your setup can answer; it does not check every tool. If it fails, [save an error report](#save-a-useful-error-report) and tell me which runtime and model you chose.
+
+A paid Claude or ChatGPT subscription pays Anthropic or OpenAI for the AI used through Claude Code or Codex. A Marginalia Pro or Team plan pays for Marginalia's added tools. They are separate payments. Other AI providers may charge for API use too.
+
 ## A connected account is unavailable in chat
 
 Open **Settings → Marginalia → Connectors → Check connectors**. If sign-in expired, reconnect. Start a new conversation after changing the connection. If your organization blocks permission, ask its administrator about the requested service access. See [Accounts and connections](connections.md).
@@ -69,4 +75,4 @@ In chat, click the **… at the top right**, then **Save error report**. You can
 
 ## Get help
 
-Email [linwoodc3@marginalia-plugin.com](mailto:linwoodc3@marginalia-plugin.com?subject=Marginalia%20support) with your Obsidian and Marginalia versions, what you tried, the exact error text, and the error report if you have one. Do not send API keys, license keys, or private documents.
+Email [support@marginalia-plugin.com](mailto:support@marginalia-plugin.com?subject=Marginalia%20support) with your Obsidian and Marginalia versions, what you tried, the exact error text, and the error report if you have one. Do not send API keys, license keys, or private documents.

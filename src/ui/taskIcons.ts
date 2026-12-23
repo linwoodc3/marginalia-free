@@ -1,6 +1,10 @@
-import icons from '../../assets/icons/task-icons.json';
+import icons from '../../assets/icons/task-icons-animated.json';
 
-/** Trusted, bundled SVGs shared with the portable icon catalogue. */
+/**
+ * Trusted, bundled SVGs shared with the portable icon catalogue. Each draws the
+ * same lines as its still icon in task-icons.json, split into parts that move
+ * only while a step is running (see the generated block in styles.css).
+ */
 export function renderTaskIcon(container: HTMLElement, name: string): void {
   const entry = Object.prototype.hasOwnProperty.call(icons, name) ? (icons as Record<string, { svg: string }>)[name] : icons.wrench;
   const svg = new DOMParser().parseFromString(entry.svg, 'image/svg+xml').documentElement;

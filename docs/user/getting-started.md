@@ -47,6 +47,7 @@ Type `Hello. What can you help me do with my notes?` and press **Enter** or **Se
 
 ## What next?
 
+- [Ways to work](workflows.md): pick a task and choose how much guidance you want.
 - [Chat, files, and results](chat-and-files.md): give Marginalia material and save the result.
 - [Free, Pro, and Team](plans-and-data.md): what each plan includes. [License keys and billing](license-and-billing.md): turn on Pro or Team.
 - [Accounts and connections](connections.md) (Pro): mail, calendars, Drive, and work apps.

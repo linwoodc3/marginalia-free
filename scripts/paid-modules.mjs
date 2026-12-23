@@ -32,6 +32,9 @@ export const PAID_MODULES = {
   'services/reviewWorkbenchHost.ts': {},
   'agent/imageGeneration.ts': {},
   'evidence/explorerTool.ts': {},
+  // Style profiles ("First pass as…"): the doc-tools commands refuse in Free instead of returning nothing.
+  'docTools/styleProfile.ts': { values: Object.fromEntries(['extract', 'count', 'verify', 'score', 'readPairs'].map((name) =>
+    [name, "(..._args: any[]): any => { throw new Error('pro_feature: style profiles are part of Marginalia Pro.'); }"])) },
   'evidence/explorer.ts': { values: {
     isEvidenceExplorerHtml: '(_html: string) => false',
     parseEvidenceExplorerHtml: '(_html: string): any => null',

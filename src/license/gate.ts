@@ -19,7 +19,7 @@ export function isPersonalEdition(): boolean {
 }
 
 /** The Free download has no Pro or Team code, so a key cannot turn anything on in it. */
-function isFreeEdition(): boolean {
+export function isFreeEdition(): boolean {
   return typeof __MARGINALIA_EDITION__ !== 'undefined' && __MARGINALIA_EDITION__ === 'free';
 }
 

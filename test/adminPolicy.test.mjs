@@ -96,3 +96,16 @@ test('managed writing files require full paths and missing guides stop writing i
   await writeFile(guide, 'x'.repeat(65537));
   assert.match(P.managedWritingGuidance(policy), /Do not draft/);
 });
+
+test('restrictions apply in every edition; the template and writing guide need Pro', () => {
+  const policy = { organization: 'Contoso', maxAccessLevel: 'askFirst', connectors: 'none', requiredWordTemplate: '/x.dotx', requiredStyleGuide: '/g.md' };
+  const free = P.organizationPolicyFor(policy, false);
+  assert.equal(free.maxAccessLevel, 'askFirst');
+  assert.equal(free.connectors, 'none');
+  assert.equal(free.requiredWordTemplate, undefined);
+  assert.equal(free.requiredStyleGuide, undefined);
+  assert.deepEqual(P.organizationPolicyFor(policy, true), policy);
+  assert.equal(P.organizationPolicyFor(null, false), null);
+  assert.equal(P.proOnlyPolicyParts(policy), true);
+  assert.equal(P.proOnlyPolicyParts({ maxAccessLevel: 'askFirst' }), false);
+});

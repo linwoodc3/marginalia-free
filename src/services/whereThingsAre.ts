@@ -195,14 +195,14 @@ export function whereThingsAreGuide(): string {
 /** What each paid feature is, in the person's terms. Keys come from license.ts, so this list cannot drift from the gates. */
 const FEATURE_DESCRIPTION: Record<ProFeature, string> = {
   doc_review_multi: 'review workbench: more than one reviewer, merging reviews, ledgers and response letters',
-  research_deep: 'deep research: Investigate past one round, agentic research and the evidence explorer',
+  research_deep: 'deep research: Investigate past one round, agentic research past its first round, and the evidence explorer',
   design_profiles: 'every design profile and house-style templates for documents, charts and movies',
   image_generation: 'image generation',
   movies: 'interactive movies and MP4 video',
   python_full: 'the bundled Python analysis runtime for data analysis',
   connectors: 'connectors: mail, calendar, Microsoft 365, Google and other work apps',
   scheduled_jobs: 'scheduled jobs: chats that run on a schedule',
-  admin_policy: 'organization policy: settings an organization locks for everyone',
+  admin_policy: 'organization policy: a required Word template and writing guide for everyone (its restrictions work in every plan)',
   year_notes: 'Year Notes: a manager’s year-round notes and appraisal drafts',
   manager_tools: 'manager tools: team overview, coaching and performance input',
   team_journal: 'team journal',

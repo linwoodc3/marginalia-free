@@ -16,6 +16,8 @@ Marginalia can use your own notes without a work-account connection. Connected m
 
 The **…** menu under the message box has **Connections** for seeing which outside tools are on. Account sign-in and the connection check live in **Settings → Marginalia → Connectors**.
 
+Connections also lists skills whose main job is to provide access to an outside API or service. A skill that uses web search or a connected service as one step in a broader task stays under **Plugins & skills**. Skill authors can resolve ambiguous cases with `metadata.connection: true` or `metadata.connection: false` in the skill's frontmatter. Settings still shows all skills detected as reaching outside services.
+
 ## Which connection to choose
 
 | Your service | Start here |

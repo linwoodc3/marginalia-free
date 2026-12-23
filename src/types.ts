@@ -299,7 +299,8 @@ export interface AgentTranscriptEntry {
     basisChecks?: SourceResult[];
     durationSeconds?: number;
     stopped?: boolean;
-    steps: { label: string; icon: string; failed?: boolean; detail?: string }[];
+    /** helper: the role of a named helper step (ui/helperRoles.ts). */
+    steps: { label: string; icon: string; failed?: boolean; detail?: string; helper?: string }[];
   };
 }
 
@@ -429,6 +430,11 @@ export interface MarginaliaSettings {
   licenseKey?: string;
   /** Latest date this computer has seen, so a turned-back clock does not extend a key. */
   licenseLastSeen?: string;
+  /** Pro and Team update notice (services/paidUpdates.ts): when the feed was last read, and the version last announced. */
+  paidUpdateCheckedAt?: string;
+  paidUpdateNotified?: string;
+  /** Release testing only: a test update feed in the downloads bucket instead of releases/latest.json. */
+  updateFeedUrl?: string;
   /**
    * Extra folders to scan for custom skills (SKILL.md + frontmatter), on
    * top of the auto-detected `~/.claude/skills` and `~/.codex/skills` —

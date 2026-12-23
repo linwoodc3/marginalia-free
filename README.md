@@ -41,12 +41,17 @@ Marginalia Free is open source (Apache-2.0). Pro and Team use separate paid file
 | GitHub connection | ✓ | ✓ | ✓ |
 | Connected accounts: Gmail, Outlook, calendars, Drive, OneDrive, Notion and other work apps | | ✓ | ✓ |
 | Several reviewers at once: merging, ledgers and response letters | | ✓ | ✓ |
-| Deep research: agentic research and the evidence explorer | | ✓ | ✓ |
+| Agentic research | one round and the start of the second | to the end | to the end |
+| Evidence explorer | | ✓ | ✓ |
 | All design profiles and house-style templates | | ✓ | ✓ |
 | Image generation and interactive movies | | ✓ | ✓ |
 | Scheduled jobs | | ✓ | ✓ |
 | Bundled Python analysis tools and optional R stack (separate downloads) | | ✓ | ✓ |
+| Organization policy for IT: lock access, AI services and connectors | ✓ | ✓ | ✓ |
+| Organization policy for IT: required Word template and writing guide | | ✓ | ✓ |
 | Year Notes, manager tools, team journal and shared folders | | | ✓ |
+
+**Get Pro or Team:** see plans and prices at [marginalia-plugin.com/pricing](https://marginalia-plugin.com/pricing). After payment you receive a license key and the Pro or Team files for your computer.
 
 ## Privacy and security
 
@@ -58,7 +63,7 @@ Marginalia Free is open source (Apache-2.0). Pro and Team use separate paid file
 
 Report a security problem privately through GitHub's **Security → Report a vulnerability** on this repository, not in a public issue.
 
-For installation, billing, or product help, email [linwoodc3@marginalia-plugin.com](mailto:linwoodc3@marginalia-plugin.com?subject=Marginalia%20support). Do not send API keys, license keys, or private documents.
+For installation or product help, email [support@marginalia-plugin.com](mailto:support@marginalia-plugin.com?subject=Marginalia%20support). For purchases, licenses, and billing, email [billing@marginalia-plugin.com](mailto:billing@marginalia-plugin.com?subject=Marginalia%20billing). Do not send API keys, license keys, or private documents.
 
 ## Build from source
 

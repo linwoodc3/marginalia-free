@@ -1,4 +1,5 @@
 import { type App, TFile } from 'obsidian';
+import { hasProFeature } from '../license/gate';
 import { readFileSync, realpathSync, statSync, existsSync } from 'fs';
 import path from 'path';
 import { resolveAgentPaths } from '../agent/agentPaths';
@@ -15,7 +16,7 @@ export class ResearchService {
     readonly engine: ResearchEngine;
     activity = new Map<string, string>();
     constructor(readonly forum: Forum, private gateway: ForumGateway, readonly app: App, readonly vaultPath: string, private settings: MarginaliaSettings, private pluginDir: string, analysisPath?: string) {
-        this.engine = new ResearchEngine(forum, liveExecutor(forum, gateway, settings, pluginDir, analysisPath, vaultPath), (id, text) => this.activity.set(id, text));
+        this.engine = new ResearchEngine(forum, liveExecutor(forum, gateway, settings, pluginDir, analysisPath, vaultPath), (id, text) => this.activity.set(id, text), { freePreview: () => !hasProFeature('research_deep') });
     }
     async create(project: string, question: string, families: Family[], limits: Limits, sourcePaths: string[], linked?: {
         parentThread: string;
@@ -33,6 +34,7 @@ export class ResearchService {
         const root = realpathSync(this.vaultPath);
         const sources: {
             relative: string;
+            external: boolean;
             content: string;
             hash: string;
             extraction: string;
@@ -40,26 +42,39 @@ export class ResearchService {
             originalHash?: string;
         }[] = [];
         for (const relative of [...new Set(sourcePaths)]) {
-            const file = this.app.vault.getAbstractFileByPath(relative);
-            if (!(file instanceof TFile) || !SOURCE_EXTENSIONS.has(file.extension.toLowerCase()))
-                throw new Error(`Choose a supported source: ${relative}`);
-            const full = realpathSync(path.join(root, relative)), rel = path.relative(root, full);
-            if (rel.startsWith('..') || path.isAbsolute(rel) || relative.split(/[\\/]/).some(p => p.startsWith('.')))
-                throw new Error('Source escapes the vault or selects an internal directory.');
+            // A full path is a file the person chose on this computer; anything else is a vault path.
+            const external = path.isAbsolute(relative);
+            let full: string, extension: string;
+            if (external) {
+                full = realpathSync(relative);
+                extension = path.extname(full).slice(1).toLowerCase();
+                if (!statSync(full).isFile() || !SOURCE_EXTENSIONS.has(extension))
+                    throw new Error(`Choose a supported source: ${relative}`);
+            }
+            else {
+                const file = this.app.vault.getAbstractFileByPath(relative);
+                if (!(file instanceof TFile) || !SOURCE_EXTENSIONS.has(file.extension.toLowerCase()))
+                    throw new Error(`Choose a supported source: ${relative}`);
+                full = realpathSync(path.join(root, relative));
+                const rel = path.relative(root, full);
+                if (rel.startsWith('..') || path.isAbsolute(rel) || relative.split(/[\\/]/).some(p => p.startsWith('.')))
+                    throw new Error('Source escapes the vault or selects an internal directory.');
+                extension = file.extension.toLowerCase();
+            }
             const size = statSync(full).size;
             total += size;
             if (size > 1000000 || total > 20000000)
                 throw new Error('Source budget: at most 1 MB per file and 20 MB total. Narrow the scope.');
             const bytes = readFileSync(full);
-            if (SOURCE_READERS[file.extension.toLowerCase()]) {
-                const extracted = await extractSource(bytes, file.extension, this.pluginDir);
-                sources.push({ relative, ...extracted, hash: digest(extracted.content) });
+            if (SOURCE_READERS[extension]) {
+                const extracted = await extractSource(bytes, extension, this.pluginDir);
+                sources.push({ relative, external, ...extracted, hash: digest(extracted.content) });
                 continue;
             }
             if (bytes.includes(0))
                 throw new Error('Binary content does not match a supported source format.');
             const content = bytes.toString('utf8');
-            sources.push({ relative, content, hash: digest(content), extraction: 'UTF-8 text; immutable snapshot' });
+            sources.push({ relative, external, content, hash: digest(content), extraction: 'UTF-8 text; immutable snapshot' });
         }
         if (linked && !this.forum.items(linked.parentThread).some(i => i.id === linked.branch && i.kind === 'branch'))
             throw new Error('Invalid parent research branch.');
@@ -69,7 +84,7 @@ export class ResearchService {
         // Sources are fully snapshotted before any model is started.
         try {
             for (const s of sources)
-                this.forum.add(t.id, 'source', s.relative, { content: s.content, hash: s.hash, originalPath: s.relative, origin: 'human-authorized vault source', extraction: s.extraction, originalBinary: s.originalBinary, originalHash: s.originalHash }, []);
+                this.forum.add(t.id, 'source', s.relative, { content: s.content, hash: s.hash, originalPath: s.relative, origin: s.external ? 'human-selected file on this computer' : 'human-authorized vault source', extraction: s.extraction, originalBinary: s.originalBinary, originalHash: s.originalHash }, []);
             this.forum.transaction(() => this.forum.event(t.id, 'authorized_source_manifest', sources.map(s => ({ path: s.relative, hash: s.hash }))));
             this.forum.update(t.id, { status: 'paused' });
         }

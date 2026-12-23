@@ -180,3 +180,31 @@ test('research claims preserve basis separately from support and cannot verify a
  }
  assert.throws(()=>post(a.tools,'post_claim','Missing sensitivity',{basis:'assumption',epistemic:'UNVERIFIED',rationale:'Needed',assumptions:'Unknown',limitations:'None established'}),/sensitivity/);
 }));
+test('Free runs one full round and the challenges of round two, then pauses; Pro resumes from there',()=>fixture(async({forum})=>{
+ const {FREE_RESEARCH_LIMIT_REASON}=require(bundle);
+ const t=thread(forum);source(forum,t);
+ await new ResearchEngine(forum,mockResearch(),()=>{},{freePreview:()=>true}).start(t.id);
+ const paused=forum.thread(t.id);
+ assert.equal(paused.status,'paused');assert.equal(paused.round,2);assert.equal(paused.phase,'respond');assert.equal(paused.stopReason,FREE_RESEARCH_LIMIT_REASON);
+ const tasks=forum.tasks(t.id);
+ assert.ok(['challenge','respond','verify','revise'].every(p=>tasks.some(x=>x.round===1&&x.phase===p)),'round one runs in full');
+ assert.ok(tasks.some(x=>x.round===2&&x.phase==='challenge'),'round two starts');
+ assert.ok(!tasks.some(x=>x.round===2&&x.phase!=='challenge'),'nothing past the round-two challenges');
+ // Resuming in Free pauses again without new model calls.
+ let calls=0;await new ResearchEngine(forum,async r=>{calls++;return mockResearch()(r);},()=>{},{freePreview:()=>true}).start(t.id);
+ assert.equal(calls,0);assert.equal(forum.thread(t.id).status,'paused');
+ // With a Pro key the same thread continues to the end.
+ await new ResearchEngine(forum,mockResearch(),()=>{},{freePreview:()=>false}).start(t.id);
+ assert.equal(forum.thread(t.id).status,'completed');
+}));
+
+test('sources can be added by vault folder, computer files or a computer folder, and computer files are snapshotted', async () => {
+  const modal = await readFile(path.join(process.cwd(), 'src/research/researchModal.ts'), 'utf8');
+  for (const label of ['+ Add a vault folder', '+ Add files from this computer', '+ Add a folder from this computer']) assert.ok(modal.includes(`'${label}'`), label);
+  assert.match(modal, /Choose sources \(\{0\} selected\)/);
+  assert.match(modal, /MAX_RESEARCH_SOURCES = 100/);
+  const service = await readFile(path.join(process.cwd(), 'src/research/service.ts'), 'utf8');
+  assert.match(service, /const external = path\.isAbsolute\(relative\)/);
+  assert.match(service, /human-selected file on this computer/);
+  assert.match(service, /Source escapes the vault/, 'vault-relative paths still may not escape the vault');
+});

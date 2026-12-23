@@ -46,7 +46,7 @@ import {
 import { GitHubSignInError, MARGINALIA_GITHUB_CLIENT_ID, checkOrgAccess, effectiveGitHubClientId, githubHostKind, githubRestBase, githubWebBase, pollForToken, startDeviceSignIn, type DeviceCode } from './services/githubDeviceFlow';
 import { obsidianHttp } from './services/obsidianHttp';
 import { secretStorageStatus } from './services/secretStore';
-import { activePolicy, describePolicy } from './services/adminPolicy';
+import { activePolicy, describePolicy, proOnlyPolicyParts } from './services/adminPolicy';
 import { githubConnectionsOf, githubConnectorPlans, githubServerPlace, migrateGitHubConnections, resolveGitHubLocalRunner, type GitHubConnectorPlan } from './services/githubConnections';
 import { augmentedPath } from './agent/runtimeDetector';
 import { randomUUID } from 'crypto';
@@ -595,10 +595,11 @@ export class MarginaliaSettingTab extends PluginSettingTab {
     if (!load.policy && !load.problems.length) return;
     const who = load.policy?.organization ?? 'your organization';
     const box = this.section(containerEl, 'organization', i18nT("Managed by {0}", who), i18nT('Some choices here are set by your organization and can’t be changed in Settings.'), true);
-    const applied = Boolean(load.policy) && hasProFeature('admin_policy');
-    box.setStatus(applied ? i18nT('Applied') : i18nT('Not applied'), applied ? 'ok' : 'warn');
+    const applied = Boolean(load.policy);
+    const partial = applied && proOnlyPolicyParts(load.policy) && !hasProFeature('admin_policy');
+    box.setStatus(applied ? (partial ? i18nT('Partly applied') : i18nT('Applied')) : i18nT('Not applied'), applied && !partial ? 'ok' : 'warn');
     if (load.policy) {
-      if (!applied) box.body.createEl('p', { cls: 'setting-item-description marginalia-pro-note', text: i18nT("{0} set a policy for Marginalia on this computer. Applying it needs Marginalia Pro. {1}", who, proFeatureHint('admin_policy')) });
+      if (partial) box.body.createEl('p', { cls: 'setting-item-description marginalia-pro-note', text: i18nT("{0}'s restrictions are applied. The required Word template and writing guide need Marginalia Pro. {1}", who, proFeatureHint('admin_policy')) });
       const list = box.body.createEl('ul', { cls: 'setting-item-description' });
       for (const line of describePolicy(load.policy)) list.createEl('li', { text: i18nT(line) });
     }

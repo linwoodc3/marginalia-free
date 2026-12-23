@@ -91,3 +91,42 @@ const { v, ...record } = claims;
 appendFileSync(log, JSON.stringify(record) + '\n', { mode: 0o600 });
 console.log(key);
 console.error(`\n${claims.tier === 'team' ? 'Team' : 'Pro'}${claims.plan ? ` (${claims.plan})` : ''} license for ${claims.licensee}, until ${claims.expires}. Recorded in ${log}.`);
+if (has('email')) console.log(`\n----- Email to send (to stdout) -----\n${await keyEmail(key, claims)}`);
+
+/** A ready-to-send key email. Download links come from the live update feed, so they match the latest release. */
+async function keyEmail(key, claims) {
+  const plan = claims.tier === 'team' ? 'Team' : 'Pro';
+  const labels = { 'darwin-x64': 'Mac with an Intel chip', 'darwin-arm64': 'Mac with Apple silicon (M1 or later)', 'win32-x64': 'Windows 10 or 11 (64-bit)', 'linux-x64': 'Ubuntu or Debian (64-bit)' };
+  let links = '';
+  try {
+    const feed = (await (await fetch(opt('feed', 'https://marginalia-downloads.s3.us-east-1.amazonaws.com/releases/latest.json'))).text()).trim().split('.');
+    const payload = JSON.parse(Buffer.from(feed[1], ENCODING).toString('utf8'));
+    links = Object.entries(labels).filter(([p]) => payload.downloads?.[p]).map(([p, label]) => `   ${label}: ${payload.downloads[p].url}`).join('\n');
+  } catch { /* no published release yet */ }
+  if (!links) links = '   [NO RELEASE PUBLISHED YET: add the download links before sending]';
+  return `Subject: Your Marginalia ${plan} license key
+
+Hello,
+
+Thank you for buying Marginalia ${plan}. Here is your license key:
+
+${key}
+
+To set it up:
+
+1. Download Marginalia ${plan} for your computer:
+${links}
+
+2. Run the installer you downloaded.
+   - New to Obsidian: it installs Obsidian, creates a vault (your notes folder) and adds Marginalia.
+   - Already use Obsidian: it keeps your Obsidian and your notes. On Windows and Linux it asks which vault to use. On a Mac, to use an existing vault, open Terminal and run the installer with --vault followed by your vault's folder.
+   Your computer may warn that the installer is from an unidentified developer. Choose to open it anyway.
+
+3. In Obsidian, open Settings → Marginalia → License and paste the key.
+
+The key is checked on your computer and works offline. It is valid until ${claims.expires}${claims.plan ? ' and renews with your subscription' : ''}. When a new version is ready, Marginalia shows a notice with a download button.
+
+Questions about payment or your license key: email billing@marginalia-plugin.com.
+Need help using Marginalia? Email support@marginalia-plugin.com.
+`;
+}

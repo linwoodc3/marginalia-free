@@ -35,6 +35,7 @@ import { ORGANIZE_ROOT_ENV, organizedPath } from '../agent/organizeFiles';
 import { markdownToDocx } from './markdownDocx';
 import { fillDocxTemplate, findOrgTemplate, managedWordTemplate } from './docxTemplate';
 import { mergeDocxTracked } from './docxMerge';
+import * as styleProfile from './styleProfile';
 import { DEFAULT_VISUAL_STYLE, VISUAL_STYLE_SPECS, type VisualStyle } from '../services/visualStyles';
 import { makeStandaloneHtml } from '../services/standaloneHtml';
 import { D3_V7_SOURCE } from '../agent/d3Vendor';
@@ -48,6 +49,7 @@ import { createMimeMessage } from 'mimetext';
 import PostalMime from 'postal-mime';
 import { readEmailFile, scanEmailFolder } from '../services/emailFiles';
 import { encodePng } from '../services/pngEncode';
+import { iworkText, pptSlides, vsdxPages, wordDocText } from './legacyFormats';
 import {
   Document,
   Packer,
@@ -215,6 +217,24 @@ async function dispatch(subcommand: string, args: JsonObject, env: NodeJS.Proces
       return ok({ ...(await fillDocxTemplate(args as unknown as Parameters<typeof fillDocxTemplate>[0])), ...keptNote(keptForCall()) });
     case 'docx-track-revision':
       return ok(await trackRevision(args));
+    case 'style-profile-extract': {
+      if (!args.folderPath || !args.outputDir) throw new Error('style-profile-extract requires "folderPath" (the examples) and "outputDir" (where corpus.json and held-back originals go).');
+      return ok(await styleProfile.extract(textArg(args.folderPath), textArg(args.outputDir), args.author ? textArg(args.author) : null, args.holdBack === undefined ? 0.2 : Number(args.holdBack)));
+    }
+    case 'style-profile-count': {
+      if (!args.corpusPath || !args.pattern) throw new Error('style-profile-count requires "corpusPath" (corpus.json from style-profile-extract) and "pattern".');
+      return ok(styleProfile.count(JSON.parse(readFileSync(textArg(args.corpusPath), 'utf8')) as Parameters<typeof styleProfile.count>[0], textArg(args.pattern), args.ignoreCase === true, args.includeHeldBack === true));
+    }
+    case 'style-profile-verify': {
+      if (!args.profilePath || !args.rootDir) throw new Error('style-profile-verify requires "profilePath" (the profile note) and "rootDir" (the examples folder its evidence lines cite).');
+      return ok(await styleProfile.verify(textArg(args.profilePath), textArg(args.rootDir)));
+    }
+    case 'style-profile-score': {
+      const pairs: [string, string][] = args.pairsPath ? styleProfile.readPairs(textArg(args.pairsPath))
+        : args.expectedPath && args.revisedPath ? [[textArg(args.expectedPath), textArg(args.revisedPath)]] : [];
+      if (!pairs.length) throw new Error('style-profile-score requires "expectedPath" and "revisedPath", or "pairsPath".');
+      return ok(await styleProfile.score(pairs, args.author ? textArg(args.author) : null));
+    }
     case 'docx-review-write':
       return ok(await writePreservedDocx(args as unknown as Parameters<typeof writePreservedDocx>[0]));
     case 'docx-to-html':
@@ -225,6 +245,18 @@ async function dispatch(subcommand: string, args: JsonObject, env: NodeJS.Proces
       return pptxWrite(args);
     case 'pptx-read':
       return pptxRead(args);
+    case 'doc-read':
+      return ok({ text: wordDocText(readFileSync(requiredPath(args, 'doc-read'))) });
+    case 'ppt-read': {
+      const slides = pptSlides(readFileSync(requiredPath(args, 'ppt-read')));
+      return ok({ slideCount: slides.length, slides: slides.map((s, i) => ({ index: i + 1, ...s })) });
+    }
+    case 'iwork-read':
+      return ok({ ...(await iworkText(readFileSync(requiredPath(args, 'iwork-read')))) });
+    case 'vsdx-read': {
+      const pages = await vsdxPages(readFileSync(requiredPath(args, 'vsdx-read')));
+      return ok({ text: pages.map((pg) => `Page: ${pg.name}\n${pg.text}`).join('\n\n') });
+    }
     case 'pdf-pages': {
       const { runFileTool } = await import('../agent/fileAnalysisTools');
       const result = await runFileTool('pdf_pages', textArg(args.inputPath), { outputDir: textArg(args.outputDir), args: { pages: `1-${Number(args.maxPages) || 12}`, dpi: 110 } });
@@ -961,6 +993,12 @@ async function pptxWrite(args: JsonObject): Promise<void> {
  * every other -read subcommand here), not layout, images, or speaker-note
  * formatting.
  */
+function requiredPath(args: JsonObject, command: string): string {
+  const inputPath = textArg(args.inputPath ?? '');
+  if (!inputPath) throw new Error(`${command} requires "inputPath".`);
+  return inputPath;
+}
+
 async function pptxRead(args: JsonObject): Promise<void> {
   const inputPath = textArg(args.inputPath ?? '');
   if (!inputPath) throw new Error('pptx-read requires "inputPath".');

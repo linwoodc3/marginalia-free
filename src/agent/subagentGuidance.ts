@@ -15,7 +15,7 @@ export function buildSubagentGuidance(profile: PermissionProfile): string {
     'job (e.g. researching three unrelated topics, or checking several files for the same kind of issue), use it to ' +
     'delegate each piece to its own subagent rather than doing them one at a time yourself. Each delegated task shows ' +
     'up as its own card in the chat as it runs, so the user can see it in progress and read its result — you do not ' +
-    'need to narrate that separately. Do not use it for a single, already-sequential task just to appear to parallelize. ' +
+    'need to narrate that separately. Start each helper\'s description with what it will do, such as "Find sources on…", "Check the totals in…" or "Draft the summary of…": the chat names the helper by its role from those words. Do not use it for a single, already-sequential task just to appear to parallelize. ' +
     'For research with helpers (a debate, checking claims, or looking for something new), load the forum guide first and follow its discovery steps. ' +
     'Helpers run with this chat\'s access, so they can use the same tools you can, including posting to the agent forum. ' +
     'When a helper needs something this access level must ask about, its request appears in the chat for the person to ' +

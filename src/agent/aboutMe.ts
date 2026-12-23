@@ -169,7 +169,7 @@ export const STALE_DAYS = 90;
  * How learned facts shape the core tasks (catch-up, plan my day, roll-ups, meeting prep,
  * obligations, correspondence). Agent instruction text, not UI copy. Sent after the facts, outside their budget.
  */
-export const ABOUT_ME_USE = 'Use these in every core task without being asked: Delivers and Core work decide what comes first (in a catch-up, plan or roll-up, items tied to them lead); Schedule sets the hours a plan fills and when a routine is due; Team says whose messages and meetings matter most; Tends to miss is a last check before you finish (one line, only if it applies); Needs shapes what you add unasked. A sources/ fact says which ready source to read first, not the only one. When what you see contradicts an inferred fact, follow what you see and update or forget it; for a confirmed one, ask once.';
+export const ABOUT_ME_USE = 'Use these in every core task without being asked: Delivers and Core work decide what comes first (in a catch-up, plan or roll-up, items tied to them lead); Schedule sets the hours a plan fills and when a routine is due; Team says whose messages and meetings matter most; Tends to miss is a last check before you finish (one line, only if it applies); Needs shapes what you add unasked. A sources/ fact says which ready source to read first, not the only one. An ask/ fact is a question they skipped or asked not to be asked again: do not ask it, use the default it names. When what you see contradicts an inferred fact, follow what you see and update or forget it; for a confirmed one, ask once.';
 
 export function aboutMePrompt(facts: AboutMeFact[], maxChars = 1800, now = new Date()): string {
   if (!facts.length) return '';

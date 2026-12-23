@@ -30,22 +30,22 @@ export class FileReadError extends Error {
 const TEXT = new Set(['.txt', '.text', '.md', '.markdown', '.csv', '.tsv', '.json', '.jsonl', '.yaml', '.yml', '.toml', '.xml', '.log', '.ics', '.vcf', '.html', '.htm', '.svg', '.py', '.js', '.ts', '.sql', '.r', '.ini', '.cfg', '.conf', '.srt', '.vtt']);
 
 // Binary or encoded formats, read through doc-tools. Generated from the registry so a new reader is picked up here too.
-const EXTRACT: Record<string, string> = { '.xlsm': 'xlsx-read', '.xlsb': 'xlsx-read' };
+const EXTRACT: Record<string, string> = { '.xlsm': 'xlsx-read', '.xlsb': 'xlsx-read', '.xlt': 'xlsx-read', '.xltx': 'xlsx-read' };
 for (const entry of FORMAT_REGISTRY) {
   if (!entry.extract) continue;
   for (const ext of entry.extensions) if (!TEXT.has(`.${ext}`)) EXTRACT[`.${ext}`] = entry.extract;
 }
 
 // Office 97-2003 binaries: no structured reader bundled, so their text is recovered from the file.
-const OLD_OFFICE = new Set(['.doc', '.dot', '.ppt', '.pps', '.pot', '.wps']);
+const OLD_OFFICE = new Set(['.doc', '.dot', '.ppt', '.pps', '.pot', '.wps', '.wpd', '.pub', '.vsd']);
 const ARCHIVES = new Set(['.zip', '.tar', '.tgz', '.gz']);
-const OPEN_DOCUMENT = new Set(['.odt', '.odp', '.ott']);
+const OPEN_DOCUMENT = new Set(['.odt', '.odp', '.ott', '.odg', '.otp']);
 const OTHER_IMAGES = new Set(['.bmp', '.tif', '.tiff', '.heic', '.heif', '.avif', '.ico']);
 const OOXML = new Set(['.docx', '.docm', '.xlsx', '.xlsm', '.pptx', '.pptm']);
 const CFB_MAGIC = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
 
 export function readableExtensions(): string[] {
-  return [...new Set([...TEXT, '.rtf', ...OPEN_DOCUMENT, ...Object.keys(EXTRACT), ...OLD_OFFICE, ...ARCHIVES, ...Object.keys(IMAGE_TYPES)])].sort();
+  return [...new Set([...TEXT, '.rtf', '.epub', ...OPEN_DOCUMENT, ...Object.keys(EXTRACT), ...OLD_OFFICE, ...ARCHIVES, ...Object.keys(IMAGE_TYPES)])].sort();
 }
 
 /** Runs one doc-tools read subcommand on `file` and returns its JSON result (docToolsRun.ts picks how). */
@@ -125,11 +125,59 @@ export function recoverText(buf: Buffer): string {
   return [...wide, narrow].sort((a, b) => letters(b) - letters(a))[0].replace(/\n{3,}/g, '\n\n');
 }
 
+function recoveredOldOffice(file: string, name: string, format: string): ReadResult {
+  const text = recoverText(readFileSync(file));
+  if (!text.trim()) throw new FileReadError('damaged', `${name} has no readable text. It may be damaged, empty or password-protected. If it opens in its usual app, save a current-format copy (.docx, .pptx, .pdf) and use that.`);
+  return { format, text, note: `${name} is an older Office file (.${format}). Its text was recovered from the file; layout and tables are not kept, and a few stray fragments may appear.` };
+}
+
+/** Text of an HTML or XHTML page: scripts, styles and tags dropped, block ends kept as line breaks. */
+export function htmlText(html: string): string {
+  return html
+    .replace(/<(script|style|head)\b[\s\S]*?<\/\1>/gi, '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|h[1-6]|li|tr|blockquote|section|article|pre|table)>/gi, '\n')
+    .replace(/<\/t[dh]>/gi, '\t')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#x([0-9a-f]+);/gi, (_m, h: string) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_m, d: string) => String.fromCodePoint(Number(d)))
+    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
+    .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/** An EPUB book's text in reading order (the spine of its package file). */
+export async function epubText(buf: Buffer): Promise<string> {
+  const zip = await JSZip.loadAsync(buf);
+  const container = await zip.file('META-INF/container.xml')?.async('string');
+  const opfPath = container?.match(/full-path="([^"]+)"/)?.[1];
+  let order: string[] = [];
+  if (opfPath) {
+    const opf = (await zip.file(opfPath)?.async('string')) ?? '';
+    const base = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+    const items = new Map<string, string>();
+    for (const m of opf.matchAll(/<item\b[^>]*>/g)) {
+      const id = m[0].match(/\bid="([^"]+)"/)?.[1];
+      const href = m[0].match(/\bhref="([^"]+)"/)?.[1];
+      if (id && href) items.set(id, path.posix.normalize(base + decodeURIComponent(href)));
+    }
+    order = [...opf.matchAll(/<itemref\b[^>]*\bidref="([^"]+)"/g)].map((m) => items.get(m[1])).filter((h): h is string => Boolean(h));
+  }
+  if (!order.length) order = Object.keys(zip.files).filter((f) => /\.x?html?$/i.test(f)).sort();
+  const parts: string[] = [];
+  for (const href of order) {
+    const page = await zip.file(href)?.async('string');
+    if (page) parts.push(htmlText(page));
+  }
+  const text = parts.filter(Boolean).join('\n\n');
+  if (!text.trim()) throw new Error('the book has no readable chapters');
+  return text;
+}
+
 /** True when a plain text read shows this file as it is; false when it needs readFileText (Office, PDF, email, RTF, archives, old binaries). */
 export function isPlainText(file: string): boolean {
   const ext = path.extname(file).toLowerCase();
   if (TEXT.has(ext)) return true;
-  if (ext === '.rtf' || OPEN_DOCUMENT.has(ext) || EXTRACT[ext] || OLD_OFFICE.has(ext) || ARCHIVES.has(ext) || OTHER_IMAGES.has(ext) || IMAGE_TYPES[ext]) return false;
+  if (ext === '.rtf' || ext === '.epub' || OPEN_DOCUMENT.has(ext) || EXTRACT[ext] || OLD_OFFICE.has(ext) || ARCHIVES.has(ext) || OTHER_IMAGES.has(ext) || IMAGE_TYPES[ext]) return false;
   try { return !head(file).includes(0); } catch { return true; }
 }
 
@@ -167,11 +215,18 @@ export async function readFileText(file: string, docToolsPath: string, node: str
     // A password-protected Word, Excel or PowerPoint file is an encrypted container, not a zip.
     throw new FileReadError('protected', `${name} is password-protected. Ask the person for a copy without the password, or to open it and save it unprotected.`);
   }
+  if (ext === '.epub') {
+    try { return { format, text: await epubText(readFileSync(file)) }; } catch (err) { throw readerFailure(err, name, format); }
+  }
   const command = EXTRACT[ext];
   if (command) {
     let text: string;
     try { text = extractedText(await runDocTool(file, command, docToolsPath, node, command === 'email-read' ? { maxChars: 200000 } : {})); }
-    catch (err) { throw readerFailure(err, name, format); }
+    catch (err) {
+      // An older Office file the structured reader can't parse (Word 6/95, damaged tables) still has recoverable text.
+      if (!OLD_OFFICE.has(ext) || /password|encrypt/i.test((err as Error).message)) throw readerFailure(err, name, format);
+      return recoveredOldOffice(file, name, format);
+    }
     if (ext === '.pdf') {
       let scan;
       try { scan = await scannedPages(file, docToolsPath, node, Math.max(1, options.fromPage ?? 1)); } catch { scan = null; }
@@ -193,11 +248,7 @@ export async function readFileText(file: string, docToolsPath: string, node: str
       return { format, text: text.replace(/\n{3,}/g, '\n\n').trim() };
     } catch (err) { throw readerFailure(err, name, format); }
   }
-  if (OLD_OFFICE.has(ext)) {
-    const text = recoverText(readFileSync(file));
-    if (!text.trim()) throw new FileReadError('damaged', `${name} has no readable text. It may be damaged, empty or password-protected. If it opens in Word or PowerPoint, save it as .docx or .pptx and use that.`);
-    return { format, text, note: `${name} is an older Office file (.${format}). Its text was recovered from the file; layout and tables are not kept, and a few stray fragments may appear.` };
-  }
+  if (OLD_OFFICE.has(ext)) return recoveredOldOffice(file, name, format);
   if (ARCHIVES.has(ext)) {
     try {
       const listing = await readArchiveListing(file, ext === '.gz' ? '.tgz' : ext);

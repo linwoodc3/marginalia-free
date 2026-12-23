@@ -40,6 +40,8 @@
 
 ## 변경, 취소, 청구서 결제
 
+요금제 변경, 청구서, 환불, 팀원 추가 문의는 [billing@marginalia-plugin.com](mailto:billing@marginalia-plugin.com?subject=Marginalia%20billing)로 이메일을 보내 주세요.
+
 - **변경 또는 취소:** 결제 후 본 감사 페이지의 **Manage your subscription**을 쓰거나, 결제한 주소로 지원팀에 이메일을 보내세요. 취소는 결제한 기간이 끝날 때 적용돼요.
 - **청구서 또는 구매 주문서:** 요금제, 인원수, 결제 담당자를 적어 지원팀에 이메일을 보내세요. 청구서는 Stripe가 보내요.
 - **환불:** 지원팀에 이메일을 보내세요.

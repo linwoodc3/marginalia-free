@@ -46,6 +46,8 @@ import path from 'path';
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'fs';
 import { createResearchService, type ResearchService } from './research/service';
 import { ResearchModal } from './research/researchModal';
+import { FREE_RESEARCH_LIMIT_REASON } from './research/engine';
+import { checkPaidUpdate, checksPaidUpdates } from './services/paidUpdates';
 import { ErrorLog } from './services/errorLog';
 import { DEFAULT_SETTINGS, applyReadingFontClass, type MarginaliaSettings, type AnalyticsDayBucket } from './types';
 import { interfaceLanguage, migrateLanguageSettings, normalizeLanguageSettings } from './services/language';
@@ -89,7 +91,7 @@ import { MICROSOFT_CONFIG_ENV } from './agent/microsoftGraph';
 import { microsoftToolConfig } from './services/accountConnect';
 import { RESEARCH_KEYS_ENV } from './agent/scholarlySearch';
 import { applyLicense, hasProFeature, proFeatureHint } from './license/gate';
-import { activePolicy, applyPolicy, loadPolicy, MANAGED_WORD_TEMPLATE_ENV, MARKETPLACES_BLOCKED, setActivePolicy, type PolicyEffect, type PolicyLoad } from './services/adminPolicy';
+import { activePolicy, applyPolicy, loadPolicy, organizationPolicyFor, MANAGED_WORD_TEMPLATE_ENV, MARKETPLACES_BLOCKED, setActivePolicy, type PolicyEffect, type PolicyLoad } from './services/adminPolicy';
 import type { LicenseStatus } from './license/license';
 import { SHARED_CONFIG_ENV } from './agent/sharedFilesTool';
 import visualGallery from '../assets/visual-gallery.html';
@@ -698,6 +700,15 @@ export default class MarginaliaPlugin extends Plugin {
     });
 
     this.addCommand({
+      id: 'check-for-updates', name: i18nT('Check for Marginalia updates'),
+      callback: () => { void this.checkForPaidUpdate(true); },
+    });
+    if (checksPaidUpdates()) {
+      this.app.workspace.onLayoutReady(() => { window.setTimeout(() => { void this.checkForPaidUpdate(false); }, 20_000); });
+      this.registerInterval(window.setInterval(() => { void this.checkForPaidUpdate(false); }, 6 * 3_600_000));
+    }
+
+    this.addCommand({
       id: 'compare-models', name: i18nT('Compare models on one task'),
       callback: async () => {
         await this.activateView();
@@ -977,13 +988,18 @@ export default class MarginaliaPlugin extends Plugin {
     },30_000));
   }
 
+  /** Pro and Team update notice; at most one look a day unless asked (services/paidUpdates.ts). */
+  async checkForPaidUpdate(manual: boolean): Promise<void> {
+    await checkPaidUpdate({ settings: this.settings, save: () => this.saveSettings(), installedVersion: this.manifest.version, manual });
+  }
+
   private researchServicePromise?: Promise<ResearchService>;
   private researchStatusEl?: HTMLElement;
   private researchWatched = new Set<string>();
   private researchLastThread?: string;
 
   private openResearch(openThread?: string): void {
-    if (!hasProFeature('research_deep')) { new Notice(proFeatureHint('research_deep'), 10000); return; }
+    // Free opens it too: the engine runs one round and the start of the second (FREE_RESEARCH_LIMIT_REASON).
     this.researchServicePromise ??= createResearchService(this.app, this.settings);
     void this.researchServicePromise.then(service => new ResearchModal(this.app, service, this.settings, undefined, {
       startInBackground: (thread) => this.startResearchInBackground(service, thread),
@@ -1018,6 +1034,7 @@ export default class MarginaliaPlugin extends Plugin {
       const t = service.forum.thread(id);
       this.researchLastThread = id;
       const outcome = t.outcome.toLowerCase().replace(/_/g, ' ');
+      if (t.status === 'paused' && t.stopReason === FREE_RESEARCH_LIMIT_REASON) { new Notice(i18nT('Research paused after one round and the start of the second. {0}', proFeatureHint('research_deep')), 15000); continue; }
       new Notice(i18nT("Research {0}: {1} ({2}). Click \"Research\" in the status bar to read it.", t.status === 'failed' ? i18nT("stopped with a problem") : 'finished', t.question.slice(0, 60), outcome), 10000);
     }
     const el = this.researchStatusEl;
@@ -1311,10 +1328,14 @@ export default class MarginaliaPlugin extends Plugin {
   policyLoad: PolicyLoad = { policy: null, file: '', problems: [] };
   policyEffect: PolicyEffect = { changed: [] };
 
-  /** Reads the organization policy and applies it to settings in place; with no Pro license it stays off. */
+  /**
+   * Reads the organization policy and applies it to settings in place. Its restrictions apply in every
+   * edition, so installing Free can't get around IT's locks; the required Word template and writing
+   * guide shape work output and need Pro (organizationPolicyFor in services/adminPolicy.ts).
+   */
   applyAdminPolicy(reload = true): void {
     if (reload) this.policyLoad = loadPolicy();
-    const policy = this.policyLoad.policy && hasProFeature('admin_policy') ? this.policyLoad.policy : null;
+    const policy = organizationPolicyFor(this.policyLoad.policy, hasProFeature('admin_policy'));
     setActivePolicy(policy);
     if (policy?.invalidWordTemplate) process.env[MANAGED_WORD_TEMPLATE_ENV] = '<invalid policy path>';
     else if (policy?.requiredWordTemplate) process.env[MANAGED_WORD_TEMPLATE_ENV] = policy.requiredWordTemplate;

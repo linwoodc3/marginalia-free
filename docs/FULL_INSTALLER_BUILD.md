@@ -1,5 +1,7 @@
 # Windows and Linux full installers
 
+> File names are written with [.] in place of the dot so this file travels unchanged; type a plain dot.
+
 These are install packages for a new computer. Each package contains a verified
 Pro-capable Marginalia release ZIP. Without a key, Marginalia runs with Free
 features. The installer can save a Pro or Team key in the new vault; Marginalia
@@ -23,14 +25,15 @@ for its native `apply-seccomp` helper.
 ## What setup does
 
 **Windows x64:** Extract the installer and double-click
-`setup-marginalia.cmd`. Setup installs Node.js and Obsidian if missing, creates
+`setup-marginalia[.]cmd`. Setup installs Node.js and Obsidian if missing, creates
 or uses a vault, checks and installs Marginalia, then offers a private key
 prompt. It installs OpenCode, Claude Code, and Codex. For a package with the
 bundled Python runtime, it requests administrator approval for the one-time
 Windows sandbox install, puts Python under `C:\ProgramData\Marginalia\runtime`,
 and writes the vault's `analysis-runtime.yaml`.
 
-**Debian/Ubuntu x86-64:** Extract the installer and run `bash install.sh`.
+**Debian/Ubuntu x86-64:** Extract the installer, open a terminal in that folder and run `install[.]sh` with the Bourne-Again shell (the default Ubuntu terminal shell).
+The script's source is `installer/linux/setup-linux`; the build renames it in the package.
 Setup installs the system packages used by the Python sandbox, checks or
 installs Node.js and Obsidian, creates or uses a vault, checks and installs
 Marginalia, and offers the same private key prompt. It installs OpenCode,

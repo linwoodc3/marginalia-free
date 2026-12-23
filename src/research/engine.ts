@@ -144,6 +144,18 @@ function metrics(forum: Forum, thread: string, round: number, baseline: Item[]):
     const newEvidence = new Set(current.filter(i => i.kind === 'evidence' && !priorEvidence.has(String(i.data.independenceKey))).map(i => String(i.data.independenceKey)));
     return { evidence: newEvidence.size, challenges: newChallenges.length, resolved: all.filter(i => i.kind === 'challenge' && ['RESOLVED', 'CONCEDED', 'INVALID'].includes(i.status) && !baseline.some(b => b.id === i.id && b.status === i.status)).length, reopened: current.filter(i => i.kind === 'challenge' && i.data.reopens).length, revisions: revisions.length, hypotheses: fresh('hypothesis').length, discoveries: all.filter(i => i.status === 'VERIFIED_FINDING' && !baseline.some(b => b.id === i.id && b.status === 'VERIFIED_FINDING')).length, thesisChanges: revisions.filter(i => i.data.change === 'thesis reversal').length, actionable };
 }
+/**
+ * Marginalia Free runs one full round (research, then challenge, respond, verify and revise) and the
+ * challenges that open round two, then pauses here. With a Pro key, Resume continues from this point.
+ */
+export const FREE_RESEARCH_LIMIT_REASON = 'Marginalia Free ran one full round and started the second. The challenges raised so far are kept. Marginalia Pro continues from here: responses, verification and further rounds. Add a Pro key, then choose Resume.';
+export function freeResearchLimitReached(round: number, phase: Phase): boolean {
+    return round > 2 || (round === 2 && phase !== 'challenge');
+}
+export interface EngineOptions {
+    /** True while this edition runs the Free research preview; read at each step so a new key lifts it. */
+    freePreview?: () => boolean;
+}
 export class ResearchEngine {
     private controllers = new Map<string, AbortController>();
     private clocks = new Map<string, {
@@ -154,7 +166,7 @@ export class ResearchEngine {
         controller: AbortController;
         promise: Promise<void>;
     }>();
-    constructor(readonly forum: Forum, private execute: ResearchExecutor, private activity: (thread: string, text: string) => void = () => { }) { }
+    constructor(readonly forum: Forum, private execute: ResearchExecutor, private activity: (thread: string, text: string) => void = () => { }, private options: EngineOptions = {}) { }
     isRunning(thread: string): boolean { return this.runs.has(thread); }
     runningThreads(): string[] { return [...this.runs.keys()]; }
     start(thread: string): Promise<void> {
@@ -283,6 +295,11 @@ export class ResearchEngine {
         const phases: Phase[] = ['research', 'challenge', 'respond', 'verify', 'revise'];
         while (!signal.aborted && this.forum.thread(thread).status === 'running') {
             const t = this.forum.thread(thread);
+            if (this.options.freePreview?.() && freeResearchLimitReached(t.round, t.phase)) {
+                this.forum.update(thread, { status: 'paused', stopReason: FREE_RESEARCH_LIMIT_REASON });
+                this.activity(thread, FREE_RESEARCH_LIMIT_REASON);
+                return;
+            }
             if (t.families.length === 1 && t.phase !== 'research') {
                 this.finish(thread, 'INSUFFICIENT_EVIDENCE', 'Only one family remains available; cross-family verification is incomplete.');
                 return;

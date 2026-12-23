@@ -1,5 +1,6 @@
 import type { PermissionProfile } from '../agent/types';
 import { roleLevel, type RoleProfile, type RoleLevel } from './roleProfile';
+import { ASK_ONLY_WHEN_NEEDED } from '../agent/whatElseRule';
 
 import { t as i18nT } from '../i18n/t';
 export const TASK_EXPERIENCE_KEY = 'marginalia-task-experience';
@@ -55,7 +56,7 @@ export function taskRequest(task:TaskDefinition, brief:TaskBrief, profile:RolePr
  `Actual responsibilities (person-provided context, not verified evidence): ${JSON.stringify(experience)}`,
  profile?`Role is a starting preference, never a capability limit. Actual responsibilities and this request take precedence. ${ROLE_OUTPUT[level!]}`:'Do not infer seniority, authority or task complexity from a title.',
  `Use relevant installed skills if available: ${task.skills.join(', ')}. Never claim a skill or connector ran unless it did. Fall back to the same transparent method if it is not installed.`,
- 'Start with the available inputs. Ask one focused question only when essential information prevents useful work. If a connector or file is unavailable, identify the exact missing input and offer paste, attachment, an exported file or a smaller useful result. Do not end with a generic offer to continue.',
+ `${ASK_ONLY_WHEN_NEEDED} If a connector or file is unavailable, identify the exact missing input and offer paste, attachment, an exported file or a smaller useful result.`,
  `Reusable report structure: ${task.sections.join('; ')}. A supplied organizational template takes precedence; explain unsupported parts. Mark unfinished sections and unknown owners or dates instead of filling them in.`,
  'Cite only sources actually read with their exact verified paths or URLs. Separate evidence, interpretation, assumptions and unresolved gaps. Keep contrary evidence visible. Do not invent results or metrics.',
  brief.consequence==='routine'?'Task consequence: routine. Keep checks proportionate to the actual use.':`Task consequence: ${brief.consequence}. Label the output DRAFT — HUMAN REVIEW REQUIRED. Include evidence freshness and coverage, alternatives, confidence and uncertainty, material consequences, unresolved checks, and the named human decision or approval still needed. Do not mark the work approved or implement the consequential choice.`,

@@ -40,6 +40,8 @@ Les clés sont signées à la main et vérifiées hors ligne : Marginalia ne con
 
 ## Modifier, résilier ou payer sur facture
 
+Pour les changements d’abonnement, les factures, les remboursements et les membres Team supplémentaires, écrivez à [billing@marginalia-plugin.com](mailto:billing@marginalia-plugin.com?subject=Marginalia%20facturation).
+
 - **Modifier ou résilier :** utilisez **Manage your subscription** (gérer votre abonnement) sur la page de remerciement affichée après le paiement, ou écrivez au support depuis l’adresse utilisée pour payer. Une résiliation prend effet à la fin de la période payée.
 - **Facture ou bon de commande :** écrivez au support en indiquant la formule, le nombre de personnes et votre contact de facturation. Stripe envoie la facture.
 - **Remboursements :** écrivez au support.
