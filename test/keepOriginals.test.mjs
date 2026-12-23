@@ -22,10 +22,12 @@ const O = createRequire(import.meta.url)(path.join(dir, 'organize.cjs'));
 test.after(() => rm(dir, { recursive: true, force: true }));
 
 test('version names count up and skip taken names', () => {
-  const taken = new Set(['/v/Report (v2).docx']);
-  assert.equal(K.nextVersionPath('/v/Report.docx', (p) => taken.has(p)), '/v/Report (v3).docx');
-  assert.equal(K.nextVersionPath('/v/Report (v3).docx', () => false), '/v/Report (v4).docx');
-  assert.equal(K.nextVersionPath('/v/notes', () => false), '/v/notes (v2)');
+  // Names are built with this system's separator, as the code builds them.
+  const v = (name) => path.join('/v', name);
+  const taken = new Set([v('Report (v2).docx')]);
+  assert.equal(K.nextVersionPath(v('Report.docx'), (p) => taken.has(p)), v('Report (v3).docx'));
+  assert.equal(K.nextVersionPath(v('Report (v3).docx'), () => false), v('Report (v4).docx'));
+  assert.equal(K.nextVersionPath(v('notes'), () => false), v('notes (v2)'));
 });
 
 test('only work documents are kept', () => {
@@ -100,7 +102,7 @@ test('new documents dropped in the vault root are filed under Marginalia/Documen
   assert.equal(O.organizedPath('/v/Projects/Report.docx', '/v', none), null, 'a named folder is respected');
   assert.equal(O.organizedPath('/v/notes.md', '/v', none), null, 'notes are not deliverables');
   assert.equal(O.organizedPath('/v/script.py', '/v', none), null);
-  assert.equal(O.organizedPath('/v/Report.docx', '/v', (p) => p === '/v/Report.docx'), null, 'existing files are left alone');
+  assert.equal(O.organizedPath('/v/Report.docx', '/v', (p) => p === path.join('/v', 'Marginalia/Documents', 'Report.docx')), null, 'existing files are left alone');
   const vault = await mkdtemp(path.join(dir, 'org-'));
   const result = await runDocTools('csv-write', { outputPath: path.join(vault, 'Totals.csv'), rows: [['a']] }, { MARGINALIA_ORGANIZE_ROOT: vault, MARGINALIA_KEEP_ORIGINALS: '1' });
   assert.equal(result.outputPath, path.join(vault, 'Marginalia/Documents', 'Totals.csv'));

@@ -3,6 +3,7 @@ import test from 'node:test';
 import {createRequire} from 'node:module';
 import {mkdtemp,rm,writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {tmpdir} from 'node:os';
 import esbuild from 'esbuild';
 const bundle=path.resolve('.agentTeamForum.test.cjs');
 await esbuild.build({stdin:{contents:"export * from './src/agent/teamForum'; export * from './src/agent/workForum';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',outfile:bundle});
@@ -11,7 +12,7 @@ test.after(()=>rm(bundle,{force:true}));
 const writer={id:'writer',name:'Writer',purpose:'writing',providerId:'p',model:'model-a',tools:[],steps:5};
 const judge={...writer,id:'judge',purpose:'judge',name:'Judge',model:'model-b'};
 const team={decision:'automatic',agents:[writer,judge]};
-async function fixture(fn){const root=await mkdtemp('/private/tmp/marginalia-team-forum-');try{await fn(root,await AgentTeamForum.open(root,'test-session',team));}finally{await rm(root,{recursive:true,force:true});}}
+async function fixture(fn){const root=await mkdtemp(path.join(tmpdir(),'marginalia-team-forum-'));try{await fn(root,await AgentTeamForum.open(root,'test-session',team));}finally{await rm(root,{recursive:true,force:true});}}
 const started=(id,agent)=>({type:'toolStarted',toolName:'task',toolCallId:id,args:{subagent_type:`marginalia-agent-${agent}`,description:'Bounded assignment',prompt:'Use the forum topic, complete the requested work and return limitations.'}});
 test('forum-backed assignment and judge assessment persist on Node alone',()=>fixture(async(root,log)=>{
  await log.beginTurn('Draft a note and compare two alternatives if needed.');
@@ -30,7 +31,7 @@ test('forum persistence failure is surfaced, not replaced with success',()=>fixt
 }));
 test('long specialist names still give titles within the forum limit, and later turns keep recording',async()=>{
  const longName={...writer,id:'general-purpose-helper-for-first-line-manager-weekly-rollups',purpose:'judge'};
- const root=await mkdtemp('/private/tmp/marginalia-team-forum-');
+ const root=await mkdtemp(path.join(tmpdir(),'marginalia-team-forum-'));
  try{
   const log=await AgentTeamForum.open(root,'long-session',{decision:'automatic',agents:[longName]});
   const call={type:'toolStarted',toolName:'task',toolCallId:'long',args:{subagent_type:`marginalia-agent-${longName.id}`,description:'Prepare the weekly roll-up for Angela with team progress, risks, decisions and escalations',prompt:'x'}};
@@ -46,7 +47,7 @@ test('long specialist names still give titles within the forum limit, and later 
 });
 test('host titles use the configured display name and end at a word boundary',async()=>{
  const helper={...writer,id:'general-purpose-helper-for-first-line-manager-weekly-rollups',name:'General-purpose helper'};
- const root=await mkdtemp('/private/tmp/marginalia-team-forum-');
+ const root=await mkdtemp(path.join(tmpdir(),'marginalia-team-forum-'));
  try{
   const log=await AgentTeamForum.open(root,'names-session',{decision:'automatic',agents:[helper]});
   log.capture({type:'toolStarted',toolName:'task',toolCallId:'n',args:{subagent_type:`marginalia-agent-${helper.id}`,description:'Prepare the weekly roll-up for Angela with team progress, risks, decisions and escalations',prompt:'x'}});
@@ -59,7 +60,7 @@ test('host titles use the configured display name and end at a word boundary',as
  }finally{await rm(root,{recursive:true,force:true});}
 });
 test('an agent title or topic over the limit is shortened, not refused',async()=>{
- const root=await mkdtemp('/private/tmp/marginalia-team-forum-');
+ const root=await mkdtemp(path.join(tmpdir(),'marginalia-team-forum-'));
  try{
   const {forumPost}=createRequire(import.meta.url)(bundle);
   const {post}=await forumPost(path.join(root,FORUM_FILE),{topic:'Weekly roll-up '.repeat(20),author:'roll-up writer',kind:'note',title:'Summary of everything the team did this week, including progress, risks, decisions, escalations, coaching and the Job Jar for Angela',body:'b'});
@@ -69,7 +70,7 @@ test('an agent title or topic over the limit is shortened, not refused',async()=
  }finally{await rm(root,{recursive:true,force:true});}
 });
 test('each conversation gets its own topic, even when ids share a prefix',async()=>{
- const root=await mkdtemp('/private/tmp/marginalia-team-forum-');
+ const root=await mkdtemp(path.join(tmpdir(),'marginalia-team-forum-'));
  try{
   // Real ids are agent-<Date.now()>; their first 8 characters are the same for years.
   const a=await AgentTeamForum.open(root,'agent-1763768282001',team);const b=await AgentTeamForum.open(root,'agent-1763768999002',team);
@@ -78,7 +79,7 @@ test('each conversation gets its own topic, even when ids share a prefix',async(
  }finally{await rm(root,{recursive:true,force:true});}
 });
 test('a closed conversation topic stops recording but never fails the turn',async()=>{
- const root=await mkdtemp('/private/tmp/marginalia-team-forum-');const file=path.join(root,FORUM_FILE);
+ const root=await mkdtemp(path.join(tmpdir(),'marginalia-team-forum-'));const file=path.join(root,FORUM_FILE);
  try{
   const first=await AgentTeamForum.open(root,'agent-1763768282001',team);
   const id=(await forumRead(file,{topic:first.topic})).topic.id;

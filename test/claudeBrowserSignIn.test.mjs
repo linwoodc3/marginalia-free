@@ -5,6 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import esbuild from 'esbuild';
+import { scriptProgramsSkip } from './helpers/scriptPrograms.mjs';
 
 const dir = await mkdtemp(path.join(tmpdir(), 'marginalia-claude-login-'));
 const out = path.join(dir, 'signIn.cjs');
@@ -31,22 +32,22 @@ test('finds only Anthropic sign-in links in coloured output', () => {
   assert.equal(claudeSignInLink('no link'), '');
 });
 
-test('browser callback finishes the sign-in with no input', async () => {
+test('browser callback finishes the sign-in with no input', { skip: scriptProgramsSkip }, async () => {
   const links = [];
   await claudeBrowserSignIn(fake, { ...process.env, MODE: 'callback' }, { onManualLink: (url) => links.push(url) });
   assert.deepEqual(links, ['https://claude.ai/oauth/authorize?code=true&state=abc']);
 });
 
-test('a pasted code reaches Claude Code; a wrong code reports its error', async () => {
+test('a pasted code reaches Claude Code; a wrong code reports its error', { skip: scriptProgramsSkip }, async () => {
   await claudeBrowserSignIn(fake, { ...process.env, MODE: 'paste' }, { onManualLink: (_url, send) => send('  good-code ') });
   await assert.rejects(claudeBrowserSignIn(fake, { ...process.env, MODE: 'paste' }, { onManualLink: (_url, send) => send('bad') }), /Invalid code/);
 });
 
-test('times out and stops the program', async () => {
+test('times out and stops the program', { skip: scriptProgramsSkip }, async () => {
   await assert.rejects(claudeBrowserSignIn(fake, { ...process.env, MODE: 'hang' }, { timeoutMs: 200 }), /timed out/);
 });
 
-test('sign-in checks read Codex status from stderr and Claude status from JSON', async () => {
+test('sign-in checks read Codex status from stderr and Claude status from JSON', { skip: scriptProgramsSkip }, async () => {
   const fs = await import('node:fs/promises');
   const out2 = path.join(dir, 'runtime.cjs');
   await esbuild.build({ entryPoints: ['src/agent/subscriptionRuntime.ts'], bundle: true, platform: 'node', format: 'cjs', outfile: out2, logLevel: 'silent', external: ['obsidian', 'electron'] });

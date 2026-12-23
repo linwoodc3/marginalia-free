@@ -11,6 +11,8 @@ import JSZip from 'jszip';
 
 const bundle = path.resolve('.managedPlugins.test.cjs');
 await esbuild.build({ stdin: { contents: `export * from './src/services/managedPlugins'; export * from './src/services/agentCapabilityRegistry'; export * from './src/services/skillRegistry';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', outfile: bundle });
+// Windows starts a connector that is not an [.]exe through cmd /c (platformMcpCommand); these are the program and its arguments.
+const programArgs = (command) => (command[0] === 'cmd' && command[1] === '/c' ? command.slice(2) : command);
 const { ManagedPluginManager, managedPluginStorage, tokenizePluginCommand, discoverInstalledAgentCapabilities, discoverSkills } = createRequire(import.meta.url)(bundle);
 test.after(() => rm(bundle, { force: true }));
 
@@ -45,7 +47,7 @@ test('add/install/discover/update/uninstall is persistent and uses whole bundles
     const root = path.join(f.manager.installedRoot, 'review@team');
     let capabilities = await discoverInstalledAgentCapabilities(f.home, [f.manager.installedRoot]);
     assert.deepEqual(capabilities.installedPluginNames, ['review']);
-    assert.equal(capabilities.mcpServers.review.command[1], path.join(root, 'server.cjs'));
+    assert.equal(path.normalize(programArgs(capabilities.mcpServers.review.command)[1]), path.join(root, 'server.cjs'));
     assert.equal(capabilities.promptCommands[0].name, 'review:check');
     assert.match(capabilities.promptCommands[0].body, /\$ARGUMENTS/);
     const skills = await discoverSkills(capabilities.skillFolders);
@@ -62,7 +64,7 @@ test('add/install/discover/update/uninstall is persistent and uses whole bundles
     capabilities = await discoverInstalledAgentCapabilities(f.home, [f.manager.installedRoot]);
     assert.match((await readFile(path.join(root, 'server.cjs'), 'utf8')), /version 2/);
     assert.match(capabilities.promptCommands[0].body, /Updated command/);
-    assert.match(capabilities.mcpServers.review.command[1], /new-server/);
+    assert.match(programArgs(capabilities.mcpServers.review.command)[1], /new-server/);
     assert.ok((await discoverSkills(capabilities.skillFolders)).some(item => item.body.includes('Updated instructions')));
     const restarted = new ManagedPluginManager(f.manager.root);
     assert.match((await restarted.execute('/plugin list')).message, /review@team/);
@@ -250,7 +252,7 @@ test('publication failure rolls back every staged install and the saved state', 
     await writeFile(path.join(f.plugin, 'server.cjs'), 'changed');
     let failed = false;
     fs.rename = async (source, target) => {
-      if (!failed && source.endsWith('/state.json') && source.includes('.stage-') && target === path.join(f.manager.root, 'state.json')) {
+      if (!failed && source.endsWith(`${path.sep}state.json`) && source.includes('.stage-') && target === path.join(f.manager.root, 'state.json')) {
         failed = true; throw new Error('Simulated publication failure');
       }
       return originalRename(source, target);
@@ -345,7 +347,7 @@ test('an installed MCP server actually handshakes, lists and calls tools after a
     }
   });`;
   const exercise = async config => {
-    const child = spawn(process.execPath, config.command.slice(1), { stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, programArgs(config.command).slice(1), { stdio: ['pipe', 'pipe', 'pipe'] });
     try {
       const responses = await new Promise((resolve, reject) => {
         let buffer = ''; const messages = [];

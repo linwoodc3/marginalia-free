@@ -8,7 +8,8 @@ import esbuild from 'esbuild';
 
 // npm installs made under nvm/Volta/fnm (e.g. `npm install -g @openai/codex`) must be found,
 // along with the `node` their script needs. HOME is set before the module computes its list.
-test('program search includes nvm (newest first), Volta and fnm folders', async () => {
+// The macOS and Linux layout; Windows has its own (APPDATA, nvm-windows), see npmGlobalPaths.ts.
+test('program search includes nvm (newest first), Volta and fnm folders', { skip: process.platform === 'win32' && 'macOS and Linux folder layout' }, async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'nvm-path-'));
   try {
     const home = path.join(dir, 'home');

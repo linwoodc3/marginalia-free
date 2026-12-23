@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { mkdtemp } from 'node:fs/promises';
 import esbuild from 'esbuild';
@@ -9,7 +10,7 @@ import esbuild from 'esbuild';
 const dir = await mkdtemp(path.join(tmpdir(), 'marginalia-crash-reason-'));
 const out = path.join(dir, 'toolHost.cjs');
 await esbuild.build({ entryPoints: [path.resolve('src/agent/toolHost.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'silent', external: ['electron', 'obsidian'] });
-const { crashReason } = await import(out);
+const { crashReason } = await import(pathToFileURL(out).href);
 
 test('a Node crash names the error and where it happened, not the Node version', () => {
   const stderr = [

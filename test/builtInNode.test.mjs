@@ -76,7 +76,12 @@ const fakeUtility = {
 
 const host = new ToolHost(fakeUtility, shim);
 await host.start();
-test.after(async () => { host.stop(); for (const c of forks) c.kill(); await rm(root, { recursive: true, force: true }); });
+// Windows will not remove a folder a running program still uses: wait for each to exit first.
+test.after(async () => {
+  host.stop();
+  await Promise.all(forks.map((c) => (c.exitCode !== null || c.signalCode !== null ? null : new Promise((resolve) => { c.once('exit', resolve); c.kill(); }))));
+  await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+});
 
 function post(url, headers, body, extra = {}) {
   const u = new URL(url);

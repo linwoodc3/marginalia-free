@@ -112,7 +112,7 @@ test('choosing an ODT template opens its new copy in the default app', async () 
   const opened = new Promise(resolve => { globalThis.__resolveOpen = resolve; });
   N.officeFileFromTemplate(plugin, undefined, 'docx');
   globalThis.__lastPicker.onChooseItem(globalThis.__lastPicker.getItems()[0]);
-  assert.equal(await opened, '/vault/Marginalia/Documents/proposal.odt');
+  assert.equal(await opened, path.join('/vault', 'Marginalia', 'Documents', 'proposal.odt'));
   delete globalThis.__resolveOpen;
 });
 

@@ -5,6 +5,7 @@ import { generateKeyPairSync, sign } from 'node:crypto';
 import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import esbuild from 'esbuild';
 
@@ -142,7 +143,7 @@ test('monthly signing: renew continues from the last end date; due lists who to 
 });
 
 test('month arithmetic keeps month ends sensible', async () => {
-  const { addMonths } = await import(path.resolve('scripts/license/months.mjs'));
+  const { addMonths } = await import(pathToFileURL(path.resolve('scripts/license/months.mjs')).href);
   assert.equal(addMonths('2027-01-31', 1), '2027-02-28');
   assert.equal(addMonths('2028-01-31', 1), '2028-02-29');
   assert.equal(addMonths('2026-12-03', 1), '2027-01-03');

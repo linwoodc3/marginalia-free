@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
-import { realpathSync } from 'node:fs';
+import { realpathSync as jsRealpathSync } from 'node:fs';
+// The product resolves links with fs/promises realpath, the native one, which also expands Windows 8.3 names.
+const realpathSync = jsRealpathSync.native;
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -10,6 +12,7 @@ import esbuild from 'esbuild';
 // Isolate from the developer's real ~/.claude, ~/.codex and ~/.agents skill folders.
 const home = realpathSync(await mkdtemp(path.join(tmpdir(), 'marginalia-skill-access-home-')));
 process.env.HOME = home;
+process.env.USERPROFILE = home; // os.homedir() on Windows
 
 const bundles = {
   skills: path.resolve('.skillAccess.skillRegistry.test.cjs'),

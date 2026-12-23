@@ -6,6 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { createRequire } from 'node:module';
 import esbuild from 'esbuild';
+import { scriptProgramsSkip } from './helpers/scriptPrograms.mjs';
 
 // Optional API keys for Claude Code and Codex. Blank keeps each program's own sign-in.
 const dir = await mkdtemp(path.join(tmpdir(), 'marginalia-subauth-'));
@@ -38,7 +39,7 @@ test('Claude Code gets the key only when one is set, and never inherits one from
   } finally { if (saved === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = saved; }
 });
 
-test('Codex signs in once per key in its own folder, with the key on stdin, and switches to API sign-in', async () => {
+test('Codex signs in once per key in its own folder, with the key on stdin, and switches to API sign-in', { skip: scriptProgramsSkip }, async () => {
   const plugin = path.join(dir, 'vault', '.obsidian', 'plugins', 'marginalia');
   await mkdir(plugin, { recursive: true });
   const codex = await fakeCodex('codex-ok');
@@ -62,7 +63,7 @@ test('Codex signs in once per key in its own folder, with the key on stdin, and 
   assert.equal(existsSync(A.codexApiHome(plugin)), false);
 });
 
-test('a failed Codex sign-in says so without repeating the key', async () => {
+test('a failed Codex sign-in says so without repeating the key', { skip: scriptProgramsSkip }, async () => {
   const plugin = path.join(dir, 'fail-plugin');
   const codex = await fakeCodex('codex-fail', 1);
   await assert.rejects(A.ensureCodexApiSignIn(codex, plugin, 'sk-secret-123', process.env), error => {

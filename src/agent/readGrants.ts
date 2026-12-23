@@ -49,9 +49,9 @@ export function readGrantPatterns(permission: string | undefined, patterns: stri
  * and case folded on Windows and macOS, whose usual disks treat
  * "Downloads" and "downloads" (and "C:" and "c:") as the same place.
  */
-function normalize(p: string): string {
+function normalize(p: string, platform: NodeJS.Platform = process.platform): string {
   const slashed = p.replace(/^\\\\\?\\/, '').replace(/\\/g, '/');
-  return process.platform === 'win32' || process.platform === 'darwin' ? slashed.toLowerCase() : slashed;
+  return platform === 'win32' || platform === 'darwin' ? slashed.toLowerCase() : slashed;
 }
 
 /** A pattern naming a folder with a trailing separator covers what is inside it. */
@@ -89,7 +89,10 @@ export function withRealLocations(patterns: string[]): string[] {
     // Walk up to the deepest folder that exists, then resolve it.
     while (prefix && prefix !== path.dirname(prefix)) {
       try {
-        const real = realpathSync(prefix);
+        // realpath drops a trailing separator; keep it, or "sim/*" would become "sim*" and
+        // also cover a sibling such as "sim-other".
+        const resolved = realpathSync(prefix);
+        const real = /[\\/]$/.test(prefix) && !/[\\/]$/.test(resolved) ? `${resolved}${path.sep}` : resolved;
         if (real !== prefix) out.add(`${real}${rest}`);
         break;
       } catch {
@@ -261,10 +264,12 @@ function pruneOldConversationFiles(dir: string, keep: string): void {
  */
 export function osAccessHint(file: string, code: string | undefined, platform: NodeJS.Platform = process.platform, home = os.homedir()): string | null {
   if (code !== 'EPERM' && code !== 'EACCES' && code !== 'EBUSY') return null;
-  const lower = normalize(path.resolve(file));
+  // The path rules of the system named, not of this one, so each branch can be checked anywhere.
+  const p = platform === 'win32' ? path.win32 : path.posix;
+  const lower = normalize(p.resolve(file), platform);
   if (platform === 'darwin') {
     const protectedFolder = ['Desktop', 'Documents', 'Downloads', 'Library/Mobile Documents', 'Library/CloudStorage']
-      .find((folder) => lower.startsWith(`${normalize(path.join(home, folder))}/`));
+      .find((folder) => lower.startsWith(`${normalize(p.join(home, folder), platform)}/`));
     if (protectedFolder) {
       const label = protectedFolder.startsWith('Library') ? 'iCloud Drive or the cloud folder' : protectedFolder;
       return `macOS is blocking Obsidian from ${label}. Open System Settings > Privacy & Security > Files and Folders, find Obsidian, and turn on ${label}. Then try again.`;

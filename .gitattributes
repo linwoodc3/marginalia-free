@@ -1,0 +1,7 @@
+# Check text files out with LF on every system. Windows Git otherwise converts
+# them to CRLF, and the tests that read source files, or compare generated
+# files (icons, styles.css, i18n keys) with the committed copy, then fail there.
+* text=auto eol=lf
+
+# These rosters were committed with CRLF; keep them byte-for-byte.
+plugins/leader-analysis/references/roster/*.csv -text

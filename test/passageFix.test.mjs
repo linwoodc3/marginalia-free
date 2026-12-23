@@ -21,7 +21,7 @@ await esbuild.build({
     build.onResolve({ filter: /^obsidian$/ }, () => ({ path: 'obsidian', namespace: 'host' }));
     build.onResolve({ filter: /outsideCopyIndex$/ }, () => ({ path: 'outside', namespace: 'host' }));
     build.onLoad({ filter: /.*/, namespace: 'host' }, (args) => ({ contents: args.path === 'outside'
-      ? 'export async function workingCopyFor(app, p) { globalThis.copiedOutside = p; return "Marginalia/Outside files/" + p.split("/").pop(); } export async function originalOf() { return null; }'
+      ? 'export async function workingCopyFor(app, p) { globalThis.copiedOutside = p; return "Marginalia/Outside files/" + require("path").basename(p); } export async function originalOf() { return null; }'
       : 'export class FileSystemAdapter { constructor(b) { this.b = b; } getBasePath() { return this.b; } } export class TFile { constructor(p) { this.path = p; } } export class Notice { constructor(t) { (globalThis.notices ??= []).push(t); } }' }));
   } }],
 });

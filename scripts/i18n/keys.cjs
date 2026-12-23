@@ -20,7 +20,7 @@ const fnName = (n) => ((ts.isFunctionDeclaration(n) || ts.isMethodDeclaration(n)
 
 const keys = new Map(); // text → first place seen
 for (const file of files(path.join(root, 'src'))) {
-  const rel = path.relative(root, file);
+  const rel = path.relative(root, file).split(path.sep).join('/'); // the checks below use / on every system
   if (/^src\/i18n\//.test(rel)) continue;
   const text = fs.readFileSync(file, 'utf8');
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);

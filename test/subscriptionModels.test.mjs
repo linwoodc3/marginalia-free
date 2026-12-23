@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import esbuild from 'esbuild';
+import { scriptProgramsSkip } from './helpers/scriptPrograms.mjs';
 import {I18N_NAMES,I18N_SCRIPT} from './helpers/i18nBundle.mjs';
 import { I18N_GLOBALS_SCRIPT } from './helpers/i18nGlobals.mjs';
 const dir=await mkdtemp(path.join(tmpdir(),'subscription-models-'));
@@ -20,7 +21,7 @@ if(m.method==='account/read')result={account:{type:process.env.TEST_AUTH||'chatg
 if(m.method==='model/list')result=m.params.cursor?{data:[{model:'model-b',displayName:'Model B'}]}:{data:[{model:'model-a',displayName:'Model A'},{model:'hidden',hidden:true}],nextCursor:'page2'};
 if(!['initialize','account/read','model/list'].includes(m.method))process.exit(4);
 console.log(JSON.stringify({id:m.id,result}));});`,{mode:0o755});
-test('Codex picker reads paginated signed-in catalog without inference',async()=>{
+test('Codex picker reads paginated signed-in catalog without inference',{skip:scriptProgramsSkip},async()=>{
  assert.deepEqual(await readCodexModels(executable,process.env),[{id:'model-a',label:'Model A'},{id:'model-b',label:'Model B'}]);
  await assert.rejects(readCodexModels(executable,{...process.env,TEST_AUTH:'apiKey'}),/Sign in with ChatGPT/);
  assert.deepEqual((await listSubscriptionModels('claude')).map(m=>m.id),['opus','sonnet','haiku']);
@@ -32,7 +33,7 @@ test('no Codex app-server launch passes --stdio (Codex 0.114 rejects it; stdio i
  }
 });
 
-test('Codex model list reports why Codex quit',async()=>{
+test('Codex model list reports why Codex quit',{skip:scriptProgramsSkip},async()=>{
  const quitter=path.join(dir,'codex-old');
  await writeFile(quitter,`#\u0021${process.execPath}\nconsole.error("error: unrecognized subcommand 'app-server'");process.exit(2);`,{mode:0o755});
  await assert.rejects(readCodexModels(quitter,process.env),/Update Codex.*unrecognized subcommand/);

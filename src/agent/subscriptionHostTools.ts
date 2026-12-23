@@ -91,7 +91,10 @@ export function subscriptionHostTools(config: AgentSessionConfig, environment: N
         if (blocked) throw Error(blocked);
         try {
         text=await new Promise<string>((resolve,reject)=>{
-          const child=spawn(process.platform==='win32'?'cmd.exe':'/bin/sh',[process.platform==='win32'?'/c':'-c',args.command],{cwd:config.vaultPath,env:environment,detached:process.platform!=='win32',windowsHide:true,stdio:'pipe'});
+          // Windows: hand cmd the command line as written, the way Node's shell option does. Passed as an
+          // ordinary argument, every " in it reaches cmd as \" and a quoted program path is "not recognized".
+          const win=process.platform==='win32';
+          const child=spawn(win?'cmd.exe':'/bin/sh',win?['/d','/s','/c',`"${args.command}"`]:['-c',args.command],{cwd:config.vaultPath,env:environment,detached:!win,windowsHide:true,windowsVerbatimArguments:win,stdio:'pipe'});
           running.add(child);let output='',timedOut=false;
           const timer=setTimeout(()=>{timedOut=true;stop(child);void killGracefully(child);},Math.min(3600000,Math.max(1,Number(args.timeout)||120000)));
           const collect=(chunk:Buffer)=>{output=(output+chunk.toString('utf8')).slice(-2000000);};child.stdout.on('data',collect);child.stderr.on('data',collect);child.stdin.end();

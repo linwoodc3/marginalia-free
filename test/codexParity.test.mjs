@@ -149,9 +149,9 @@ test('desktop bridges use Node when process.execPath is the Obsidian executable'
  try {
   const command=guard.settings.hooks.PreToolUse[0].hooks[0].command;
   assert(!command.includes('/not-a-node-runtime/Obsidian'));
-  const {execFile}=await import('node:child_process');
+  const {exec}=await import('node:child_process');
   const result=await new Promise((resolve,reject)=>{
-   const child=execFile('/bin/sh',['-c',command],(error,stdout)=>error?reject(error):resolve(JSON.parse(stdout)));
+   const child=exec(command,(error,stdout)=>error?reject(error):resolve(JSON.parse(stdout)));
    child.stdin.end(JSON.stringify({hook_event_name:'PreToolUse',tool_name:'Write',tool_input:{file_path:path.join(vault,'denied.txt'),content:'denied'}}));
   });
   assert.equal(result.hookSpecificOutput.permissionDecision,'deny');

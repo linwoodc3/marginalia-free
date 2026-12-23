@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { mkdtemp } from 'node:fs/promises';
@@ -11,7 +12,7 @@ import { FREE_SOURCE } from './helpers/edition.mjs';
 
 const out = path.join(await mkdtemp(path.join(tmpdir(), 'marginalia-where-')), 'where.cjs');
 await esbuild.build({ entryPoints: [path.resolve('src/services/whereThingsAre.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'silent' });
-const { PLACES, SETTINGS_SECTIONS, whereThingsAreGuide } = await import(out);
+const { PLACES, SETTINGS_SECTIONS, whereThingsAreGuide } = await import(pathToFileURL(out).href);
 
 const walk = (dir) => readdirSync(dir).flatMap((n) => { const p = path.join(dir, n); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.ts') && !p.endsWith('whereThingsAre.ts') ? [p] : []; });
 const source = walk('src').map((f) => readFileSync(f, 'utf8')).join('\n');

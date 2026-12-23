@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import esbuild from 'esbuild';
+import { scriptProgramsSkip } from './helpers/scriptPrograms.mjs';
 
 // 2026-12-18: pages Codex opened with its own web tool (web.run) never reached
 // Marginalia, so check_sources called them "Web address not opened" and
@@ -70,7 +71,7 @@ test('what Codex opened counts as opened in check_sources', async () => {
   assert.equal(unseen.status, 'web_not_seen');
 });
 
-test('Codex browser features are turned off only by names this Codex knows', async () => {
+test('Codex browser features are turned off only by names this Codex knows', { skip: scriptProgramsSkip }, async () => {
   const fake = async (name, listing, exit = 0) => {
     const file = path.join(root, name);
     await writeFile(file, `#\u0021/bin/sh\n[ "$1" = features ] || exit 9\nprintf '%s\\n' ${listing.map((l) => `'${l}'`).join(' ')}\nexit ${exit}\n`);

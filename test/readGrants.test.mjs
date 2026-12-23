@@ -16,15 +16,29 @@ await esbuild.build({ entryPoints: [path.resolve('src/agent/readGrants.ts')], bu
 const G = createRequire(import.meta.url)(bundle);
 test.after(() => rm(dir, { recursive: true, force: true }));
 
+// A full path in this system's spelling: grantCovers resolves the file it checks, which adds a drive letter on Windows.
+const abs = (p) => path.resolve(p);
+
 test('a folder grant covers everything under it and the folder itself, nothing beside it', () => {
-  const grant = ['/Users/me/Downloads/sim/*'];
+  const grant = [abs('/Users/me/Downloads/sim/*')];
   assert.equal(G.grantCovers(grant, '/Users/me/Downloads/sim/03_ground_truth/register.csv'), true);
   assert.equal(G.grantCovers(grant, '/Users/me/Downloads/sim'), true);
   assert.equal(G.grantCovers(grant, '/Users/me/Downloads/sim-other/x.csv'), false);
   assert.equal(G.grantCovers(grant, '/Users/me/Downloads/x.csv'), false);
-  assert.equal(G.grantCovers(['/Users/me/a.csv'], '/Users/me/a.csv'), true);
-  assert.equal(G.grantCovers(['/Users/me/a?.csv'], '/Users/me/ab.csv'), true);
-  assert.equal(G.grantCovers(['/Users/me/(x)/*'], '/Users/me/(x)/f'), true, 'regex characters in paths are literal');
+  assert.equal(G.grantCovers([abs('/Users/me/a.csv')], '/Users/me/a.csv'), true);
+  assert.equal(G.grantCovers([abs('/Users/me/a?.csv')], '/Users/me/ab.csv'), true);
+  assert.equal(G.grantCovers([abs('/Users/me/(x)/*')], '/Users/me/(x)/f'), true, 'regex characters in paths are literal');
+});
+
+test('a grant for an existing folder, matched where it really is, still covers nothing beside it', async () => {
+  // realpath drops a folder's trailing separator; "sim/*" once became "sim*", which also covered "sim-other".
+  const { mkdir } = await import('node:fs/promises');
+  const base = path.join(dir, 'real-locations');
+  await mkdir(path.join(base, 'sim'), { recursive: true });
+  await mkdir(path.join(base, 'sim-other'), { recursive: true });
+  const patterns = G.withRealLocations([`${path.join(base, 'sim')}${path.sep}*`]);
+  assert.equal(G.grantCovers(patterns, path.join(base, 'sim', 'a.csv')), true);
+  assert.equal(G.grantCovers(patterns, path.join(base, 'sim-other', 'a.csv')), false);
 });
 
 test('only read approvals are shared, and never a home folder, a drive or a key folder', () => {
@@ -36,13 +50,14 @@ test('only read approvals are shared, and never a home folder, a drive or a key 
 
 test('conversation grants add up; saved grants are rewritten from Settings; old conversation files are pruned', async () => {
   const plugin = path.join(dir, 'plugin');
-  assert.deepEqual(G.recordConversationGrant(plugin, 'c1', 'external_directory', ['/a/*']), ['/a/*']);
+  // Folders that exist nowhere, so no real-location copy is added (D:\\a exists on Windows CI runners).
+  assert.deepEqual(G.recordConversationGrant(plugin, 'c1', 'external_directory', ['/no-such-a/*']), ['/no-such-a/*']);
   G.recordConversationGrant(plugin, 'c1', 'read', ['/b/file.csv']);
   G.recordConversationGrant(plugin, 'c1', 'bash', ['/c/*']);
-  assert.deepEqual(G.readGrantFile(G.conversationGrantFile(plugin, 'c1')), ['/a/*', '/b/file.csv']);
+  assert.deepEqual(G.readGrantFile(G.conversationGrantFile(plugin, 'c1')), ['/b/file.csv', '/no-such-a/*']);
   process.env.MARGINALIA_ANALYSIS_READ_GRANTS = [G.vaultGrantFile(plugin), G.conversationGrantFile(plugin, 'c1')].join(path.delimiter);
   G.syncVaultGrants(plugin, [{ permission: 'external_directory', patterns: ['/v/*'], scope: 'vault' }, { permission: 'bash', patterns: ['ls *'], scope: 'vault' }]);
-  assert.deepEqual(G.grantsFromEnv().sort(), ['/a/*', '/b/file.csv', '/v/*']);
+  assert.deepEqual(G.grantsFromEnv().sort(), ['/b/file.csv', '/no-such-a/*', '/v/*']);
   G.syncVaultGrants(plugin, []);
   assert.deepEqual(G.readGrantFile(G.vaultGrantFile(plugin)), [], 'removing a saved approval empties the file');
   const old = G.conversationGrantFile(plugin, 'old');
@@ -57,7 +72,7 @@ test('conversation grants add up; saved grants are rewritten from Settings; old 
 
 test('Windows and macOS spellings of one place all match: case, separators, long-path prefix, trailing slash', () => {
   if (process.platform === 'win32' || process.platform === 'darwin') {
-    assert.equal(G.grantCovers(['/Users/Me/Downloads/Sim/*'], '/users/me/downloads/sim/a.csv'), true, 'case-insensitive disks');
+    assert.equal(G.grantCovers([abs('/Users/Me/Downloads/Sim/*')], '/users/me/downloads/sim/a.csv'), true, 'case-insensitive disks');
   }
   assert.equal(G.wildcardMatches('C:\\Users\\Me\\Sim\\*', 'C:/Users/Me/Sim/data/a.csv'), true, 'backslashes and slashes');
   assert.equal(G.wildcardMatches('\\\\?\\C:\\Users\\Me\\Sim\\*', 'C:\\Users\\Me\\Sim\\a.csv'), true, 'Windows long-path prefix');
@@ -65,8 +80,8 @@ test('Windows and macOS spellings of one place all match: case, separators, long
   assert.equal(G.wildcardMatches('C:\\Users\\Me\\Sim\\', 'C:\\Users\\Me\\Sim\\a.csv'), true);
 });
 
-test('grant file names may contain ; or : (legal on Windows and macOS), so the list travels as JSON', async () => {
-  const odd = path.join(dir, 'odd;name:here');
+test('grant file names may contain ; (legal on Windows and macOS) or : (legal on macOS), so the list travels as JSON', async () => {
+  const odd = path.join(dir, process.platform === 'win32' ? 'odd;name' : 'odd;name:here');
   const file = path.join(odd, 'grants.json');
   await (await import('node:fs/promises')).mkdir(odd, { recursive: true });
   await writeFile(file, JSON.stringify({ schema: 1, patterns: ['/x/*'] }));
@@ -89,8 +104,8 @@ test('when the operating system blocks a read, the message says what to change o
 test('cited sources open when any approval in this vault covers them', async () => {
   const plugin = path.join(dir, 'plugin-open');
   assert.deepEqual(G.approvedReadPatterns(plugin), [], 'nothing approved yet');
-  G.recordConversationGrant(plugin, 'a', 'external_directory', ['/Users/me/Downloads/sim/*']);
-  G.syncVaultGrants(plugin, [{ permission: 'external_directory', patterns: ['/Volumes/Share/reports/*'], scope: 'vault' }]);
+  G.recordConversationGrant(plugin, 'a', 'external_directory', [abs('/Users/me/Downloads/sim/*')]);
+  G.syncVaultGrants(plugin, [{ permission: 'external_directory', patterns: [abs('/Volumes/Share/reports/*')], scope: 'vault' }]);
   const approved = G.approvedReadPatterns(plugin);
   assert.equal(G.grantCovers(approved, '/Users/me/Downloads/sim/03_ground_truth/expected_comment_register.csv'), true);
   assert.equal(G.grantCovers(approved, '/Volumes/Share/reports/q3.pdf'), true);

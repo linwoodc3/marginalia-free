@@ -18,6 +18,7 @@ import { markdownToPdf } from './markdownPdf';
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync, writeSync } from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 import { AsyncLocalStorage } from 'async_hooks';
 import { searchTextFiles } from '../services/fileSearch';
 import { readTextFile } from '../services/textFileReader';
@@ -1092,7 +1093,7 @@ async function pdfScanImages(args: JsonObject): Promise<void> {
   const fromPage = Math.max(1, Number(args.fromPage) || 1);
   const maxPages = Math.min(30, Math.max(1, Number(args.maxPages) || 10));
   const { getDocument, GlobalWorkerOptions, OPS } = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  GlobalWorkerOptions.workerSrc = path.join(__dirname, 'pdf.worker.mjs');
+  GlobalWorkerOptions.workerSrc = pathToFileURL(path.join(__dirname, 'pdf.worker.mjs')).href;
   mkdirSync(outputDir, { recursive: true });
   const loadingTask = getDocument({ data: new Uint8Array(readFileSync(inputPath)), useSystemFonts: true });
   const doc = await loadingTask.promise;
@@ -1149,7 +1150,7 @@ async function pdfRead(args: JsonObject): Promise<void> {
   // be bundled in) — __dirname here is doc-tools.cjs's real runtime
   // directory, not a bundle-time path, so this resolves correctly wherever
   // the plugin folder actually lives on disk.
-  GlobalWorkerOptions.workerSrc = path.join(__dirname, 'pdf.worker.mjs');
+  GlobalWorkerOptions.workerSrc = pathToFileURL(path.join(__dirname, 'pdf.worker.mjs')).href;
   const data = new Uint8Array(readFileSync(inputPath));
   const loadingTask = getDocument({ data, useSystemFonts: true });
   const doc = await loadingTask.promise;

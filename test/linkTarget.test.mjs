@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import esbuild from 'esbuild';
 import { createRequire } from 'node:module';
+import path from 'node:path';
 const require = createRequire(import.meta.url);
 const built = await esbuild.build({ stdin: { contents: "export * from './src/services/linkTarget'; export * from './src/services/linkTimeout';", resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false });
 const module = { exports: {} };
@@ -115,15 +116,17 @@ test('chat dispatch opens the resolved href once, without re-decoding or cascadi
   const source = await readFile('src/view.ts', 'utf8');
   const method = source.slice(source.indexOf('  private async openLinkTarget('), source.indexOf('  private async openVaultLinkInPreview('));
   const transformed = await esbuild.transform(`return class View { ${method} };`, {loader:'ts', target:'es2020'});
-  const mappings = [{source:'/vault/Notes', destination:'/mapped'}, {source:'/mapped', destination:'/wrong'}];
+  // Full paths in this system's spelling (a drive letter and backslashes on Windows), as Obsidian gives them.
+  const abs = (p) => path.resolve(p);
+  const mappings = [{source:abs('/vault/Notes'), destination:abs('/mapped')}, {source:abs('/mapped'), destination:abs('/wrong')}];
   const notices = [];
   const View = new Function('resolveLink', 'readLinkMappings', 'loadDeviceValue', 'LINK_MAPPINGS_KEY', 'os', 'shell', 'Notice', transformed.code)(resolveLink, module.exports.readLinkMappings, () => mappings, 'mappings', {homedir:()=>'/home/test'}, {}, class { constructor(message) { notices.push(message); } });
   const view = new View();
   view.app = {};
-  view.vaultBasePath = () => '/vault';
+  view.vaultBasePath = () => abs('/vault');
   const opened = [];
   view.openResolvedFilesystemPath = async p => { opened.push(p); };
   await view.openLinkTarget(parseLinkHref('Notes/R%C3%A9sum%C3%A9%20%2523.pdf', true));
-  assert.deepEqual(opened, ['/mapped/Résumé %23.pdf']);
+  assert.deepEqual(opened, [path.join(abs('/mapped'), 'Résumé %23.pdf')]);
   assert.deepEqual(notices, []);
 });

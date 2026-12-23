@@ -5,6 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import esbuild from 'esbuild';
+import { scriptProgramsSkip } from './helpers/scriptPrograms.mjs';
 
 const dir = await mkdtemp(path.join(tmpdir(), 'marginalia-codex-login-'));
 const out = path.join(dir, 'signIn.cjs');
@@ -12,7 +13,7 @@ await esbuild.build({ entryPoints: ['src/agent/codexBrowserSignIn.ts'], bundle: 
 const { codexBrowserSignIn } = createRequire(import.meta.url)(out);
 test.after(() => rm(dir, { recursive: true, force: true }));
 
-test('Codex provides the browser URL and confirms its own ChatGPT login', async () => {
+test('Codex provides the browser URL and confirms its own ChatGPT login', { skip: scriptProgramsSkip }, async () => {
   const fake = path.join(dir, 'codex');
   await writeFile(fake, `#\u0021${process.execPath}
 const rl=require('readline').createInterface({input:process.stdin});

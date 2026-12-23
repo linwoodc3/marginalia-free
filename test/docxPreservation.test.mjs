@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
 import JSZip from 'jszip';
 import { Document, Packer, Paragraph } from 'docx';
@@ -12,8 +13,8 @@ const bundle = path.join(dir, 'preservation.cjs');
 buildSync({ entryPoints: ['src/docTools/docxPreservation.ts'], outfile: bundle, bundle: true, platform: 'node', format: 'cjs', logLevel: 'silent' });
 const markupBundle = path.join(dir, 'markup.cjs');
 buildSync({ entryPoints: ['src/docTools/wordReviewMarkup.ts'], outfile: markupBundle, bundle: true, platform: 'node', format: 'cjs', logLevel: 'silent' });
-const { readWordReviewMarkup } = (await import(markupBundle)).default;
-const { readPreservedDocx, writePreservedDocx } = (await import(bundle)).default;
+const { readWordReviewMarkup } = (await import(pathToFileURL(markupBundle).href)).default;
+const { readPreservedDocx, writePreservedDocx } = (await import(pathToFileURL(bundle).href)).default;
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const paragraphs = '<w:p><w:pPr><w:pStyle w:val="TemplateBody"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t>Old text</w:t></w:r></w:p>'
  + '<w:p><w:commentRangeStart w:id="3"/><w:r><w:t>Commented text</w:t></w:r><w:commentRangeEnd w:id="3"/><w:r><w:commentReference w:id="3"/></w:r></w:p>'

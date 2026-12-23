@@ -13,6 +13,13 @@ export function executableFixture(name) {
   const fixture = path.resolve('test/fixtures', name);
   const dir = mkdtempSync(path.join(tmpdir(), 'marginalia-fixture-'));
   const launcher = path.join(dir, path.basename(name, '.mjs'));
+  // Windows runs no script header; a [.]cmd launcher is what npm installs there, and OpenCode
+  // starts one through cmd. (Claude Code and Codex start only a real [.]exe: see scriptPrograms.mjs.)
+  if (process.platform === 'win32') {
+    const cmd = `${launcher}.cmd`;
+    writeFileSync(cmd, `@echo off\r\n"${process.execPath}" "${fixture}" %*\r\n`);
+    return cmd;
+  }
   writeFileSync(launcher, `${HEADER}\nimport(${JSON.stringify(pathToFileURL(fixture).href)});\n`);
   chmodSync(launcher, 0o755);
   return launcher;

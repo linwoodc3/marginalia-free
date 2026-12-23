@@ -157,8 +157,8 @@ export function findDbBrowser(env: NodeJS.ProcessEnv = process.env, platform: No
   if (env.MARGINALIA_DB_BROWSER) candidates.push(env.MARGINALIA_DB_BROWSER);
   if (platform === 'darwin') {
     const inner = t('DB Browser for SQLite.app/Contents/MacOS/DB Browser for SQLite');
-    candidates.push(path.join('/Applications', inner));
-    if (env.HOME) candidates.push(path.join(env.HOME, t('Applications'), inner));
+    candidates.push(path.posix.join('/Applications', inner));
+    if (env.HOME) candidates.push(path.posix.join(env.HOME, t('Applications'), inner));
   } else if (platform === 'win32') {
     const exe = path.win32.join(t('DB Browser for SQLite'), t('DB Browser for SQLite.exe'));
     for (const base of [env.ProgramFiles, env['ProgramFiles(x86)'], env.LOCALAPPDATA && path.win32.join(env.LOCALAPPDATA, t('Programs'))]) if (base) candidates.push(path.win32.join(base, exe));

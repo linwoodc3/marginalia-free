@@ -81,7 +81,8 @@ test('discovers configured OpenCode capabilities and active synced plugin skills
     },
   ]);
   assert.equal(result.skillFolders.includes(path.join(activePlugin, 'skills')), true);
-  assert.deepEqual(result.mcpServers.local.command, ['node', 'server.js']);
+  // Windows runs a connector that is not an [.]exe through cmd /c (platformMcpCommand).
+  assert.deepEqual(result.mcpServers.local.command, [...(process.platform === 'win32' ? ['cmd', '/c'] : []), 'node', 'server.js']);
   assert.equal(result.mcpServers['enabled-server'].enabled, true);
   assert.equal(result.mcpServers['disabled-server'], undefined);
   assert.equal(result.mcpServers.cached, undefined);
@@ -196,7 +197,7 @@ test('enabled Codex plugins are discovered from config and versioned cache manif
   const capabilities = await discoverInstalledAgentCapabilities(home);
 
   assert.deepEqual(capabilities.installedPluginNames, ['enabled-one']);
-  assert.match(capabilities.installedPlugins[0].root, /enabled-one\/2\.0\.0$/);
+  assert.match(capabilities.installedPlugins[0].root, /enabled-one[\\/]2\.0\.0$/);
   assert.ok(capabilities.skillFolders.includes(path.join(plugin('enabled-one', '2.0.0'), 'skills')));
 });
 

@@ -3,6 +3,7 @@ import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { homedir, tmpdir } from 'node:os';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { createRequire } from 'node:module';
 import esbuild from 'esbuild';
@@ -110,7 +111,7 @@ test('Vault only rejects a linked file that leads outside the vault', async () =
   await symlink(outside, path.join(vault, 'link'));
   const plugin = path.join(dir, 'vault-boundary.mjs');
   await writeFile(plugin, P.openCodeProtectedFilesSource(P.protectedPathsFor(vault), [], vault));
-  const hooks = await (await import(plugin)).default({ directory: vault });
+  const hooks = await (await import(pathToFileURL(plugin).href)).default({ directory: vault });
   await assert.rejects(hooks['tool.execute.before']({ tool: 'read' }, { args: { filePath: 'link/file.txt' } }), /outside the vault/);
   await assert.rejects(hooks['tool.execute.before']({ tool: 'write' }, { args: { filePath: 'link/file.txt' } }), /outside the vault/);
 });
@@ -137,16 +138,18 @@ test('outside-edit choices stay within their saved scope and can be reversed', (
 });
 
 test('OpenCode folder reads leave hidden locations out of the list', async () => {
-  const hidden = '/Volumes/LibreOffice';
+  // Full paths in this system's spelling, as OpenCode reports them.
+  const volumes = path.resolve('/Volumes');
+  const hidden = path.join(volumes, 'LibreOffice');
   const source = P.openCodeProtectedFilesSource(P.protectedPathsFor(path.join(dir, 'oc-vault'), null), [hidden]);
   const file = path.join(dir, 'oc-guard.mjs');
   await writeFile(file, source);
-  const hooks = await (await import(file)).default({ directory: path.join(dir, 'oc-vault') });
-  const output = { output: '<path>/Volumes</path>\n<type>directory</type>\n<entries>\nLibreOffice/\nMacintosh HD - Data/\nMacintosh HD/\n\n(3 entries)\n</entries>' };
+  const hooks = await (await import(pathToFileURL(file).href)).default({ directory: path.join(dir, 'oc-vault') });
+  const output = { output: `<path>${volumes}</path>\n<type>directory</type>\n<entries>\nLibreOffice/\nMacintosh HD - Data/\nMacintosh HD/\n\n(3 entries)\n</entries>` };
   await hooks['tool.execute.after']({ tool: 'read' }, output);
   assert.doesNotMatch(output.output, /LibreOffice/);
   assert.match(output.output, /Macintosh HD - Data\/\nMacintosh HD\/\n\n\(2 entries\)/);
-  const file2 = { output: '<path>/Volumes/x.txt</path>\n<type>file</type>\n<content>LibreOffice/</content>' };
+  const file2 = { output: `<path>${path.join(volumes, 'x.txt')}</path>\n<type>file</type>\n<content>LibreOffice/</content>` };
   await hooks['tool.execute.after']({ tool: 'read' }, file2);
   assert.match(file2.output, /LibreOffice/, 'file contents are untouched');
   await assert.rejects(hooks['tool.execute.before']({ tool: 'read' }, { args: { filePath: hidden } }), /hidden in Marginalia Settings/);

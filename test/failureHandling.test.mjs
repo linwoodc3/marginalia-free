@@ -24,8 +24,8 @@ const { OpenCodeRuntime, providerFailureInLogLine } = require(runtimeBundle);
 
 const fixturePath = executableFixture('fake-opencode.mjs');
 const fixtureDir = await mkdtemp(path.join(tmpdir(), 'marginalia-fake-opencode-failure-'));
-const fakeOpencode = process.platform === 'win32' ? path.join(fixtureDir, 'opencode.cmd') : fixturePath;
-if (process.platform === 'win32') await writeFile(fakeOpencode, `@echo off\r\n"${process.execPath}" "${fixturePath}" %*\r\n`);
+// executableFixture gives a [.]cmd launcher on Windows, which OpenCode starts through cmd.
+const fakeOpencode = fixturePath;
 
 test.after(async () => {
   await rm(classifierBundle, { force: true });

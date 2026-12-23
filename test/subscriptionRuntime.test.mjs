@@ -4,7 +4,8 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, symlink, chmod } from 'node:fs
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { execFile } from 'node:child_process';
+import { exec } from 'node:child_process';
+import { scriptProgramsSkip } from './helpers/scriptPrograms.mjs';
 import esbuild from 'esbuild';
 import { executableFixture } from './helpers/executableFixture.mjs';
 import { existsSync } from 'node:fs';
@@ -15,7 +16,7 @@ const { SubscriptionRuntime, SubscriptionEvents, createClaudeGuard, claudeToolRe
 test.after(async () => { await rm(root, { recursive: true, force: true }); });
 const config = vaultPath => ({ marginaliaSessionId: 'test', provider: { id: 'fake', apiKey: 'NEVER_FORWARD', baseUrl: '', models: [] }, model: 'default', vaultPath, sessionDir: path.join(vaultPath, '.obsidian', 'runtime'), permissionProfile: 'askFirst', keepOriginals: true, organizeFiles: false, vaultOnlyTempFiles: true });
 
-test('first-run CLI choice requires sign-in and prefers a ChatGPT plan for Codex', async () => {
+test('first-run CLI choice requires sign-in and prefers a ChatGPT plan for Codex', { skip: scriptProgramsSkip }, async () => {
   const cli = path.join(root, 'login-status');
   const setOutput = async (text, status = 0) => {
     await writeFile(cli, `#\u0021/bin/sh\nprintf '%s\\n' '${text}'\nexit ${status}\n`);
@@ -72,8 +73,8 @@ test('Claude guards deny protected paths, linked paths, shell tools and read-onl
   assert.equal(claudeToolRefusal(c, 'askFirst', 'Glob', { path: vault, pattern: '*' }, guardDir), null);
   assert.equal(claudeToolRefusal(c, 'askFirst', 'Grep', { path: path.join(vault, 'Notes'), pattern: '..' }, guardDir), null);
   assert.match(claudeToolRefusal(c, 'askFirst', 'Glob', { path: vault, pattern: '**/*' }, guardDir), /specific content folder/);
-  const args = codexPermissionArgs(c).join(' '); assert.match(args, /default_permissions="marginalia"/); assert.match(args, /\.obsidian.*deny/); assert.match(args, /approval_policy="never"/); assert(!args.includes('workspace-write')); assert.match(args, /:root.*deny/); assert.match(args, /:minimal.*read/);
-  const privateArgs = codexPermissionArgs({ ...c, privatePaths: [path.join(vault, 'Notes', 'secret')] }).join(' ');
+  const args = codexPermissionArgs(c, undefined, 'chatgpt', 'darwin').join(' '); assert.match(args, /default_permissions="marginalia"/); assert.match(args, /\.obsidian.*deny/); assert.match(args, /approval_policy="never"/); assert(!args.includes('workspace-write')); assert.match(args, /:root.*deny/); assert.match(args, /:minimal.*read/);
+  const privateArgs = codexPermissionArgs({ ...c, privatePaths: [path.join(vault, 'Notes', 'secret')] }, undefined, 'chatgpt', 'darwin').join(' ');
   assert.equal(privateArgs.includes(`${JSON.stringify(vault)} = "read"`), false, 'native file reads are off when a link could lead to a private path');
   assert.equal(privateArgs.includes(`${JSON.stringify(path.join(vault, 'Notes', 'secret'))} = "deny"`), true);
 });
@@ -87,7 +88,7 @@ test('Claude hook bridges Ask First and keeps an existing document unchanged', a
     // Execute the generated hook command as Claude does, rather than calling only its policy function.
     const command = guard.settings.hooks.PreToolUse[0].hooks[0].command;
     const invoke = event => new Promise((resolve, reject) => {
-      const child = execFile(process.platform === 'win32' ? 'cmd.exe' : '/bin/sh', [process.platform === 'win32' ? '/c' : '-c', command], (error, stdout) => error ? reject(error) : resolve(JSON.parse(stdout)));
+      const child = exec(command, (error, stdout) => error ? reject(error) : resolve(JSON.parse(stdout)));
       child.stdin.end(JSON.stringify(event));
     });
     const result = await invoke({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_use_id: 'write1', tool_input: { file_path: original, content: 'changed' } });
@@ -112,7 +113,7 @@ test('agents can read files the person attached, but nothing else in the session
   assert.equal(claudeToolRefusal(c, 'readOnly', 'Read', { file_path: staged }, path.join(c.sessionDir, 'guard')), null);
   assert.match(claudeToolRefusal(c, 'askFirst', 'Write', { file_path: staged, content: 'x' }, path.join(c.sessionDir, 'guard')), /private/);
   assert.match(claudeToolRefusal(c, 'askFirst', 'Read', { file_path: path.join(c.sessionDir, 'record.json') }, path.join(c.sessionDir, 'guard')), /private/);
-  assert.match(codexPermissionArgs(c).join(' '), new RegExp(`${JSON.stringify(attachments).replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')} = "read"`));
+  assert.match(codexPermissionArgs(c, undefined, 'chatgpt', 'darwin').join(' '), new RegExp(`${JSON.stringify(attachments).replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')} = "read"`));
   const plugin = path.join(vault, '.obsidian', 'plugins', 'marginalia');
   // Full access still asks a once-only command review (docs/access-policy-status.md, Commands); answer it as the person would.
   const reviews = [];
@@ -134,7 +135,7 @@ test('agents can read files the person attached, but nothing else in the session
   } finally { await guard.close(); }
 });
 
-for (const kind of ['claude', 'codex']) test(`${kind}: subprocess streaming, continuation, errors, cancellation and cleanup`, async () => {
+for (const kind of ['claude', 'codex']) test(`${kind}: subprocess streaming, continuation, errors, cancellation and cleanup`, { skip: scriptProgramsSkip }, async () => {
   const vault = path.join(root, kind); await mkdir(vault);
   const log = path.join(root, `${kind}-args.jsonl`); process.env.MARGINALIA_CLI_TEST_LOG = log;
   const runtime = new SubscriptionRuntime(kind, () => ({ path: executableFixture('fake-subscription.mjs'), model: 'default', effort: 'low' }));
@@ -172,7 +173,7 @@ test('conversation approval persists across hook instances, stays scoped, and ca
   const conversationApprovals = new Map(); let guard, cards = 0;
   const invoke = event => new Promise((resolve, reject) => {
     const command = guard.settings.hooks.PreToolUse[0].hooks[0].command;
-    const child = execFile('/bin/sh', ['-c', command], (error, stdout) => error ? reject(error) : resolve(JSON.parse(stdout)));
+    const child = exec(command, (error, stdout) => error ? reject(error) : resolve(JSON.parse(stdout)));
     child.stdin.end(JSON.stringify({hook_event_name:'PreToolUse', ...event}));
   });
   // The command card can be saved for the conversation; the separate command review is answered once each time and is never saved.
@@ -201,7 +202,7 @@ test('Claude: always allowing a Marginalia tool covers the tool, not one exact i
   const conversationApprovals = new Map(); let guard; const cards = [];
   const invoke = event => new Promise((resolve, reject) => {
     const command = guard.settings.hooks.PreToolUse[0].hooks[0].command;
-    const child = execFile('/bin/sh', ['-c', command], (error, stdout) => error ? reject(error) : resolve(JSON.parse(stdout)));
+    const child = exec(command, (error, stdout) => error ? reject(error) : resolve(JSON.parse(stdout)));
     child.stdin.end(JSON.stringify({hook_event_name:'PreToolUse', ...event}));
   });
   const emit = event => { if (event.type === 'permissionRequested') { cards.push(event); guard.respond(event.requestId, 'always'); } };
@@ -297,7 +298,7 @@ test('cancel waits for setup and cleanup before allowing the next send', async (
   await runtime.disposeAll();
 });
 
-for (const kind of ['claude', 'codex']) test(`${kind}: explanation sessions expose no native execution or host tools`, async () => {
+for (const kind of ['claude', 'codex']) test(`${kind}: explanation sessions expose no native execution or host tools`, { skip: scriptProgramsSkip }, async () => {
   const vault = path.join(root, `${kind}-explanation`); await mkdir(vault);
   const log = path.join(root, `${kind}-explanation-args.jsonl`); process.env.MARGINALIA_CLI_TEST_LOG = log;
   const runtime = new SubscriptionRuntime(kind, () => ({ path: executableFixture('fake-subscription.mjs'), model: 'default', effort: 'low' }));
@@ -347,6 +348,7 @@ test('Codex below the minimum version is refused with a plain update message', a
   assert.equal(codexTooOld('codex-cli 1.0.0'), '');
   assert.match(codexTooOld('codex-cli 0.113.9'), /Codex 0\.113\.9 is too old\. Marginalia needs Codex 0\.114\.0 or newer\. Update Codex/);
   assert.equal(codexTooOld('no version here'), '');
+  if (scriptProgramsSkip) return;
   const dir = await mkdtemp(path.join(tmpdir(), 'codex-floor-'));
   try {
     const old = path.join(dir, 'codex');

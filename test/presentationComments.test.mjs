@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
 import JSZip from 'jszip';
 const dir = mkdtempSync(path.join(tmpdir(), 'marginalia-pptx-comments-'));
 const bundle = path.join(dir,'comments.cjs');
 buildSync({entryPoints:['src/docTools/presentationComments.ts'],outfile:bundle,bundle:true,platform:'node',format:'cjs',logLevel:'silent'});
-const {readPresentationComments}=(await import(bundle)).default;
+const {readPresentationComments}=(await import(pathToFileURL(bundle).href)).default;
 test('slide comments follow relationships instead of assuming matching file numbers',async()=>{
  const zip=new JSZip();
  zip.file('ppt/commentAuthors.xml','<p:cmAuthorLst xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cmAuthor id="7" name="Reviewer A"/></p:cmAuthorLst>');

@@ -1292,7 +1292,9 @@ async function runTool(params: unknown, args: Record<string, unknown>): Promise<
         let ancestor = outputDir;
         for (;;) {
           try {
-            const realAncestor = await fs.realpath(ancestor);
+            // Same realpath as realWorkspaceRoot(): the native one expands Windows 8.3 short names
+            // (a folder spelled with ~1), and the vault root would then never contain the folder.
+            const realAncestor = realpathSync(ancestor);
             if (!isInside(realWorkspaceRoot(), realAncestor)) throw new Error('The output folder is a link outside this vault.');
             break;
           } catch (err) {

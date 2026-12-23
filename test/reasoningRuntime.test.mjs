@@ -7,6 +7,7 @@ import {createRequire} from 'node:module';
 import esbuild from 'esbuild';
 import ts from 'typescript';
 import { executableFixture } from './helpers/executableFixture.mjs';
+import { scriptProgramsSkip } from './helpers/scriptPrograms.mjs';
 import { I18N_GLOBALS_SCRIPT } from './helpers/i18nGlobals.mjs';
 const require=createRequire(import.meta.url);
 const dir=await mkdtemp(path.join(tmpdir(),'reasoning-runtime-'));
@@ -53,7 +54,7 @@ test('completed reasoning adds a missing streamed suffix only once',()=>{
  {method:'item/completed',params:{item:{id:'r',type:'reasoning',summary:['Partial summary.']}}}
  ]);assert.equal(thinking(events),'Partial summary.');
 });
-test('subscription launches request supported reasoning summaries',async()=>{
+test('subscription launches request supported reasoning summaries',{skip:scriptProgramsSkip},async()=>{
  for(const kind of ['codex','claude']){
  const vault=path.join(dir,kind);await mkdir(vault);const log=path.join(dir,kind+'.log');
  const saved=process.env.MARGINALIA_CLI_TEST_LOG;process.env.MARGINALIA_CLI_TEST_LOG=log;

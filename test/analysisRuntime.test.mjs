@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, stat, writeFile, mkdir, symlink, realpath } from 'node:fs/promises';
+import { realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -22,11 +23,13 @@ await esbuild.build({
 });
 
 const require = createRequire(import.meta.url);
-const { configureAnalysisRuntimeForTests, configureRRuntimeForTests, describeRRuntime, profileTable, runAnalysis, runRAnalysis, researchInterpreterPaths } = require(bundlePath);
+const { AnalysisSandboxUnavailableError, configureAnalysisRuntimeForTests, configureRRuntimeForTests, describeRRuntime, profileTable, runAnalysis, runRAnalysis, researchInterpreterPaths } = require(bundlePath);
 
+// Without Marginalia's own Python (CI), ask the system Python where it lives; `which` gives a
+// Git Shell path on Windows that Node cannot start.
 const pythonPath = await stat(localPythonPath)
   .then(() => localPythonPath)
-  .catch(() => execFileSync('which', ['python3'], { encoding: 'utf8' }).trim());
+  .catch(() => execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim());
 const stdlibPaths = execFileSync(pythonPath, [
   '-c',
   'import site, sysconfig; print(sysconfig.get_paths()["stdlib"]); print(site.getsitepackages()[0])',
@@ -39,6 +42,20 @@ configureAnalysisRuntimeForTests({
   pythonExecutablePath: pythonPath,
   pythonReadPaths: [path.dirname(path.dirname(pythonPath)), ...stdlibPaths],
 });
+
+// The sandbox tests need a sandbox that starts here (sandbox-exec on macOS; bubblewrap and socat
+// on Linux; a sandbox account on Windows) and a Python with pandas and openpyxl. Marginalia's own
+// Python (npm run setup:analysis-python) has both; a CI runner usually has neither. Find out once.
+const sandboxSkip = await (async () => {
+  const probe = await mkdtemp(path.join(testRoot, 'probe-'));
+  try {
+    const result = await runAnalysis([], 'import pandas, openpyxl', path.join(probe, 'out'));
+    return result.exitCode === 0 ? false : `the analysis Python lacks pandas or openpyxl: ${result.stderr.trim().split('\n').pop()}`;
+  } catch (err) {
+    if (err instanceof AnalysisSandboxUnavailableError) return err.message;
+    throw err;
+  }
+})();
 
 const localRPath = path.resolve('.marginalia-r', 'bin', process.platform === 'win32' ? 'Rscript.exe' : 'Rscript');
 const rInstalled = await stat(localRPath).then(() => true, () => false);
@@ -68,7 +85,7 @@ test.after(async () => {
   await rm(testRoot, { recursive: true, force: true });
 });
 
-test('script attempting to read outside scratch fails', async () => {
+test('script attempting to read outside scratch fails', { skip: sandboxSkip }, async () => {
   const workDir = await mkdtemp(path.join(testRoot, 'read-deny-'));
   const deniedHomePath = path.resolve('package.json');
 
@@ -85,7 +102,7 @@ Path(${JSON.stringify(deniedHomePath)}).read_text()
   assert.match(result.stderr, /Operation not permitted|Permission denied|sandbox|deny|not permitted/i);
 });
 
-test('script attempting any network call fails', async () => {
+test('script attempting any network call fails', { skip: sandboxSkip }, async () => {
   const workDir = await mkdtemp(path.join(testRoot, 'network-deny-'));
   const result = await runAnalysis(
     [],
@@ -100,7 +117,7 @@ urllib.request.urlopen("https://example.com", timeout=5).read()
   assert.match(result.stderr, /blocked|denied|sandbox|network|not permitted|urlopen/i);
 });
 
-test('script attempting to write outside scratch fails and cannot touch outputDir directly', async () => {
+test('script attempting to write outside scratch fails and cannot touch outputDir directly', { skip: sandboxSkip }, async () => {
   const workDir = await mkdtemp(path.join(testRoot, 'write-deny-'));
   const outputDir = path.join(workDir, 'real-output');
   const outsidePath = path.join(outputDir, 'escape.txt');
@@ -119,7 +136,7 @@ Path(${JSON.stringify(outsidePath)}).write_text("escaped")
   await assert.rejects(() => stat(outsidePath));
 });
 
-test('cleanup removes scratch dir even when script throws', async () => {
+test('cleanup removes scratch dir even when script throws', { skip: sandboxSkip }, async () => {
   const workDir = await mkdtemp(path.join(testRoot, 'cleanup-'));
   const result = await runAnalysis(
     [],
@@ -138,7 +155,7 @@ raise RuntimeError("boom")
   await assert.rejects(() => stat(scratchDir));
 });
 
-test('profileTable returns schema, dtypes, and null counts', async () => {
+test('profileTable returns schema, dtypes, and null counts', { skip: sandboxSkip }, async () => {
   const workDir = await mkdtemp(path.join(testRoot, 'profile-'));
   const input = path.join(workDir, 'table.csv');
   await writeFile(input, 'name,count,score\nAda,1,1.5\nGrace,,2.25\n');
@@ -154,7 +171,7 @@ test('profileTable returns schema, dtypes, and null counts', async () => {
   ]);
 });
 
-test('profileTable supports Excel workbooks', async () => {
+test('profileTable supports Excel workbooks', { skip: sandboxSkip }, async () => {
   const workDir = await mkdtemp(path.join(testRoot, 'profile-xlsx-'));
   const input = path.join(workDir, 'table.xlsx');
   execFileSync(
@@ -186,7 +203,7 @@ test('profileTable supports Excel workbooks', async () => {
   ]);
 });
 
-test('successful analysis copies designated scratch output files to real outputDir', async () => {
+test('successful analysis copies designated scratch output files to real outputDir', { skip: sandboxSkip }, async () => {
   const workDir = await mkdtemp(path.join(testRoot, 'copy-out-'));
   const outputDir = path.join(workDir, 'out');
   const result = await runAnalysis(
@@ -203,7 +220,7 @@ Path("output/result.txt").write_text("trusted copy out")
   assert.equal(await readFile(path.join(outputDir, 'result.txt'), 'utf8'), 'trusted copy out');
 });
 
-test('writable databases are created, committed back, and left alone when unchanged or the script fails', async () => {
+test('writable databases are created, committed back, and left alone when unchanged or the script fails', { skip: sandboxSkip }, async () => {
   const workDir = await mkdtemp(path.join(testRoot, 'databases-'));
   const outputDir = path.join(workDir, 'out');
   const db = path.join(workDir, 'state', 'work.sqlite');
@@ -265,5 +282,5 @@ test('analysis runtime uses only Marginalia\'s own Python and otherwise reports 
  test('research Python read grants cannot reach private data through symlink aliases', async () => {
  const root=await mkdtemp(path.join(testRoot,'research-paths-'));const privateDir=path.join(root,'private');await mkdir(privateDir);const alias=path.join(root,'alias');await symlink(root,alias,'dir');
  assert.throws(()=>researchInterpreterPaths([alias],[privateDir]),/encompasses private/);
- const library=path.join(root,'library');await mkdir(library);assert.deepEqual(researchInterpreterPaths([library],[privateDir]),[await realpath(library)]);
+ const library=path.join(root,'library');await mkdir(library);assert.deepEqual(researchInterpreterPaths([library],[privateDir]),[realpathSync(library)]); // the same realpath it uses: on Windows the native one would expand 8.3 names
  });

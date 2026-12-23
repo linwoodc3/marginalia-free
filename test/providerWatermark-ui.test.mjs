@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import esbuild from 'esbuild';
 import {createRequire} from 'node:module';import {readdir,mkdir,readFile} from 'node:fs/promises';import path from 'node:path';import {homedir,tmpdir} from 'node:os';
 const require=createRequire(import.meta.url);let pw;
-try{pw=require('playwright');}catch{for(const d of await readdir(path.join(homedir(),'.npm/_npx'))){try{pw=require(path.join(homedir(),'.npm/_npx',d,'node_modules/playwright'));break;}catch{}}}
+try{pw=require('playwright');}catch{for(const d of await readdir(path.join(homedir(),'.npm/_npx')).catch(()=>[])){try{pw=require(path.join(homedir(),'.npm/_npx',d,'node_modules/playwright'));break;}catch{}}}
 const built=await esbuild.build({entryPoints:['src/ui/brandMark.ts'],bundle:true,write:false,platform:'browser',format:'iife',globalName:'Marks'});
 const css=await readFile('styles.css','utf8');
 test('bundled provider artwork renders offline, switches and hides in both themes', {skip:!pw},async()=>{

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { createRequire } from 'node:module';
 import esbuild from 'esbuild';
@@ -72,7 +73,7 @@ test('approval text says what the agent wants to do', () => {
 test('attachments become file parts like opencode run -f', () => {
   const part = attachmentPart('/vault/pic.PNG');
   assert.equal(part.mime, 'image/png');
-  assert.equal(part.url, 'file:///vault/pic.PNG');
+  assert.equal(part.url, pathToFileURL('/vault/pic.PNG').href);
   assert.equal(attachmentPart('/vault/a.docx').mime, 'text/plain');
 });
 

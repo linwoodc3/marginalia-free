@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
 import JSZip from 'jszip';
 import { Document, Packer, Paragraph } from 'docx';
@@ -13,8 +14,8 @@ test.after(() => rmSync(dir, { recursive: true, force: true }));
 for (const [entry, out] of [['src/docTools/docxPatch.ts', 'patch.cjs'], ['src/docTools/wordReviewMarkup.ts', 'markup.cjs']]) {
   buildSync({ entryPoints: [entry], outfile: path.join(dir, out), bundle: true, platform: 'node', format: 'cjs', logLevel: 'silent' });
 }
-const { patchDocx } = (await import(path.join(dir, 'patch.cjs'))).default;
-const { readWordReviewMarkup } = (await import(path.join(dir, 'markup.cjs'))).default;
+const { patchDocx } = (await import(pathToFileURL(path.join(dir, 'patch.cjs')).href)).default;
+const { readWordReviewMarkup } = (await import(pathToFileURL(path.join(dir, 'markup.cjs')).href)).default;
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
