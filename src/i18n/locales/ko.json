@@ -97,6 +97,7 @@
  "; Track Changes is off": "; 변경 내용 추적이 꺼져 있어요",
  "; Track Changes is on": "; 변경 내용 추적이 켜져 있어요",
  ": {0} to raise": ": 제기할 사항 {0}건",
+ "Comparisons use Read Only access so models cannot change the same files. Test writing tasks separately after choosing a model.": "비교에는 읽기 전용 접근 권한을 사용하므로 여러 모델이 같은 파일을 변경하지 않습니다. 쓰기 작업은 모델을 선택한 후 따로 시험하세요.",
  "· Fixed — failed last check": "· 수정됨 — 지난 점검에서 실패",
  "· New failure — passed last check": "· 새 실패 — 지난 점검에서는 통과",
  "“{0}” — called new, but on the forum ({1}) {2}.": "“{0}” — 새롭다고 했지만 포럼({1})에서는 {2}.",

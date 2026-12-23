@@ -761,6 +761,7 @@
  "Comparing documents",
  "Comparing explanations",
  "Comparing models",
+ "Comparisons use Read Only access so models cannot change the same files. Test writing tasks separately after choosing a model.",
  "Competencies from your discipline’s list, then the year’s goals; each only with evidence.",
  "Completed findings stay in the ledger. Removing a model reduces review coverage. One model family cannot establish cross-family verification.",
  "Computer schedule reached Marginalia for “{0}”. Use Run now to test the request.",

@@ -2351,6 +2351,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     modal.titleEl.setText(i18nT('Compare models'));
     const body = modal.contentEl;
     body.createEl('p', { text: i18nT('Send the same task to several models at once. Each answer opens in its own tab and runs on its own. Read them, then keep the one you like best.') });
+    body.createEl('p', { cls: 'marginalia-compare-hint', text: i18nT('Comparisons use Read Only access so models cannot change the same files. Test writing tasks separately after choosing a model.') });
 
     // 1. Skill (optional)
     const skillField = body.createDiv({ cls: 'marginalia-compare-field' });
@@ -2457,6 +2458,8 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
   /** Runs in a new comparison tab: this tab keeps its one model and sends the task straight away. */
   private async runComparison(prompt: string, model: ResolvedModel, skill: string | null): Promise<void> {
     this.modelRegistry.setOverride(model);
+    // Several models run the same task at once: none may change files the others are reading.
+    this.setPermissionProfileSilently('readOnly');
     this.refreshModelPickers();
     this.refreshStatus();
     const bar = createDiv({ cls: 'marginalia-compare-bar' });
@@ -3262,7 +3265,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     // Access level lives in Settings, not a per-message header control
     // — a brand-new conversation always picks up whatever is
     // currently configured there.
-    this.permissionProfile = this.plugin.settings.agentPermissionProfile;
+    this.permissionProfile = this.comparison ? 'readOnly' : this.plugin.settings.agentPermissionProfile;
     const vaultPath = this.vaultBasePath();
     const capabilitySummary = capabilitySummaryForPrompt(detectVaultCapabilities(this.app));
     const agentCapabilities = await discoverAgentCapabilitiesForSettings(this.plugin.settings);
@@ -3345,7 +3348,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     this.warmStart = null;
     let prepared: PreparedStart;
     try { prepared = await warm.promise; } catch { return null; }
-    this.permissionProfile = this.plugin.settings.agentPermissionProfile;
+    this.permissionProfile = this.comparison ? 'readOnly' : this.plugin.settings.agentPermissionProfile;
     const now = this.sessionConfigFor(prepared.marginaliaSessionId, resolved, prepared.parts);
     if (JSON.stringify(now) === JSON.stringify(prepared.config)) return prepared;
     void this.plugin.agentRuntime.dispose(prepared.marginaliaSessionId).catch(() => {});

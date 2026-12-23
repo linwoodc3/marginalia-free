@@ -97,6 +97,7 @@
  "; Track Changes is off": "。変更履歴の記録はオフです",
  "; Track Changes is on": "。変更履歴の記録はオンです",
  ": {0} to raise": ": 話題にすること {0} 件",
+ "Comparisons use Read Only access so models cannot change the same files. Test writing tasks separately after choosing a model.": "比較では読み取り専用アクセスを使い、複数のモデルが同じファイルを変更しないようにします。書き込み作業はモデルを選んだ後に個別に試してください。",
  "· Fixed — failed last check": "· 修正済み — 前回の確認では失敗",
  "· New failure — passed last check": "· 新たな失敗 — 前回の確認では成功",
  "“{0}” — called new, but on the forum ({1}) {2}.": "「{0}」— 新しいとされていますが、フォーラム（{1}）では {2}。",

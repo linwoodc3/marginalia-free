@@ -97,6 +97,7 @@
  "; Track Changes is off": "; Control de cambios desactivado",
  "; Track Changes is on": "; Control de cambios activado",
  ": {0} to raise": ": {0} que plantear",
+ "Comparisons use Read Only access so models cannot change the same files. Test writing tasks separately after choosing a model.": "Las comparaciones usan acceso de solo lectura para que los modelos no cambien los mismos archivos. Prueba las tareas de escritura por separado después de elegir un modelo.",
  "· Fixed — failed last check": "· Corregido: falló en la última comprobación",
  "· New failure — passed last check": "· Nuevo fallo: pasó la última comprobación",
  "“{0}” — called new, but on the forum ({1}) {2}.": "«{0}»: se presenta como nuevo, pero en el foro ({1}) {2}.",

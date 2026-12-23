@@ -97,6 +97,7 @@
  "; Track Changes is off": "；追蹤修訂已關閉",
  "; Track Changes is on": "；追蹤修訂已開啟",
  ": {0} to raise": "：要提出的是 {0}",
+ "Comparisons use Read Only access so models cannot change the same files. Test writing tasks separately after choosing a model.": "比較時使用唯讀權限，避免多個模型修改同一檔案。選定模型後，請單獨測試寫入任務。",
  "· Fixed — failed last check": "· 已修正——上次檢查未通過",
  "· New failure — passed last check": "· 新失敗——上次檢查已通過",
  "“{0}” — called new, but on the forum ({1}) {2}.": "「{0}」——被稱為新發現，但在論壇（{1}）{2}。",

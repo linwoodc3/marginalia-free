@@ -1,4 +1,5 @@
 {
+ "Comparisons use Read Only access so models cannot change the same files. Test writing tasks separately after choosing a model.": "比较时使用只读权限，避免多个模型修改同一文件。选定模型后，请单独测试写入任务。",
  "“{0}” and all its messages are removed from Marginalia for good. You can’t undo this.": "“{0}”及其所有消息将从 Marginalia 永久删除，无法撤销。",
  "A chat in this project is still answering. Stop it or let it finish, then delete the project.": "此项目中有聊天仍在回复。请停止它或等它完成，再删除项目。",
  "Also delete its {0} chats for good": "同时永久删除其 {0} 个聊天",
