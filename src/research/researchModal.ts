@@ -46,25 +46,36 @@ class VaultFolderPicker extends FuzzySuggestModal<TFolder> {
     getItemText(folder: TFolder): string { return folder.isRoot() ? i18nT('Whole vault') : folder.path; }
     onChooseItem(folder: TFolder): void { this.pick(folder); }
 }
-export class ResearchModal extends Modal {
+export type ResearchLink = { question: string; parentThread: string; branch: string };
+export type ResearchHooks = {
+    /** Starts the run outside this window, so closing it changes nothing. */
+    startInBackground: (thread: string) => void;
+    saveSettings: () => Promise<void>;
+    openThread?: string;
+};
+/** Where research is drawn: a pane in the work area, or a pop-up window. */
+interface ResearchHost {
+    close(): void;
+    /** Draws research again in the same place: a new or linked investigation, or one thread. */
+    reopen(linked?: ResearchLink, openThread?: string): void;
+}
+class ResearchPanel {
+    contentEl!: HTMLElement;
+    private host!: ResearchHost;
     private selected = '';
     private filter = 'report';
     private timer: ReturnType<typeof setInterval> | undefined;
     private signature = '';
     private ledger!: HTMLElement;
     private progress!: HTMLElement;
-    constructor(app: App, private service: ResearchService, private settings: MarginaliaSettings, private linked?: {
-        question: string;
-        parentThread: string;
-        branch: string;
-    }, private hooks?: {
-        /** Starts the run outside this window, so closing it changes nothing. */
-        startInBackground: (thread: string) => void;
-        saveSettings: () => Promise<void>;
-        openThread?: string;
-    }) { super(app); }
-    onOpen(): void {
-        this.modalEl.addClass('marginalia-research-modal');
+    constructor(private app: App, private service: ResearchService, private settings: MarginaliaSettings, private linked?: ResearchLink, private hooks?: ResearchHooks) { }
+    mount(contentEl: HTMLElement, host: ResearchHost): void {
+        this.contentEl = contentEl;
+        this.host = host;
+        this.onOpen();
+    }
+    private onOpen(): void {
+        this.contentEl.addClass('marginalia-research');
         this.contentEl.createEl('h2', { text: i18nT('Agentic research') });
         this.contentEl.createEl('p', { text: i18nT('Investigate a question, test explanations and compare model challenges. Selected source snapshots are sent to the models you choose. Findings remain agent-generated until you approve them.') });
         const sessions = this.contentEl.createDiv({ cls: 'marginalia-research-row' });
@@ -340,7 +351,7 @@ export class ResearchModal extends Modal {
                     this.settings.researchFamilies = families;
                     await this.hooks.saveSettings().catch(() => undefined);
                     this.hooks.startInBackground(t.id);
-                    this.close();
+                    this.host.reopen(undefined, t.id);
                     return;
                 }
                 this.selected = t.id;
@@ -495,7 +506,7 @@ export class ResearchModal extends Modal {
             if (item.kind === 'report')
                 this.button(card, i18nT('Approve these findings'), () => { this.service.forum.setStatus(t.id, item.id, 'HUMAN_APPROVED', i18nT('Explicitly approved by the vault user. Model and source verification statuses are retained separately.')); });
             if (item.kind === 'branch')
-                this.button(card, i18nT('Start linked investigation'), () => { const question = String(item.data.question); this.close(); new ResearchModal(this.app, this.service, this.settings, { question, parentThread: t.id, branch: item.id }, this.hooks && { ...this.hooks, openThread: undefined }).open(); });
+                this.button(card, i18nT('Start linked investigation'), () => { this.host.reopen({ question: String(item.data.question), parentThread: t.id, branch: item.id }); });
         }
     }
     private annotate(): void {
@@ -540,7 +551,7 @@ export class ResearchModal extends Modal {
         const modal = new Modal(this.app);
         modal.contentEl.createEl('h2', { text: i18nT('Delete this investigation?') });
         modal.contentEl.createEl('p', { text: i18nT('This removes the forum, source snapshots and execution history from the research database. Original files and exported copies remain in your vault. This cannot be undone.') });
-        this.button(modal.contentEl, i18nT('Delete research record'), () => { this.service.forum.deleteThread(id, i18nT('Explicit user deletion in research interface')); modal.close(); this.close(); new ResearchModal(this.app, this.service, this.settings, undefined, this.hooks && { ...this.hooks, openThread: undefined }).open(); });
+        this.button(modal.contentEl, i18nT('Delete research record'), () => { this.service.forum.deleteThread(id, i18nT('Explicit user deletion in research interface')); modal.close(); this.host.reopen(); });
         this.button(modal.contentEl, i18nT('Keep it'), () => modal.close());
         modal.open();
     }
@@ -555,6 +566,31 @@ export class ResearchModal extends Modal {
     catch (err) {
         new Notice(i18nT("Export failed: {0}", err instanceof Error ? err.message : String(err)));
     } }
-    onClose(): void { if (this.timer)
+    dispose(): void { if (this.timer)
         clearInterval(this.timer); this.contentEl.empty(); }
+}
+/**
+ * Draws agentic research into `el`. Starting a run, a linked investigation or a deletion
+ * draws it again in the same place. Returns the function that stops it.
+ */
+export function mountResearch(el: HTMLElement, app: App, service: ResearchService, settings: MarginaliaSettings, hooks?: ResearchHooks, close: () => void = () => undefined, linked?: ResearchLink): () => void {
+    let panel: ResearchPanel | undefined;
+    const draw = (link?: ResearchLink, openThread?: string) => {
+        panel?.dispose();
+        el.empty();
+        panel = new ResearchPanel(app, service, settings, link, hooks && { ...hooks, openThread });
+        panel.mount(el, { close, reopen: draw });
+    };
+    draw(linked, hooks?.openThread);
+    return () => panel?.dispose();
+}
+/** Research in a pop-up window, for hosts without a work area (the browser check script). */
+export class ResearchModal extends Modal {
+    private stop?: () => void;
+    constructor(app: App, private service: ResearchService, private settings: MarginaliaSettings, private linked?: ResearchLink, private hooks?: ResearchHooks) { super(app); }
+    onOpen(): void {
+        this.modalEl.addClass('marginalia-research-modal');
+        this.stop = mountResearch(this.contentEl, this.app, this.service, this.settings, this.hooks, () => this.close(), this.linked);
+    }
+    onClose(): void { this.stop?.(); }
 }

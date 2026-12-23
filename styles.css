@@ -6191,11 +6191,13 @@ body.theme-dark .marginalia-findings-report {
 /* Research uses the host's theme and readable ledger, without changing chat. */
 .marginalia-research-modal { width: min(960px, 94vw); }
 .marginalia-research-modal .modal-content { overflow-y: auto; max-height: 85vh; }
+/* The same research, in a work-area pane beside the chat. */
+.marginalia-research-view .view-content { padding: 16px 24px; }
 .marginalia-house-style-form .modal-content { overflow-y: auto; max-height: 82vh; }
 .marginalia-house-style-form .setting-item { align-items: flex-start; }
 .marginalia-research-field { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
 .marginalia-research-field input, .marginalia-research-field textarea { width: 100%; }
-.marginalia-research-sources { max-height: 180px; overflow: auto; border: 1px solid var(--background-modifier-border); padding: 8px; }
+.marginalia-research-sources { max-height: min(50vh, 420px); overflow: auto; border: 1px solid var(--background-modifier-border); padding: 8px; }
 .marginalia-research-sources label { display: flex; gap: 8px; overflow-wrap: anywhere; margin: 6px 0; }
 .marginalia-research-family { display: grid; grid-template-columns: 1fr 1.4fr 1fr auto; gap: 8px; margin: 10px 0; }
 .marginalia-research-family select, .marginalia-research-family input { min-width: 0; width: 100%; }
@@ -6208,12 +6210,12 @@ body.theme-dark .marginalia-findings-report {
 .marginalia-research-card { margin: 16px 0; padding: 12px; border: 1px solid var(--background-modifier-border); border-radius: 6px; }
 .marginalia-research-card.is-discovery { border-left: 3px solid var(--interactive-accent); }
 .marginalia-research-card p { white-space: pre-wrap; overflow-wrap: anywhere; }
-.marginalia-research-modal pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow-y: auto; }
+.marginalia-research pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow-y: auto; }
 .marginalia-research-reply { border-left: 2px solid var(--background-modifier-border); margin: 12px 0 0 12px; padding-left: 12px; }
 .marginalia-research-error { color: var(--text-error); }
-.marginalia-research-modal details { margin: 10px 0; }
-.marginalia-research-modal ins { background: var(--background-modifier-success); text-decoration: none; }
-.marginalia-research-modal del { color: var(--text-error); }
+.marginalia-research details { margin: 10px 0; }
+.marginalia-research ins { background: var(--background-modifier-success); text-decoration: none; }
+.marginalia-research del { color: var(--text-error); }
 @media (max-width: 600px) { .marginalia-research-family { grid-template-columns: 1fr 1fr; } }
 
 /* Ask First approval card: the agent is paused until this is answered. */

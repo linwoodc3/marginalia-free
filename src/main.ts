@@ -5,7 +5,7 @@ import { sweepNotice, sweepScratch, type SweepResult } from './services/scratchS
 import { detectSystemCertificates, detectSystemProxy, networkEnvironment, networkNotice, networkSettings, snapshotNetworkEnv, splitPems, NETWORK_ENV, type CertificateDetection, type NetworkConfig, type ProxyDetection } from './agent/network';
 import { webSearchConfigFor, WEB_CONFIG_ENV, BROWSER_CONFIG_ENV } from './agent/webTools';
 import { SignedInBrowserGateway } from './services/signedInBrowser';
-import { DEFAULT_CHAT_PLACEMENT, keepChatGroupClear, moveChatToMainArea, openChatLeaf } from './ui/previewPlacement';
+import { DEFAULT_CHAT_PLACEMENT, keepChatGroupClear, moveChatToMainArea, newWorkAreaLeaf, openChatLeaf } from './ui/previewPlacement';
 import { unpackSelfContained } from './selfContained';
 import { BuiltinRuntime } from './agent/builtinRuntime';
 import { utilityProcessApi } from './agent/electronUtility';
@@ -45,7 +45,7 @@ import { applyShippedMarketplaces, readShippedMarketplaces } from './services/sh
 import path from 'path';
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'fs';
 import { createResearchService, type ResearchService } from './research/service';
-import { ResearchModal } from './research/researchModal';
+import { ResearchView, VIEW_TYPE_MARGINALIA_RESEARCH } from './research/researchView';
 import { FREE_RESEARCH_LIMIT_REASON } from './research/engine';
 import { checkPaidUpdate, checksPaidUpdates } from './services/paidUpdates';
 import { ErrorLog } from './services/errorLog';
@@ -679,6 +679,8 @@ export default class MarginaliaPlugin extends Plugin {
     });
     this.registerView(VIEW_TYPE_MARGINALIA_PREVIEW, (leaf) => new MarginaliaPreviewView(leaf, this));
     this.registerView(VIEW_TYPE_MARGINALIA_DOCX, (leaf) => new MarginaliaDocxEditorView(leaf, this));
+    // A research tab restored with the layout is filled when it opens.
+    this.registerView(VIEW_TYPE_MARGINALIA_RESEARCH, (leaf) => new ResearchView(leaf, (view) => { if (!this.researchOpening) this.openResearch(undefined, view); }));
     // Makes this the view Obsidian opens automatically for any .docx in the
     // vault — clicking one in the file explorer, or a wikilink/path to one
     // anywhere in a note, now opens the editor instead of doing nothing
@@ -998,14 +1000,32 @@ export default class MarginaliaPlugin extends Plugin {
   private researchWatched = new Set<string>();
   private researchLastThread?: string;
 
-  private openResearch(openThread?: string): void {
+  private researchOpening = false;
+
+  /** Opens research in its tab beside the chat (one tab, reused), like a Word document. */
+  private openResearch(openThread?: string, target?: ResearchView): void {
     // Free opens it too: the engine runs one round and the start of the second (FREE_RESEARCH_LIMIT_REASON).
     this.researchServicePromise ??= createResearchService(this.app, this.settings);
-    void this.researchServicePromise.then(service => new ResearchModal(this.app, service, this.settings, undefined, {
-      startInBackground: (thread) => this.startResearchInBackground(service, thread),
-      saveSettings: () => this.saveSettings(),
-      openThread,
-    }).open()).catch(err => {
+    void (async () => {
+      const service = await this.researchServicePromise!;
+      let view = target;
+      if (!view) {
+        let leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE_MARGINALIA_RESEARCH)[0];
+        if (!leaf) {
+          leaf = newWorkAreaLeaf(this.app, VIEW_TYPE_MARGINALIA);
+          this.researchOpening = true;
+          try { await leaf.setViewState({ type: VIEW_TYPE_MARGINALIA_RESEARCH, active: true }); }
+          finally { this.researchOpening = false; }
+        }
+        await this.app.workspace.revealLeaf(leaf);
+        view = leaf.view instanceof ResearchView ? leaf.view : undefined;
+      }
+      view?.show(service, this.settings, {
+        startInBackground: (thread) => this.startResearchInBackground(service, thread),
+        saveSettings: () => this.saveSettings(),
+        openThread,
+      });
+    })().catch(err => {
       this.researchServicePromise = undefined;
       new Notice(i18nT("Research could not open: {0}", err instanceof Error ? err.message : String(err)));
     });
