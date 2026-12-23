@@ -23,7 +23,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macos-15, not macos-latest: on 2026-12-23 macos-latest jobs in the public repo waited
+        # 15 minutes for a runner and were cancelled, while macos-15 started at once.
+        os: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     env:
       # The private dev repo builds and tests the personal edition, as on the developer's
