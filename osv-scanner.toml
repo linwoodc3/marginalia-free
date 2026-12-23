@@ -1,0 +1,38 @@
+# Advisories the OSV scan (Version policy workflow) accepts on purpose, each with
+# its reason and a date to look again; after that date the scan fails on it again.
+# The npm audit gate keeps its own list in scripts/audit-allowlist.json.
+
+[[IgnoredVulns]]
+id = "GHSA-mrhx-c7xc-m3w5"
+ignoreUntil = 2027-03-01
+reason = "zod: accepted in scripts/audit-allowlist.json. Only @anthropic-ai/sandbox-runtime uses it, on the sandbox config Marginalia builds itself; sandbox-runtime still requires zod 3."
+
+[[IgnoredVulns]]
+id = "GHSA-4r6h-8v6p-xvw6"
+ignoreUntil = 2027-03-01
+reason = "xlsx: affects versions below 0.19.3. Marginalia installs 0.20.3 from SheetJS (vendor/npm/xlsx-0.20.3.tgz); OSV flags it because the npm registry stops at 0.18.5."
+
+[[IgnoredVulns]]
+id = "GHSA-5pgg-2g8v-p4x9"
+ignoreUntil = 2027-03-01
+reason = "xlsx: affects versions below 0.20.2. Marginalia installs 0.20.3 from SheetJS (vendor/npm/xlsx-0.20.3.tgz); OSV flags it because the npm registry stops at 0.18.5."
+
+[[IgnoredVulns]]
+id = "GHSA-67mh-4wv8-2f99"
+ignoreUntil = 2027-03-01
+reason = "esbuild 0.21 (build tool, not shipped): the advisory is about esbuild's development server, which this project never starts (esbuild.config.mjs only builds)."
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-03-01
+reason = "minimatch 9 (lint only, through eslint-plugin-obsidianmd): runs on this repo's own files, never on user input, and is not shipped."
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-03-01
+reason = "minimatch 9 (lint only, through eslint-plugin-obsidianmd): runs on this repo's own files, never on user input, and is not shipped."
+
+[[IgnoredVulns]]
+id = "GHSA-4p3w-j4w9-5jqw"
+ignoreUntil = 2027-03-01
+reason = "moment (type package only, through obsidian): Marginalia does not import or bundle moment; Obsidian supplies its own copy at runtime."

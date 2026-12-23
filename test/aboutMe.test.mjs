@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -65,7 +66,7 @@ test('several conversations saving at once all land', async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-test('the same file works from the suite helpers: Node without Python, and Python', async () => {
+test('the same file works from the suite helpers: Node without Python, and Python', { skip: !existsSync(path.join(suiteScripts, 'about_me.mjs')) && 'needs the knowledge-work suite beside the checkout' }, async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'marginalia-aboutme-'));
   const file = path.join(dir, 'About me.sqlite');
   await A.aboutMeSave(file, { key: 'core_work', category: 'core_work', value: 'Budget analysis and briefings', status: 'confirmed', source: 'they said so' });

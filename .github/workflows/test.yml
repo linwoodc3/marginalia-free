@@ -25,6 +25,11 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      # The private dev repo builds and tests the personal edition, as on the developer's
+      # computer: it holds the Pro and Team code the free build leaves out. This workflow is
+      # also exported to the public Free repo, which builds the free edition.
+      MARGINALIA_EDITION: ${{ vars.MARGINALIA_EDITION || 'free' }}
     steps:
       - uses: actions/checkout@v4
 

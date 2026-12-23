@@ -192,8 +192,8 @@ test('Ask First pauses a connected change for access approval', async () => {
     } finally {
       await runtime.disposeAll().catch(() => {});
       for (const key of ['FAKE_FORBID_RUN', 'FAKE_SERVER_TEXT', 'FAKE_PERMISSION', 'FAKE_REPLIES_FILE']) delete process.env[key];
-      await rm(vaultPath, { recursive: true, force: true });
-      await rm(sessionDir, { recursive: true, force: true });
+      await rm(vaultPath, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      await rm(sessionDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     }
   }
 });

@@ -16,6 +16,9 @@ permissions:
 jobs:
   update-versions:
     runs-on: ubuntu-latest
+    env:
+      # As in test.yml: the private dev repo builds the personal edition, public copies the free one.
+      MARGINALIA_EDITION: ${{ vars.MARGINALIA_EDITION || 'free' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -69,7 +72,10 @@ jobs:
           labels: dependencies
 
   osv-scan:
+    # The reusable workflow's job asks for all three; a caller that grants less never starts
+    # ("startup_failure").
     permissions:
+      actions: read
       contents: read
       security-events: write
     # OSV-Scanner's own reusable workflow, called directly rather than
@@ -80,5 +86,7 @@ jobs:
     # broader than the npm-audit step above, not a duplicate of it.
     uses: 'google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.6.0'
     with:
+      # Code scanning, where the results are uploaded, is not available on the private dev repo.
+      upload-sarif: ${{ !github.event.repository.private }}
       scan-args: |-
         --lockfile=package-lock.json
