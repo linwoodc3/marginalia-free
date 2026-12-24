@@ -23,11 +23,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Public repos share GitHub's scarce Apple-silicon Macs: on 2026-12-23 every arm64
-        # macOS job in the public Free repo was cancelled ("not acquired by Runner ... capacity
-        # constraints"), while the Intel image started at once. The private dev repo keeps
-        # Apple silicon, so the same code is tested on both kinds of Mac.
-        os: [ubuntu-latest, windows-latest, "${{ github.event.repository.private && 'macos-15' || 'macos-15-intel' }}"]
+        # macOS runs only in the private dev repo. In the public Free repo GitHub left most macOS
+        # jobs unassigned and cancelled them ("not acquired by Runner of type hosted"): 9 of 15 on
+        # 2026-12-23, on macos-latest, macos-15 and macos-15-intel alike. Free ships only code
+        # exported from dev commits, and dev's macOS job runs that code every time.
+        os: ${{ fromJSON(github.event.repository.private && '["ubuntu-latest","windows-latest","macos-15"]' || '["ubuntu-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     env:
       # The private dev repo builds and tests the personal edition, as on the developer's
