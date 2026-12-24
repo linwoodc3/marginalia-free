@@ -43,7 +43,7 @@ interface AnalysisRuntimeManifest {
  */
 function parseAnalysisRuntimeManifest(raw: string, manifestPath: string): AnalysisRuntimeManifest {
   const data = parse(raw) as Record<string, unknown> | null;
-  const named = (key: string) => typeof data?.[key] === 'string' && !!(data[key] as string).trim();
+  const named = (key: string) => { const value = data?.[key]; return typeof value === 'string' && value.trim() !== ''; };
   if (!data || (!named('python_executable') && !named('r_executable'))) {
     throw new Error(`${manifestPath} has no "python_executable" or "r_executable" key`);
   }
