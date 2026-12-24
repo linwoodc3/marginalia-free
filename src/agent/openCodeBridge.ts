@@ -371,7 +371,7 @@ function localAnalysisPythonEnv(analysisMcpServerPath: string): Record<string, s
   // rather than breaking the whole config.
   try {
     const manifest = readAnalysisRuntimeManifest(pluginDir);
-    if (manifest && existsSync(manifest.pythonExecutable)) {
+    if (manifest?.pythonExecutable && existsSync(manifest.pythonExecutable)) {
       return {
         MARGINALIA_ANALYSIS_PYTHON_PATH: manifest.pythonExecutable,
         ...(manifest.readPaths.length ? { MARGINALIA_ANALYSIS_PYTHON_READ_PATHS: manifest.readPaths.join(path.delimiter) } : {}),

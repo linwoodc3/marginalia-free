@@ -94,7 +94,7 @@ export async function stageReleaseZip(zipPath, outputParent = os.tmpdir()) {
       const entry = selected.get(file);
       if (!entry || createHash('sha256').update(readZipEntry(buffer, entry)).digest('hex') !== hash) throw new Error(`Release file is missing or changed: ${file}`);
     }
-    if (!hasCompleteRuntime(manifest.files)) throw new Error('This release lacks the bundled Python or video toolkit runtime. Download the complete platform release ZIP.');
+    if (!hasCompleteRuntime(manifest.files)) throw new Error('This release lacks Python (bundled, or its installer) or the video toolkit runtime. Download the complete platform release ZIP.');
   }
   const missing = REQUIRED.filter((file) => file !== 'RELEASE_MANIFEST.json' && !selected.has(file));
   const has = (dir) => [...selected.keys()].some((file) => file.startsWith(`${dir}/`));
@@ -118,7 +118,10 @@ export async function stageReleaseZip(zipPath, outputParent = os.tmpdir()) {
 
 function hasCompleteRuntime(files) {
   const names = Object.keys(files ?? {});
-  return names.some(name => /^\.marginalia-python\/(?:bin\/python|python\.exe)$/.test(name)) && names.includes('video-toolkit/render.mjs') && names.some(name => name.startsWith('video-toolkit/node_modules/@remotion/renderer/')) && names.includes('knowledge-work-suite/registry.json');
+  // Python is bundled (older releases) or installed by the release's runtimes.mjs from its lock lists.
+  const python = names.some(name => /^\.marginalia-python\/(?:bin\/python|python\.exe)$/.test(name))
+    || (names.includes('skills/marginalia-obsidian-sync/scripts/runtimes.mjs') && names.some(name => /^skills\/marginalia-obsidian-sync\/runtimes\/python-.+\.lock\.txt$/.test(name)));
+  return python && names.includes('video-toolkit/render.mjs') && names.some(name => name.startsWith('video-toolkit/node_modules/@remotion/renderer/')) && names.includes('knowledge-work-suite/registry.json');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

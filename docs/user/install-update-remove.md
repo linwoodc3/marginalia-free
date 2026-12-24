@@ -8,7 +8,7 @@
 - **An AI service:** a Claude or ChatGPT subscription, an API key, your organization's service, a free Google Gemini key, or a model on your computer. See [Choose and connect your AI](ai-setup.md).
 - **Nothing else for basic use.** You do not need Node, Python, npm, LibreOffice, or Microsoft Office.
 
-To install for the first time, follow [Install and first chat](getting-started.md). If you already use Obsidian, the shortest path is **Settings → Community plugins → Browse → Marginalia → Install → Enable** once Marginalia is listed. If you are starting without Obsidian, the 0.3.18 full-workspace installers can set up Obsidian, a vault, Marginalia, and OpenCode on Windows x64 or Debian/Ubuntu x64. On a Mac or another Linux distribution, install Obsidian first.
+To install for the first time, follow [Install and first chat](getting-started.md). If you already use Obsidian, the shortest path is **Settings → Community plugins → Browse → Marginalia → Install → Enable** once Marginalia is listed. If you are starting without Obsidian, install Obsidian desktop first. Pro and Team come with installers for Mac, Windows and Linux that set up Obsidian, a vault, Marginalia and OpenCode in one step.
 
 ## Update
 

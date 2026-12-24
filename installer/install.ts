@@ -1,5 +1,5 @@
 // Marginalia one-file installer (built with `bun build --compile`; see
-// scripts/build-installer.mjs). For a fresh Intel Mac with nothing installed:
+// scripts/build-installer.mjs). For a fresh Mac (Intel or Apple silicon, one build each) with nothing installed:
 //   1. Obsidian  — official 1.13.7 DMG (downloaded, or --obsidian-dmg), SHA-256 and
 //                  Apple signature checked before it is copied to Applications.
 //   2. OpenCode  — embedded binary written to ~/.opencode/bin, where Marginalia looks.
@@ -7,7 +7,11 @@
 //   4. Marginalia — the embedded release ZIP installed by the shipped updater
 //                  (skills/marginalia-obsidian-sync/scripts/sync.mjs), run by this same
 //                  executable in bun mode (BUN_BE_BUN=1), so no Node is needed.
-//   5. Opens Obsidian on the vault.
+//   5. Python / R — asked for (or --python/--no-python, --with-r/--no-r). The release's own
+//                  skills/marginalia-obsidian-sync/scripts/runtimes.mjs downloads them with
+//                  pinned micromamba from exact, checksum-locked package lists, checks them,
+//                  and registers them in the plugin's analysis-runtime.yaml.
+//   6. Opens Obsidian on the vault.
 // The person still clicks "Trust author and enable plugins" once (Obsidian keeps that
 // switch in its own storage) and adds a model provider in Marginalia's first-run setup.
 import { spawnSync } from 'node:child_process';
@@ -33,25 +37,30 @@ const OBSIDIAN = {
   identifier: 'md.obsidian',
   team: '6JSW4SJWN9',
 };
-const PLATFORM = 'darwin-x64';
+// Set by scripts/build-installer.mjs (bun build --define), one installer per Mac architecture.
+declare const MARGINALIA_PLATFORM: string;
+const PLATFORM = MARGINALIA_PLATFORM;
+const MAC_KIND = PLATFORM === 'darwin-arm64' ? 'Apple silicon Mac' : 'Intel Mac';
 const NEEDED_BYTES = 3 * 1024 ** 3;
 
-const HELP = `Marginalia installer (Intel Mac)
+const HELP = `Marginalia installer (${MAC_KIND})
 
-Installs Obsidian, OpenCode and Marginalia, and sets up a vault.
-Run it with no options for the defaults.
+Installs Obsidian, OpenCode and Marginalia, sets up a vault and, if you choose,
+Python and R for data analysis. Run it with no options for the defaults; it asks.
 
   --vault PATH          Vault folder (default: ~/Documents/Marginalia)
   --obsidian-dmg PATH   Use this Obsidian ${OBSIDIAN.version} DMG instead of downloading it
   --skip-obsidian       Do not install Obsidian
   --replace-opencode    Replace an OpenCode already in ~/.opencode/bin
   --apps-dir PATH       Where to put Obsidian.app (default: /Applications, or ~/Applications)
+  --python / --no-python  Install Python for data analysis, or not, without asking
+  --with-r / --no-r       Install R for R analysis, or not, without asking
   --no-open             Do not open Obsidian at the end
   --dry-run             Say what would happen and change nothing
   --help                Show this help
 `;
 
-type Options = { vault: string; dmg?: string; skipObsidian: boolean; replaceOpencode: boolean; appsDir?: string; open: boolean; dryRun: boolean };
+type Options = { vault: string; dmg?: string; skipObsidian: boolean; replaceOpencode: boolean; appsDir?: string; open: boolean; dryRun: boolean; python?: boolean; r?: boolean };
 
 function parse(argv: string[]): Options {
   const o: Options = { vault: path.join(os.homedir(), 'Documents', 'Marginalia'), skipObsidian: false, replaceOpencode: false, open: true, dryRun: false };
@@ -64,6 +73,10 @@ function parse(argv: string[]): Options {
     else if (a === '--skip-obsidian') o.skipObsidian = true;
     else if (a === '--replace-opencode') o.replaceOpencode = true;
     else if (a === '--no-open') o.open = false;
+    else if (a === '--python') o.python = true;
+    else if (a === '--no-python') o.python = false;
+    else if (a === '--with-r') o.r = true;
+    else if (a === '--no-r') o.r = false;
     else if (a === '--dry-run') o.dryRun = true;
     else if (a === '--help' || a === '-h') { console.log(HELP); process.exit(0); }
     else throw new Error(`Unknown option: ${a}. Run with --help.`);
@@ -71,7 +84,7 @@ function parse(argv: string[]): Options {
   return o;
 }
 
-const step = (n: number, text: string) => console.log(`\n[${n}/5] ${text}`);
+const step = (n: number, text: string) => console.log(`\n[${n}/6] ${text}`);
 const info = (text: string) => console.log(`      ${text}`);
 
 function run(cmd: string, args: string[], opts: { env?: NodeJS.ProcessEnv; inherit?: boolean } = {}) {
@@ -190,10 +203,29 @@ async function installPlugin(o: Options, temp: string) {
   info('Marked Marginalia as enabled in this vault.');
 }
 
+function ask(question: string, yes: boolean): boolean {
+  if (!process.stdin.isTTY) return yes;
+  const answer = (prompt(`      ${question} [${yes ? 'Y/n' : 'y/N'}]`) ?? '').trim();
+  return answer ? /^y(es)?$/i.test(answer) : yes;
+}
+
+async function installRuntimes(o: Options) {
+  step(5, 'Python and R for data analysis');
+  const python = o.python ?? ask('Install Python for data analysis (charts, spreadsheets, statistics)? Downloads about 300 MB.', true);
+  const r = o.r ?? ask('Install R as well, for R code (ggplot2, dplyr, readr)? Downloads about 400 MB.', false);
+  if (!python && !r) { info('Skipped. To add them later, run this installer again.'); return; }
+  const plugin = path.join(o.vault, '.obsidian', 'plugins', 'marginalia');
+  const script = path.join(plugin, 'skills', 'marginalia-obsidian-sync', 'scripts', 'runtimes.mjs');
+  if (!o.dryRun && !existsSync(script)) throw new Error('This Marginalia release has no runtime installer (runtimes.mjs).');
+  const args = [script, '--plugin', plugin, ...(python ? ['--python'] : []), ...(r ? ['--r'] : []), ...(o.dryRun ? ['--dry-run'] : [])];
+  const result = run(process.execPath, args, { env: { ...process.env, BUN_BE_BUN: '1' }, inherit: true });
+  if (result.code !== 0) throw new Error('Installing Python or R stopped (see the message above). Marginalia is installed; run this installer again to retry.');
+}
+
 function obsidianRunning() { return run('pgrep', ['-x', 'Obsidian']).code === 0; }
 
 async function openVault(o: Options, app?: string) {
-  step(5, 'Open Obsidian');
+  step(6, 'Open Obsidian');
   const config = path.join(os.homedir(), 'Library', 'Application Support', 'obsidian', 'obsidian.json');
   if (o.dryRun) { info(`Would register the vault in ${config}${o.open ? ' and open Obsidian' : ''}.`); return; }
   if (!obsidianRunning()) {
@@ -220,7 +252,7 @@ async function openVault(o: Options, app?: string) {
 async function main() {
   const o = parse(process.argv.slice(2));
   console.log('Marginalia installer');
-  if (`${process.platform}-${process.arch}` !== PLATFORM) throw new Error(`This installer is for Intel Macs (${PLATFORM}); this computer is ${process.platform}-${process.arch}.`);
+  if (`${process.platform}-${process.arch}` !== PLATFORM) throw new Error(`This installer is for the ${MAC_KIND} (${PLATFORM}); this computer is ${process.platform}-${process.arch}. Download the installer for this Mac.`);
   if (o.dmg && !existsSync(o.dmg)) throw new Error(`No file at ${o.dmg}.`);
   const free = statfsSync(os.homedir()); // the vault, OpenCode and temp files all live under home by default
   if (free.bavail * free.bsize < NEEDED_BYTES) throw new Error('Needs about 3 GB of free disk space.');
@@ -230,6 +262,7 @@ async function main() {
     await installOpenCode(o);
     await prepareVault(o);
     await installPlugin(o, temp);
+    await installRuntimes(o);
     await openVault(o, app);
   } finally {
     await fs.rm(temp, { recursive: true, force: true });

@@ -7,7 +7,9 @@ Pro-capable Marginalia release ZIP. Without a key, Marginalia runs with Free
 features. The installer can save a Pro or Team key in the new vault; Marginalia
 checks it offline when the vault opens. No key is included in an installer.
 
-Build from the matching `win32-x64` and `linux-x64` Pro release ZIPs:
+Build from the matching `win32-x64` and `linux-x64` Pro release ZIPs, packaged without
+Python (setup downloads it): `node scripts/package-handoff[.]mjs OUT --plugin-only --no-python`
+with each platform's video modules (see the cross-building note in that script):
 
 ```sh
 python3 scripts/build-full-installers.py \
@@ -27,18 +29,20 @@ for its native `apply-seccomp` helper.
 **Windows x64:** Extract the installer and double-click
 `setup-marginalia[.]cmd`. Setup installs Node.js and Obsidian if missing, creates
 or uses a vault, checks and installs Marginalia, then offers a private key
-prompt. It installs OpenCode, Claude Code, and Codex. For a package with the
-bundled Python runtime, it requests administrator approval for the one-time
-Windows sandbox install, puts Python under `C:\ProgramData\Marginalia\runtime`,
-and writes the vault's `analysis-runtime.yaml`.
+prompt. It installs OpenCode, Claude Code, and Codex. It asks whether to install
+Python and R for data analysis (`-NoPython`, `-WithR` and `-NoR` answer without asking).
+For either, it requests administrator approval once, installs the Windows sandbox, and runs
+the release's `runtimes[.]mjs`, which puts them under `C:\ProgramData\Marginalia\runtime`
+and registers them in `analysis-runtime.yaml` (see [ANALYSIS_RUNTIME.md](ANALYSIS_RUNTIME.md)).
 
 **Debian/Ubuntu x86-64:** Extract the installer, open a terminal in that folder and run `install[.]sh` with the Bourne-Again shell (the default Ubuntu terminal shell).
 The script's source is `installer/linux/setup-linux`; the build renames it in the package.
 Setup installs the system packages used by the Python sandbox, checks or
 installs Node.js and Obsidian, creates or uses a vault, checks and installs
-Marginalia, and offers the same private key prompt. It installs OpenCode,
-Claude Code, and Codex through their official installers. It checks the
-bundled Python packages and registers the vault with Obsidian.
+Marginalia, and offers the same private key prompt. It asks whether to install Python and R
+(`MARGINALIA_PYTHON=yes|no` and `MARGINALIA_R=yes|no` answer without asking) and runs the
+release's `runtimes[.]mjs`. It installs OpenCode, Claude Code, and Codex through their
+official installers and registers the vault with Obsidian.
 
 Both paths need an internet connection for missing applications and chat
 runtimes. The user still chooses and connects an AI account or model inside

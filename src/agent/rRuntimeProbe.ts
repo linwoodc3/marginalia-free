@@ -1,7 +1,8 @@
 import { spawnSync } from 'child_process';
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import os from 'os';
 import path from 'path';
+import { parse } from 'yaml';
 import { augmentedPath } from './runtimeDetector';
 
 export const ANALYSIS_R_PATH_ENV = 'MARGINALIA_ANALYSIS_R_PATH';
@@ -12,10 +13,19 @@ export function configureRRuntimeForTests(executablePath: string): void {
   rExecutableForTests = executablePath;
 }
 
+/** The R that the installer registered in analysis-runtime.yaml beside the tool server, if any. */
+function registeredR(pluginDir: string): string {
+  try {
+    const value = (parse(readFileSync(path.join(pluginDir, 'analysis-runtime.yaml'), 'utf8')) as Record<string, unknown> | null)?.r_executable;
+    return typeof value === 'string' && value.trim() ? path.resolve(pluginDir, value.trim()) : '';
+  } catch { return ''; }
+}
+
 function candidates(explicit: string): string[] {
   const name = process.platform === 'win32' ? 'Rscript.exe' : 'Rscript';
-  const local = process.argv[1] ? path.join(path.dirname(process.argv[1]), '.marginalia-r', 'bin', name) : '';
-  return [...new Set([explicit, rExecutableForTests, process.env[ANALYSIS_R_PATH_ENV], local].filter((value): value is string => !!value))];
+  const pluginDir = process.argv[1] ? path.dirname(process.argv[1]) : '';
+  const local = pluginDir ? path.join(pluginDir, '.marginalia-r', 'bin', name) : '';
+  return [...new Set([explicit, rExecutableForTests, process.env[ANALYSIS_R_PATH_ENV], pluginDir ? registeredR(pluginDir) : '', local].filter((value): value is string => !!value))];
 }
 
 function probe(executablePath: string): RRuntime | null {

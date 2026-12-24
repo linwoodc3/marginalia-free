@@ -11,7 +11,7 @@ export const HELP_GROUPS = [
 export const HELP_TOPICS = [
   { slug: 'getting-started', group: 'start', title: 'Install and first chat', editions: ['free', 'pro', 'team'], summary: 'Install the plugin, connect an AI service, and get your first reply in about ten minutes.' },
   { slug: 'ai-setup', group: 'start', title: 'Choose and connect your AI', editions: ['free', 'pro', 'team'], summary: 'Claude or ChatGPT subscriptions, API keys, a free key, or a model on your computer.' },
-  { slug: 'workflows', group: 'start', title: 'Ways to work', editions: ['free', 'pro', 'team'], summary: 'Choose a first task, use the right level of guidance, and grow into repeatable work.' },
+  { slug: 'workflows', group: 'start', title: 'Ways to work', editions: ['free', 'pro', 'team'], summary: 'Step-by-step examples with public sources for analysts, lawyers, academics, journalists, businesses, and council staff.' },
   { slug: 'chat-and-files', group: 'start', title: 'Chat, files, and results', editions: ['free', 'pro', 'team'], summary: 'Give Marginalia material, make documents, review Word files, and save your work.' },
   { slug: 'credit-and-citation', group: 'start', title: 'Credit and citation', editions: ['free', 'pro', 'team'], summary: 'Explain how you used Marginalia and AI, and cite sources in work you share.' },
   { slug: 'audience-faqs', group: 'start', title: 'Questions by kind of work', editions: ['free', 'pro', 'team'], summary: 'Answers for researchers, academics, students, writers, journalists, translators, developers, designers, analysts, legal teams, and managers.' },

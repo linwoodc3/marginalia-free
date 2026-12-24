@@ -21,7 +21,7 @@ The name comes from the notes a careful reader leaves in the margin. That is how
 
 **Already use Obsidian:** Add Marginalia from **Community plugins** once listed, or use the matching prebuilt ZIP. You do not need npm or Python for basic chat and documents. If you choose Claude Code, Codex or OpenCode, the Free plugin opens its official download page for you to install it.
 
-**Starting without Obsidian:** The 0.3.18 full-workspace installers are available for Windows x64 and Debian/Ubuntu x64. They set up Obsidian, a vault, Marginalia, and OpenCode. On Mac or another Linux distribution, install Obsidian desktop first and use the plugin path above. [See the first-chat guide](user/getting-started.md).
+**Starting without Obsidian:** Install [Obsidian desktop](https://obsidian.md/download) first, then use the plugin path above. Pro and Team come with installers for Mac, Windows and Linux that set up Obsidian, a vault, Marginalia and OpenCode in one step. [See the first-chat guide](user/getting-started.md).
 
 ## Free and Pro
 

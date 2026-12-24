@@ -89,7 +89,7 @@ exit /b %errorlevel%
     },
     {
         'name': 'setup-marginalia<<hex:2e707331>>',
-        'sha256': '484bd6c47660f791dc3b484039175ae1e3679579ce17e6f6d496e0bde89e0f89',
+        'sha256': '37a31cf14847372c14733c017b435b0410d18e55252c0aa1f4be15cc677f9a47',
         'text': r'''<#
 .SYNOPSIS
   Sets up Marginalia in an Obsidian vault on Windows from the downloaded release ZIP.
@@ -158,6 +158,12 @@ exit /b %errorlevel%
 .PARAMETER SkipCertCheck
   Don't test secure connections or change certificate settings.
 
+.PARAMETER NoPython
+  Do not install Python for data analysis, and do not ask.
+.PARAMETER WithR
+  Install R for R code without asking.
+.PARAMETER NoR
+  Do not install R, and do not ask.
 .PARAMETER Yes
   Accept the default answer to every question and skip "Press Enter" pauses.
 #>
@@ -173,6 +179,9 @@ param(
     [string]$CertFile,
     [switch]$SkipCertCheck,
     [switch]$RequireAllRuntimes,
+    [switch]$NoPython,
+    [switch]$WithR,
+    [switch]$NoR,
     [switch]$Yes
 )
 
@@ -924,13 +933,20 @@ try {
         if ($missing.Count) { throw "Chat runtimes still missing: $($missing -join ', '). Check the network connection and run setup again." }
     }
 
-    # Analysis is licensed, but its runtime can be prepared for Free users too.
-    if (Test-Path -LiteralPath (Join-Path $pluginFolder '.marginalia-python\python<<hex:2e657865>>')) {
-        Write-Step 'Preparing the Python sandbox'
+    # Python and R for data analysis (Pro and Team). The release's runtimes.mjs downloads them
+    # with pinned micromamba from exact, checksum-locked package lists into
+    # C:\ProgramData\Marginalia\runtime (the sandbox account reads it there), checks them and
+    # registers them in the plugin's analysis-runtime.yaml.
+    $runtimesScript = Join-Path $pluginFolder 'skills\marginalia-obsidian-sync\scripts\runtimes.mjs'
+    $wantPython = (-not $NoPython) -and (Ask-YesNo 'Install Python for data analysis (charts, spreadsheets, statistics)? Downloads about 300 MB.' $true)
+    $wantR = (-not $NoR) -and ($WithR -or (Ask-YesNo 'Install R as well, for R code (ggplot2, dplyr, readr)? Downloads about 400 MB.' $false))
+    if (($wantPython -or $wantR) -and -not (Test-Path -LiteralPath $runtimesScript)) { throw 'This Marginalia release has no runtime installer (runtimes.mjs). Use a Pro or Team release.' }
+    if ($wantPython -or $wantR) {
+        Write-Step 'Installing the analysis sandbox, Python and R'
         $npm = Get-Command 'npm<<hex:2e636d64>>', 'npm' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-        if (-not $npm) { throw 'npm was not found after Node.js setup. Run setup again to finish the Python sandbox.' }
+        if (-not $npm) { throw 'npm was not found after Node.js setup. Run setup again to finish the analysis sandbox.' }
         & $npm.Source install -g '@anthropic-ai/sandbox-runtime@0.0.77'
-        if ($LASTEXITCODE -ne 0) { throw 'The Python sandbox package could not be installed. Check the npm connection and run setup again.' }
+        if ($LASTEXITCODE -ne 0) { throw 'The analysis sandbox package could not be installed. Check the npm connection and run setup again.' }
         $globalRoot = (& $npm.Source root -g).Trim()
         $sandbox = Join-Path $globalRoot '@anthropic-ai\sandbox-runtime'
         $cli = Join-Path $sandbox 'dist\cli.js'
@@ -938,29 +954,32 @@ try {
         if (-not (Test-Path -LiteralPath $cli) -or -not (Test-Path -LiteralPath $helper)) { throw 'The sandbox download is incomplete. Run setup again.' }
         $runtime = Join-Path $env:ProgramData 'Marginalia\runtime\sandbox'
         $targetHelper = Join-Path $runtime 'srt-win<<hex:2e657865>>'
-        $pythonSource = Join-Path $pluginFolder '.marginalia-python'
-        $pythonTarget = Join-Path $env:ProgramData 'Marginalia\runtime\python'
+        # Node and the sandbox helper first; runtimes.mjs adds Python and R and keeps these lines.
+        $descriptor = Join-Path $pluginFolder 'analysis-runtime.yaml'
+        $yaml = "node_executable: '$($node.Replace("'", "''"))'`nsrt_win_path: '$($targetHelper.Replace("'", "''"))'`n"
+        [IO.File]::WriteAllText($descriptor, $yaml, (New-Object System.Text.UTF8Encoding($false)))
+        $runtimeArgs = @()
+        if ($wantPython) { $runtimeArgs += "'--python'" }
+        if ($wantR) { $runtimeArgs += "'--r'" }
+        $log = Join-Path $script:WorkDir 'runtimes.log'
         $adminScript = Join-Path $script:WorkDir 'install-sandbox<<hex:2e707331>>'
         $adminBody = @"
 `$ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Path '$($runtime.Replace("'", "''"))' -Force | Out-Null
-New-Item -ItemType Directory -Path '$($pythonTarget.Replace("'", "''"))' -Force | Out-Null
 Copy-Item -LiteralPath '$($helper.Replace("'", "''"))' -Destination '$($targetHelper.Replace("'", "''"))' -Force
-Copy-Item -Path '$($pythonSource.Replace("'", "''"))\*' -Destination '$($pythonTarget.Replace("'", "''"))' -Recurse -Force
 & '$($node.Replace("'", "''"))' '$($cli.Replace("'", "''"))' windows-install
+if (`$LASTEXITCODE -ne 0) { exit `$LASTEXITCODE }
+& '$($node.Replace("'", "''"))' '$($runtimesScript.Replace("'", "''"))' '--plugin' '$($pluginFolder.Replace("'", "''"))' $($runtimeArgs -join ' ') *> '$($log.Replace("'", "''"))'
 exit `$LASTEXITCODE
 "@
         [IO.File]::WriteAllText($adminScript, $adminBody, (New-Object System.Text.UTF8Encoding($false)))
-        Write-Note 'Windows will ask for administrator approval to install the local Python sandbox.'
+        Write-Note 'Windows will ask for administrator approval to install the analysis sandbox, Python and R under C:\ProgramData\Marginalia. This takes a few minutes.'
         $admin = Start-Process 'powershell<<hex:2e657865>>' -Verb RunAs -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$adminScript`"") -Wait -PassThru
-        if ($admin.ExitCode -ne 0) { throw 'The Python sandbox did not finish installing. Run setup again with administrator approval.' }
-        $descriptor = Join-Path $pluginFolder 'analysis-runtime.yaml'
-        $python = Join-Path $pythonTarget 'python<<hex:2e657865>>'
-        & $python -c 'import pandas, matplotlib, docx, pptx, openpyxl, pdfplumber'
-        if ($LASTEXITCODE -ne 0) { throw 'The installed Python analysis packages did not start. Run setup again.' }
-        $yaml = "schema: 1`npython_executable: '$($python.Replace("'", "''"))'`nnode_executable: '$($node.Replace("'", "''"))'`nsrt_win_path: '$($targetHelper.Replace("'", "''"))'`n"
-        [IO.File]::WriteAllText($descriptor, $yaml, (New-Object System.Text.UTF8Encoding($false)))
-        Write-Ok 'Python sandbox is ready.'
+        if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log | ForEach-Object { Write-Note $_ } }
+        if ($admin.ExitCode -ne 0) { throw 'Installing the analysis sandbox, Python or R did not finish (see above). Run setup again with administrator approval.' }
+        Write-Ok 'Data analysis is ready.'
+    } else {
+        Write-Note 'Skipped Python and R. Run setup again to add them.'
     }
 
     # 9. Finish --------------------------------------------------------------

@@ -713,6 +713,11 @@ body.marginalia-reading-font-anthropic-sans {
   -webkit-user-select: text;
 }
 
+/* A chat reply's text. Obsidian's interface text is 15px, so this is set exactly. */
+.marginalia-chat-bubble-assistant > .marginalia-chat-text.marginalia-rendered-markdown {
+  font-size: 18px;
+}
+
 .marginalia-rendered-markdown {
   width: 100%;
   max-width: var(--marginalia-readable-width);
@@ -1107,9 +1112,9 @@ body.theme-light {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 31px;
+  min-height: 33px;
   font-family: var(--font-interface);
-  font-size: 1.02em;
+  font-size: 16.8px;
   line-height: 1.5;
   padding: 1px 76px 1px 0;
   color: var(--text-muted);
@@ -1121,9 +1126,10 @@ body.theme-light {
 
 .marginalia-chat-task-icon {
   display: inline-flex;
-  flex: 0 0 1.1em;
-  width: 1.1em;
-  height: 1.1em;
+  /* Fixed so it stays this size whatever the step text size is. */
+  flex: 0 0 17.2px;
+  width: 17.2px;
+  height: 17.2px;
   color: var(--text-muted);
 }
 
@@ -7459,10 +7465,10 @@ summary.marginalia-history-group-label.is-folder.has-running .marginalia-history
 /* Named helpers (src/ui/helperRoles.ts): the step icon becomes a round badge in the
    helper's colour. The icon moves while the helper works and a soft ring pulses. */
 .marginalia-chat-tool-header[data-helper-role] .marginalia-chat-task-icon {
-  flex: 0 0 1.55em;
-  width: 1.55em;
-  height: 1.55em;
-  padding: 0.22em;
+  flex: 0 0 24.2px;
+  width: 24.2px;
+  height: 24.2px;
+  padding: 3.4px;
   box-sizing: border-box;
   border-radius: 50%;
   color: var(--marginalia-helper-color);

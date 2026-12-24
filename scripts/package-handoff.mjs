@@ -29,6 +29,9 @@ if (!bundledSuite) throw new Error('A complete release needs the bundled knowled
 // MARGINALIA_PACKAGE_PLATFORM/ARCH, and point MARGINALIA_PACKAGE_PYTHON_DIR at that OS's
 // build-standalone-python output and MARGINALIA_PACKAGE_VIDEO_MODULES_DIR at a node_modules
 // installed with `npm ci --os=<os> --cpu=<cpu>`. The packager refuses pieces built for another OS.
+// --no-python: leave Marginalia's Python out. Pro and Team installers download Python and R
+// at install time instead (skills/marginalia-obsidian-sync/scripts/runtimes.mjs).
+const withPython = !process.argv.includes('--no-python');
 const targetPlatform = process.env.MARGINALIA_PACKAGE_PLATFORM || process.platform;
 const targetArch = process.env.MARGINALIA_PACKAGE_ARCH || process.arch;
 const target = `${targetPlatform}-${targetArch}`;
@@ -45,12 +48,12 @@ function sourcePath(relative) {
   for (const scope of ['@remotion', '@esbuild', '@rspack']) {
     for (const name of await readdir(path.join(videoModulesDir, scope)).catch(() => [])) nativePackages.push(`${scope}/${name}`);
   }
-  const problems = releasePlatformProblems(target, { pythonPlatform, nativePackages });
+  const problems = releasePlatformProblems(target, { pythonPlatform: withPython ? pythonPlatform : target, nativePackages });
   if (problems.length) throw new Error(`Refusing to package ${target}: ${problems.join('; ')}.`);
 }
 const output = process.argv[2];
 const pluginOnly = process.argv.includes('--plugin-only');
-if (!output) throw new Error('Usage: node scripts/package-handoff.mjs OUTPUT_DIRECTORY [--plugin-only]');
+if (!output) throw new Error('Usage: node scripts/package-handoff.mjs OUTPUT_DIRECTORY [--plugin-only] [--no-python]');
 const destination = path.resolve(output);
 if (destination === root || destination.startsWith(root + path.sep)) throw new Error('Choose an output directory outside the checkout.');
 await mkdir(destination, { recursive: false }); // refuse to overwrite a previous handoff
@@ -90,10 +93,11 @@ const runtimeFiles = ['main.js', 'styles.css', 'manifest.json', 'versions.json',
   ...await descendants('examples/house-style-lab/templates'),
   ...await descendants('fonts'), ...await descendants('assets'),
   // The updater skill ships with the plugin, so a release can update itself.
-  ...(await descendants('skills')).filter((file) => !file.includes('__pycache__')),
+  // Installing Marginalia's Python and R (runtimes.mjs and its lock files) is a Pro and Team feature.
+  ...(await descendants('skills')).filter((file) => !file.includes('__pycache__') && !(edition === 'free' && /^skills\/marginalia-obsidian-sync\/(runtimes\/|scripts\/runtimes\.mjs$)/.test(file))),
   // Plugins and marketplace defaults that ship with Marginalia.
   ...await descendants('plugins'), ...suiteFiles,
-  ...await descendants('video-toolkit'), ...await descendants('.marginalia-python')].sort();
+  ...await descendants('video-toolkit'), ...(withPython ? await descendants('.marginalia-python') : [])].sort();
 const inventory = { head, workingTreeChanges: git('status', '--porcelain', '--untracked-files=no').toString(), source: {}, runtime: {} };
 async function hashFile(file) {
   const hash = createHash('sha256');

@@ -10,7 +10,7 @@ Marginalia runs in Obsidian. A vault is the folder for your notes and files. If 
 
 **Already use Obsidian:** Open your vault. Go to **Settings → Community plugins → Browse**, search for **Marginalia**, then click **Install** and **Enable**. If Marginalia is not listed yet, use the release files below.
 
-**Starting without Obsidian:** The 0.3.18 full-workspace installers are available for Windows x64 and Debian/Ubuntu x64. They set up Obsidian, a vault, Marginalia, and OpenCode. On a Mac or another Linux distribution, install Obsidian desktop first, then use the plugin path above once Marginalia is listed. Marginalia does not run on mobile.
+**Starting without Obsidian:** Install Obsidian desktop first, then use the plugin path above once Marginalia is listed. Pro and Team come with installers for Mac, Windows and Linux that set up Obsidian, a vault, Marginalia and OpenCode in one step. Marginalia does not run on mobile.
 
 <details>
 <summary>Install from the release files, step by step</summary>

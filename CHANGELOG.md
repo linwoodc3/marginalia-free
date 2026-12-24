@@ -4,6 +4,17 @@
 
 Release notes reconstructed from Git history. Version numbers skipped in the repository are not invented here.
 
+# Marginalia 0.3.20 (Free)
+
+Released 2026-12. Requires Obsidian 1.8.7 or later on desktop. The first Free version offered in Obsidian's Community plugins.
+
+### Improved
+- Chat replies are easier to read: reply text is 18px, the step rows above it 16.8px, and task icons stay their size.
+- Model comparisons run Read Only, so comparing models cannot change your files.
+
+### Fixed
+- On Windows, folders you approve, the agent forum, and document tools handle Windows paths correctly.
+
 # Marginalia 0.3.19 (Free) and 1.0.0 (Pro and Team)
 
 Released 2026-12. Requires Obsidian 1.8.7 or later on desktop.

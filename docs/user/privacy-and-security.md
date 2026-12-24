@@ -1,10 +1,10 @@
 # Privacy and security
 
-**In short:** Your vault stays on your computer, but **everything a request needs is sent over the internet to the AI service you chose**. That includes your message, the files Marginalia reads, and email or calendar content it fetches. That service's terms decide what it keeps. The maker of Marginalia receives none of it. **You are responsible for the security of your information while Marginalia is installed on your computer.**
+**In short:** Your vault stays on your computer. Each AI request goes to the model endpoint you choose: a cloud service receives the material the request needs, while a model server on your computer receives it locally. Connected accounts, web tools, sync, and exports are separate paths that can still move data. The maker of Marginalia receives none of it. **You are responsible for the security of your information while Marginalia is installed on your computer.**
 
 ## What is sent to the AI model
 
-On every request, Marginalia sends the AI service you connected:
+On every request, Marginalia sends the model endpoint you connected:
 
 - your message and the earlier messages in that conversation;
 - the text of files you attach or that Marginalia opens to answer, sometimes the whole file; PDF pages without text may be sent as images;
@@ -17,7 +17,7 @@ On every request, Marginalia sends the AI service you connected:
 | ChatGPT subscription (Codex) | OpenAI, under your subscription terms |
 | API key or organization service | That provider, under its terms or your organization's contract |
 | Free Google Gemini key | Google. **On the free plan, Google may use what you send to improve its products. Don't send confidential work.** |
-| Ollama, LM Studio, or another model on your computer | Nobody else. It stays on your computer. |
+| A downloaded model served by Ollama, LM Studio, or another server on your computer | The local server. The AI request stays on your computer if you selected its local address. Ollama also offers cloud models; those send requests to Ollama's service. |
 
 ![The free Gemini setup warns that Google may use what you send on its free plan](images/setup-free-key.png)
 

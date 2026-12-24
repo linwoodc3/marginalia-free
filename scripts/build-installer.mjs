@@ -1,7 +1,8 @@
 // Builds the one-file Marginalia installer with `bun build --compile`.
 //   bun scripts/build-installer.mjs --plugin-zip PATH --opencode PATH --out FILE
-// --plugin-zip: marginalia-plugin-darwin-x64.zip from scripts/package-handoff.mjs
-// --opencode:   OpenCode's darwin-x64 binary (the -baseline build runs on every Intel Mac)
+// --plugin-zip: marginalia-plugin-darwin-x64.zip or -darwin-arm64.zip from scripts/package-handoff.mjs;
+//               the installer is built for that ZIP's Mac (Intel or Apple silicon)
+// --opencode:   OpenCode's binary for the same Mac (on Intel, the -baseline build runs on every Intel Mac)
 // The updater scripts are taken from inside the plugin ZIP, so the installer runs
 // exactly the updater that release ships. Obsidian is not embedded; see installer/install.ts.
 import { spawnSync } from 'node:child_process';
@@ -26,9 +27,11 @@ const pick = (suffix) => {
   return readZipEntry(zip, entry);
 };
 const manifest = JSON.parse(pick('/RELEASE_MANIFEST.json').toString('utf8'));
-if (manifest.platform !== 'darwin-x64') throw new Error(`The plugin ZIP is for ${manifest.platform}; this installer targets darwin-x64.`);
+const MACS = { 'darwin-x64': { bun: 'bun-darwin-x64', machO: /Mach-O 64-bit executable x86_64/, kind: 'Intel Mac' }, 'darwin-arm64': { bun: 'bun-darwin-arm64', machO: /Mach-O 64-bit executable arm64/, kind: 'Apple silicon Mac' } };
+const mac = MACS[manifest.platform];
+if (!mac) throw new Error(`The plugin ZIP is for ${manifest.platform}; this installer is for darwin-x64 or darwin-arm64.`);
 const opencodeType = spawnSync('file', ['-b', path.resolve(args.opencode)], { encoding: 'utf8' }).stdout;
-if (!/Mach-O 64-bit executable x86_64/.test(opencodeType)) throw new Error(`--opencode is not an Intel Mac executable: ${opencodeType.trim()}`);
+if (!mac.machO.test(opencodeType)) throw new Error(`--opencode is not an ${mac.kind} executable: ${opencodeType.trim()}`);
 
 const stage = await fs.mkdtemp(path.join(os.tmpdir(), 'marginalia-installer-build-'));
 try {
@@ -37,7 +40,7 @@ try {
   await fs.writeFile(path.join(stage, 'sync.mjs'), pick('/skills/marginalia-obsidian-sync/scripts/sync.mjs'));
   await fs.writeFile(path.join(stage, 'release-zip.mjs'), pick('/skills/marginalia-obsidian-sync/scripts/release-zip.mjs'));
   await fs.copyFile(path.join(root, 'installer/install.ts'), path.join(stage, 'install.ts'));
-  const build = spawnSync('bun', ['build', '--compile', '--target=bun-darwin-x64', '--asset-naming=[name].[ext]',
+  const build = spawnSync('bun', ['build', '--compile', `--target=${mac.bun}`, '--define', `MARGINALIA_PLATFORM=${JSON.stringify(manifest.platform)}`, '--asset-naming=[name].[ext]',
     'install.ts', '--outfile', out], { cwd: stage, stdio: 'inherit' });
   if (build.status !== 0) throw new Error('bun build --compile failed.');
 } finally {

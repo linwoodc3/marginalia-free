@@ -87,16 +87,31 @@ if 'marginalia' not in plugins:
     with open(file, 'w') as f: json.dump(plugins, f, indent=2)
 PY
 
-say 'Preparing Python analysis'
-if [ -f "$plugin/.marginalia-python/bin/python3" ]; then
-  helper="$here/apply-seccomp"
-  [ -f "$helper" ] || fail 'The Linux sandbox helper is missing from this installer.'
-  mkdir -p "$plugin/vendor/seccomp/x64"
-  install -m 755 "$helper" "$plugin/vendor/seccomp/x64/apply-seccomp"
-  [ -e "$plugin/.marginalia-python/bin/python" ] || ln -s python3 "$plugin/.marginalia-python/bin/python"
-  "$plugin/.marginalia-python/bin/python" -c 'import pandas, matplotlib, docx, pptx, openpyxl, pdfplumber'
-  bwrap --version
-  socat -V >/dev/null
+say 'Preparing the analysis sandbox'
+helper="$here/apply-seccomp"
+[ -f "$helper" ] || fail 'The Linux sandbox helper is missing from this installer.'
+mkdir -p "$plugin/vendor/seccomp/x64"
+install -m 755 "$helper" "$plugin/vendor/seccomp/x64/apply-seccomp"
+bwrap --version
+socat -V >/dev/null
+
+# Python and R are downloaded from exact, checksum-locked package lists and registered in
+# analysis-runtime.yaml (runtimes.mjs, shipped in the release). MARGINALIA_PYTHON and
+# MARGINALIA_R (yes/no) answer without asking.
+ask() { # question, default (y or n)
+  local answer
+  if [ -t 0 ]; then printf '\n%s [%s] ' "$1" "$([ "$2" = y ] && echo Y/n || echo y/N)"; read -r answer; else answer=''; fi
+  answer="${answer:-$2}"; [[ "$answer" =~ ^[Yy]([Ee][Ss])?$ ]]
+}
+want=()
+case "${MARGINALIA_PYTHON:-}" in yes) want+=(--python) ;; no) ;; *) ask 'Install Python for data analysis (charts, spreadsheets, statistics)? Downloads about 300 MB.' y && want+=(--python) ;; esac
+case "${MARGINALIA_R:-}" in yes) want+=(--r) ;; no) ;; *) ask 'Install R as well, for R code (ggplot2, dplyr, readr)? Downloads about 400 MB.' n && want+=(--r) ;; esac
+if [ "${#want[@]}" -gt 0 ]; then
+  say 'Installing Python and R for data analysis'
+  node "$plugin/skills/marginalia-obsidian-sync/scripts/runtimes.mjs" --plugin "$plugin" "${want[@]}" \
+    || fail 'Installing Python or R stopped (see above). Marginalia is installed; run this installer again to retry.'
+else
+  say 'Skipped Python and R. Run this installer again to add them.'
 fi
 
 if [ -t 0 ]; then

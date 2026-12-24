@@ -104,6 +104,17 @@ test('complete platform release verifies hashes and keeps executable runtime fil
   assert.equal(await readFile(path.join(plugin,'video-toolkit/node_modules/@remotion/renderer/index.js'),'utf8'),'built video-toolkit/node_modules/@remotion/renderer/index.js');
  }finally{await rm(staged,{recursive:true,force:true});}
 });
+test('a release that installs Python from lock lists (no bundled .marginalia-python) is complete; one with neither is refused',async()=>{
+ const make=async(name,extra)=>{const files=Object.fromEntries([...runtime,'manifest.json',...extra,'video-toolkit/render.mjs','video-toolkit/node_modules/@remotion/renderer/index.js','knowledge-work-suite/registry.json'].map(n=>[n, n==='manifest.json'?JSON.stringify({id:'marginalia',version:'0.3.0'}):`built ${n}`]));
+  const hashes=Object.fromEntries(Object.entries(files).map(([n,c])=>[n,createHash('sha256').update(c).digest('hex')]));
+  const zip=new JSZip();for(const [n,c] of Object.entries(files)) zip.file(`marginalia/${n}`,c);
+  zip.file('marginalia/RELEASE_MANIFEST.json',JSON.stringify({schema:1,platform:`${process.platform}-${process.arch}`,version:'0.3.0',files:hashes}));
+  const archive=path.join(root,name);await writeFile(archive,await zip.generateAsync({type:'nodebuffer',platform:'UNIX'}));return archive;};
+ const ok=await make('locked-runtime.zip',['skills/marginalia-obsidian-sync/scripts/runtimes.mjs','skills/marginalia-obsidian-sync/runtimes/python-linux-64.lock.txt']);
+ const staged=await stageReleaseZip(ok,root);await rm(staged,{recursive:true,force:true});
+ const bad=await make('no-python.zip',[]);
+ await assert.rejects(stageReleaseZip(bad,root),/lacks Python/);
+});
 test.after(()=>rm(root,{recursive:true,force:true}));
 test('an optional folder the person linked elsewhere (knowledge-work-suite) is kept as a link and skipped; required folders still may not be links',async()=>{
  const source=await fixture('linked-suite-release');await mkdir(path.join(source,'knowledge-work-suite'),{recursive:true});await writeFile(path.join(source,'knowledge-work-suite/manifest.json'),'bundled suite');

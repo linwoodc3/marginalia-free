@@ -28,7 +28,9 @@ export interface DeterministicAnalysisDescriptor {
 export const ANALYSIS_RUNTIME_MANIFEST_FILENAME = 'analysis-runtime.yaml';
 
 interface AnalysisRuntimeManifest {
-  pythonExecutable: string;
+  /** Absent when the file registers R only. */
+  pythonExecutable?: string;
+  rExecutable?: string;
   readPaths: string[];
   nodeExecutable?: string;
   srtWinPath?: string;
@@ -41,19 +43,22 @@ interface AnalysisRuntimeManifest {
  */
 function parseAnalysisRuntimeManifest(raw: string, manifestPath: string): AnalysisRuntimeManifest {
   const data = parse(raw) as Record<string, unknown> | null;
-  if (!data || typeof data.python_executable !== 'string' || !data.python_executable.trim()) {
-    throw new Error(`${manifestPath} has no "python_executable" key`);
+  const named = (key: string) => typeof data?.[key] === 'string' && !!(data[key] as string).trim();
+  if (!data || (!named('python_executable') && !named('r_executable'))) {
+    throw new Error(`${manifestPath} has no "python_executable" or "r_executable" key`);
   }
   if (data.read_paths !== undefined && (!Array.isArray(data.read_paths) || data.read_paths.some((p: unknown) => typeof p !== 'string'))) {
     throw new Error(`${manifestPath}: "read_paths" must be a list of paths`);
   }
-  for (const key of ['node_executable', 'srt_win_path']) {
+  for (const key of ['python_executable', 'r_executable', 'node_executable', 'srt_win_path']) {
     if (data[key] !== undefined && (typeof data[key] !== 'string' || !(data[key]).trim())) {
       throw new Error(`${manifestPath}: "${key}" must be a path`);
     }
   }
   return {
-    pythonExecutable: data.python_executable.trim(), readPaths: (data.read_paths ?? []) as string[],
+    ...(named('python_executable') ? { pythonExecutable: (data.python_executable as string).trim() } : {}),
+    ...(named('r_executable') ? { rExecutable: (data.r_executable as string).trim() } : {}),
+    readPaths: (data.read_paths ?? []) as string[],
     ...(data.node_executable ? { nodeExecutable: (data.node_executable as string).trim() } : {}),
     ...(data.srt_win_path ? { srtWinPath: (data.srt_win_path as string).trim() } : {}),
   };
@@ -72,11 +77,10 @@ export function readAnalysisRuntimeManifest(pluginDir: string): AnalysisRuntimeM
   if (!existsSync(manifestPath)) return null;
   const raw = readFileSync(manifestPath, 'utf8');
   const manifest = parseAnalysisRuntimeManifest(raw, manifestPath);
-  const resolvedExecutable = path.isAbsolute(manifest.pythonExecutable)
-    ? manifest.pythonExecutable
-    : path.join(pluginDir, manifest.pythonExecutable);
+  const resolve = (p: string) => (path.isAbsolute(p) ? p : path.join(pluginDir, p));
   return {
-    pythonExecutable: resolvedExecutable,
+    ...(manifest.pythonExecutable ? { pythonExecutable: resolve(manifest.pythonExecutable) } : {}),
+    ...(manifest.rExecutable ? { rExecutable: resolve(manifest.rExecutable) } : {}),
     readPaths: manifest.readPaths.map((p) => (path.isAbsolute(p) ? p : path.join(pluginDir, p))),
     ...(manifest.nodeExecutable ? { nodeExecutable: path.resolve(pluginDir, manifest.nodeExecutable) } : {}),
     ...(manifest.srtWinPath ? { srtWinPath: path.resolve(pluginDir, manifest.srtWinPath) } : {}),
@@ -114,7 +118,9 @@ function emptyPackages(): Record<string, string | null> {
 export function describeDeterministicAnalysis(pluginDir: string): DeterministicAnalysisDescriptor {
   const mcpServerPath = path.join(pluginDir, 'marginalia-analysis-mcp.cjs');
   const mcpServerInstalled = existsSync(mcpServerPath);
-  const r = describeRRuntime(path.join(pluginDir, '.marginalia-r', 'bin', process.platform === 'win32' ? 'Rscript.exe' : 'Rscript'));
+  let registeredR: string | undefined;
+  try { registeredR = readAnalysisRuntimeManifest(pluginDir)?.rExecutable; } catch { /* reported below as manifestError */ }
+  const r = describeRRuntime(registeredR ?? path.join(pluginDir, '.marginalia-r', 'bin', process.platform === 'win32' ? 'Rscript.exe' : 'Rscript'));
 
   // A hand-registered runtime (analysis-runtime.yaml) takes priority over
   // the bundled .marginalia-python — it exists specifically so a user can
@@ -130,7 +136,7 @@ export function describeDeterministicAnalysis(pluginDir: string): DeterministicA
   let manifestReadPaths: string[] = [];
   try {
     const manifest = readAnalysisRuntimeManifest(pluginDir);
-    if (manifest) {
+    if (manifest?.pythonExecutable) {
       if (existsSync(manifest.pythonExecutable)) {
         pythonPath = manifest.pythonExecutable;
         pythonSource = 'manifest';

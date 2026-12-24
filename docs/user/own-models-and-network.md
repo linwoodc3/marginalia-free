@@ -1,6 +1,29 @@
 # Your own models, work networks, and closed networks
 
-**In short:** Marginalia works without an Anthropic or OpenAI account, in every plan. Add your service under **Settings → Marginalia → API providers**. Behind a work proxy, Marginalia usually finds the proxy and your organization's certificates on its own. If it does not, set them under **Network and web search**.
+**In short:** Marginalia works without an Anthropic or OpenAI account, in every plan. You can run a model on your computer, connect an approved office server, or use an AI provider. The model you choose affects the quality and speed of Marginalia's answers.
+
+## Start with a model on your computer
+
+1. [Download Ollama](https://ollama.com/download) or [download LM Studio](https://lmstudio.ai/download) for Mac, Windows, or Linux. Install the program from its official site.
+2. In that program, download a **local** model that fits your computer. Start with a smaller model if you are unsure. Ollama also offers cloud models; choose a downloaded local model if your work must stay on this computer.
+3. Start the model and its local server. In Marginalia's first-run setup, choose **AI runs on this computer**, then **Check again**. Later, use **Settings → Marginalia → API providers → Add a model on this computer**.
+4. Run **Test connection** under **Settings → Marginalia → Chat runtime**. Open a new chat and try a short request with a non-sensitive file before using client or case material.
+
+Marginalia looks for running Ollama and LM Studio servers during first-run setup. It does not install either program or download a model for you. If you use llama.cpp or an office server, add its address under **API providers**. A local server on this computer needs no API key. [The illustrated local AI guide](https://marginalia-plugin.com/local-ai) shows the setup and example tasks.
+
+**Your computer matters, but memory alone is not a compatibility test.** Available memory, graphics hardware, model size, and the amount of text in a request all affect whether a model runs and how fast it answers. Use the model program's hardware guidance, download one model, and test it with the kind of work you intend to do before buying hardware for it.
+
+**Where to get models:** Browse the [Ollama model catalog](https://ollama.com/search?c=tools) or [LM Studio model catalog](https://lmstudio.ai/models). Both offer downloads through their model programs. For an advanced manual download, [Hugging Face's GGUF models](https://huggingface.co/models?library=gguf) are another source; check the model card, license, file format, and your runtime's [import steps](https://docs.ollama.com/import). Choose a downloaded local model with tool use for Marginalia work that calls tools. A catalog label does not prove the model will perform well in Marginalia.
+
+**Model quality matters too.** A small model may be fine for a short summary but struggle with long files, precise citations, multiple tools, or conflicting evidence. Check that it follows instructions, handles your sample files, and identifies missing support. If it fails those tasks, try a more capable model or reduce the task. Marginalia cannot make a model more accurate than it is.
+
+**For sensitive work, check the whole path.** A local model keeps the AI request on your computer only when you select its local endpoint. Cloud models, web search, connected accounts, cloud files, and a synced vault can still send data elsewhere. Turn off connections you do not need and check the access level before opening confidential files. See [Privacy and security](privacy-and-security.md).
+
+## Share a model in a small office
+
+Several people can point Marginalia at a compatible model server on a trusted office network. Each person's AI requests, including the file material needed for a task, travel to that server. The office must secure the endpoint, manage access and logs, and test capacity when several people use it at once. **Team does not include or administer a model server.** [The shared office guide](https://marginalia-plugin.com/office-ai) includes a network diagram and a deployment checklist.
+
+Do not expose an unauthenticated model port to the internet. LM Studio offers server authentication and network controls; Ollama binds to localhost by default and needs deliberate network configuration. Your IT administrator should use an approved private address, access controls, and encrypted transport across the network. See the [LM Studio server settings](https://lmstudio.ai/docs/developer/core/server/settings) and [Ollama network FAQ](https://docs.ollama.com/faq).
 
 ## Connect your own model
 

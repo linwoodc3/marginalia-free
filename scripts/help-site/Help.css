@@ -54,6 +54,9 @@
 .help-prose pre { overflow-x: auto; padding: 14px 16px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-card); }
 .help-prose pre code { padding: 0; background: none; }
 .help-prose img { display: block; max-width: 100%; height: auto; margin: 6px 0 20px; border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); }
+.help-prose .help-image-link { display: block; width: fit-content; max-width: 100%; cursor: zoom-in; }
+.help-prose .help-image-link img { cursor: zoom-in; }
+.help-prose .help-image-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
 .help-prose .help-key { margin: 0 0 24px; padding: 16px 20px; border-inline-start: 4px solid var(--accent); border-start-end-radius: 10px; border-end-end-radius: 10px; background: var(--accent-soft); font-size: 1.1875rem; line-height: 1.6; }
 .help-table { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--border); border-radius: 10px; }
 .help-prose table { width: 100%; border-collapse: collapse; font-size: 1.0625rem; }

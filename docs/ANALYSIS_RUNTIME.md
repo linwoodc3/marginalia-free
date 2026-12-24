@@ -30,6 +30,35 @@ be unpacked after installation before `run_r` is available. Builds and
 installations require testing on the destination OS and architecture. The
 bundled R builder has not been implemented for Windows.
 
+## Installed by the Pro and Team installers
+
+> File names are written with [.] in place of the dot so this file travels unchanged; type a plain dot.
+
+The Pro and Team installers ask whether to install Python, R or both, then run
+`skills/marginalia-obsidian-sync/scripts/runtimes[.]mjs` from the installed plugin. It:
+
+1. downloads micromamba (one-file conda) pinned with its SHA-256 in
+   `skills/marginalia-obsidian-sync/runtimes/micromamba[.]json`;
+2. creates each environment from `runtimes/<python|r>-<platform>[.]lock[.]txt`: an exact
+   list of conda-forge package files, each with its SHA-256, so every computer of a kind
+   gets the same packages (Python 3.12.15 with the packages below; R 4.4.3 with ggplot2,
+   dplyr and readr);
+3. checks that the packages import and run, and that the syllable dictionary loads;
+4. registers the result in the plugin's `analysis-runtime[.]yaml` (`python_executable`,
+   `r_executable`, `read_paths`), keeping any other settings there.
+
+Environments live outside the vault, so one install serves every vault:
+`%ProgramData%\Marginalia\runtime` on Windows (the Windows sandbox account reads it there),
+`~/Library/Marginalia/runtime` on macOS (R cannot run from a path with a space) and
+`~/.local/share/marginalia/runtime` on Linux. Run the script again (or the installer) to add
+the other language. Free does not include this step.
+
+This is Marginalia's own, locked environment, registered by path. The rule below still holds:
+Marginalia never uses an activated conda environment or a Python on PATH.
+
+To change versions, edit `runtimes/python[.]specs[.]txt` or `r[.]specs[.]txt`, run
+`node scripts/lock-runtimes[.]mjs --micromamba PATH`, and commit the new lock files.
+
 ## Python analysis
 
 > File names are written with [.] in place of the dot so this file travels unchanged; type a plain dot.
