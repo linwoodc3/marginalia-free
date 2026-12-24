@@ -17,6 +17,10 @@ Marginalia looks for running Ollama and LM Studio servers during first-run setup
 
 **Model quality matters too.** A small model may be fine for a short summary but struggle with long files, precise citations, multiple tools, or conflicting evidence. Check that it follows instructions, handles your sample files, and identifies missing support. If it fails those tasks, try a more capable model or reduce the task. Marginalia cannot make a model more accurate than it is.
 
+**Test with a sample case before using client material.** Give the model original records, ask for a short work product, then check each important claim and citation against those records. The diagram shows where your review fits.
+
+![Original records lead to a draft work product, followed by human validation of claims against the records](images/evidence-grounded-case-v2.png)
+
 **For sensitive work, check the whole path.** A local model keeps the AI request on your computer only when you select its local endpoint. Cloud models, web search, connected accounts, cloud files, and a synced vault can still send data elsewhere. Turn off connections you do not need and check the access level before opening confidential files. See [Privacy and security](privacy-and-security.md).
 
 ## Share a model in a small office

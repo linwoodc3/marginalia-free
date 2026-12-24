@@ -34,6 +34,19 @@ export function updateActivityLine(line: ActivityLine, label: string, icon: stri
   line.button.classList.toggle('is-running', running);
 }
 
+export interface ActivityStep { label: string; icon?: string; running: boolean; failed: boolean }
+
+/**
+ * What the always-visible line shows while a reply runs: the step running now, else
+ * the latest step that finished (so the line keeps saying what the work is, such as
+ * "Searching", while the model decides its next move), else nothing (the caller shows Thinking).
+ */
+export function currentActivity(steps: ActivityStep[]): { label: string; icon: string } | null {
+  const running = steps.filter(step => step.running && step.label);
+  const pick = running[running.length - 1] ?? [...steps].reverse().find(step => !step.failed && step.label);
+  return pick ? { label: pick.label, icon: pick.icon || 'sparkles' } : null;
+}
+
 /** Icons identify the real task; waiting never invents work or cycles random labels. */
 export function taskActivityIcon(toolName: string, args?: unknown): string {
   const obj = args && typeof args === 'object' ? args as Record<string, unknown> : {};

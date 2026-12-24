@@ -51,7 +51,9 @@ Environments live outside the vault, so one install serves every vault:
 `%ProgramData%\Marginalia\runtime` on Windows (the Windows sandbox account reads it there),
 `~/Library/Marginalia/runtime` on macOS (R cannot run from a path with a space) and
 `~/.local/share/marginalia/runtime` on Linux. Run the script again (or the installer) to add
-the other language. Free does not include this step.
+the other language. `--python-path PATH` and `--r-path PATH` register a Python or R that is
+already installed instead (for example from Software Center): the script checks it, names any
+analysis package it lacks, and installs nothing into it. Free does not include this step.
 
 This is Marginalia's own, locked environment, registered by path. The rule below still holds:
 Marginalia never uses an activated conda environment or a Python on PATH.

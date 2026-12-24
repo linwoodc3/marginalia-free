@@ -27,13 +27,20 @@ for its native `apply-seccomp` helper.
 ## What setup does
 
 **Windows x64:** Extract the installer and double-click
-`setup-marginalia[.]cmd`. Setup installs Node.js and Obsidian if missing, creates
-or uses a vault, checks and installs Marginalia, then offers a private key
-prompt. It installs OpenCode, Claude Code, and Codex. It asks whether to install
-Python and R for data analysis (`-NoPython`, `-WithR` and `-NoR` answer without asking).
-For either, it requests administrator approval once, installs the Windows sandbox, and runs
-the release's `runtimes[.]mjs`, which puts them under `C:\ProgramData\Marginalia\runtime`
-and registers them in `analysis-runtime.yaml` (see [ANALYSIS_RUNTIME.md](ANALYSIS_RUNTIME.md)).
+`setup-marginalia[.]cmd`. Setup finds Node.js and Obsidian. When one is missing it offers
+Software Center (if the computer's Configuration Manager lists it), a copy already installed,
+an installer file or link, or its own per-user download, so it needs no administrator rights.
+It creates or uses a vault, checks and installs Marginalia, then offers a private key
+prompt. It installs OpenCode, Claude Code, and Codex. It asks whether to set up
+Python and R for data analysis (`-NoPython`, `-WithR` and `-NoR` answer without asking), and
+whether to use Marginalia's own, one from Software Center, or one already installed
+(`-PythonPath`, `-RPath`). Only the Windows sandbox account needs an administrator, once per
+computer; setup uses it if it exists, and otherwise asks for approval, offers Software Center,
+or saves the step as `%LOCALAPPDATA%\Marginalia\install-sandbox[.]ps1` for IT. It then runs
+the release's `runtimes[.]mjs` as the person, which installs Marginalia's own under
+`C:\ProgramData\Marginalia\runtime` or registers the existing ones, in `analysis-runtime.yaml`
+(see [ANALYSIS_RUNTIME.md](ANALYSIS_RUNTIME.md)). The full list of options is in
+[for-it-admins.md](user/for-it-admins.md#windows-setup-without-administrator-rights).
 
 **Debian/Ubuntu x86-64:** Extract the installer, open a terminal in that folder and run `install[.]sh` with the Bourne-Again shell (the default Ubuntu terminal shell).
 The script's source is `installer/linux/setup-linux`; the build renames it in the package.

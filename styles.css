@@ -1045,12 +1045,13 @@ body.theme-light {
   width: auto;
   max-width: 100%;
   height: auto;
-  min-height: 28px;
+  min-height: 32px;
   padding: 2px 0;
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.78em;
+  /* The animated "Thinking" row, icon and label together (20% above the old 11.9px). */
+  font-size: 14.32px;
   line-height: 1.35;
   font-weight: 500;
   cursor: pointer;
@@ -1112,9 +1113,9 @@ body.theme-light {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 33px;
+  min-height: 27px;
   font-family: var(--font-interface);
-  font-size: 16.8px;
+  font-size: 13.44px;
   line-height: 1.5;
   padding: 1px 76px 1px 0;
   color: var(--text-muted);
@@ -1126,10 +1127,9 @@ body.theme-light {
 
 .marginalia-chat-task-icon {
   display: inline-flex;
-  /* Fixed so it stays this size whatever the step text size is. */
-  flex: 0 0 17.2px;
-  width: 17.2px;
-  height: 17.2px;
+  flex: 0 0 1.1em;
+  width: 1.1em;
+  height: 1.1em;
   color: var(--text-muted);
 }
 
@@ -7465,10 +7465,10 @@ summary.marginalia-history-group-label.is-folder.has-running .marginalia-history
 /* Named helpers (src/ui/helperRoles.ts): the step icon becomes a round badge in the
    helper's colour. The icon moves while the helper works and a soft ring pulses. */
 .marginalia-chat-tool-header[data-helper-role] .marginalia-chat-task-icon {
-  flex: 0 0 24.2px;
-  width: 24.2px;
-  height: 24.2px;
-  padding: 3.4px;
+  flex: 0 0 1.55em;
+  width: 1.55em;
+  height: 1.55em;
+  padding: 0.22em;
   box-sizing: border-box;
   border-radius: 50%;
   color: var(--marginalia-helper-color);

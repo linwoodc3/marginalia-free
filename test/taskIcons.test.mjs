@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import esbuild from 'esbuild';
 const dir = await mkdtemp(path.join(os.tmpdir(), 'marginalia-task-icons-'));
 await esbuild.build({ entryPoints: ['src/ui/activityLine.ts'], bundle: true, platform: 'node', format: 'cjs', outfile: path.join(dir, 'activity.cjs') });
-const { taskActivityIcon } = createRequire(import.meta.url)(path.join(dir, 'activity.cjs'));
+const { taskActivityIcon, currentActivity } = createRequire(import.meta.url)(path.join(dir, 'activity.cjs'));
 const icons = JSON.parse(await readFile('assets/icons/task-icons.json', 'utf8'));
 // Regenerate the portable set into a temp dir: ../move_ready is a build output that prep_move[.]sh deletes.
 const portable = path.join(dir, 'portable');
@@ -47,4 +47,12 @@ test('icons describe actions across native files, messaging, research, analysis 
     assert.equal(icon, expected, name);
     assert(icons[icon], `${name}: ${icon} must exist in the portable set`);
   }
+});
+
+test('the always-visible line shows the running step, else the latest finished one, never a failed one', () => {
+  const searching = { label: 'Searching', icon: 'search', running: false, failed: false };
+  assert.deepEqual(currentActivity([searching, { label: 'Reading', icon: 'book-open', running: true, failed: false }]), { label: 'Reading', icon: 'book-open' });
+  assert.deepEqual(currentActivity([{ label: 'Running checks', icon: 'flask', running: false, failed: false }, searching]), { label: 'Searching', icon: 'search' });
+  assert.deepEqual(currentActivity([searching, { label: 'Failed: npm test', icon: 'warning', running: false, failed: true }]), { label: 'Searching', icon: 'search' });
+  assert.equal(currentActivity([]), null, 'before any step the caller shows Thinking');
 });

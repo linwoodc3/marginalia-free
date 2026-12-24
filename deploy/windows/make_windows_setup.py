@@ -89,7 +89,7 @@ exit /b %errorlevel%
     },
     {
         'name': 'setup-marginalia<<hex:2e707331>>',
-        'sha256': '37a31cf14847372c14733c017b435b0410d18e55252c0aa1f4be15cc677f9a47',
+        'sha256': '9a877778b0bff4f96704dd3b5aa99579e9aeb6f409a6f72a66b4ed3fea3492a4',
         'text': r'''<#
 .SYNOPSIS
   Sets up Marginalia in an Obsidian vault on Windows from the downloaded release ZIP.
@@ -102,10 +102,13 @@ exit /b %errorlevel%
       "Source code" ZIP
 
   From a machine with nothing on it yet, the script:
-    1. Installs Node.js if it is missing (downloads the LTS installer from
-       nodejs.org and runs it quietly; needs internet)
-    2. Installs Obsidian if it is missing (downloads the latest installer
-       from Obsidian's GitHub releases and runs it quietly; needs internet)
+    1. Finds Node.js. If it is missing, it offers Software Center (when your
+       organization lists Node.js there), a copy you already have, an
+       installer you give (file or link), or its own download: the LTS ZIP
+       from nodejs.org, checked against nodejs.org's checksums and unpacked
+       for your account only, with no administrator approval
+    2. Finds Obsidian, with the same choices (its own download installs for
+       your account only)
     3. Finds the Marginalia ZIP (it looks in Downloads first)
     4. Creates the vault folder (default %USERPROFILE%\Marginalia) if it
        does not already exist, or uses the vault you pass with -VaultPath
@@ -144,6 +147,32 @@ exit /b %errorlevel%
 .PARAMETER SkipCodex
   Don't check for or install Codex CLI.
 
+.PARAMETER NodePath
+  An installed node<<hex:2e657865>>, or the folder it is in, to use instead of looking
+  for one or installing it.
+
+.PARAMETER NodeInstaller
+  A Node.js installer to run if Node.js is missing: a file (<<hex:2e6d7369>>, <<hex:2e657865>> or
+  the Windows .zip) or a download link.
+
+.PARAMETER ObsidianPath
+  An installed Obsidian<<hex:2e657865>>, or the folder it is in.
+
+.PARAMETER ObsidianInstaller
+  An Obsidian installer to run if Obsidian is missing: a file or a link.
+
+.PARAMETER PythonPath
+  Use this Python (python<<hex:2e657865>> or its folder) for data analysis instead of
+  installing Marginalia's own. Setup checks it and names any analysis
+  package it lacks; it installs nothing into it.
+
+.PARAMETER RPath
+  Use this R (Rscript<<hex:2e657865>> or the R folder) instead of installing
+  Marginalia's own.
+
+.PARAMETER NoSoftwareCenter
+  Don't look in Software Center (Configuration Manager) for programs.
+
 .PARAMETER SkipPrereqs
   Don't install Node.js or Obsidian even if they are missing; stop with an
   explanation instead, same as earlier versions of this script.
@@ -175,6 +204,13 @@ param(
     [switch]$SkipClaudeCode,
     [switch]$SkipCodex,
     [switch]$SkipPrereqs,
+    [string]$NodePath,
+    [string]$NodeInstaller,
+    [string]$ObsidianPath,
+    [string]$ObsidianInstaller,
+    [string]$PythonPath,
+    [string]$RPath,
+    [switch]$NoSoftwareCenter,
     [string]$CertTestUrl = 'https://registry.npmjs.org/-/ping',
     [string]$CertFile,
     [switch]$SkipCertCheck,
@@ -205,6 +241,7 @@ $script:StepNumber = 0
 $script:CertUrlGiven = $PSBoundParameters.ContainsKey('CertTestUrl')
 $script:Todo = New-Object System.Collections.Generic.List[string]
 $script:WorkDir = $null
+$script:SoftwareCenterApps = $null
 
 function Write-Step([string]$Text) {
     $script:StepNumber++
@@ -277,17 +314,42 @@ function Install-NodeJs {
         Sort-Object { [version]($_.version.TrimStart('v')) } -Descending | Select-Object -First 1
     if (-not $lts) { throw 'Could not find a Node.js LTS release to install. Install it yourself from https://nodejs.org and run setup again.' }
     $version = $lts.version
-    $msiUrl = "https://nodejs.org/dist/$version/node-$version-x64<<hex:2e6d7369>>"
-    $msiPath = Join-Path $script:WorkDir "node-$version-x64<<hex:2e6d7369>>"
-    Write-Note "Downloading Node.js $version..."
-    Get-RemoteFile $msiUrl $msiPath
-    Write-Note 'Installing Node.js (quiet mode; no windows will appear)...'
-    $process = Start-Process 'msiexec<<hex:2e657865>>' -ArgumentList @('/i', "`"$msiPath`"", '/quiet', '/norestart') -Wait -PassThru
-    if ($process.ExitCode -ne 0) { throw "The Node.js installer exited with code $($process.ExitCode). Install it yourself from https://nodejs.org and run setup again." }
-    Update-SessionPath
-    $nodeCommand = Get-Command 'node<<hex:2e657865>>', 'node' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $nodeCommand) { throw 'Node.js was installed but is not on PATH yet. Close this window, open a new one, and run setup again.' }
-    return $nodeCommand.Source
+    $name = "node-$version-win-x64"
+    $sums = Join-Path $script:WorkDir 'node-SHASUMS256.txt'
+    Get-RemoteFile "https://nodejs.org/dist/$version/SHASUMS256.txt" $sums
+    $line = @(Get-Content -LiteralPath $sums | Where-Object { $_ -match ('^[0-9a-f]{64}\s+' + [regex]::Escape("$name.zip") + '$') }) | Select-Object -First 1
+    if (-not $line) { throw "nodejs.org lists no checksum for $name.zip. Install Node.js yourself from https://nodejs.org and run setup again." }
+    $expected = ($line -split '\s+')[0]
+    $zip = Join-Path $script:WorkDir "$name.zip"
+    Write-Note "Downloading Node.js $version (for your account only; no administrator approval needed)..."
+    Get-RemoteFile "https://nodejs.org/dist/$version/$name.zip" $zip
+    $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+    if ($actual -ne $expected) { throw 'The Node.js download does not match the checksum nodejs.org publishes. Nothing was installed. Run setup again.' }
+    return (Install-NodeZip $zip)
+}
+
+# Unpacks a Node.js Windows ZIP under %LOCALAPPDATA%\Marginalia\node and puts it on
+# this account's PATH. Returns the path to node<<hex:2e657865>>.
+function Install-NodeZip([string]$Zip) {
+    $root = Join-Path $env:LOCALAPPDATA 'Marginalia\node'
+    $staging = Join-Path $script:WorkDir ('node-' + [guid]::NewGuid().ToString('N'))
+    Write-Note 'Unpacking Node.js...'
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($Zip, $staging)
+    $source = $staging
+    $inner = @(Get-ChildItem -LiteralPath $staging -Directory)
+    if (-not (Test-Path -LiteralPath (Join-Path $staging 'node<<hex:2e657865>>')) -and $inner.Count -eq 1) { $source = $inner[0].FullName }
+    if (-not (Test-Path -LiteralPath (Join-Path $source 'node<<hex:2e657865>>') -PathType Leaf)) { throw "$Zip does not contain node<<hex:2e657865>>." }
+    $target = Join-Path $root ([IO.Path]::GetFileNameWithoutExtension($Zip))
+    New-Item -ItemType Directory -Path $root -Force | Out-Null
+    if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
+    Move-Item -LiteralPath $source -Destination $target
+    $npmBin = Join-Path $env:APPDATA 'npm'
+    New-Item -ItemType Directory -Path $npmBin -Force | Out-Null
+    Add-UserPath $target
+    Add-UserPath $npmBin
+    # This session uses the new Node.js first, even if an older one is on the computer-wide PATH.
+    $env:Path = "$target;$npmBin;$env:Path"
+    return (Join-Path $target 'node<<hex:2e657865>>')
 }
 
 # Installs the latest Obsidian silently via its official NSIS installer
@@ -315,6 +377,276 @@ function Install-Obsidian {
     $installed = Find-ObsidianExe
     if (-not $installed) { throw 'Obsidian was installed but was not found afterward in any of the usual folders. Install it yourself from https://obsidian.md and run setup again.' }
     return $installed
+}
+
+# ---------------------------------------------------------------------------
+# Choosing where a program comes from: already installed, a path or installer the
+# person gives, Software Center, or setup's own download
+# ---------------------------------------------------------------------------
+
+# Asks one question with lettered answers. Each option is @{ Key = 'X'; Text = '...' }.
+function Ask-Choice([string]$Question, [object[]]$Options, [string]$Default) {
+    if ($Yes) { return $Default }
+    Write-Host "    $Question"
+    foreach ($option in $Options) {
+        $mark = if ($option.Key -eq $Default) { '  (default)' } else { '' }
+        Write-Host ("      {0}  {1}{2}" -f $option.Key, $option.Text, $mark)
+    }
+    while ($true) {
+        $answer = (Read-Host '    Your choice').Trim().ToUpperInvariant()
+        if ($answer -eq '') { return $Default }
+        foreach ($option in $Options) { if ($answer -eq $option.Key) { return $option.Key } }
+    }
+}
+
+function Add-UserPath([string]$Folder) {
+    $user = [Environment]::GetEnvironmentVariable('Path', 'User')
+    $parts = @()
+    if ($user) { $parts = @($user.Split(';') | Where-Object { $_ }) }
+    if (-not @($parts | Where-Object { $_.TrimEnd('\') -ieq $Folder.TrimEnd('\') }).Count) {
+        [Environment]::SetEnvironmentVariable('Path', (@($parts) + $Folder) -join ';', 'User')
+        Write-Note "Added $Folder to your PATH (your account only)."
+    }
+    Update-SessionPath
+}
+
+# A file the person named, or a link to download. Returns a local path.
+function Get-GivenFile([string]$Source, [string]$FallbackName) {
+    $given = Clean-PathInput $Source
+    if ($given -match '^https?://') {
+        $name = [IO.Path]::GetFileName(([Uri]$given).AbsolutePath)
+        if (-not $name) { $name = $FallbackName }
+        $out = Join-Path $script:WorkDir $name
+        Write-Note "Downloading $given..."
+        Get-RemoteFile $given $out
+        try { Unblock-File -LiteralPath $out -ErrorAction Stop } catch { }
+        return $out
+    }
+    if (-not (Test-Path -LiteralPath $given -PathType Leaf)) { throw "There is no file at $given." }
+    return (Resolve-Path -LiteralPath $given).Path
+}
+
+# Runs an installer the person chose, with its own windows, so they see what it does.
+function Invoke-GivenInstaller([string]$Name, [string]$File) {
+    $kind = [IO.Path]::GetExtension($File).ToLowerInvariant()
+    Write-Note "Running $File. Follow its steps; setup continues when it closes."
+    if ($kind -eq '<<hex:2e6d7369>>') { $process = Start-Process 'msiexec<<hex:2e657865>>' -ArgumentList @('/i', "`"$File`"") -Wait -PassThru }
+    elseif ($kind -eq '<<hex:2e657865>>') { $process = Start-Process -FilePath $File -Wait -PassThru }
+    else { throw "$File is not an installer setup can run (it runs <<hex:2e6d7369>> and <<hex:2e657865>> files)." }
+    if ($process.ExitCode -ne 0 -and $process.ExitCode -ne 3010) { throw "The $Name installer stopped with code $($process.ExitCode)." }
+    Update-SessionPath
+}
+
+# Software Center is the Configuration Manager client. Its apps are listed through
+# WMI (root\ccm\ClientSDK), and installing one there is what the Install button does.
+function Find-SoftwareCenterApp([string]$Pattern) {
+    if ($NoSoftwareCenter -or -not $Pattern) { return $null }
+    if ($null -eq $script:SoftwareCenterApps) {
+        try { $script:SoftwareCenterApps = @(Get-CimInstance -Namespace 'root\ccm\ClientSDK' -ClassName 'CCM_Application' -ErrorAction Stop) }
+        catch { $script:SoftwareCenterApps = @() }
+    }
+    return (@($script:SoftwareCenterApps | Where-Object { $_.Name -match $Pattern }) | Sort-Object Name -Descending | Select-Object -First 1)
+}
+
+function Test-SoftwareCenterInstalled($App) {
+    return [bool]($App.PSObject.Properties['InstallState'] -and $App.InstallState -eq 'Installed')
+}
+
+# Installs a Software Center app and waits until $Found returns something. When setup
+# cannot start the install itself, it opens Software Center at the app instead.
+function Install-FromSoftwareCenter($App, [scriptblock]$Found) {
+    $started = $false
+    try {
+        $arguments = @{ Id = [string]$App.Id; Revision = [string]$App.Revision; IsMachineTarget = [bool]$App.IsMachineTarget; EnforcePreference = [uint32]0; Priority = 'High'; IsRebootIfNeeded = $false }
+        $result = Invoke-CimMethod -Namespace 'root\ccm\ClientSDK' -ClassName 'CCM_Application' -MethodName 'Install' -Arguments $arguments -ErrorAction Stop
+        $started = ($result.ReturnValue -eq 0)
+    } catch { $started = $false }
+    if ($started) {
+        Write-Note "Software Center is installing $($App.Name). This can take several minutes..."
+        $deadline = (Get-Date).AddMinutes(30)
+        while ((Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 15
+            Update-SessionPath
+            $hit = & $Found
+            if ($hit) { Write-Ok "$($App.Name) installed by Software Center"; return $hit }
+        }
+        Write-Warn "Software Center has not finished installing $($App.Name) after 30 minutes."
+    } else {
+        Write-Note "Opening Software Center at $($App.Name). Choose Install there."
+        try { Start-Process ('softwarecenter:SoftwareID=' + $App.Id) } catch { try { Start-Process 'softwarecenter:' } catch { } }
+    }
+    if ($Yes) { return $null }
+    while ($true) {
+        $answer = (Read-Host '    Press Enter when Software Center shows it as installed, or type skip').Trim().ToLowerInvariant()
+        if ($answer -eq 'skip') { return $null }
+        Update-SessionPath
+        $hit = & $Found
+        if ($hit) { Write-Ok "$($App.Name) found"; return $hit }
+        Write-Warn "$($App.Name) is not installed yet."
+    }
+}
+
+# Finds a program setup needs, or gets it the way the person chooses.
+function Resolve-Program {
+    param(
+        [string]$Name, [scriptblock]$Find, [string]$GivenPath, [string]$GivenInstaller, [string]$SoftwareCenterPattern,
+        [scriptblock]$UsePath, [scriptblock]$UseInstaller, [scriptblock]$Download, [string]$DownloadText
+    )
+    if ($GivenPath) { return (& $UsePath (Clean-PathInput $GivenPath)) }
+    $found = & $Find
+    if ($found) { return $found }
+    if ($GivenInstaller) { return (& $UseInstaller (Get-GivenFile $GivenInstaller "$Name-setup<<hex:2e657865>>")) }
+    if ($SkipPrereqs) { return $null }
+    Write-Note "$Name was not found."
+    $app = Find-SoftwareCenterApp $SoftwareCenterPattern
+    $options = @()
+    if ($app) { $options += @{ Key = 'S'; Text = "Install it from Software Center ($($app.Name))" } }
+    $options += @{ Key = 'D'; Text = $DownloadText }
+    $options += @{ Key = 'P'; Text = 'Use a copy that is already installed (you give its folder or file)' }
+    $options += @{ Key = 'I'; Text = 'Run an installer you have (you give the file or a download link)' }
+    $default = if ($app) { 'S' } else { 'D' }
+    while ($true) {
+        $choice = Ask-Choice "How should setup get $Name?" $options $default
+        try {
+            if ($choice -eq 'S') {
+                $hit = Install-FromSoftwareCenter $app $Find
+                if ($hit) { return $hit }
+                Write-Warn "$Name is still not installed. Choose another way."
+            } elseif ($choice -eq 'D') {
+                return (& $Download)
+            } elseif ($choice -eq 'P') {
+                $answer = Clean-PathInput (Read-Host "    Folder or file for $Name")
+                if ($answer) { return (& $UsePath $answer) }
+            } elseif ($choice -eq 'I') {
+                $answer = Read-Host "    Installer file or download link for $Name"
+                if ($answer.Trim()) { return (& $UseInstaller (Get-GivenFile $answer "$Name-setup<<hex:2e657865>>")) }
+            }
+        } catch {
+            if ($Yes) { throw }
+            Write-Warn $_.Exception.Message
+        }
+        if ($Yes) { throw "Setup could not get $Name." }
+    }
+}
+
+function Find-Node {
+    $command = Get-Command 'node<<hex:2e657865>>', 'node' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($command) { return $command.Source }
+    return $null
+}
+
+function Use-NodeAt([string]$Given) {
+    $exe = if (Test-Path -LiteralPath $Given -PathType Container) { Join-Path $Given 'node<<hex:2e657865>>' } else { $Given }
+    if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "There is no node<<hex:2e657865>> at $Given." }
+    $exe = (Resolve-Path -LiteralPath $exe).Path
+    $folder = Split-Path -Parent $exe
+    Add-UserPath $folder
+    $env:Path = "$folder;$env:Path"
+    return $exe
+}
+
+function Use-NodeInstaller([string]$File) {
+    if ([IO.Path]::GetExtension($File) -ieq '.zip') { return (Install-NodeZip $File) }
+    Invoke-GivenInstaller 'Node.js' $File
+    $found = Find-Node
+    if (-not $found) { throw 'The Node.js installer finished, but node<<hex:2e657865>> is not on PATH yet. Close this window, open a new one, and run setup again.' }
+    return $found
+}
+
+function Use-ObsidianAt([string]$Given) {
+    $exe = if (Test-Path -LiteralPath $Given -PathType Container) { Join-Path $Given 'Obsidian<<hex:2e657865>>' } else { $Given }
+    if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "There is no Obsidian<<hex:2e657865>> at $Given." }
+    return (Resolve-Path -LiteralPath $exe).Path
+}
+
+function Use-ObsidianInstaller([string]$File) {
+    Invoke-GivenInstaller 'Obsidian' $File
+    $found = Find-ObsidianExe
+    if (-not $found) { throw 'The Obsidian installer finished, but Obsidian<<hex:2e657865>> is not in the usual folders. Run setup again and give its folder.' }
+    return $found
+}
+
+# Python and R installed for this computer (python.org or Software Center), from the registry.
+function Find-InstalledPython {
+    foreach ($hive in 'HKLM:', 'HKCU:') {
+        $key = "$hive\SOFTWARE\Python\PythonCore"
+        if (-not (Test-Path -LiteralPath $key)) { continue }
+        $versions = @(Get-ChildItem -LiteralPath $key | Sort-Object { try { [version]($_.PSChildName -replace '[^0-9.].*$', '') } catch { [version]'0.0' } } -Descending)
+        foreach ($version in $versions) {
+            $install = Join-Path $version.PSPath 'InstallPath'
+            $exe = $null
+            try { $exe = (Get-ItemProperty -LiteralPath $install -ErrorAction Stop).ExecutablePath } catch { }
+            if (-not $exe) { try { $dir = (Get-Item -LiteralPath $install -ErrorAction Stop).GetValue(''); if ($dir) { $exe = Join-Path $dir 'python<<hex:2e657865>>' } } catch { } }
+            if ($exe -and (Test-Path -LiteralPath $exe -PathType Leaf)) { return $exe }
+        }
+    }
+    return $null
+}
+
+function Find-InstalledR {
+    foreach ($hive in 'HKLM:', 'HKCU:') {
+        $dir = $null
+        try { $dir = (Get-ItemProperty -LiteralPath "$hive\SOFTWARE\R-core\R" -ErrorAction Stop).InstallPath } catch { }
+        if (-not $dir) { continue }
+        foreach ($relative in 'bin\x64\Rscript<<hex:2e657865>>', 'bin\Rscript<<hex:2e657865>>') {
+            $exe = Join-Path $dir $relative
+            if (Test-Path -LiteralPath $exe -PathType Leaf) { return $exe }
+        }
+    }
+    return $null
+}
+
+# Which Python or R Marginalia uses. Returns $null for Marginalia's own, or a path.
+function Select-RuntimeSource([string]$Name, [string]$Pattern, [scriptblock]$Find) {
+    $app = Find-SoftwareCenterApp $Pattern
+    $options = @(@{ Key = 'M'; Text = "Marginalia's own $Name (recommended: it has every package the analysis tools use)" })
+    if ($app) { $options += @{ Key = 'S'; Text = "$Name from Software Center ($($app.Name))" } }
+    $options += @{ Key = 'P'; Text = "A $Name that is already installed (you give its folder or file)" }
+    while ($true) {
+        $choice = Ask-Choice "Which $Name should Marginalia use?" $options 'M'
+        if ($choice -eq 'M') { return $null }
+        if ($choice -eq 'S') {
+            $hit = $null
+            if (Test-SoftwareCenterInstalled $app) { $hit = & $Find }
+            if (-not $hit) { $hit = Install-FromSoftwareCenter $app $Find }
+            if ($hit) { return $hit }
+            Write-Warn "Setup could not find the $Name that Software Center installed. Choose another way."
+        }
+        if ($choice -eq 'P') {
+            $answer = Clean-PathInput (Read-Host "    Folder or file for $Name")
+            if ($answer) { return $answer }
+        }
+    }
+}
+
+# The Windows analysis sandbox is a separate local account (srt-sandbox) that
+# Python and R run as. Creating it is the one step that needs an administrator.
+function Test-SandboxAccount {
+    try {
+        $null = ([System.Security.Principal.NTAccount]'srt-sandbox').Translate([System.Security.Principal.SecurityIdentifier])
+        return $true
+    } catch { return $false }
+}
+
+function Install-Sandbox([string]$AdminScript) {
+    Write-Note 'Python and R run under a separate Windows account, so code the AI writes cannot read your files or reach the network. Creating that account needs administrator approval once per computer.'
+    $app = Find-SoftwareCenterApp 'Marginalia'
+    $options = @(@{ Key = 'A'; Text = 'Approve it now (Windows asks for an administrator name and password if you are not one)' })
+    if ($app) { $options += @{ Key = 'S'; Text = "Install it from Software Center ($($app.Name))" } }
+    $options += @{ Key = 'L'; Text = 'Later: skip Python and R for now; setup saves the step for your IT team' }
+    $default = if ($app) { 'S' } else { 'A' }
+    $choice = Ask-Choice 'How should the analysis sandbox be installed?' $options $default
+    if ($choice -eq 'S') {
+        [void](Install-FromSoftwareCenter $app { if (Test-SandboxAccount) { 'ready' } else { $null } })
+        return (Test-SandboxAccount)
+    }
+    if ($choice -eq 'A') {
+        try { $process = Start-Process 'powershell<<hex:2e657865>>' -Verb RunAs -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$AdminScript`"") -Wait -PassThru }
+        catch { Write-Warn 'Administrator approval was not given.'; return $false }
+        if ($process.ExitCode -ne 0) { Write-Warn "The sandbox install did not finish (code $($process.ExitCode))."; return $false }
+        return (Test-SandboxAccount)
+    }
+    return $false
 }
 
 # ---------------------------------------------------------------------------
@@ -804,14 +1136,10 @@ try {
 
     # 1. Node.js -------------------------------------------------------------
     Write-Step 'Checking Node.js'
-    $nodeCommand = Get-Command 'node<<hex:2e657865>>', 'node' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $nodeCommand) {
-        if ($SkipPrereqs) { throw "Node.js was not found. Install the LTS version from https://nodejs.org, close this window, and run setup again. Marginalia needs Node.js to open Word, Excel and PDF files." }
-        Write-Note 'Node.js was not found.'
-        $node = Install-NodeJs
-        $nodeCommand = Get-Command 'node<<hex:2e657865>>', 'node' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    }
-    $node = $nodeCommand.Source
+    $node = Resolve-Program -Name 'Node.js' -Find { Find-Node } -GivenPath $NodePath -GivenInstaller $NodeInstaller -SoftwareCenterPattern 'Node\.?js' `
+        -UsePath { param($given) Use-NodeAt $given } -UseInstaller { param($file) Use-NodeInstaller $file } -Download { Install-NodeJs } `
+        -DownloadText 'Download it from nodejs.org for your account only (no administrator approval)'
+    if (-not $node) { throw "Node.js was not found. Install the LTS version from https://nodejs.org, close this window, and run setup again. Marginalia needs Node.js to open Word, Excel and PDF files." }
     $nodeVersionText = (& $node --version).Trim()
     $nodeVersion = [version]($nodeVersionText.TrimStart('v') -replace '[^0-9.].*$', '')
     if ($nodeVersion.Major -lt $MinNodeMajor) {
@@ -831,14 +1159,11 @@ try {
 
     # 2. Obsidian ------------------------------------------------------------
     Write-Step 'Checking Obsidian'
-    $obsidianExe = Find-ObsidianExe
-    if ($obsidianExe) { Write-Ok "Obsidian found ($obsidianExe)" }
-    elseif ($SkipPrereqs) { Write-Warn 'Obsidian was not found in the usual install folders. Continuing; you will open it yourself at the end.' }
-    else {
-        Write-Note 'Obsidian was not found.'
-        $obsidianExe = Install-Obsidian
-        Write-Ok "Obsidian installed ($obsidianExe)"
-    }
+    $obsidianExe = Resolve-Program -Name 'Obsidian' -Find { Find-ObsidianExe } -GivenPath $ObsidianPath -GivenInstaller $ObsidianInstaller -SoftwareCenterPattern '^Obsidian' `
+        -UsePath { param($given) Use-ObsidianAt $given } -UseInstaller { param($file) Use-ObsidianInstaller $file } -Download { Install-Obsidian } `
+        -DownloadText 'Download the latest Obsidian and install it for your account only (no administrator approval)'
+    if ($obsidianExe) { Write-Ok "Obsidian ($obsidianExe)" }
+    else { Write-Warn 'Obsidian was not found in the usual install folders. Continuing; you will open it yourself at the end.' }
 
     # 3. Release ZIP ---------------------------------------------------------
     Write-Step 'Finding the Marginalia download'
@@ -933,16 +1258,26 @@ try {
         if ($missing.Count) { throw "Chat runtimes still missing: $($missing -join ', '). Check the network connection and run setup again." }
     }
 
-    # Python and R for data analysis (Pro and Team). The release's runtimes.mjs downloads them
-    # with pinned micromamba from exact, checksum-locked package lists into
-    # C:\ProgramData\Marginalia\runtime (the sandbox account reads it there), checks them and
-    # registers them in the plugin's analysis-runtime.yaml.
+    # Python and R for data analysis (Pro and Team). By default the release's runtimes.mjs
+    # downloads Marginalia's own, with pinned micromamba from exact, checksum-locked package
+    # lists, into C:\ProgramData\Marginalia\runtime (the sandbox account reads it there). It
+    # can instead register a Python or R that is already installed (-PythonPath, -RPath, or
+    # one from Software Center). Only creating the sandbox account needs an administrator.
     $runtimesScript = Join-Path $pluginFolder 'skills\marginalia-obsidian-sync\scripts\runtimes.mjs'
-    $wantPython = (-not $NoPython) -and (Ask-YesNo 'Install Python for data analysis (charts, spreadsheets, statistics)? Downloads about 300 MB.' $true)
-    $wantR = (-not $NoR) -and ($WithR -or (Ask-YesNo 'Install R as well, for R code (ggplot2, dplyr, readr)? Downloads about 400 MB.' $false))
+    $pythonGiven = if ($PythonPath) { Clean-PathInput $PythonPath } else { $null }
+    $rGiven = if ($RPath) { Clean-PathInput $RPath } else { $null }
+    $wantPython = [bool]$pythonGiven -or ((-not $NoPython) -and (Ask-YesNo 'Set up Python for data analysis (charts, spreadsheets, statistics)?' $true))
+    $wantR = [bool]$rGiven -or ((-not $NoR) -and ($WithR -or (Ask-YesNo 'Set up R as well, for R code (ggplot2, dplyr, readr)?' $false)))
     if (($wantPython -or $wantR) -and -not (Test-Path -LiteralPath $runtimesScript)) { throw 'This Marginalia release has no runtime installer (runtimes.mjs). Use a Pro or Team release.' }
+    if ($wantPython -and -not $pythonGiven) { $pythonGiven = Select-RuntimeSource 'Python' '^Python 3' { Find-InstalledPython } }
+    if ($wantR -and -not $rGiven) { $rGiven = Select-RuntimeSource 'R' '^R( for Windows)?[ -]?\d' { Find-InstalledR } }
+    foreach ($given in @($pythonGiven, $rGiven)) {
+        if ($given -and $env:USERPROFILE -and $given.StartsWith($env:USERPROFILE, [StringComparison]::OrdinalIgnoreCase)) {
+            Write-Warn "$given is inside your user folder. Analysis runs as a separate Windows account that may not be able to read it. If analysis cannot start, use Marginalia's own, or one installed for all users."
+        }
+    }
     if ($wantPython -or $wantR) {
-        Write-Step 'Installing the analysis sandbox, Python and R'
+        Write-Step 'Setting up the analysis sandbox'
         $npm = Get-Command 'npm<<hex:2e636d64>>', 'npm' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
         if (-not $npm) { throw 'npm was not found after Node.js setup. Run setup again to finish the analysis sandbox.' }
         & $npm.Source install -g '@anthropic-ai/sandbox-runtime@0.0.77'
@@ -952,32 +1287,56 @@ try {
         $cli = Join-Path $sandbox 'dist\cli.js'
         $helper = Join-Path $sandbox 'vendor\srt-win\x64\srt-win<<hex:2e657865>>'
         if (-not (Test-Path -LiteralPath $cli) -or -not (Test-Path -LiteralPath $helper)) { throw 'The sandbox download is incomplete. Run setup again.' }
-        $runtime = Join-Path $env:ProgramData 'Marginalia\runtime\sandbox'
+        $runtimeRoot = Join-Path $env:ProgramData 'Marginalia\runtime'
+        $runtime = Join-Path $runtimeRoot 'sandbox'
         $targetHelper = Join-Path $runtime 'srt-win<<hex:2e657865>>'
-        # Node and the sandbox helper first; runtimes.mjs adds Python and R and keeps these lines.
-        $descriptor = Join-Path $pluginFolder 'analysis-runtime.yaml'
-        $yaml = "node_executable: '$($node.Replace("'", "''"))'`nsrt_win_path: '$($targetHelper.Replace("'", "''"))'`n"
-        [IO.File]::WriteAllText($descriptor, $yaml, (New-Object System.Text.UTF8Encoding($false)))
-        $runtimeArgs = @()
-        if ($wantPython) { $runtimeArgs += "'--python'" }
-        if ($wantR) { $runtimeArgs += "'--r'" }
-        $log = Join-Path $script:WorkDir 'runtimes.log'
-        $adminScript = Join-Path $script:WorkDir 'install-sandbox<<hex:2e707331>>'
+        $me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+        # Kept where the person (or their IT team) can run it again later.
+        $adminScript = Join-Path $env:LOCALAPPDATA 'Marginalia\install-sandbox<<hex:2e707331>>'
+        New-Item -ItemType Directory -Path (Split-Path -Parent $adminScript) -Force | Out-Null
         $adminBody = @"
+# Installs Marginalia's analysis sandbox. Run once per computer as an administrator.
 `$ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Path '$($runtime.Replace("'", "''"))' -Force | Out-Null
 Copy-Item -LiteralPath '$($helper.Replace("'", "''"))' -Destination '$($targetHelper.Replace("'", "''"))' -Force
+# The person who ran setup installs Python and R here afterwards, without administrator rights.
+& icacls<<hex:2e657865>> '$($runtimeRoot.Replace("'", "''"))' /grant '$($me.Replace("'", "''")):(OI)(CI)M' | Out-Null
 & '$($node.Replace("'", "''"))' '$($cli.Replace("'", "''"))' windows-install
-if (`$LASTEXITCODE -ne 0) { exit `$LASTEXITCODE }
-& '$($node.Replace("'", "''"))' '$($runtimesScript.Replace("'", "''"))' '--plugin' '$($pluginFolder.Replace("'", "''"))' $($runtimeArgs -join ' ') *> '$($log.Replace("'", "''"))'
 exit `$LASTEXITCODE
 "@
         [IO.File]::WriteAllText($adminScript, $adminBody, (New-Object System.Text.UTF8Encoding($false)))
-        Write-Note 'Windows will ask for administrator approval to install the analysis sandbox, Python and R under C:\ProgramData\Marginalia. This takes a few minutes.'
-        $admin = Start-Process 'powershell<<hex:2e657865>>' -Verb RunAs -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$adminScript`"") -Wait -PassThru
-        if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log | ForEach-Object { Write-Note $_ } }
-        if ($admin.ExitCode -ne 0) { throw 'Installing the analysis sandbox, Python or R did not finish (see above). Run setup again with administrator approval.' }
-        Write-Ok 'Data analysis is ready.'
+        $sandboxReady = Test-SandboxAccount
+        if ($sandboxReady) { Write-Ok 'The analysis sandbox is already installed on this computer.' }
+        else { $sandboxReady = Install-Sandbox $adminScript }
+        if ($sandboxReady -and -not (Test-Path -LiteralPath $targetHelper -PathType Leaf)) {
+            try {
+                New-Item -ItemType Directory -Path $runtime -Force | Out-Null
+                Copy-Item -LiteralPath $helper -Destination $targetHelper -Force
+            } catch { Write-Warn "Could not copy the sandbox helper to $targetHelper ($($_.Exception.Message))."; $sandboxReady = $false }
+        }
+        if ($sandboxReady) {
+            Write-Step 'Setting up Python and R'
+            # Node and the sandbox helper first; runtimes.mjs adds Python and R and keeps these lines.
+            $descriptor = Join-Path $pluginFolder 'analysis-runtime.yaml'
+            $yaml = "node_executable: '$($node.Replace("'", "''"))'`nsrt_win_path: '$($targetHelper.Replace("'", "''"))'`n"
+            [IO.File]::WriteAllText($descriptor, $yaml, (New-Object System.Text.UTF8Encoding($false)))
+            $runtimeArgs = @('--plugin', $pluginFolder)
+            if ($wantPython) { if ($pythonGiven) { $runtimeArgs += @('--python-path', $pythonGiven) } else { $runtimeArgs += '--python' } }
+            if ($wantR) { if ($rGiven) { $runtimeArgs += @('--r-path', $rGiven) } else { $runtimeArgs += '--r' } }
+            $downloads = @()
+            if ($wantPython -and -not $pythonGiven) { $downloads += 'Python (about 300 MB)' }
+            if ($wantR -and -not $rGiven) { $downloads += 'R (about 400 MB)' }
+            if ($downloads.Count) { Write-Note "Downloading Marginalia's own $($downloads -join ' and '). This takes a few minutes." }
+            & $node $runtimesScript @runtimeArgs
+            if ($LASTEXITCODE -eq 0) { Write-Ok 'Data analysis is ready.' }
+            else {
+                Write-Warn 'Python or R did not finish (see above). Everything else is installed.'
+                $script:Todo.Add('Run setup again to finish Python and R for data analysis.')
+            }
+        } else {
+            Write-Warn 'Skipped Python and R: the analysis sandbox is not installed yet.'
+            $script:Todo.Add("Ask your IT team to run $adminScript once as an administrator (or to offer Marginalia's analysis sandbox in Software Center), then run setup again.")
+        }
     } else {
         Write-Note 'Skipped Python and R. Run setup again to add them.'
     }

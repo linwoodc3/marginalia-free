@@ -56,7 +56,7 @@ import { approvalActionCopy, approvalFlowCopy } from './services/approvalFlowCop
 import { localizeApprovalRisk } from './services/approvalRiskCopy';
 import { journeyCopy } from './services/journeyCopy';
 import { agentRuntimeName, agentTeamSettings, resolveAgentTeam } from './agent/team';
-import { createActivityLine, updateActivityLine, taskActivityIcon, type ActivityLine } from './ui/activityLine';
+import { createActivityLine, currentActivity, updateActivityLine, taskActivityIcon, type ActivityLine } from './ui/activityLine';
 import { renderTaskIcon, setTaskHeader } from './ui/taskIcons';
 import { identifyHelper, isHelperRole, type KnownHelper } from './ui/helperRoles';
 import { saveEditorBytesAs } from './services/editorSaveAs';
@@ -6145,11 +6145,14 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
 
   /** Updates the current task in place; concurrent tools retain a running label. */
   private showWorkingIndicator(bubble: AssistantBubble, label?: string, icon = 'sparkles'): void {
-    const running = bubble.toolsEl.querySelectorAll<HTMLElement>('.marginalia-chat-tool-header.is-running');
-    const latest = running.item(running.length - 1);
-    updateActivityLine(bubble.activity,
-      label ?? (latest?.querySelector('.marginalia-chat-task-label')?.textContent || i18nT('Thinking')),
-      label ? icon : (latest?.dataset.activityIcon || 'sparkles'), true);
+    const steps = Array.from(bubble.toolsEl.querySelectorAll<HTMLElement>('.marginalia-chat-tool-header')).map(header => ({
+      label: header.querySelector('.marginalia-chat-task-label')?.textContent ?? '',
+      icon: header.dataset.activityIcon,
+      running: header.hasClass('is-running'),
+      failed: header.hasClass('is-error'),
+    }));
+    const shown = label ? { label, icon } : currentActivity(steps) ?? { label: i18nT('Thinking'), icon: 'sparkles' };
+    updateActivityLine(bubble.activity, shown.label, shown.icon, true);
     this.updateToolDisclosure(bubble);
   }
 

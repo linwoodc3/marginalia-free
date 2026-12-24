@@ -79,6 +79,19 @@ Applying a policy needs a Pro or Team license on that computer. Without one, Set
 
 See [Your own models and networks](own-models-and-network.md) for proxies, certificates, and closed networks.
 
+## Windows setup without administrator rights
+
+The Pro and Team Windows setup installs everything for the signed-in person's account, with no administrator approval, except one step: the analysis sandbox that Python and R run in. That step creates a separate local Windows account, so it needs an administrator once per computer.
+
+| Program | What setup does when it is missing |
+| --- | --- |
+| Node.js | Offers Software Center if your Configuration Manager lists it there, a copy that is already installed, an installer file or link you supply, or its own per-user download (the nodejs.org ZIP, checked against nodejs.org's published checksums) |
+| Obsidian | The same choices; its own download installs for the person's account |
+| Python and R | Marginalia's own (downloaded from fixed, checksum-locked package lists into `C:\ProgramData\Marginalia\runtime`), one from Software Center, or one already installed. Setup checks an existing one and names any analysis package it lacks; it installs nothing into it. |
+| Analysis sandbox | Already installed: setup uses it. Otherwise the person can approve it, install it from Software Center if you offer it there, or skip it. Setup saves the administrator step as the PowerShell script `install-sandbox` in `%LOCALAPPDATA%\Marginalia`, for you to run once. |
+
+To answer without questions, pass `-NodePath`, `-NodeInstaller`, `-ObsidianPath`, `-ObsidianInstaller`, `-PythonPath` or `-RPath` to the setup script. `-NoSoftwareCenter` turns off the Software Center lookup. A Python or R inside a person's user folder may not be readable by the sandbox account; install one for all users instead.
+
 ## Microsoft and Google sign-in approval
 
 Your tenant may require administrator approval before people can connect a Microsoft work account. The sign-in page shows the permissions requested. Approve the app in Microsoft Entra, or block it, as your rules require. Teams channel messages and meeting transcripts are requested only when you have approved them.
