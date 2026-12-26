@@ -1,11 +1,11 @@
 # Pro tools
 
-**In short:** With a Pro or Team key, most Pro tools work by asking for them in chat. Connected accounts, scheduled jobs, and image generation need one setup step each. Check every result before you share it.
+**In short:** With a Pro, Manage, or Team key, most Pro tools work by asking for them in chat. Actions that write to your accounts, and image generation (which is free), need one setup step each. Connected accounts that read, image generation, and up to three scheduled jobs are in every plan; see [Free, Pro, and Team](plans-and-data.md). Check every result before you share it.
 
 | You want to | Do this | Setup first |
 | --- | --- | --- |
-| Use mail, calendar, Drive, OneDrive, or work apps | Name the source in your request | [Connect the account](connections.md) |
-| Run a request every day or week | **…** under the message box → **Scheduled jobs** | [Scheduled jobs](scheduled-jobs.md) |
+| Save an Outlook draft or hold calendar time (Pro) | Name the account and what to write | [Connect the account](connections.md) |
+| Run more than three requests on a schedule | **…** under the message box → **Scheduled jobs** | [Scheduled jobs](scheduled-jobs.md) |
 | Combine several reviewers' comments | Attach each returned Word file and ask Marginalia to combine the reviews | None |
 | Research a question in depth | Command palette → **Marginalia: Agentic research**, or **Investigate a question** | None; more models give more independent checks |
 | Use a design style or your house template | Ask for the style, or attach your template | **Settings → Access level → Word template** (optional) |
@@ -26,7 +26,7 @@ Free reviews one Word file with one reviewer: open the file, choose **Review wit
 ## Deeper research
 
 - **Investigate a question** runs up to four rounds in Pro and stops early when a round finds nothing new. Free runs one round.
-- **Agentic research** has several models research and challenge each other, keeping every source passage. Use it when the answer matters and you want independent checks. Free runs one full round and starts the second, then pauses; with Pro, choose **Resume** to continue the same research.
+- **Agentic research** has several models research and challenge each other, keeping every source passage. Step-by-step: [Deep research](deep-research.md). Use it when the answer matters and you want independent checks. Free runs one full round and starts the second, then pauses; with Pro, choose **Resume** to continue the same research.
 - **Evidence explorer** turns the sources behind an answer into an interactive page where each claim links to its exact passage.
 
 <details>
@@ -37,8 +37,10 @@ More rounds and models cost more with your AI provider. Each source quote is che
 
 ## Design styles, images, and movies
 
+Image generation is free in every plan. You pay your own image provider.
+
 - **Design profiles and house styles:** Free uses the default style. Pro lets you choose any style or apply your own Word template.
-- **Images:** Requires a Marginalia Pro or Team key. Under **Settings → Marginalia → API providers**, add an OpenAI image API key with separate API billing or credits, or an image server that supports the OpenAI `POST /images/generations` format. Then choose that provider and an image model under **Settings → Marginalia → Image generation**. A ChatGPT subscription alone does not provide API access. Native Gemini and Anthropic chat connections do not work for this tool. Pictures save to `Marginalia/Images`. Use charts, not generated pictures, to show data.
+- **Images:** Free in every plan. Under **Settings → Marginalia → API providers**, add an OpenAI image API key with separate API billing or credits, or an image server that supports the OpenAI `POST /images/generations` format. Then choose that provider and an image model under **Settings → Marginalia → Image generation**. A ChatGPT subscription alone does not provide API access. Native Gemini and Anthropic chat connections do not work for this tool. Pictures save to `Marginalia/Images`. Use charts, not generated pictures, to show data.
 - **Movies:** choose **Create → Movie or animation**. Every source in a movie must be a real file or page with exact quotes, or the build stops.
 
 <details>

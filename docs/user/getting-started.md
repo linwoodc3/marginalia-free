@@ -45,11 +45,15 @@ Type `Hello. What can you help me do with my notes?` and press **Enter** or **Se
 
 ![The add menu beside the message box](images/add-menu.png)
 
+## 5. Take the tour
+
+Open the command palette (**Ctrl+P** or **Cmd+P**) and run **Take the Marginalia tour**. It copies a few sample files into a **Marginalia tour** folder and walks you through reading files, writing a Word document, and teaching Marginalia something, one step at a time. It only asks for what your plan includes. Delete the folder when you are done.
+
 ## What next?
 
 - [Ways to work](workflows.md): pick a task and choose how much guidance you want.
 - [Chat, files, and results](chat-and-files.md): give Marginalia material and save the result.
-- [Free, Pro, and Team](plans-and-data.md): what each plan includes. [License keys and billing](license-and-billing.md): turn on Pro or Team.
-- [Accounts and connections](connections.md) (Pro): mail, calendars, Drive, and work apps.
+- [Free, Pro, Manage, and Team](plans-and-data.md): what each plan includes. [License keys and billing](license-and-billing.md): turn on a paid plan.
+- [Accounts and connections](connections.md): mail, calendars, Drive, and work apps.
 - [Privacy and security](privacy-and-security.md): what leaves your computer.
 - [Troubleshooting](troubleshooting.md): the checks to make when no reply arrives.

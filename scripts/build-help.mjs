@@ -72,7 +72,8 @@ export function helpData(root) {
       const headings = page.headings.map((heading, i) => ({ ...heading, id: english[slug].headings[i]?.id ?? heading.id }));
       pages[slug] = { title: page.title, html: page.html.replace(/data-anchor="(\d+)"/g, (_, i) => `id="${ids[i]}"`), headings, english: page === english[slug] && code !== 'en' };
     }
-    langs[code] = { name, dir: dir ?? 'ltr', ui: { ...ui, found: Object.fromEntries(Array.from({ length: slugs.length + 1 }, (_, n) => [n, ui.found(n)])) }, topics: HELP_TOPICS.map((topic) => ({ ...topic, ...topicText(ui, topic), text: pages[topic.slug].html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ') })), pages };
+    const maxResults = slugs.length + (pages.workflows.html.match(/<h3 /g)?.length ?? 0);
+    langs[code] = { name, dir: dir ?? 'ltr', ui: { ...ui, found: Object.fromEntries(Array.from({ length: maxResults + 1 }, (_, n) => [n, ui.found(n)])) }, topics: HELP_TOPICS.map((topic) => ({ ...topic, ...topicText(ui, topic), text: pages[topic.slug].html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ') })), pages };
   }
   const imageDir = path.join(root, 'src/help/images');
   const images = Object.fromEntries(readdirSync(imageDir).filter((f) => f.endsWith('.webp'))

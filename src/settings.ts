@@ -2,6 +2,7 @@ import { engineDownloadUrl, renderEnginePanel } from './services/engineUpgrade';
 import { forgetSignedInSite, normalizeSite, openSignInWindow } from './services/signedInBrowser';
 import { browserSignIn } from './services/engineSignIn';
 import { installRuntime } from './services/runtimeInstall';
+import { analysisRuntimeInstallerIncluded, installAnalysisRuntime } from './services/analysisRuntimeInstall';
 import { explainNetworkError, isLoopbackAddress, looksPrivateName, modelUrlProblem, networkFetch, networkSettings, splitPems, type NetworkSettings } from './agent/network';
 import { searchWeb, webSearchConfigFor, WEB_SEARCH_PROVIDERS, type WebSearchProvider } from './agent/webTools';
 import { journeyCopy } from './services/journeyCopy';
@@ -9,7 +10,7 @@ import { probeProviderModels } from './services/providerModelProbe';
 import { renderLinkSettings } from './ui/linkSettings';
 import { listSubscriptionModels } from './agent/subscriptionModels';
 import { detectSubscriptionRuntime, subscriptionSignedIn } from './agent/subscriptionRuntime';
-import { App, PluginSettingTab, Setting, Notice, Modal, FileSystemAdapter, TFile, TFolder, getLanguage } from 'obsidian';
+import { App, PluginSettingTab, Setting, Notice, Modal, FileSystemAdapter, TFile, TFolder, ToggleComponent, getLanguage, type ButtonComponent } from 'obsidian';
 import { HOW_THEY_FIT, PLAIN_TERMS, WHERE_TO_START } from './services/plainTerms';
 import { MARGINALIA_FOLDERS, ensureVaultFolder } from './services/vaultLayout';
 import { remote, shell, webUtils } from 'electron';
@@ -19,6 +20,7 @@ import { clearCodexApiSignIn } from './agent/subscriptionAuth';
 import { TEMPLATE_FOLDER, TEMPLATE_POINTER } from './docTools/docxTemplate';
 import type MarginaliaPlugin from './main';
 import { settingsSelectorCopy, type SettingsSelectorText } from './services/settingsSelectorCopy';
+import { pluginsDetailCopy } from './services/pluginsDetailCopy';
 import { LANGUAGES, interfaceLanguage, languageMasterUi, languageUi, normalizeLanguageSettings } from './services/language';
 import { coreText, type CoreText } from './services/uiCore';
 import { settingsSectionCopy } from './services/settingsSectionCopy';
@@ -46,7 +48,10 @@ import {
 import { GitHubSignInError, MARGINALIA_GITHUB_CLIENT_ID, checkOrgAccess, effectiveGitHubClientId, githubHostKind, githubRestBase, githubWebBase, pollForToken, startDeviceSignIn, type DeviceCode } from './services/githubDeviceFlow';
 import { obsidianHttp } from './services/obsidianHttp';
 import { secretStorageStatus } from './services/secretStore';
+import { connectDirect, connectGoogle, connectMicrosoft, DIRECT_SERVICES, disconnectGoogle, findDirectConnector, googleAppFor, googleConnected, microsoftItRequest } from './services/accountConnect';
+import { builtInSignInApps } from './services/signInApps';
 import { activePolicy, describePolicy, proOnlyPolicyParts } from './services/adminPolicy';
+import { ConnectorInspectorModal } from './ui/connectorInspector';
 import { githubConnectionsOf, githubConnectorPlans, githubServerPlace, migrateGitHubConnections, resolveGitHubLocalRunner, type GitHubConnectorPlan } from './services/githubConnections';
 import { augmentedPath } from './agent/runtimeDetector';
 import { randomUUID } from 'crypto';
@@ -59,8 +64,11 @@ import { autoDetectedSkillFolders } from './services/skillRegistry';
 import { CapabilityBrowser, type PanelTab } from './ui/pluginsModal';
 import type { CapabilityCatalog } from './services/capabilityCatalog';
 import { loadCatalogInputs } from './services/catalogLoader';
-import { type ConnectorCheckView, type NameValue, type ConnectorConfig } from './services/connectors';
-import { SignInAppProblem } from './services/connectorSignIn';
+import { renderConnectionBadge, vaultLogoFiles } from './ui/connectionBadge';
+import { CONNECTOR_ORIGIN_GITHUB, CONNECTOR_ORIGIN_SETTINGS, connectorHeaders, describeConnectorStatus, plainConnectorError, CONNECTOR_SIGN_IN_RETURN_ADDRESS, type ConnectorCheckView, type NameValue, connectorNameFrom, connectorServerConfig, connectorTransport, adoptConnectorForSignIn, discoverAgentCapabilitiesForSettings, discoverAllAgentCapabilities, emptyConnector, gmailConnector, isGmailConnector, ownConnectorNeedsSignIn, type ConnectorConfig } from './services/connectors';
+import { MARKETPLACE_CONNECTORS, MARKETPLACES } from './services/connectorCatalog';
+import { googleClientPage, refreshConnectorSignIn, signInConnector, SignInAppProblem } from './services/connectorSignIn';
+import { MAIL_PRESETS, testMailAccount, type MailAccount } from './agent/mailImap';
 import type { ResearchKeys } from './agent/scholarlySearch';
 import { testVaultOnlyTempFiles } from './agent/vaultTemp';
 import { analysisNodeExecutable, describeDeterministicAnalysis, readAnalysisRuntimeManifest } from './agent/analysisRuntimeDescriptor';
@@ -363,7 +371,7 @@ export class MarginaliaSettingTab extends PluginSettingTab {
     this.renderTranscription(transcription.body, (text, tone) => transcription.setStatus(text, tone));
 
     if (!isPersonalEdition()) {
-      const license = this.section(containerEl, 'license', i18nT('License'), i18nT('Compare Free, Pro and Team, or paste a license key. Keys are checked on this computer.'));
+      const license = this.section(containerEl, 'license', i18nT('License'), i18nT('Compare Free, Pro, Manage and Team, or paste a license key. Keys are checked on this computer.'));
       this.renderLicense(license.body, (text, tone) => license.setStatus(text, tone));
     }
 
@@ -1598,37 +1606,38 @@ export class MarginaliaSettingTab extends PluginSettingTab {
     const status = licenseStatus();
     const endingSoon = status.state === 'valid' && (status.daysLeft ?? Infinity) <= REMIND_DAYS;
     const tone = status.state === 'valid' && !endingSoon ? 'ok' : status.state === 'none' ? 'neutral' : 'warn';
-    setStatus(status.state === 'valid' || status.state === 'grace' ? (status.claims?.tier === 'team' ? i18nT('Team') : i18nT('Pro')) : i18nT('Free'), tone);
+    setStatus(status.state === 'valid' || status.state === 'grace' ? (status.claims?.tier === 'team' ? i18nT('Team') : status.claims?.tier === 'manage' ? i18nT('Manage') : i18nT('Pro')) : i18nT('Free'), tone);
     containerEl.createEl('p', { cls: 'setting-item-description', text: i18nT(status.message) });
     const comparison = containerEl.createEl('details', { cls: 'marginalia-plan-comparison' });
-    comparison.createEl('summary', { text: i18nT('Compare Free, Pro and Team') });
+    comparison.createEl('summary', { text: i18nT('Compare Free, Pro, Manage and Team') });
     const table = comparison.createEl('table');
     const header = table.createEl('thead').createEl('tr');
-    for (const label of [i18nT('Feature'), i18nT('Free'), i18nT('Pro'), i18nT('Team')]) header.createEl('th', { text: i18nT(label), attr: { scope: 'col' } });
+    for (const label of [i18nT('Feature'), i18nT('Free'), i18nT('Pro'), i18nT('Manage'), i18nT('Team')]) header.createEl('th', { text: i18nT(label), attr: { scope: 'col' } });
     const body = table.createEl('tbody');
-    const rows: [string, string, string, string][] = [
-      [i18nT('AI chat with your own service, local model or AI subscription'), '✓', '✓', '✓'],
-      [i18nT('Read and create documents, spreadsheets, slides and PDFs'), '✓', '✓', '✓'],
-      [i18nT('Review Word files with one reviewer and tracked changes'), '✓', '✓', '✓'],
-      [i18nT('Bilingual documents, terminology and translation review'), '✓', '✓', '✓'],
-      [i18nT('Skills, research search and GitHub'), '✓', '✓', '✓'],
-      [i18nT('Investigate a question'), '1 round', i18nT('Up to 4'), i18nT('Up to 4')],
-      [i18nT('Connect email, calendars, cloud files and work apps'), '—', '✓', '✓'],
-      [i18nT('Review with several reviewers and explore evidence'), '—', '✓', '✓'],
-      [i18nT('All design profiles and house-style templates'), '—', '✓', '✓'],
-      [i18nT('Image generation and interactive movies'), '—', '✓', '✓'],
-      [i18nT('Scheduled jobs, bundled Python analysis tools and optional R stack'), '—', '✓', '✓'],
-      [i18nT('Year Notes, manager tools, team journal and shared folders'), '—', '—', '✓'],
+    const rows: [string, string, string, string, string][] = [
+      [i18nT('AI chat with your own service, local model or AI subscription'), '✓', '✓', '✓', '✓'],
+      [i18nT('Read and create documents, spreadsheets, slides and PDFs'), '✓', '✓', '✓', '✓'],
+      [i18nT('Review Word files with one reviewer and tracked changes'), '✓', '✓', '✓', '✓'],
+      [i18nT('Bilingual documents, terminology and translation review'), '✓', '✓', '✓', '✓'],
+      [i18nT('Skills, research search and GitHub'), '✓', '✓', '✓', '✓'],
+      [i18nT('Investigate a question'), '1 round', i18nT('Up to 4'), i18nT('Up to 4'), i18nT('Up to 4')],
+      [i18nT('Connect email, calendars, cloud files and work apps'), '—', '✓', '✓', '✓'],
+      [i18nT('Review with several reviewers and explore evidence'), '—', '✓', '✓', '✓'],
+      [i18nT('All design profiles and house-style templates'), '—', '✓', '✓', '✓'],
+      [i18nT('Image generation and interactive movies'), '—', '✓', '✓', '✓'],
+      [i18nT('Scheduled jobs, bundled Python analysis tools and optional R stack'), '—', '✓', '✓', '✓'],
+      [i18nT('Year Notes, manager tools and team journal'), '—', '—', '✓', '✓'],
+      [i18nT('Shared folders for a team'), '—', '—', '—', '✓'],
     ];
-    for (const [feature, free, pro, team] of rows) {
+    for (const [feature, free, pro, manage, team] of rows) {
       const row = body.createEl('tr');
       row.createEl('th', { text: i18nT(feature), attr: { scope: 'row' } });
-      for (const value of [free, pro, team]) row.createEl('td', { text: i18nT(value) });
+      for (const value of [free, pro, manage, team]) row.createEl('td', { text: i18nT(value) });
     }
     comparison.createEl('p', { cls: 'setting-item-description', text: i18nT('The Python tools and optional R stack are separate downloads. Your AI provider may charge separately.') });
     new Setting(containerEl)
       .setName(i18nT('Plans and payment'))
-      .setDesc(i18nT('Compare every edition and see how Pro and Team payment works on the Marginalia page.'))
+      .setDesc(i18nT('Compare every edition and see how Pro, Manage and Team payment works on the Marginalia page.'))
       .addButton((button) => button.setButtonText(i18nT('View plans')).onClick(() => {
         void shell.openExternal('https://marginalia-plugin.com/pricing');
       }));
@@ -2326,22 +2335,515 @@ export class MarginaliaSettingTab extends PluginSettingTab {
       );
   }
 
-  private renderConnectors(containerEl: HTMLElement, setStatus: (text: string) => void): void { containerEl.createEl('p', { text: proFeatureHint('connectors') }); this.renderResearchKeys(containerEl); }
+  private renderConnectors(containerEl: HTMLElement, setStatus: (text: string) => void): void {
+    containerEl.createEl('p', {
+      text: i18nT('Includes connectors set up for OpenCode and those inside installed plugins. Turn one off to leave it out of new conversations, or add your own below. Check connectors shows whether each one works and what it offers.'),
+      cls: 'setting-item-description',
+    });
+
+    this.renderAccountConnections(containerEl);
+    new Setting(containerEl).setName(i18nT('Connectors from the marketplaces')).setHeading().setClass('marginalia-settings-subheading');
+    const vaultPath = this.app.vault.adapter instanceof FileSystemAdapter ? this.app.vault.adapter.getBasePath() : '';
+    let all: Awaited<ReturnType<typeof discoverAgentCapabilitiesForSettings>> | null = null;
+    containerEl.createEl('p', { cls: 'setting-item-description', text: i18nT('Add a connector from the Claude marketplace or the ChatGPT plugins page. Open a marketplace, copy the address of the connector’s server, and use + Online connector below. The ones listed here are ready to add.') });
+    const marketRow = new Setting(containerEl).setName(i18nT('Browse the marketplaces'));
+    for (const market of MARKETPLACES) marketRow.addButton((b) => b.setButtonText(i18nT(market.name)).onClick(() => void shell.openExternal(market.url)));
+    for (const entry of MARKETPLACE_CONNECTORS) {
+      const present = () => this.plugin.settings.connectors.find((item) => item.url === entry.url);
+      const row = new Setting(containerEl).setName(i18nT(entry.name)).setDesc(i18nT(entry.note));
+      row.addButton((b) => b.setButtonText(present() ? i18nT('Added') : i18nT('Add')).setDisabled(Boolean(present())).onClick(async () => {
+        b.setDisabled(true);
+        try {
+          const connector = { ...emptyConnector(), name: entry.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), url: entry.url, headers: [] };
+          this.plugin.settings.connectors.push(connector);
+          await this.plugin.saveSettings();
+          if (entry.signIn === 'sign-in') {
+            new Notice(i18nT('Finish signing in to {0} in your browser.', entry.name));
+            await signInConnector(connector, (url) => shell.openExternal(url), obsidianHttp);
+            await this.plugin.saveSettings();
+          }
+          new Notice(i18nT('{0} added. Choose Check connectors to test it.', entry.name), 8000);
+          this.display();
+        } catch (error) {
+          new Notice(i18nT('Could not add {0}: {1}', entry.name, plainConnectorError((error as Error).message)), 12000);
+          b.setDisabled(false);
+          this.display();
+        }
+      }));
+    }
+    this.renderMailAccounts(containerEl);
+    this.renderResearchKeys(containerEl);
+    const checkRow = new Setting(containerEl).setName(i18nT('Check connectors')).setDesc(i18nT('Starts each connector that is turned on, the same way a conversation does, and reports what works. Takes up to a minute.'));
+    const summaryEl = containerEl.createDiv({ cls: 'setting-item-description marginalia-connector-summary', attr: { 'aria-live': 'polite' } });
+    const listEl = containerEl.createDiv({ cls: 'setting-item-description marginalia-skill-browser' });
+    let busy = false;
+
+    const describe = (name: string, row: HTMLElement) => {
+      const actions = row.querySelector<HTMLElement>('.marginalia-connector-actions');
+      const statusEl = row.querySelector<HTMLElement>('.marginalia-connector-status');
+      const toolsEl = row.querySelector<HTMLElement>('.marginalia-connector-tools');
+      if (!actions || !statusEl || !toolsEl) return;
+      actions.empty();
+      toolsEl.empty();
+      const result = this.connectorCheck.get(name);
+      const config = all?.mcpServers[name];
+      const browserSignIn = config?.type === 'remote' && !Object.keys((config.headers ?? {})).length;
+      const button = (text: string, onClick: () => void) => {
+        const b = actions.createEl('button', { text });
+        b.disabled = busy;
+        b.onclick = onClick;
+      };
+      // Inspect works without a check first: it opens the connector directly.
+      if (config && !this.plugin.settings.disabledConnectorNames.includes(name)) {
+        button(pluginsDetailCopy(interfaceLanguage(normalizeLanguageSettings(this.plugin.settings.language), getLanguage()), 'inspect'), () => new ConnectorInspectorModal(this.app, name, config, this.plugin.settings.language).open());
+      }
+      if (!result) { statusEl.setText(''); statusEl.className = 'marginalia-connector-status'; return; }
+      statusEl.className = `marginalia-connector-status is-${result.tone}`;
+      statusEl.setText(i18nT(result.label));
+      if (result.detail) toolsEl.createDiv({ text: i18nT(result.detail) });
+      if (result.tools && result.tools.length) {
+        const details = toolsEl.createEl('details');
+        details.createEl('summary', { text: `${result.tools.length} ${result.tools.length === 1 ? 'tool' : 'tools'}` });
+        details.createEl('p', { text: i18nT(result.tools.join(', ')) });
+      }
+      // Connectors added here sign in through Marginalia, so OpenCode, Claude Code and Codex share one token.
+      const own = this.plugin.settings.connectors.find((item) => item.transport === 'remote' && connectorNameFrom(item.name) === name);
+      if (ownConnectorNeedsSignIn(own) && result.status !== 'needs_auth') {
+        statusEl.className = 'marginalia-connector-status is-warn';
+        statusEl.setText(i18nT('Needs you to sign in'));
+        toolsEl.empty();
+        toolsEl.createDiv({ text: i18nT('Click Sign in. Your browser opens so you can sign in to the service; Marginalia never sees your password.') });
+      }
+      if (result.status === 'needs_auth' || ownConnectorNeedsSignIn(own) || (own?.signIn?.expired && result.status === 'failed')) {
+        // Marginalia's own sign-in (a browser pop-up) for every remote connector, so all agent engines share it.
+        button(i18nT('Sign in'), () => void (async () => {
+          const target = own ?? adoptConnectorForSignIn(this.plugin.settings.connectors, name, config);
+          if (target && await signInOwn(target, name, !own)) return;
+          if (!own) await run({ signIn: name });
+        })());
+      }
+      if (result.status === 'connected' && own?.signIn?.accessToken) button(i18nT('Sign out'), () => void (async () => { delete own.signIn; await this.plugin.saveSettings(); await refresh(); await run(); })());
+      else if (result.status === 'connected' && browserSignIn) button(i18nT('Sign out'), () => void run({ signOut: name }));
+    };
+
+    /** True when signed in. An adopted connector that can't sign in this way is removed again, so OpenCode's own sign-in can take over. */
+    const signInOwn = async (connector: ConnectorConfig, name: string, adopted = false): Promise<boolean> => {
+      if (busy) return false;
+      busy = true;
+      summaryEl.setText(i18nT("Finish signing in to {0} in your browser. This page updates when you are done (up to 5 minutes).", name));
+      try {
+        await signInConnector(connector, (url) => shell.openExternal(url), obsidianHttp);
+        await this.plugin.saveSettings();
+      } catch (err) {
+        if (adopted) this.plugin.settings.connectors = this.plugin.settings.connectors.filter((c) => c !== connector);
+        if (err instanceof SignInAppProblem) this.showSignInAppProblem(name, err);
+        summaryEl.setText(i18nT("Sign-in to {0} didn’t finish. {1}", name, err instanceof SignInAppProblem ? err.message : plainConnectorError((err as Error).message)));
+        busy = false;
+        return false;
+      }
+      busy = false;
+      await refresh();
+      await run();
+      return true;
+    };
+
+    const run = async (action: { signIn?: string; signOut?: string } = {}) => {
+      if (busy || !all) return;
+      if (!vaultPath) { summaryEl.setText(i18nT('Checking needs the desktop app.')); return; }
+      const disabled = new Set(this.plugin.settings.disabledConnectorNames);
+      const enabled = Object.fromEntries(Object.entries(all.mcpServers).filter(([name]) => !disabled.has(name)));
+      if (!Object.keys(enabled).length) { summaryEl.setText(i18nT('No connectors are turned on.')); return; }
+      busy = true;
+      checkButton?.setDisabled(true);
+      summaryEl.setText(action.signIn
+        ? i18nT("Finish signing in to {0} in your browser. This page updates when you are done (up to 5 minutes).", action.signIn)
+        : action.signOut ? i18nT("Signing out of {0}…", action.signOut) : i18nT('Checking connectors…'));
+      listEl.querySelectorAll('button').forEach((b) => { (b).disabled = true; });
+      try {
+        const { statuses } = await this.plugin.openCodeRuntime.checkConnectors({ vaultPath, vaultOnlyTempFiles: this.plugin.settings.vaultOnlyTempFiles, mcp: enabled, ...action });
+        await Promise.all(Object.keys(enabled).map(async (name) => {
+          this.connectorCheck.set(name, await describeConnectorStatus(statuses[name], enabled[name]));
+        }));
+        const counts = [...this.connectorCheck.entries()].filter(([name]) => name in enabled).map(([, r]) => r.tone);
+        const working = counts.filter((t) => t === 'ok').length;
+        const needs = counts.length - working;
+        summaryEl.setText(i18nT("{0} of {1} working{2}. Checked {3}.", working, counts.length, needs ? i18nTn(needs, ", {0} needs attention", ", {0} need attention", needs) : '', new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
+      } catch (err) {
+        summaryEl.setText(action.signIn
+          ? i18nT("Sign-in to {0} didn’t finish. {1}", action.signIn, plainConnectorError((err as Error).message))
+          : i18nT("Could not check connectors: {0}", (err as Error).message));
+      } finally {
+        busy = false;
+        checkButton?.setDisabled(false);
+        for (const name of disabled) this.connectorCheck.set(name, { status: 'disabled', tone: 'neutral', label: i18nT('Turned off') });
+        listEl.querySelectorAll<HTMLElement>('li[data-connector]').forEach((row) => describe(row.dataset.connector ?? '', row));
+      }
+    };
+    let checkButton: import('obsidian').ButtonComponent | null = null;
+    checkRow.addButton((b) => { checkButton = b; b.setButtonText(i18nT('Check connectors')).setCta().onClick(() => void run()); });
+
+    const refresh = async () => {
+      listEl.setText(i18nT('Looking for connectors…'));
+      all = await discoverAllAgentCapabilities(this.plugin.settings);
+      const disabled = new Set(this.plugin.settings.disabledConnectorNames);
+      const offPluginKeys = new Set(this.plugin.settings.ignoredAgentPluginKeys);
+      const offPluginNames = new Set(all.installedPlugins.filter((plugin) => offPluginKeys.has(plugin.key)).map((plugin) => plugin.name));
+      const names = Object.keys(all.mcpServers).sort();
+      listEl.empty();
+      setStatus(names.length ? `${names.filter((name) => !disabled.has(name)).length} on` : i18nT('None yet'));
+      if (names.length === 0) {
+        listEl.setText(i18nT('No connectors yet. Marginalia’s own file and data tools are always available.'));
+        return;
+      }
+      const bulk = listEl.createDiv({ cls: 'marginalia-panel-bulk' });
+      bulk.createSpan({ text: i18nTn(names.length, "{0} connector found. Turns every connector on or off", "{0} connectors found. Turns every connector on or off", names.length, '') });
+      for (const on of [true, false]) {
+        const button = bulk.createEl('button', { text: on ? i18nT('All on') : i18nT('All off') });
+        button.onclick = async () => {
+          button.disabled = true;
+          for (const name of names) {
+            if (on) disabled.delete(name);
+            else disabled.add(name);
+            this.connectorCheck.delete(name);
+          }
+          this.plugin.settings.disabledConnectorNames = [...disabled];
+          await this.plugin.saveSettings();
+          await refresh();
+        };
+      }
+      const logos = vaultLogoFiles(this.app);
+      const ul = listEl.createEl('ul', { cls: 'marginalia-skill-list marginalia-connector-list' });
+      for (const name of names) {
+        const origin = all.mcpServerSources[name];
+        const from = origin === CONNECTOR_ORIGIN_SETTINGS ? i18nT('Added here') : origin === CONNECTOR_ORIGIN_GITHUB ? i18nT('Your token in Settings → GitHub') : origin === 'opencode_config' ? i18nT('From your OpenCode setup') : i18nT("From the {0} plugin", origin);
+        const pluginOff = offPluginNames.has(origin);
+        const li = ul.createEl('li', { cls: disabled.has(name) || pluginOff ? 'is-off' : '', attr: { 'data-connector': name } });
+        const head = li.createDiv({ cls: 'marginalia-connector-head' });
+        renderConnectionBadge(head, this.app, logos, name, all.mcpServers[name]);
+        const text = head.createDiv({ cls: 'marginalia-connector-text' });
+        text.createDiv({ cls: 'marginalia-panel-row-title', text: i18nT(name) });
+        const description = typeof all.mcpServers[name].description === 'string' ? all.mcpServers[name].description : '';
+        if (description) text.createDiv({ cls: 'marginalia-panel-row-desc', text: i18nT(description) });
+        text.createDiv({ cls: 'marginalia-panel-row-source', text: `${connectorTransport(all.mcpServers[name]) === 'remote' ? i18nT('Online') : i18nT('Runs on this computer')} · ${from}` });
+        if (pluginOff) text.createDiv({ cls: 'marginalia-panel-row-note is-off', text: i18nT("Off while its plugin, {0}, is off.", origin) });
+        head.createSpan({ cls: 'marginalia-connector-status' });
+        head.createDiv({ cls: 'marginalia-connector-actions' });
+        const toggle = new ToggleComponent(head.createDiv({ cls: 'marginalia-panel-switch' })).setValue(!disabled.has(name)).setDisabled(pluginOff);
+        toggle.toggleEl.setAttr('aria-label', i18nT("Use {0}", name));
+        if (pluginOff) toggle.setTooltip(i18nT("Turn on {0} first.", origin));
+        toggle.onChange((on) => {
+          if (on) disabled.delete(name);
+          else disabled.add(name);
+          li.toggleClass('is-off', !on);
+          this.plugin.settings.disabledConnectorNames = [...disabled];
+          this.connectorCheck.delete(name);
+          describe(name, li);
+          void this.plugin.saveSettings();
+        });
+        li.createDiv({ cls: 'marginalia-connector-tools' });
+        describe(name, li);
+      }
+    };
+    void refresh();
+
+    new Setting(containerEl).setName(i18nT('Skills that reach outside services')).setHeading().setClass('marginalia-settings-subheading');
+    containerEl.createEl('p', { cls: 'setting-item-description', text: i18nT('Found from each skill’s own files: network calls, web search, or connector tools. Logos come with Marginalia; add your own as SVG files in Marginalia/Logos, named for the service (outlook.svg).') });
+    this.mountBrowser(containerEl, 'reaching', () => undefined);
+
+    for (const connector of this.plugin.settings.connectors) {
+      const box = containerEl.createDiv({ cls: `marginalia-provider-box${isGmailConnector(connector) || connectorNameFrom(connector.name) === 'gmail' ? ' marginalia-gmail-connector' : ''}` });
+      const save = async () => {
+        await this.plugin.saveSettings();
+        void refresh();
+      };
+      new Setting(box)
+        .setName(i18nT('Name'))
+        .setDesc(i18nT('Short and unique. The agent sees its tools as name_tool.'))
+        .addText((t) => t.setPlaceholder(i18nT('for example: team-wiki')).setValue(connector.name).onChange(async (v) => {
+          connector.name = connectorNameFrom(v) === 'marginalia' ? '' : v;
+          await save();
+        }));
+      new Setting(box)
+        .setName(i18nT('Runs'))
+        .addDropdown((d) => d
+          .addOptions({ remote: i18nT('Online (web address)'), local: i18nT('On this computer (command)') })
+          .setValue(connector.transport)
+          .onChange(async (v) => {
+            connector.transport = v as ConnectorConfig['transport'];
+            await this.plugin.saveSettings();
+            this.display();
+          }));
+      if (connector.transport === 'remote') {
+        new Setting(box)
+          .setName(i18nT('Web address'))
+          .setDesc(i18nT('The web address the connector’s maker gives you (sometimes called its MCP URL).'))
+          .addText((t) => t.setPlaceholder('https://…/mcp').setValue(connector.url).onChange(async (v) => { connector.url = v.trim(); await save(); }));
+        this.renderConnectorSignInApp(box, connector, save);
+        this.renderNameValueList(box, {
+          title: i18nT('Sign-in headers'),
+          description: i18nT('If the maker gives you a key or token, add it here, for example Authorization with “Bearer abc123”. Leave this empty if the service signs you in through your browser; then use Check connectors and Sign in.'),
+          namePlaceholder: 'Authorization',
+          addLabel: '+ Header',
+          pairs: connectorHeaders(connector),
+          onChange: async (pairs) => { connector.headers = pairs; await save(); },
+        });
+      } else {
+        new Setting(box)
+          .setName(i18nT('Command'))
+          .setDesc(i18nT('The line its maker tells you to run to start it. Copy it exactly from their instructions.'))
+          .addText((t) => t.setPlaceholder(i18nT('npx -y @scope/mcp-server')).setValue(connector.command).onChange(async (v) => { connector.command = v; await save(); }));
+        this.renderNameValueList(box, {
+          title: i18nT('Settings it needs (optional)'),
+          description: i18nT('Keys or options its maker says to set, such as API_KEY. Only this connector receives them.'),
+          namePlaceholder: 'API_KEY',
+          addLabel: '+ Setting',
+          pairs: connector.env ?? [],
+          onChange: async (pairs) => { connector.env = pairs; await save(); },
+        });
+      }
+      const status = isGmailConnector(connector) && (!connector.oauth?.clientId.trim() || !connector.oauth?.clientSecret?.trim())
+        ? i18nT('Add the Google sign-in app’s client ID and secret before checking Gmail.')
+        : connector.signIn?.expired ? i18nT('Your sign-in expired. Use Check connectors above, then Sign in.')
+        : connector.signIn?.accessToken ? i18nT('Signed in. Every chat engine uses this sign-in. Use Check connectors above to test it.')
+        : connectorServerConfig(connector) ? i18nT('Ready for new conversations. Use Check connectors above to test it.') : i18nT('Not used until the name and address or command are filled in.');
+      new Setting(box).setDesc(i18nT(status)).addButton((b) => b.setButtonText(i18nT('Remove')).onClick(async () => {
+        this.plugin.settings.connectors = this.plugin.settings.connectors.filter((item) => item !== connector);
+        await this.plugin.saveSettings();
+        this.display();
+      }));
+    }
+
+    const add = async (transport: ConnectorConfig['transport']) => {
+      this.plugin.settings.connectors.push({ ...emptyConnector(), transport, ...(transport === 'remote' ? { headers: [] } : { env: [] }) });
+      await this.plugin.saveSettings();
+      this.display();
+    };
+    new Setting(containerEl)
+      .setName(i18nT('Add connector'))
+      .addButton((b) => b.setButtonText(i18nT('+ Online connector')).onClick(() => void add('remote')))
+      .addButton((b) => b.setButtonText(i18nT('+ Connector on this computer')).onClick(() => void add('local')));
+  }
 
   /**
    * The simple path for people who don't code: one Connect button per account, a browser
    * sign-in, done (services/accountConnect.ts). Advanced setup stays further down.
    */
   /** Google refused the sign-in app before any sign-in: say why, with one click to the app's page. */
-  private showSignInAppProblem(label: string, problem: SignInAppProblem): void {}
+  private showSignInAppProblem(label: string, problem: SignInAppProblem): void {
+    const message = document.createDocumentFragment();
+    message.createDiv({ text: i18nT("{0} didn’t connect. {1}", label, problem.message) });
+    const row = message.createDiv({ cls: 'marginalia-notice-actions' });
+    const notice = new Notice(message, 0);
+    const open = row.createEl('button', { text: i18nT('Open my Google sign-in app'), cls: 'mod-cta' });
+    open.onclick = (event) => { event.stopPropagation(); void shell.openExternal(googleClientPage(problem.clientId)); };
+    if (problem.code === 'redirect_uri_mismatch') {
+      const copy = row.createEl('button', { text: i18nT('Copy return address') });
+      copy.onclick = (event) => { event.stopPropagation(); void navigator.clipboard.writeText(CONNECTOR_SIGN_IN_RETURN_ADDRESS).then(() => { copy.setText(i18nT('Copied')); }); };
+    }
+    const close = row.createEl('button', { text: i18nT('Close') });
+    close.onclick = () => notice.hide();
+  }
 
-  private renderAccountConnections(containerEl: HTMLElement): void {}
+  private renderAccountConnections(containerEl: HTMLElement): void {
+    new Setting(containerEl).setName(i18nT('Connect your accounts')).setHeading().setClass('marginalia-settings-subheading');
+    containerEl.createEl('p', { cls: 'setting-item-description', text: i18nT('Choose Connect, sign in in your browser, then come back here. Every conversation can then use that account. Your access level still controls what Marginalia may change.') });
+    const storage = secretStorageStatus(this.plugin.secretCipher);
+    containerEl.createEl('p', { cls: `setting-item-description${storage.protected ? '' : ' marginalia-pro-note'}`, text: i18nT(storage.text) });
+    const settings = this.plugin.settings;
+    const apps = builtInSignInApps();
+    const open = (url: string) => shell.openExternal(url);
+    const attempt = async (button: ButtonComponent, label: string, work: () => Promise<string>) => {
+      if (activePolicy()?.connectors === 'none') { new Notice(i18nT('Your organization turned off connectors in Marginalia. Ask your IT team if you need one.'), 10000); return; }
+      button.setDisabled(true).setButtonText(i18nT('Finish in your browser…'));
+      try {
+        const done = await work();
+        await this.plugin.saveSettings();
+        new Notice(i18nT(done), 8000);
+        this.display();
+      } catch (error) {
+        if (error instanceof SignInAppProblem) this.showSignInAppProblem(label, error);
+        else new Notice(i18nT("{0} didn’t connect. {1}", label, plainConnectorError((error as Error).message)), 15000);
+        button.setDisabled(false).setButtonText(i18nT('Connect'));
+      }
+    };
+
+    // Google: Gmail, Calendar and Drive with one sign-in.
+    const googleApp = googleAppFor(settings.connectors, apps.google);
+    const google = new Setting(containerEl).setName(i18nT('Google')).setDesc(googleConnected(settings.connectors) ? i18nT('Connected: Gmail, Google Calendar and Google Drive.') : i18nT('Gmail, Google Calendar and Google Drive.'));
+    if (googleConnected(settings.connectors)) {
+      google.addButton((b) => b.setButtonText(i18nT('Disconnect')).onClick(async () => { disconnectGoogle(settings.connectors); await this.plugin.saveSettings(); this.display(); }));
+    } else if (googleApp) {
+      google.addButton((b) => b.setButtonText(i18nT('Connect')).setCta().onClick(() => void attempt(b, i18nT('Google'), async () => {
+        await connectGoogle(settings.connectors, googleApp, open, obsidianHttp);
+        return i18nT('Google signed in. Choose Check connectors to verify Gmail, Calendar and Drive.');
+      })));
+    } else {
+      google.setDesc(i18nT('Gmail, Google Calendar and Google Drive. This copy of Marginalia needs a one-time Google setup first.'));
+      google.addButton((b) => b.setButtonText(i18nT('Set up Google')).onClick(async () => {
+        if (!settings.connectors.some(isGmailConnector)) { settings.connectors.push(gmailConnector()); await this.plugin.saveSettings(); this.display(); }
+        const box = this.containerEl.querySelector<HTMLElement>('.marginalia-gmail-connector');
+        box?.scrollIntoView({ block: 'center' });
+        const app = box?.querySelector<HTMLDetailsElement>('.marginalia-connector-app');
+        if (app) app.open = true;
+      }));
+    }
+
+    // Microsoft: one sign-in for Outlook, Calendar, OneDrive, OneNote and To Do; work accounts add SharePoint, Teams and Planner.
+    const msApp = apps.microsoft ?? (settings.microsoftClientId?.trim() ? { clientId: settings.microsoftClientId.trim() } : undefined);
+    const account = settings.microsoftAccount;
+    const workReach = i18nT('Outlook mail (read, and save drafts you send yourself), Calendar (read, and add holds), OneDrive, SharePoint, Teams chats, OneNote, Planner and To Do');
+    const personalReach = i18nT('Outlook mail (read, and save drafts you send yourself), Calendar (read, and add holds), OneDrive, OneNote and To Do');
+    const microsoft = new Setting(containerEl).setName(i18nT('Microsoft')).setDesc(i18nT("Work or school (Microsoft 365): {0}. Personal (outlook.com): {1}. Nothing is ever sent for you.", workReach, personalReach));
+    const connectAs = (button: ButtonComponent, kind: 'work' | 'personal', itApproved = false) => void attempt(button, i18nT('Microsoft'), async () => {
+      if (!msApp) throw new Error(i18nT('No Microsoft sign-in app.'));
+      settings.microsoftAccount = await connectMicrosoft(msApp, open, obsidianHttp, { kind, itApproved });
+      return i18nT("Connected as {0}. New conversations can use {1}.", settings.microsoftAccount.address, kind === 'work' ? workReach : personalReach);
+    });
+    if (account?.signIn?.accessToken) {
+      const legacy = !account.kind;
+      microsoft.setDesc(legacy
+        ? i18nT("Connected as {0}, read-only: Outlook, Calendar and OneDrive. Connect again to add drafts, calendar holds, SharePoint, Teams, OneNote and tasks.", account.address)
+        : i18nT("Connected as {0}: {1}.{2}", account.address, account.kind === 'work' ? workReach : personalReach, account.itApproved ? i18nT(" Teams channels and meeting transcripts are on.") : ''));
+      if (legacy && msApp) microsoft.addButton((b) => b.setButtonText(i18nT('Connect again')).setCta().onClick(() => connectAs(b, 'work')));
+      microsoft.addButton((b) => b.setButtonText(i18nT('Disconnect')).onClick(async () => { delete settings.microsoftAccount; await this.plugin.saveSettings(); this.display(); }));
+      if (account.kind === 'work' && msApp) {
+        // Teams channel messages and meeting transcripts need an administrator's approval.
+        const it = new Setting(containerEl).setName(i18nT('Teams channels and meeting transcripts'))
+          .setDesc(account.itApproved ? i18nT('On. Marginalia can read channels and transcripts you can already see.') : i18nT('Off. Your IT team approves this once. Click Turn on: if they already did, it turns on; if not, Marginalia writes the email asking them.'));
+        if (!account.itApproved) {
+          it.addButton((b) => b.setButtonText(i18nT('Turn on')).onClick(async () => {
+            b.setDisabled(true).setButtonText(i18nT('Finish in your browser…'));
+            try {
+              // Already approved: this just works. Not yet: Microsoft shows its own "request approval" page.
+              settings.microsoftAccount = await connectMicrosoft(msApp, open, obsidianHttp, { kind: 'work', itApproved: true });
+              await this.plugin.saveSettings();
+              new Notice(i18nT('Teams channels and meeting transcripts are on for new conversations.'), 8000);
+              this.display();
+            } catch {
+              // Microsoft refused: open an email to IT, already written. The person adds IT's address and sends it.
+              const body = microsoftItRequest(msApp.clientId, account.tenantId);
+              await shell.openExternal(`mailto:?subject=${encodeURIComponent(i18nT('Please approve Marginalia for Teams channels and meeting transcripts'))}&body=${encodeURIComponent(body)}`);
+              new Notice(i18nT('Your organization has to approve this first. An email to your IT team is open in your mail app, ready to send.'), 12000);
+              b.setDisabled(false).setButtonText(i18nT('Turn on'));
+            }
+          }));
+        }
+      }
+    } else if (msApp) {
+      if (account?.signIn?.expired) microsoft.setDesc(i18nT("Your sign-in for {0} expired. Connect again to keep using Microsoft.", account.address));
+      microsoft.addButton((b) => b.setButtonText(i18nT('Work or school')).setCta().onClick(() => connectAs(b, 'work', account?.itApproved === true)));
+      microsoft.addButton((b) => b.setButtonText(i18nT('Personal')).onClick(() => connectAs(b, 'personal')));
+      microsoft.descEl.createDiv({ text: i18nT('If Microsoft says an admin must approve Marginalia, send your IT team the page it shows.') });
+    } else {
+      microsoft.setDesc(i18nT('Outlook, Calendar, OneDrive, SharePoint, Teams, OneNote and tasks. This copy of Marginalia doesn’t include its Microsoft sign-in yet; an advanced option is below.'));
+    }
+    if (!apps.microsoft) {
+      const advanced = containerEl.createEl('details', { cls: 'marginalia-provider-box' });
+      advanced.createEl('summary', { text: i18nT('Advanced: use your own Microsoft app') });
+      advanced.createEl('p', { cls: 'setting-item-description', text: i18nT("In Microsoft Entra, register an app for \"Accounts in any organizational directory and personal Microsoft accounts\". Add {0} as a Mobile and desktop redirect URI in the app manifest: the portal form does not accept an http://127.0.0.1 address. Paste the Application (client) ID here; no client secret is needed.", CONNECTOR_SIGN_IN_RETURN_ADDRESS) });
+      new Setting(advanced).addButton((b) => b.setButtonText(i18nT('Microsoft setup guide')).onClick(() => { void shell.openExternal('https://learn.microsoft.com/en-us/entra/identity-platform/reply-url#prefer-127001-over-localhost'); }));
+      new Setting(advanced).setName(i18nT('Application (client) ID')).addText((t) => t.setPlaceholder('00000000-0000-0000-0000-000000000000').setValue(settings.microsoftClientId ?? '').onChange(async (v) => { settings.microsoftClientId = v.trim() || undefined; await this.plugin.saveSettings(); }))
+        .addButton((b) => b.setButtonText(i18nT('Done')).onClick(() => this.display()));
+    }
+
+    // Other mail: the app-password form below.
+    new Setting(containerEl).setName(i18nT('Other email')).setDesc(i18nT('iCloud, Yahoo, Fastmail, AOL, Proton Mail or your school’s or firm’s mail, with an app password.')).addButton((b) => b.setButtonText(i18nT('Add')).onClick(() => {
+      const form = Array.from(this.containerEl.querySelectorAll<HTMLDetailsElement>('details.marginalia-provider-box')).find((d) => d.querySelector('summary')?.textContent === i18nT('Add a mailbox'));
+      if (form) { form.open = true; form.scrollIntoView({ block: 'center' }); form.querySelector<HTMLInputElement>('input')?.focus(); }
+    }));
+
+    // Services whose own servers let Marginalia register itself: one sign-in, no third party.
+    const direct = containerEl.createEl('details', { cls: 'marginalia-connection-group' });
+    direct.open = true;
+    direct.createEl('summary', { text: i18nT("Work apps ({0})", DIRECT_SERVICES.length) });
+    for (const service of DIRECT_SERVICES) {
+      const saved = findDirectConnector(settings.connectors, service);
+      const row = new Setting(direct).setName(i18nT(service.name)).setDesc(saved?.signIn?.accessToken ? i18nT("Connected. {0}.", service.what) : saved?.signIn?.expired ? i18nT('Sign-in expired. Connect again.') : `${service.what}.`);
+      if (saved?.signIn?.accessToken) {
+        row.addButton((b) => b.setButtonText(i18nT('Disconnect')).onClick(async () => { delete saved.signIn; await this.plugin.saveSettings(); this.display(); }));
+      } else {
+        row.addButton((b) => b.setButtonText(i18nT('Connect')).onClick(() => void attempt(b, service.name, async () => {
+          const connector = await connectDirect(settings.connectors, service, open, obsidianHttp);
+          settings.disabledConnectorNames = settings.disabledConnectorNames.filter((n) => n !== connectorNameFrom(connector.name));
+          return `${service.name} connected. New conversations can use it.`;
+        })));
+      }
+    }
+  }
 
   /**
    * Built-in read-only email with an app password (agent/mailImap.ts). Mail goes straight from
    * the mail server to this computer. Test signs in from here before the tools ever use it.
    */
-  private renderMailAccounts(containerEl: HTMLElement): void {}
+  private renderMailAccounts(containerEl: HTMLElement): void {
+    new Setting(containerEl).setName(i18nT('Email with an app password')).setHeading().setClass('marginalia-settings-subheading');
+    containerEl.createEl('p', { cls: 'setting-item-description', text: i18nT('Read your mail with no third party in between: Gmail, iCloud, Yahoo, Fastmail, AOL, Zoho, GMX, Proton Mail (through Proton Mail Bridge) or your school’s or firm’s mail server. Make an app password in your mail account’s security settings and paste it here. Marginalia only reads: it never sends, moves, deletes or marks mail as read. Outlook and Microsoft 365 don’t allow app passwords; connect Outlook Mail in the list above instead.') });
+    const listEl = containerEl.createDiv();
+    const draw = () => {
+      listEl.empty();
+      const accounts = this.plugin.settings.mailAccounts ?? [];
+      for (const account of accounts) {
+        const preset = MAIL_PRESETS[account.provider ?? 'other'] ?? MAIL_PRESETS.other;
+        const row = new Setting(listEl).setName(i18nT(account.address)).setDesc(`${preset.label} · ${account.host}:${account.port}`);
+        row.addButton((b) => b.setButtonText(i18nT('Test')).onClick(async () => {
+          b.setDisabled(true); row.setDesc(i18nT('Signing in…'));
+          const result = await testMailAccount(account);
+          row.setDesc(result.ok ? i18nT("Working: signed in and found {0} folders.", result.folders) : i18nT("Not working: {0}", result.error));
+          b.setDisabled(false);
+        }));
+        row.addButton((b) => b.setButtonText(i18nT('Remove')).onClick(async () => {
+          this.plugin.settings.mailAccounts = accounts.filter((a) => a !== account);
+          await this.plugin.saveSettings();
+          draw();
+        }));
+      }
+      if (!accounts.length) listEl.createEl('p', { cls: 'setting-item-description', text: i18nT('No mailbox added yet.') });
+    };
+    draw();
+    const form = containerEl.createEl('details', { cls: 'marginalia-provider-box' });
+    form.createEl('summary', { text: i18nT('Add a mailbox') });
+    const draft: MailAccount = { id: '', address: '', host: MAIL_PRESETS.gmail.host, port: 993, security: 'tls', username: '', password: '', provider: 'gmail' };
+    let hostSetting: Setting | null = null;
+    const guideRow = new Setting(form).setName(i18nT('Mail service')).addDropdown((d) => {
+      for (const [id, preset] of Object.entries(MAIL_PRESETS)) d.addOption(id, preset.label);
+      d.setValue('gmail').onChange((id) => {
+        const preset = MAIL_PRESETS[id];
+        Object.assign(draft, { provider: id, host: preset.host, port: preset.port, security: preset.security });
+        hostSetting?.settingEl.toggleClass('marginalia-hidden', id !== 'other');
+        drawGuide();
+      });
+    });
+    const drawGuide = () => {
+      guideRow.setDesc(draft.provider === 'proton' ? i18nT('Install and sign in to Proton Mail Bridge first; use the password Bridge shows.') : draft.provider === 'other' ? i18nT('Your mail server’s IMAP address, from your IT team or mail provider.') : i18nT('Turn on two-step sign-in in that account, then make an app password.'));
+      guideRow.controlEl.querySelector('.marginalia-mail-guide')?.remove();
+      const guide = MAIL_PRESETS[draft.provider ?? 'other']?.guide;
+      if (guide) guideRow.addButton((b) => { b.setButtonText(i18nT('How to make an app password')).onClick(() => { void shell.openExternal(guide); }); b.buttonEl.addClass('marginalia-mail-guide'); });
+    };
+    drawGuide();
+    new Setting(form).setName(i18nT('Email address')).addText((t) => t.setPlaceholder('you@example.com').onChange((v) => { draft.address = v.trim(); }));
+    new Setting(form).setName(i18nT('App password')).setDesc(i18nT('Kept in Marginalia’s settings on this computer; agents cannot read it.')).addText((t) => { t.inputEl.type = 'password'; t.onChange((v) => { draft.password = v.replace(/\s+/g, ''); }); });
+    hostSetting = new Setting(form).setName(i18nT('Mail server (IMAP)')).setDesc(i18nT('Address and port, e.g. imap.example.edu:993. Port 143 uses STARTTLS.')).addText((t) => t.setPlaceholder('imap.example.edu:993').onChange((v) => {
+      const [host, port] = v.trim().split(':');
+      draft.host = host ?? '';
+      draft.port = Number(port) || 993;
+      draft.security = draft.port === 143 || draft.port === 1143 ? 'starttls' : 'tls';
+    }));
+    hostSetting.settingEl.addClass('marginalia-hidden');
+    const status = form.createEl('p', { cls: 'setting-item-description', attr: { 'aria-live': 'polite' } });
+    new Setting(form).addButton((b) => b.setButtonText(i18nT('Test and add')).setCta().onClick(async () => {
+      if (!draft.address || !draft.password || !draft.host) { status.setText(i18nT('Fill in the address, app password and mail server.')); return; }
+      const accounts = this.plugin.settings.mailAccounts ?? [];
+      const account: MailAccount = { ...draft, username: draft.address, id: uniqueMailId(draft.address, accounts) };
+      b.setDisabled(true); status.setText(i18nT('Signing in…'));
+      const result = await testMailAccount(account);
+      b.setDisabled(false);
+      if (!result.ok) { status.setText(i18nT("Couldn’t sign in: {0}", result.error)); return; }
+      this.plugin.settings.mailAccounts = [...accounts, account];
+      await this.plugin.saveSettings();
+      status.setText(i18nT("Added. Found {0} folders. New conversations can read this mailbox.", result.folders));
+      draw();
+    }));
+  }
 
   /**
    * Proxy, certificates and web search (agent/network.ts, agent/webTools.ts). Detection runs on
@@ -2549,13 +3051,58 @@ export class MarginaliaSettingTab extends PluginSettingTab {
    * advance (they don't allow apps to register themselves). The return
    * address is OpenCode's fixed local one, which must be registered in that app.
    */
-  private renderConnectorSignInApp(containerEl: HTMLElement, connector: ConnectorConfig, save: () => Promise<void>): void {}
+  private renderConnectorSignInApp(containerEl: HTMLElement, connector: ConnectorConfig, save: () => Promise<void>): void {
+    const details = containerEl.createEl('details', { cls: 'marginalia-connector-app' });
+    const gmail = isGmailConnector(connector);
+    details.open = gmail || Boolean(connector.oauth?.clientId);
+    details.createEl('summary', { text: gmail ? i18nT('Google sign-in app') : i18nT('Sign-in app (only if the service asks for one)') });
+    details.createEl('p', { cls: 'setting-item-description', text: gmail
+      ? i18nT('Set up a personal Google Cloud sign-in app: choose Desktop app and keep “Use this client for an AI-powered agent” selected (Gmail refuses tokens without it). A Desktop app needs no return address. Paste its client ID and secret here, then connect. (A Web application app also works if you add the return address below under Authorized redirect URIs.)')
+      : i18nT('Most services sign you in with no setup. If Check connectors says the service needs a registered app, create one in the service’s developer settings, register the return address below, and copy its client ID here. Not needed when you use Sign-in headers.') });
+    if (gmail) new Setting(details).addButton((b) => b.setButtonText(i18nT('Google setup guide')).onClick(() => { void shell.openExternal('https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server'); }));
+    const returnRow = new Setting(details).setName(gmail ? i18nT('Return address (Web application apps only)') : i18nT('Return address')).setDesc(i18nT(CONNECTOR_SIGN_IN_RETURN_ADDRESS));
+    returnRow.descEl.addClass('marginalia-code-desc');
+    returnRow.addButton((b) => b.setButtonText(i18nT('Copy')).onClick(async () => {
+      try { await navigator.clipboard.writeText(CONNECTOR_SIGN_IN_RETURN_ADDRESS); b.setButtonText(i18nT('Copied')); }
+      catch { window.getSelection()?.selectAllChildren(returnRow.descEl); b.setButtonText(i18nT('Selected')); }
+    }));
+    const update = async (patch: Partial<NonNullable<ConnectorConfig['oauth']>>) => {
+      const next = { clientId: '', ...connector.oauth, ...patch };
+      connector.oauth = next.clientId || next.clientSecret || next.scope ? next : undefined;
+      await save();
+    };
+    new Setting(details).setName(i18nT('Client ID')).addText((t) => t.setPlaceholder(i18nT('From the app you registered')).setValue(connector.oauth?.clientId ?? '').onChange((v) => update({ clientId: v.trim() })));
+    new Setting(details).setName(gmail ? i18nT('Client secret') : i18nT('Client secret (optional)')).setDesc(gmail ? i18nT('From the same Google sign-in app as the client ID.') : i18nT('Only if the service gives you one and requires it.')).addText((t) => {
+      t.inputEl.type = 'password';
+      t.setPlaceholder(i18nT('Value')).setValue(connector.oauth?.clientSecret ?? '').onChange((v) => update({ clientSecret: v.trim() || undefined }));
+    });
+    new Setting(details).setName(gmail ? i18nT('Gmail access') : i18nT('Permissions to ask for (optional)')).setDesc(gmail ? i18nT('Starts with read-only access so Marginalia can search and read mail without changing it.') : i18nT('The scope text from the service’s instructions, such as “read:user repo”. Leave empty for its default.')).addText((t) => t.setPlaceholder('scope').setValue(connector.oauth?.scope ?? '').onChange((v) => update({ scope: v.trim() || undefined })));
+  }
 
   /** Name/value rows (headers or settings); values are hidden like passwords because they are usually keys. */
   private renderNameValueList(containerEl: HTMLElement, options: {
     title: string; description: string; namePlaceholder: string; addLabel: string;
     pairs: NameValue[]; onChange: (pairs: NameValue[]) => Promise<void>;
-  }): void {}
+  }): void {
+    const pairs = options.pairs.map((pair) => ({ ...pair }));
+    const wrap = containerEl.createDiv();
+    const draw = () => {
+      wrap.empty();
+      const head = new Setting(wrap).setName(i18nT(options.title)).setDesc(i18nT(options.description));
+      head.addButton((b) => b.setButtonText(i18nT(options.addLabel)).onClick(() => { pairs.push({ name: '', value: '' }); draw(); }));
+      pairs.forEach((pair, index) => {
+        new Setting(wrap)
+          .setClass('marginalia-name-value-row')
+          .addText((t) => t.setPlaceholder(i18nT(options.namePlaceholder)).setValue(pair.name).onChange(async (v) => { pair.name = v.trim(); await options.onChange(pairs); }))
+          .addText((t) => {
+            t.inputEl.type = 'password';
+            t.setPlaceholder(i18nT('Value')).setValue(pair.value).onChange(async (v) => { pair.value = v; await options.onChange(pairs); });
+          })
+          .addExtraButton((b) => b.setIcon('x').setTooltip(i18nT('Remove')).onClick(async () => { pairs.splice(index, 1); await options.onChange(pairs); draw(); }));
+      });
+    };
+    draw();
+  }
 
   /**
    * Aspirational — no real MCP connector wired yet (see
@@ -2966,6 +3513,23 @@ export class MarginaliaSettingTab extends PluginSettingTab {
       } catch (err) { status.setText(i18nT(r('setupFailed', (err as Error).message))); }
     }));
     body.appendChild(status);
+    // The Pro and Team files carry the installer for Marginalia's own Python (services/analysisRuntimeInstall.ts).
+    if (hasProFeature('python_full') && analysisRuntimeInstallerIncluded()) {
+      new Setting(body)
+        .setName(i18nT('Install Marginalia Python'))
+        .setDesc(i18nT('Downloads Marginalia’s own Python for data analysis. About 1 GB, a few minutes, and an internet connection. Pro, Manage and Team.'))
+        .addButton((button) => button.setButtonText(i18nT('Install Python')).setCta().onClick(async () => {
+          button.setDisabled(true);
+          status.setText(i18nT('Starting the Python install…'));
+          try {
+            await installAnalysisRuntime(this.pluginDirPath(), (line) => status.setText(i18nT(line)));
+            status.setText(i18nT('Python is installed. Choose Check setup to confirm.'));
+            new Notice(i18nT('Marginalia Python is installed.'));
+          } catch (err) {
+            status.setText(i18nT('The Python install did not finish: {0}', (err as Error).message));
+          } finally { button.setDisabled(false); }
+        }));
+    }
     new Setting(body)
       .setName(t('Download Node.js'))
       .setDesc(t('Choose the installer for your computer on the official Node.js site. Restart Obsidian after installation.'))

@@ -1,4 +1,4 @@
-import { LICENSE_FEATURES_ENV, LICENSE_KEY_ENV, LICENSE_LAST_SEEN_ENV, NO_LICENSE, TEAM_ONLY_FEATURES, checkLicense, nextLastSeen, type LicenseStatus, type ProFeature } from './license';
+import { LICENSE_FEATURES_ENV, LICENSE_KEY_ENV, LICENSE_LAST_SEEN_ENV, MANAGER_FEATURES, NO_LICENSE, TEAM_ONLY_FEATURES, checkLicense, nextLastSeen, type LicenseStatus, type ProFeature } from './license';
 import { LICENSE_PUBLIC_KEYS } from './publicKeys';
 
 import { t } from '../i18n/t';
@@ -46,8 +46,12 @@ export function hasProFeature(feature: ProFeature): boolean {
 /** The words to show where a paid feature would be. */
 export function proFeatureHint(feature: ProFeature): string {
   const team = (TEAM_ONLY_FEATURES as readonly string[]).includes(feature);
+  const manager = (MANAGER_FEATURES as readonly string[]).includes(feature);
   if (isFreeEdition()) return team
     ? t('This is the Free download. Install the Team files and add a Team key to use this feature.')
+    : manager ? t('This is the Free download. Install the Manage or Team files and add a Manage or Team key to use this feature.')
     : t('This is the Free download. Install the Pro files and add a Pro key to use this feature.');
-  return team ? t('This is part of Marginalia Team. Paste a Team license key in Settings → License to turn it on.') : t('This is part of Marginalia Pro. Paste a Pro license key in Settings → License to turn it on.');
+  return team ? t('This is part of Marginalia Team. Paste a Team license key in Settings → License to turn it on.')
+    : manager ? t('This is part of Marginalia Manage and Team. Paste a Manage or Team license key in Settings → License to turn it on.')
+    : t('This is part of Marginalia Pro. Paste a Pro license key in Settings → License to turn it on.');
 }

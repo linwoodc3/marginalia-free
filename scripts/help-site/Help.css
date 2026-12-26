@@ -92,6 +92,7 @@
 }
 @media (max-width: 800px) {
   .help-start, .help-list { grid-template-columns: 1fr; }
-  .help-layout { grid-template-columns: 1fr; gap: 20px; }
+  .help-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .help-article, .help-sidebar { min-width: 0; }
   .help-sidebar { position: static; order: 2; }
 }

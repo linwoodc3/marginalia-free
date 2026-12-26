@@ -1,0 +1,11 @@
+{
+ "{0} added. Choose Check connectors to test it.": "已新增 {0}。請選擇「檢查連接器」來測試。",
+ "Add a connector from the Claude marketplace or the ChatGPT plugins page. Open a marketplace, copy the address of the connector’s server, and use + Online connector below. The ones listed here are ready to add.": "從 Claude 市集或 ChatGPT 外掛頁面新增連接器。開啟市集，複製連接器伺服器的位址，然後使用下方的「+ 線上連接器」。這裡列出的可直接新增。",
+ "Browse the marketplaces": "瀏覽市集",
+ "ChatGPT plugins": "ChatGPT 外掛",
+ "Claude marketplace": "Claude 市集",
+ "Connectors from the marketplaces": "來自市集的連接器",
+ "Could not add {0}: {1}": "無法新增 {0}：{1}",
+ "Read your Drive files. Google asks you to sign in.": "讀取您的 Drive 檔案。Google 會要求您登入。",
+ "Search medical and life-science papers. No sign-in needed.": "搜尋醫學與生命科學論文。不需要登入。"
+}

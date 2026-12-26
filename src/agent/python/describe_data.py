@@ -90,11 +90,289 @@ def load(name, notes):
     with open(name, "rb") as handle:
         head = handle.read(8)
     ext = os.path.splitext(name)[1].lower()
+    if head.startswith(b"PAR1"):
+        return load_parquet(name, notes)
+    if ext in OTHER_EXTS:
+        return load_other(name, ext, head, notes)
     if head.startswith(b"PK"):
         return load_excel(name, "pyxlsb" if ext == ".xlsb" else "openpyxl", notes)
     if head.startswith(b"\xd0\xcf\x11\xe0"):
         return load_excel(name, "xlrd", notes)
     return load_text(name, ext, notes)
+
+
+def plain_cell(v):
+    """A Parquet cell as a plain value: nested lists and objects become text, bytes a short note, decimals numbers."""
+    if isinstance(v, (list, tuple, set, dict, np.ndarray)):
+        return str(v.tolist() if isinstance(v, np.ndarray) else v)
+    if isinstance(v, (bytes, bytearray)):
+        return "<%d bytes>" % len(v)
+    if type(v).__name__ == "Decimal":
+        return float(v)
+    return v
+
+
+def load_parquet(name, notes):
+    """A Parquet file: its columns keep their stored types; the column names become the header row."""
+    try:
+        import pyarrow.parquet as pq
+    except Exception as exc:
+        fail("missing_package", "pyarrow is not importable in the analysis Python, so %s (a Parquet file) cannot be read (%s)." % (os.path.basename(name), exc), "Run the Marginalia installer again and choose Python, or ask whoever manages this Python to add pyarrow.", "setup")
+    try:
+        parquet = pq.ParquetFile(name)
+        total = parquet.metadata.num_rows
+        first = next(parquet.iter_batches(batch_size=MAX_ROWS), None)
+        frame = first.to_pandas() if first is not None else pd.DataFrame(columns=parquet.schema_arrow.names)
+    except Exception as exc:
+        fail("damaged_file", "%s could not be opened as a Parquet file (%s)." % (os.path.basename(name), cap(str(exc), 200)), "Get a fresh copy of the file, or save it again from the program that made it.")
+    if total > MAX_ROWS:
+        notes.append("Only the first %s of %s rows were read." % (format(MAX_ROWS, ","), format(total, ",")))
+    columns = [str(c) for c in frame.columns]
+    body = frame.astype(object).where(frame.notna(), None).map(plain_cell)
+    raw = pd.DataFrame([columns] + body.values.tolist(), dtype=object)
+    # Column names are the header whatever they look like (a column called 2024 is still a name).
+    ARGS["headerRow"] = 1
+    return raw, [i + 1 for i in range(len(raw))], {"format": "Parquet file (%s rows, %d columns)" % (format(total, ","), len(columns))}
+
+
+OTHER_EXTS = {".feather", ".arrow", ".ipc", ".orc", ".avro", ".sav", ".zsav", ".por", ".dta", ".sas7bdat", ".xpt",
+              ".json", ".jsonl", ".ndjson", ".xml", ".ods", ".h5", ".hdf5", ".hdf", ".nc", ".mat",
+              ".gz", ".bz2", ".xz", ".zst", ".zip"}
+
+
+def need(module, label, name, exc):
+    fail("missing_package", "%s is not importable in the analysis Python, so %s (%s) cannot be read (%s)." % (module, os.path.basename(name), label, exc), "Run the Marginalia installer again and choose Python, or ask whoever manages this Python to add %s." % module, "setup")
+
+
+def frame_to_raw(frame, total, notes, label):
+    """A pandas frame as the raw grid this tool shapes: the column names are the header row, whatever they look like."""
+    if total > MAX_ROWS:
+        frame = frame.head(MAX_ROWS)
+        notes.append("Only the first %s of %s rows were read." % (format(MAX_ROWS, ","), format(total, ",")))
+    if isinstance(frame.columns, pd.MultiIndex):
+        frame.columns = [" / ".join(str(p) for p in c) for c in frame.columns]
+    if frame.index.names != [None] and any(n is not None for n in frame.index.names):
+        frame = frame.reset_index()
+    columns = [str(c) for c in frame.columns]
+    body = frame.astype(object).where(frame.notna(), None).map(plain_cell)
+    raw = pd.DataFrame([columns] + body.values.tolist(), dtype=object)
+    ARGS["headerRow"] = 1
+    return raw, [i + 1 for i in range(len(raw))], {"format": "%s (%s rows, %d columns)" % (label, format(total, ","), len(columns))}
+
+
+def open_compressed(name, ext):
+    """Returns (bytes, inner extension) for .gz/.bz2/.xz/.zst/.zip around a data file."""
+    base = os.path.basename(name)
+    inner = os.path.splitext(base[: -len(ext)])[1].lower() or ".csv"
+    if ext == ".zip":
+        import zipfile
+        with zipfile.ZipFile(name) as z:
+            members = [m for m in z.infolist() if not m.is_dir() and not m.filename.startswith("__MACOSX")]
+            if not members:
+                fail("empty_data", "%s is a zip with no files in it." % base, "Check the archive.")
+            member = max(members, key=lambda m: m.file_size)
+            if len(members) > 1:
+                notes_extra.append("The zip holds %d files; read the largest, %s." % (len(members), member.filename))
+            return z.read(member), os.path.splitext(member.filename)[1].lower()
+    if ext == ".gz":
+        import gzip
+        return gzip.open(name).read(), inner
+    if ext == ".bz2":
+        import bz2
+        return bz2.open(name).read(), inner
+    if ext == ".xz":
+        import lzma
+        return lzma.open(name).read(), inner
+    try:
+        import zstandard
+    except Exception as exc:
+        need("zstandard", "a zstd-compressed file", name, exc)
+    with open(name, "rb") as handle:
+        return zstandard.ZstdDecompressor().stream_reader(handle).read(), inner
+
+
+notes_extra = []
+
+
+def load_other(name, ext, head, notes):
+    base = os.path.basename(name)
+    try:
+        if ext in (".gz", ".bz2", ".xz", ".zst", ".zip"):
+            data, inner = open_compressed(name, ext)
+            notes.extend(notes_extra)
+            import tempfile
+            suffix = inner if inner in OTHER_EXTS or inner in (".csv", ".tsv", ".txt", ".tab") else ".csv"
+            with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
+                tmp.write(data)
+            try:
+                if data.startswith(b"PAR1"):
+                    return load_parquet(tmp.name, notes)
+                if data.startswith(b"PK"):
+                    return load_excel(tmp.name, "pyxlsb" if suffix == ".xlsb" else "openpyxl", notes)
+                if suffix in OTHER_EXTS and suffix not in (".gz", ".bz2", ".xz", ".zst", ".zip"):
+                    return load_other(tmp.name, suffix, data[:8], notes)
+                return load_text(tmp.name, suffix, notes)
+            finally:
+                os.unlink(tmp.name)
+        if ext in (".feather", ".arrow", ".ipc"):
+            try:
+                import pyarrow.feather as feather
+            except Exception as exc:
+                need("pyarrow", "an Arrow file", name, exc)
+            frame = feather.read_table(name).to_pandas()
+            return frame_to_raw(frame, len(frame), notes, "Arrow/Feather file")
+        if ext == ".orc":
+            try:
+                import pyarrow.orc as orc
+            except Exception as exc:
+                need("pyarrow", "an ORC file", name, exc)
+            frame = orc.read_table(name).to_pandas()
+            return frame_to_raw(frame, len(frame), notes, "ORC file")
+        if ext == ".avro":
+            try:
+                import fastavro
+            except Exception as exc:
+                need("fastavro", "an Avro file", name, exc)
+            with open(name, "rb") as handle:
+                records = []
+                for i, rec in enumerate(fastavro.reader(handle)):
+                    if i >= MAX_ROWS:
+                        break
+                    records.append(rec)
+            return frame_to_raw(pd.json_normalize(records), len(records), notes, "Avro file")
+        if ext in (".sav", ".zsav", ".por"):
+            try:
+                import pyreadstat
+            except Exception as exc:
+                need("pyreadstat", "an SPSS file", name, exc)
+            reader = pyreadstat.read_por if ext == ".por" else pyreadstat.read_sav
+            frame, meta = reader(name, apply_value_formats=True, formats_as_category=False)
+            labels = [l for l in (meta.column_labels or []) if l]
+            if labels:
+                notes.append("Variable labels in the file: " + "; ".join("%s = %s" % (n, l) for n, l in zip(meta.column_names, meta.column_labels or []) if l)[:600])
+            return frame_to_raw(frame, len(frame), notes, "SPSS file")
+        if ext == ".dta":
+            frame = pd.read_stata(name, convert_categoricals=True)
+            return frame_to_raw(frame, len(frame), notes, "Stata file")
+        if ext in (".sas7bdat", ".xpt"):
+            frame = pd.read_sas(name, format="xport" if ext == ".xpt" else "sas7bdat", encoding="latin-1")
+            return frame_to_raw(frame, len(frame), notes, "SAS file")
+        if ext in (".json", ".jsonl", ".ndjson"):
+            return load_json(name, ext, notes)
+        if ext == ".xml":
+            frame = pd.read_xml(name)
+            return frame_to_raw(frame, len(frame), notes, "XML file")
+        if ext == ".ods":
+            try:
+                frame = pd.read_excel(name, engine="calamine", header=None, dtype=object)
+            except ImportError:
+                frame = pd.read_excel(name, engine="odf", header=None, dtype=object)
+            frame = frame.astype(object).where(frame.notna(), None)
+            return frame, [i + 1 for i in range(len(frame))], {"format": "OpenDocument spreadsheet (first sheet)"}
+        if ext in (".h5", ".hdf5", ".hdf"):
+            try:
+                import h5py
+            except Exception as exc:
+                need("h5py", "an HDF5 file", name, exc)
+            try:
+                with pd.HDFStore(name, mode="r") as store:
+                    keys = store.keys()
+                    if keys:
+                        if len(keys) > 1:
+                            notes.append("The file holds %d tables (%s); read %s." % (len(keys), ", ".join(keys[:8]), keys[0]))
+                        frame = store.get(keys[0])
+                        return frame_to_raw(frame, len(frame), notes, "HDF5 table")
+            except Exception:
+                pass
+            with h5py.File(name, "r") as f:
+                found = []
+                f.visititems(lambda n, o: found.append((n, o)) if isinstance(o, h5py.Dataset) and o.ndim in (1, 2) else None)
+                if not found:
+                    fail("no_data", "%s has no tables or arrays this tool can read." % base, "Open it in the program that made it and export a CSV.")
+                columns = {}
+                rows = None
+                for n, o in found:
+                    if rows is None:
+                        rows = o.shape[0]
+                    if o.shape[0] != rows:
+                        continue
+                    arr = o[()]
+                    if o.ndim == 1:
+                        columns[n] = arr
+                    else:
+                        for j in range(arr.shape[1]):
+                            columns["%s[%d]" % (n, j)] = arr[:, j]
+                notes.append("HDF5 arrays with %s rows were combined as columns: %s." % (format(rows, ","), ", ".join(list(columns)[:12])))
+                frame = pd.DataFrame({k: (v.astype(str) if v.dtype.kind in "SO" else v) for k, v in columns.items()})
+                return frame_to_raw(frame, len(frame), notes, "HDF5 file")
+        if ext == ".nc":
+            try:
+                import xarray
+            except Exception as exc:
+                need("xarray", "a NetCDF file", name, exc)
+            ds = xarray.open_dataset(name)
+            frame = ds.to_dataframe().reset_index()
+            notes.append("NetCDF dimensions: %s." % ", ".join("%s=%d" % kv for kv in ds.sizes.items()))
+            return frame_to_raw(frame, len(frame), notes, "NetCDF file")
+        if ext == ".mat":
+            import scipy.io
+            mat = scipy.io.loadmat(name)
+            arrays = {k: v for k, v in mat.items() if not k.startswith("__") and getattr(v, "ndim", 0) in (1, 2) and v.dtype.kind in "iufb"}
+            if not arrays:
+                fail("no_data", "%s has no numeric tables this tool can read." % base, "Export the variables you need to CSV from MATLAB.")
+            key = max(arrays, key=lambda k: arrays[k].size)
+            arr = arrays[key]
+            arr = arr.reshape(-1, 1) if arr.ndim == 1 else arr
+            if len(arrays) > 1:
+                notes.append("The file holds %d arrays (%s); read the largest, %s." % (len(arrays), ", ".join(list(arrays)[:8]), key))
+            frame = pd.DataFrame(arr, columns=["%s_%d" % (key, j + 1) for j in range(arr.shape[1])])
+            return frame_to_raw(frame, len(frame), notes, "MATLAB file")
+    except SystemExit:
+        raise
+    except Exception as exc:
+        if type(exc).__name__ == "ToolFailure":
+            raise
+        fail("damaged_file", "%s could not be read as a %s file (%s)." % (base, ext.lstrip("."), cap(str(exc), 200)), "Get a fresh copy of the file, or export it as CSV from the program that made it.")
+    fail("wrong_type", "%s is not a data format this tool reads." % base, "Save a copy as CSV or Excel.")
+
+
+def load_json(name, ext, notes):
+    base = os.path.basename(name)
+    with open(name, "rb") as handle:
+        data = handle.read()
+    text, _ = decode_text(data, notes)
+    import json as _json
+    records = None
+    if ext in (".jsonl", ".ndjson") or "\n{" in text.strip()[:2000] and not text.lstrip().startswith("["):
+        records = []
+        for line in text.splitlines():
+            if line.strip():
+                records.append(_json.loads(line))
+                if len(records) >= MAX_ROWS:
+                    break
+    else:
+        doc = _json.loads(text)
+        if isinstance(doc, list):
+            records = doc
+        elif isinstance(doc, dict):
+            lists = {k: v for k, v in doc.items() if isinstance(v, list) and v and isinstance(v[0], dict)}
+            if lists:
+                key = max(lists, key=lambda k: len(lists[k]))
+                if len(lists) > 1:
+                    notes.append("The file holds %d record lists (%s); read the largest, %s." % (len(lists), ", ".join(lists), key))
+                records = lists[key]
+            elif all(isinstance(v, list) for v in doc.values()) and doc:
+                records = pd.DataFrame(doc).to_dict("records")
+            else:
+                records = [doc]
+        else:
+            fail("wrong_content", "%s is JSON, but not a list of records." % base, "Use a file with one record per row, or export a CSV.")
+    if not records:
+        fail("empty_data", "%s has no records." % base, "Check that the file has data in it.")
+    if not all(isinstance(r, dict) for r in records):
+        records = [r if isinstance(r, dict) else {"value": r} for r in records]
+    frame = pd.json_normalize(records)
+    return frame_to_raw(frame, len(frame), notes, "JSON records")
 
 
 def read_openpyxl_sheet(book, sheet):

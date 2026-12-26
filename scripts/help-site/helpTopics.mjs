@@ -19,6 +19,7 @@ export const HELP_TOPICS = [
   { slug: 'plans-and-data', group: 'plans', title: 'Free, Pro, and Team', editions: ['free', 'pro', 'team'], summary: 'What each plan includes, side by side.' },
   { slug: 'license-and-billing', group: 'plans', title: 'License keys and billing', editions: ['pro', 'team'], summary: 'Buy, enter your key, renew, change, or cancel.' },
   { slug: 'pro-features', group: 'plans', title: 'Pro tools', editions: ['pro', 'team'], summary: 'Several reviewers, deep research, design styles, images, movies, and Python.' },
+  { slug: 'deep-research', group: 'plans', title: 'Deep research', editions: ['pro', 'team'], summary: 'Have AI models research a question, challenge each other, and answer.' },
   { slug: 'connections', group: 'plans', title: 'Accounts and connections', editions: ['pro', 'team'], summary: 'Connect Gmail, Outlook, calendars, Drive, OneDrive, and work apps.' },
   { slug: 'scheduled-jobs', group: 'plans', title: 'Scheduled jobs', editions: ['pro', 'team'], summary: 'Run a request every day or week, even when Obsidian is closed.' },
   { slug: 'team-features', group: 'plans', title: 'Team tools', editions: ['team'], summary: 'Manager start, Year Notes, the team journal, and shared folders.' },

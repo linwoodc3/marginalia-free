@@ -36,14 +36,23 @@ test('no key means free, with a plain message', () => {
 test('a valid Pro key turns on Pro features, not Team ones', () => {
   const s = check(makeKey({}));
   assert.equal(s.state, 'valid');
-  assert.ok(s.features.has('image_generation'));
+  assert.ok(s.features.has('movies') && s.features.has('connector_actions') && s.features.has('scheduled_jobs'));
   assert.ok(!s.features.has('year_notes'));
+  // Free since 2026-12-25: reading through connectors and image generation are not licensed features at all.
+  assert.ok(!s.features.has('connectors') && !s.features.has('image_generation'));
   assert.match(s.message, /Marginalia Pro for Ana Ruiz, until 2027-12-01/);
 });
 
 test('a Team key adds the team features', () => {
   const s = check(makeKey({ tier: 'team' }));
-  assert.ok(s.features.has('year_notes') && s.features.has('image_generation'));
+  assert.ok(s.features.has('year_notes') && s.features.has('movies'));
+});
+
+test('a Manage key adds the manager tools but not shared folders', () => {
+  const s = check(makeKey({ tier: 'manage' }));
+  for (const f of ['year_notes', 'manager_tools', 'team_journal', 'movies', 'connector_actions']) assert.ok(s.features.has(f), f);
+  assert.ok(!s.features.has('shared_folders'));
+  assert.match(s.message, /Marginalia Manage for Ana Ruiz/);
 });
 
 test('a feature list narrows a key and cannot exceed its tier', () => {
@@ -69,7 +78,7 @@ test('a changed key, a wrong signer or an unknown key id is refused', () => {
 test('after the end date: 14 days of grace, then free with nothing lost', () => {
   const grace = check(makeKey({ expires: '2026-11-25' }));
   assert.equal(grace.state, 'grace');
-  assert.ok(grace.features.has('image_generation'));
+  assert.ok(grace.features.has('movies'));
   assert.match(grace.message, /6 more days/);
   const expired = check(makeKey({ expires: '2026-11-01' }));
   assert.equal(expired.state, 'expired');
@@ -88,7 +97,7 @@ test('tool servers read the licensed features; outside Marginalia everything is 
   assert.equal(L.featureFromEnv('movies', {}), true);
   assert.equal(L.featureFromEnv('movies', { MARGINALIA_LICENSE_FEATURES: '*' }), true);
   assert.equal(L.featureFromEnv('movies', { MARGINALIA_LICENSE_FEATURES: '' }), false);
-  assert.equal(L.featureFromEnv('movies', { MARGINALIA_LICENSE_FEATURES: 'image_generation,movies' }), true);
+  assert.equal(L.featureFromEnv('movies', { MARGINALIA_LICENSE_FEATURES: 'connector_actions,movies' }), true);
 });
 
 test('the signing scripts make a key the plugin accepts', async () => {
@@ -154,9 +163,10 @@ test('tiers as decided on 2026-12-05 and 2026-12-22: languages and terminology a
   assert.equal(L.PRO_FEATURES.includes('research_deep'), true);
   assert.equal(L.PRO_FEATURES.includes('admin_policy'), true);
   for (const free of ['document_language', 'terminology', 'shared_terminology']) {
-    assert.equal([...L.PRO_FEATURES, ...L.TEAM_ONLY_FEATURES].includes(free), false, `${free} stays free`);
+    assert.equal([...L.PRO_FEATURES, ...L.MANAGER_FEATURES, ...L.TEAM_ONLY_FEATURES].includes(free), false, `${free} stays free`);
   }
-  assert.deepEqual([...L.TEAM_ONLY_FEATURES], ['year_notes', 'manager_tools', 'team_journal', 'shared_folders']);
+  assert.deepEqual([...L.MANAGER_FEATURES], ['year_notes', 'manager_tools', 'team_journal']);
+  assert.deepEqual([...L.TEAM_ONLY_FEATURES], ['shared_folders']);
   const { readFile } = await import('node:fs/promises');
   assert.match(await readFile('src/skills/investigate.ts', 'utf8'), /hasProFeature\('research_deep'\) \? FULL_ROUNDS : 1/, 'free Investigate runs one round');
   // 2026-12-22: Free opens agentic research and pauses it after one round and the start of the

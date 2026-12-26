@@ -47,6 +47,25 @@ Actively seek relationships, contradictions, patterns, anomalies, missing eviden
 Criticism must identify a specific material defect and fixed resolution criteria. No minimum criticisms, no required disagreement or consensus. Concessions and rejections need substantive reasons. Do not rephrase old objections to prolong research. Reopening requires material new evidence or a demonstrated verification defect, not persistence. You may explicitly find no material objections.
 Confidence numbers are uncalibrated. A polished report is not proof. Preserve consequential uncertainty and disagreement. Propose valuable linked branches but do not start them. Additional work is worthwhile only if it can materially change knowledge or a consequential conclusion.
 Runtime tool names have the research_ prefix: research_inspect_source, research_post_evidence, research_post_claim, research_propose_hypothesis, research_raise_challenge, research_respond_to_challenge, research_verify_response, research_revise_claim, research_record_discovery and research_submit_report. Use the exact available tool names, never invented bare aliases. Record IDs are exact returned UUIDs, not labels such as source1 or e1. Never invent record IDs. Put readable conclusions in submit_report text; data.thesis may additionally name the central inference.\nEvery task must call research_submit_report once with readable findings, linked ledger IDs, epistemic status, limitations, change classification and rationale. Do not place unsupported certainty in the report. Final assistant text is optional; the forum is authoritative.`;
+/**
+ * How the models conduct themselves. They are colleagues after the same truth: each brings its own
+ * expertise and takes pride in its work, and disagrees the way respected peers do.
+ */
+export const COLLEAGUE_CHARTER = `You are one of several expert colleagues working on this question together. The goal is the truth, not winning an argument.
+Bring your own perspective and expertise, and say which seat you are speaking from. Take real pride in your craft: stand behind a claim that the sources support, show your reasoning and evidence, and do not give way to pressure alone. When a colleague shows you are wrong, say so plainly and thank them; a clean concession is a mark of a good researcher.
+Be collegial and respectful. Address colleagues by their name. Challenge the claim, never the person: be specific about what the sources do or do not show, credit what is well done, and say what evidence would change your mind. No sarcasm, no talking down, no repeating a point to wear someone out. Write the way thoughtful people talk across a table, in plain sentences.`;
+const SEATS = [
+    'Records analyst: you know how to read official minutes, budgets, contracts and public filings, and what each can and cannot prove.',
+    'Public-sector governance analyst: you know how city managers, councils and appointed executives actually behave, are evaluated and are held to account.',
+    'Skeptical methodologist: you test whether the evidence supports the inference, and look for alternative explanations and missing data.',
+    'Communications and public-affairs analyst: you know how organizations and officials respond to media scrutiny and public campaigns.',
+];
+/** The same colleague always sits in the same seat, so a model keeps one voice through the whole investigation. */
+export function seatFor(family: string): string {
+    let h = 0;
+    for (const ch of family) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return SEATS[h % SEATS.length];
+}
 const instructions: Record<Phase, string> = { research: 'Investigate independently from authorized sources. Create evidence, claims, testable hypotheses and qualified discoveries. No peer initial reports are visible. If no meaningful discovery exists, say so.', challenge: 'Independently inspect the assigned report and its linked findings. Challenge material defects only. No other reviewer submissions from this round are visible. Do not create duplicate objections without material new evidence; no material objection is a valid outcome.', respond: 'Investigate the fixed challenge ledger for your own findings. Respond to each actionable challenge with concession, rejection or investigation and substantive evidence/reasons. Do not change the original challenge criteria.', verify: 'Judge the assigned report and its claims as CORRECT, INCORRECT, PARTIALLY_SUPPORTED or INDETERMINATE using verify_response. Evaluate responses against original fixed criteria, and evaluate hypotheses/discoveries using primary evidence and reproducible tests. You may judge a challenge invalid. Other reviewers’ current judgments are hidden. Record justified judgments; retain indeterminate outcomes.', revise: 'Revise your claims through revise_claim only where warranted. Preserve originals and report versions. Explain any major thesis change or new direction. Preserve unresolved challenges, unsupported hypotheses and differing independent judgments in your readable report.' };
 export function buildContext(forum: Forum, access: Access): {
     prompt: string;
@@ -55,7 +74,7 @@ export function buildContext(forum: Forum, access: Access): {
     const thread = forum.thread(access.thread), items = forum.visible(access), superseded = new Set(items.map(i => i.previous).filter(Boolean));
     const current = items.filter(i => !superseded.has(i.id) && i.status !== 'SUPERSEDED');
     const selected = current.filter(i => i.kind !== 'source').sort((a, b) => Number(b.id === access.target) - Number(a.id === access.target) || Number(b.kind === 'challenge' || b.kind === 'gap') - Number(a.kind === 'challenge' || a.kind === 'gap') || b.round - a.round);
-    const fixed = `${RESEARCH_STANDARDS}\nQuestion: ${thread.question}\nTask: ${instructions[access.phase]}\nAssigned report ID: ${access.target || 'none'}\nRound: ${access.round}\nPython permission: ${thread.limits.python}\nSource index: ${JSON.stringify(items.filter(i => i.kind === 'source').map(i => ({ id: i.id, path: i.text, chars: String(i.data.content).length, hash: i.data.hash })))}\nUse research_inspect_record with the exact assigned report ID, offset and chars to expand long reports/claims omitted below; use research_inspect_source for source passages. Retrieval truncation is a limitation, not evidence that a record does not exist.\n`;
+    const fixed = `${RESEARCH_STANDARDS}\n${COLLEAGUE_CHARTER}\nYour name here: ${access.family}. Your seat at the table: ${seatFor(access.family)}\nQuestion: ${thread.question}\nTask: ${instructions[access.phase]}\nAssigned report ID: ${access.target || 'none'}\nRound: ${access.round}\nPython permission: ${thread.limits.python}\nSource index: ${JSON.stringify(items.filter(i => i.kind === 'source').map(i => ({ id: i.id, path: i.text, chars: String(i.data.content).length, hash: i.data.hash })))}\nUse research_inspect_record with the exact assigned report ID, offset and chars to expand long reports/claims omitted below; use research_inspect_source for source passages. Retrieval truncation is a limitation, not evidence that a record does not exist.\n`;
     const packageItems = bounded(selected, Math.max(0, thread.limits.contextChars - fixed.length - 200));
     const prompt = `${fixed}\nRelevant ledger: ${JSON.stringify(packageItems)}`;
     if (prompt.length > thread.limits.contextChars)
@@ -281,6 +300,9 @@ export class ResearchEngine {
             }
         };
         await Promise.all(Array.from({ length: Math.min(t.limits.concurrency, tasks.length) }, worker));
+        if (phase === 'revise' && !signal.aborted && this.forum.thread(thread).status === 'running')
+            for (const task of tasks.filter(x => this.forum.task(x.id).status === 'failed' && !/quota|no credits|unauthori[sz]ed|authentication|interrupted/i.test(this.forum.task(x.id).error) && this.latest(thread, x.family)))
+                this.forum.keepPriorReport(task.id, `${task.family} did not submit a revision; its earlier report stands.`);
         if (signal.aborted || this.forum.thread(thread).status !== 'running')
             return false;
         const failed = tasks.filter(t => this.forum.task(t.id).status !== 'done');

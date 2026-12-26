@@ -22,18 +22,14 @@ A page built without email or calendar says so in its "Based on" line.
 
 For current Google, Microsoft, direct work-app, and app-registration steps, see [Connect work accounts to Marginalia](ACCOUNT_CONNECTION_SETUP.md). The Google button now connects Gmail, Calendar, and Drive together; the Gmail-only preset below remains an advanced option.
 
-### One click (most people)
+### Marketplace connectors
 
-Settings → Connectors lists about 90 services, grouped by kind (email and
-calendar, chat and meetings, files, notes and tasks, research, legal work,
-checking people and companies, publishing, invoices and time). **Show
-services for** narrows the list for office work, academics and researchers,
-lawyers, investigators, reporters or freelancers. **Connect** opens the browser
-once to sign in to Pipedream, then opens that service's page so you can link
-the account. Pipedream holds those account sign-ins and passes data through,
-so check your organization's rules before linking client, case or source
-accounts. Every service was checked to have a published Pipedream MCP page on
-2026-12-03 (`src/services/connectorCatalog.ts` lists the ones that had none).
+Settings → Connectors → **Connectors from the marketplaces** has buttons that open the
+Claude marketplace and the ChatGPT plugins page, and an **Add** button for each
+server whose address a marketplace page publishes (PubMed, no sign-in; Google
+Drive, Google sign-in). For any other plugin, copy its server address from its page
+and use **+ Online connector**; Marginalia signs in through the browser when the
+server asks. The list is `src/services/connectorCatalog.ts`.
 
 ### Email with an app password (no third party)
 

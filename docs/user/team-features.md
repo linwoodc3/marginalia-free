@@ -1,6 +1,6 @@
 # Team tools
 
-**In short:** Team adds a manager start page, Year Notes, a team journal, and shared folders. Open the manager page with **Manager** in the strip under the message box. Marginalia never rates or ranks people for you; ratings stay your decision.
+**In short:** Manage adds a manager start page, Year Notes, and a team journal for one person who manages a team. Team adds shared folders for a group, and covers 5 people. Open the manager page with **Manager** in the strip under the message box. Marginalia never rates or ranks people for you; ratings stay your decision.
 
 ## Manager start
 

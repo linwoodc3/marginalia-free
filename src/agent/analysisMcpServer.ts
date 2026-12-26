@@ -36,14 +36,18 @@ import { chatDay, conversationHistory, loadAllConversations, loadConversation, t
 import { artifactGuideText } from '../services/skillArtifactGuides';
 import { findDbBrowser, launchDbBrowser, saveForumSnapshot, sliceForum } from './forumBrowser';
 import { findFiles, loadSkill, searchText, type SkillEntry } from './nativeSearch';
+import { GENERATE_IMAGE_TOOL, generateImageTool, readImageConfig } from './imageGeneration';
 import { TRANSCRIBE_AUDIO_TOOL, transcribeAudioTool, readTranscriptionConfig } from './audioTranscription';
 import { SCHOLARLY_TOOLS, PAPER_DOWNLOAD_TOOL, scholarSearchTool, scholarLookupTool, legalSearchTool, webArchiveTool, paperDownloadTool } from './scholarlySearch';
+import { MAIL_TOOLS, mailAccountsTool, mailSearchTool, mailReadTool, readMailAccounts } from './mailImap';
+import { onedriveSaveTool, onedriveSearchTool, outlookCalendarTool, outlookReadTool, outlookSearchTool } from './microsoftGraph';
+import { m365SearchTool, meetingTranscriptTool, onenotePagesTool, onenoteReadTool, tasksListTool, teamsChannelsTool, teamsChatsTool, teamsMessagesTool } from './microsoft365';
 import { DATABASE_EXTENSIONS, DEFAULT_QUERY_ROW_LIMIT, MAX_QUERY_ROW_LIMIT, queryDatabase } from './vaultDatabase';
 import { protectedPathsFor, readRefusal, writeRefusal, isAttachment, type ProtectedPaths } from './protectedPaths';
 import { isPrivatePath, privatePathRefusal, realPathWithMissingTail } from './privatePaths';
 import { runDocToolsJson } from './docToolsRun';
 import { KEEP_ORIGINALS_ENV } from './keepOriginals';
-import { featureFromEnv, featureFromSignedKey, TEAM_ONLY_FEATURES, type ProFeature } from '../license/license';
+import { featureFromEnv, featureFromSignedKey, MANAGER_FEATURES, TEAM_ONLY_FEATURES, type ProFeature } from '../license/license';
 import { LICENSE_PUBLIC_KEYS } from '../license/publicKeys';
 
 /** Free and Pro builds check the signed key; tests, development and the personal build keep the plain feature list. */
@@ -478,8 +482,20 @@ function searchTools(): unknown[] {
 
 function allTools(): unknown[] {
   return [
-
+    {
+      name: 'schedule_draft',
+      description: 'Prepare a recurring Marginalia request when the person asks for one. Returns a link that opens a filled-in schedule for the person to review and save. No job is installed until they save it. Give them the link and explain that Run now tests the request.',
+      inputSchema: { type: 'object', additionalProperties: false, required: ['name', 'prompt', 'frequency', 'time'], properties: {
+        name: { type: 'string', description: 'Short name for the job.' },
+        prompt: { type: 'string', description: 'The request Marginalia should run each time, including which sources to check.' },
+        frequency: { type: 'string', enum: ['daily', 'weekdays', 'weekly'] },
+        time: { type: 'string', description: 'Local 24-hour time, HH:MM.' },
+        weekday: { type: 'integer', minimum: 0, maximum: 6, description: 'For weekly jobs: Sunday 0 through Saturday 6.' },
+      } },
+    },
     ...searchTools(),
+    // Offered only when the person chose an image model in Settings.
+    ...(readImageConfig() ? [GENERATE_IMAGE_TOOL] : []),
     // Offered only when the person chose a speech-to-text model in Settings. Free in every edition.
     ...(readTranscriptionConfig() ? [TRANSCRIBE_AUDIO_TOOL] : []),
     // Free scholarly, legal and archive search (no sign-in); paper_download saves open-access PDFs.
@@ -490,6 +506,8 @@ function allTools(): unknown[] {
     WEB_FETCH_TOOL,
     // Pages the person is signed in to, once they added a site under Signed-in sites (services/signedInBrowser.ts).
     ...(readBrowserConfig() ? [BROWSER_READ_TOOL] : []),
+    // Built-in read-only email, listed only once a mailbox is connected in Settings.
+    ...(readMailAccounts().length ? MAIL_TOOLS : []),
     {
       name: 'about_me_read',
       description:
@@ -876,8 +894,11 @@ const toolAttempts = new ToolAttempts();
 /** Tools that belong to a paid tier. The bundled Python runtime (python_full) ships only in the Pro pack, so it needs no gate here. */
 export const TOOL_FEATURES: Record<string, ProFeature> = {};
 const TEAM_TOOL_FEATURES = new Set<ProFeature>(TEAM_ONLY_FEATURES);
+const MANAGER_TOOL_FEATURES = new Set<ProFeature>(MANAGER_FEATURES);
 function proToolMessage(feature: ProFeature): string {
-  return TEAM_TOOL_FEATURES.has(feature) ? 'This is part of Marginalia Team, and this computer has no Team license.' : 'This is part of Marginalia Pro, and this computer has no Pro license.';
+  if (TEAM_TOOL_FEATURES.has(feature)) return 'This is part of Marginalia Team, and this computer has no Team license.';
+  if (MANAGER_TOOL_FEATURES.has(feature)) return 'This is part of Marginalia Manage and Marginalia Team, and this computer has no Manage or Team license.';
+  return 'This is part of Marginalia Pro, and this computer has no Pro license.';
 }
 
 async function runTool(params: unknown, args: Record<string, unknown>): Promise<{ content: ToolContent[]; isError?: boolean }> {
@@ -889,7 +910,20 @@ async function runTool(params: unknown, args: Record<string, unknown>): Promise<
   const feature = TOOL_FEATURES[name];
   if (feature && !licensed(feature)) return jsonResult(problem('pro_feature', 'setup', proToolMessage(feature), 'Tell the person this needs a license (Settings → License). Do not try another way to do the same thing.'), true);
   switch (name) {
-
+    case 'schedule_draft': {
+      const frequency = stringField(args, 'frequency');
+      const time = stringField(args, 'time');
+      const name = stringField(args, 'name').trim().slice(0, 120);
+      const prompt = stringField(args, 'prompt').trim().slice(0, 4000);
+      const weekday = args.weekday === undefined ? 1 : Number(args.weekday);
+      if (!['daily', 'weekdays', 'weekly'].includes(frequency) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || !name || !prompt || (frequency === 'weekly' && (!Number.isInteger(weekday) || weekday < 0 || weekday > 6))) {
+        return jsonResult(problem('schedule_invalid', 'setup', 'Give this job a name, a request, a valid time, and a valid frequency.', 'Ask the person for the missing schedule detail.'), true);
+      }
+      const query = Object.entries({ vault: path.basename(workspaceRoot), name, prompt, frequency, time, ...(frequency === 'weekly' ? { weekday: String(weekday) } : {}) })
+        .map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+      const url = `obsidian://marginalia-schedule?${query}`;
+      return jsonResult({ ok: true, review_url: url, message: 'The person must open this link, review the request, and save it before any computer job exists.' }, false);
+    }
 
     case 'list_folder':
     case 'find_files':
@@ -1335,25 +1369,31 @@ async function runTool(params: unknown, args: Record<string, unknown>): Promise<
       const r = await paperDownloadTool(args, { readOnly: isReadOnly(), resolveWorkspacePath, workspaceRoot: realWorkspaceRoot(), refuseWrite: (target) => writeRefusal(target, protectedPaths()) });
       return jsonResult(r.payload, r.isError === true);
     }
+    case 'mail_accounts': { const r = await mailAccountsTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'mail_search': { const r = await mailSearchTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'mail_read': { const r = await mailReadTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'outlook_search': { const r = await outlookSearchTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'outlook_read': { const r = await outlookReadTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'outlook_calendar': { const r = await outlookCalendarTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'onedrive_search': { const r = await onedriveSearchTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'm365_search': { const r = await m365SearchTool(args); return jsonResult(r.payload, r.isError === true); }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    case 'teams_chats': { const r = await teamsChatsTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'teams_channels': { const r = await teamsChannelsTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'teams_messages': { const r = await teamsMessagesTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'onenote_pages': { const r = await onenotePagesTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'onenote_read': { const r = await onenoteReadTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'tasks_list': { const r = await tasksListTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'meeting_transcript': { const r = await meetingTranscriptTool(args); return jsonResult(r.payload, r.isError === true); }
+    case 'onedrive_save': {
+      const r = await onedriveSaveTool(args, { readOnly: isReadOnly(), resolveWorkspacePath, workspaceRoot: realWorkspaceRoot(), refuseWrite: (target: string) => writeRefusal(target, protectedPaths()) });
+      return jsonResult(r.payload, r.isError === true);
+    }
+    case 'generate_image': {
+      const reply = await generateImageTool(args, { workspaceRoot: realWorkspaceRoot(), readOnly: isReadOnly(), resolveWorkspacePath, refuseWrite: (target: string) => writeRefusal(target, protectedPaths()) });
+      return jsonResult(reply.payload, reply.isError);
+    }
     case 'transcribe_audio': {
       const reply = await transcribeAudioTool(args, { workspaceRoot: realWorkspaceRoot(), readOnly: isReadOnly(), resolveWorkspacePath, resolveSourcePath: resolveInputPath, refuseWrite: (target) => writeRefusal(target, protectedPaths()) });
       return jsonResult(reply.payload, reply.isError);

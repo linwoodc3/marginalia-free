@@ -5,6 +5,7 @@ import path from 'path';
 import { resolveAgentPaths } from '../agent/agentPaths';
 import { openForum, digest, type Forum, type Family, type Limits, type Thread } from './forum';
 import { ForumGateway } from './gateway';
+import { ResearchForumMirror } from './forumMirror';
 import { ResearchEngine } from './engine';
 import { liveExecutor } from './runtime';
 import { extractSource, SOURCE_READERS } from './sources';
@@ -15,7 +16,9 @@ export { SOURCE_EXTENSIONS, inferFamily } from './config';
 export class ResearchService {
     readonly engine: ResearchEngine;
     activity = new Map<string, string>();
+    private mirror?: ResearchForumMirror;
     constructor(readonly forum: Forum, private gateway: ForumGateway, readonly app: App, readonly vaultPath: string, private settings: MarginaliaSettings, private pluginDir: string, analysisPath?: string) {
+        this.mirror = new ResearchForumMirror(vaultPath, forum);
         this.engine = new ResearchEngine(forum, liveExecutor(forum, gateway, settings, pluginDir, analysisPath, vaultPath), (id, text) => this.activity.set(id, text), { freePreview: () => !hasProFeature('research_deep') });
     }
     async create(project: string, question: string, families: Family[], limits: Limits, sourcePaths: string[], linked?: {
@@ -30,7 +33,6 @@ export class ResearchService {
                 throw new Error(`Choose a configured research model for ${family.family}.`);
             family.lineage = researchLineage(family.providerId, family.model);
         }
-        let total = 0;
         const root = realpathSync(this.vaultPath);
         const sources: {
             relative: string;
@@ -61,10 +63,7 @@ export class ResearchService {
                     throw new Error('Source escapes the vault or selects an internal directory.');
                 extension = file.extension.toLowerCase();
             }
-            const size = statSync(full).size;
-            total += size;
-            if (size > 1000000 || total > 20000000)
-                throw new Error('Source budget: at most 1 MB per file and 20 MB total. Narrow the scope.');
+            // No size cap: models read sources in pieces through the research tools, not all at once.
             const bytes = readFileSync(full);
             if (SOURCE_READERS[extension]) {
                 const extracted = await extractSource(bytes, extension, this.pluginDir);
@@ -94,7 +93,11 @@ export class ResearchService {
         }
         return this.forum.thread(t.id);
     }
-    async dispose(): Promise<void> { await this.engine.shutdown(); await this.gateway.close(); this.forum.close(); }
+    /** Copies an investigation into the agent forum so it can be read and searched there. */
+    /** The agent-forum topic that holds an investigation. */
+    forumTopic(thread: string): string { return this.mirror?.topicTitle(this.forum.thread(thread)) ?? ''; }
+    async copyToForum(thread: string): Promise<number> { return this.mirror ? this.mirror.backfill(thread) : 0; }
+    async dispose(): Promise<void> { await this.engine.shutdown(); await this.gateway.close(); await this.mirror?.flush(); this.forum.close(); }
 }
 export async function createResearchService(app: App, settings: MarginaliaSettings): Promise<ResearchService> {
     const paths = resolveAgentPaths(app);

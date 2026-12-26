@@ -83,8 +83,8 @@ test('a Settings → GitHub token becomes a read-only github connector for githu
   const off = applyConnectorSettings(plugin, { connectors: [], disabledConnectorNames: ['github'], githubConnection: { host: 'github.com', token: 'ghp_x' } });
   assert.equal(off.mcpServers.github, undefined);
   const own = applyConnectorSettings(plugin, { connectors: [{ name: 'github', transport: 'remote', url: 'https://example.test/mcp', command: '', headerName: '', headerValue: '' }], disabledConnectorNames: [], githubConnection: { host: 'github.com', token: 'ghp_x' } });
-  // A Settings connector named github replaces the token one; Free has no Settings connectors, so the token one stays.
-  assert.equal(own.mcpServers.github.url, FREE_SOURCE ? 'https://api.githubcopilot.com/mcp/' : 'https://example.test/mcp');
+  // A Settings connector named github replaces the token one. Free has Settings connectors too (the split of 2026-12-25).
+  assert.equal(own.mcpServers.github.url, 'https://example.test/mcp');
 });
 
 // A tool's whole input saved as a rule never matches a later request and only

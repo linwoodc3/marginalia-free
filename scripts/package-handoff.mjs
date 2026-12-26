@@ -88,7 +88,7 @@ async function descendants(directory) {
 }
 const suiteFiles = bundledSuite ? await descendants('knowledge-work-suite') : [];
 sourceFiles = [...new Set([...sourceFiles, ...suiteFiles])].sort();
-const runtimeFiles = ['main.js', 'styles.css', 'manifest.json', 'versions.json', 'doc-tools.cjs',
+const runtimeFiles = [...new Set(['main.js', 'styles.css', 'manifest.json', 'versions.json', 'doc-tools.cjs',
   'marginalia-analysis-mcp.cjs', 'marginalia-research-mcp.cjs', 'marginalia-tool-shim.cjs', 'pdf.worker.mjs', 'sql-wasm.wasm',
   ...await descendants('examples/house-style-lab/templates'),
   ...await descendants('fonts'), ...await descendants('assets'),
@@ -97,7 +97,9 @@ const runtimeFiles = ['main.js', 'styles.css', 'manifest.json', 'versions.json',
   ...(await descendants('skills')).filter((file) => !file.includes('__pycache__') && !(edition === 'free' && /^skills\/marginalia-obsidian-sync\/(runtimes\/|scripts\/runtimes\.mjs$)/.test(file))),
   // Plugins and marketplace defaults that ship with Marginalia.
   ...await descendants('plugins'), ...suiteFiles,
-  ...await descendants('video-toolkit'), ...(withPython ? await descendants('.marginalia-python') : [])].sort();
+  // The platform's video modules come from MARGINALIA_PACKAGE_VIDEO_MODULES_DIR when the checkout has none of its own.
+  ...await descendants('video-toolkit'), ...await descendants('video-toolkit/node_modules').catch(() => []), ...(withPython ? await descendants('.marginalia-python') : [])])].sort();
+
 const inventory = { head, workingTreeChanges: git('status', '--porcelain', '--untracked-files=no').toString(), source: {}, runtime: {} };
 async function hashFile(file) {
   const hash = createHash('sha256');

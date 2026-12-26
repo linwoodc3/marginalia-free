@@ -1,0 +1,11 @@
+{
+ "{0} added. Choose Check connectors to test it.": "{0} se añadió. Elija «Comprobar conectores» para probarlo.",
+ "Add a connector from the Claude marketplace or the ChatGPT plugins page. Open a marketplace, copy the address of the connector’s server, and use + Online connector below. The ones listed here are ready to add.": "Añada un conector del marketplace de Claude o de la página de plugins de ChatGPT. Abra un marketplace, copie la dirección del servidor del conector y use «+ Conector en línea» más abajo. Los que aparecen aquí están listos para añadir.",
+ "Browse the marketplaces": "Explorar los marketplaces",
+ "ChatGPT plugins": "Plugins de ChatGPT",
+ "Claude marketplace": "Marketplace de Claude",
+ "Connectors from the marketplaces": "Conectores de los marketplaces",
+ "Could not add {0}: {1}": "No se pudo añadir {0}: {1}",
+ "Read your Drive files. Google asks you to sign in.": "Lee sus archivos de Drive. Google le pide iniciar sesión.",
+ "Search medical and life-science papers. No sign-in needed.": "Busca artículos de medicina y ciencias de la vida. No requiere iniciar sesión."
+}

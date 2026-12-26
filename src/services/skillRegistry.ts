@@ -9,6 +9,8 @@ import { artifactGuidesForPrompt } from './skillArtifactGuides';
 import { SKILL_READ_GUIDANCE } from './textFileReader';
 
 import { t } from '../i18n/t';
+import skillTiers from './skillTiers.json';
+
 export interface SkillInfo {
   name: string;
   description: string;
@@ -305,9 +307,51 @@ async function disabledRealDirs(sources: SkillSources): Promise<Set<string>> {
   return new Set(await Promise.all(copies.map(realDirOf)));
 }
 
-/** Every skill offered by these sources (on or off in Settings), minus skills of turned-off plugins — what the Skills menu lists. */
+/**
+ * What a key unlocks among the skills Marginalia ships: `pro` (every paid key), `manager`
+ * (Manage and Team). Set once at start-up from the license; with nothing set, every skill
+ * is offered. A skill the person installed or wrote is never locked, whatever its name.
+ */
+export interface SkillEntitlement { pro: boolean; manager: boolean }
+let skillEntitlement: SkillEntitlement | null = null;
+export function setSkillEntitlement(entitlement: SkillEntitlement | null): void { skillEntitlement = entitlement; }
+
+const PRO_SKILL_NAMES = new Set(skillTiers.pro.map(skillNameKey));
+const MANAGER_SKILL_NAMES = new Set(skillTiers.manager.map(skillNameKey));
+
+/** Which key a bundled skill needs: `manager` (Manage or Team), `pro` (any Pro key), or null (every plan). */
+export function skillTier(name: string): 'manager' | 'pro' | null {
+  const key = skillNameKey(name);
+  return MANAGER_SKILL_NAMES.has(key) ? 'manager' : PRO_SKILL_NAMES.has(key) ? 'pro' : null;
+}
+
+/** Names of the shipped skills the current key does not unlock, grouped by what they need. */
+export function lockedSkillNames(entitlement: SkillEntitlement | null = skillEntitlement): { pro: string[]; manager: string[] } {
+  if (!entitlement) return { pro: [], manager: [] };
+  return {
+    pro: entitlement.pro ? [] : [...skillTiers.pro],
+    manager: entitlement.manager ? [] : [...skillTiers.manager],
+  };
+}
+
+function skillUnlocked(skill: SkillInfo): boolean {
+  if (!skillEntitlement) return true;
+  const tier = skillTier(skill.name);
+  return tier === null || (tier === 'manager' ? skillEntitlement.manager : skillEntitlement.pro);
+}
+
+/** Real folders of the shipped skills this key does not unlock, left out before copies are compared so a skill you own with the same name stays. */
+async function lockedBundledDirs(bundledFolders: ReadonlySet<string>): Promise<Set<string>> {
+  if (!skillEntitlement) return new Set();
+  const shipped = (await Promise.all([...bundledFolders].map(scanFolder))).flat();
+  return new Set(await Promise.all(shipped.filter((skill) => !skillUnlocked(skill)).map(realDirOf)));
+}
+
+/** Every skill offered by these sources (on or off in Settings), minus skills of turned-off plugins and skills the key does not unlock — what the Skills menu lists. */
 export async function discoverSkillsFromSources(sources: SkillSources, ignoredSkillKeys: string[] = []): Promise<SkillInfo[]> {
-  return discoverSkills(sources.enabledFolders, ignoredSkillKeys, await disabledRealDirs(sources), new Set(sources.bundledFolders ?? []));
+  const bundled = new Set(sources.bundledFolders ?? []);
+  const excluded = new Set([...(await disabledRealDirs(sources)), ...(await lockedBundledDirs(bundled))]);
+  return discoverSkills(sources.enabledFolders, ignoredSkillKeys, excluded, bundled);
 }
 
 export interface SkillAccess {

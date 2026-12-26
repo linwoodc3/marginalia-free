@@ -26,7 +26,7 @@ Das Menü **…** unter dem Eingabefeld enthält **Verbindungen**; dort sehen Si
 | Outlook, Microsoft-Kalender, OneDrive und unterstützte Arbeitsdienste | **Microsoft**; wählen Sie die Anmeldung mit Geschäfts-/Schulkonto oder persönlichem Konto |
 | Notion, Jira, Dropbox, Linear und andere aufgeführte Arbeits-Apps | Der genannte Dienst unter **Ihre Konten verbinden** |
 | Ein E-Mail-Anbieter mit IMAP-Zugang | **Andere E-Mail** und ein App-Passwort oder Bridge-Passwort |
-| Ein Dienst ohne eigene Auswahl | **Weitere Dienste über Pipedream** oder **Konnektor hinzufügen** |
+| Ein Dienst ohne eigene Auswahl | **Konnektoren aus den Marktplätzen** oder **Konnektor hinzufügen** |
 
 IMAP ist eine Verbindung zum Lesen von E-Mails, und ein App-Passwort ist ein separates Passwort, das der E-Mail-Anbieter ausstellt. MCP ist das Konnektor-Protokoll, das manche externe Werkzeuge nutzen. Sie müssen MCP nicht einrichten, um eine integrierte Kontoschaltfläche zu nutzen.
 

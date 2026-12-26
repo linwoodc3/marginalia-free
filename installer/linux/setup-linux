@@ -104,8 +104,8 @@ ask() { # question, default (y or n)
   answer="${answer:-$2}"; [[ "$answer" =~ ^[Yy]([Ee][Ss])?$ ]]
 }
 want=()
-case "${MARGINALIA_PYTHON:-}" in yes) want+=(--python) ;; no) ;; *) ask 'Install Python for data analysis (charts, spreadsheets, statistics)? Downloads about 300 MB.' y && want+=(--python) ;; esac
-case "${MARGINALIA_R:-}" in yes) want+=(--r) ;; no) ;; *) ask 'Install R as well, for R code (ggplot2, dplyr, readr)? Downloads about 400 MB.' n && want+=(--r) ;; esac
+case "${MARGINALIA_PYTHON:-}" in yes) want+=(--python) ;; no) ;; *) ask 'Install Python for data analysis (charts, spreadsheets, statistics)? Downloads about 500 MB.' y && want+=(--python) ;; esac
+case "${MARGINALIA_R:-}" in yes) want+=(--r) ;; no) ;; *) ask 'Install R as well, for R code (tidyverse, arrow, data.table, haven)? Downloads about 600 MB.' n && want+=(--r) ;; esac
 if [ "${#want[@]}" -gt 0 ]; then
   say 'Installing Python and R for data analysis'
   node "$plugin/skills/marginalia-obsidian-sync/scripts/runtimes.mjs" --plugin "$plugin" "${want[@]}" \

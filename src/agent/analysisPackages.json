@@ -18,6 +18,7 @@
     { "name": "lxml", "imports": ["lxml.etree"], "usedFor": "tracked changes, comments, images and charts inside Office files" },
     { "name": "pillow", "imports": ["PIL.Image", "PIL.ExifTags"], "usedFor": "image size, format and photo metadata" },
     { "name": "rapidfuzz", "imports": ["rapidfuzz.fuzz", "rapidfuzz.process"], "usedFor": "near-matching names when reconciling lists" },
+    { "name": "pyarrow", "imports": ["pyarrow", "pyarrow.parquet"], "usedFor": "reading Parquet data files" },
     { "name": "pdfplumber", "imports": ["pdfplumber"], "usedFor": "tables, comments and positioned text from PDFs" },
     { "name": "pypdfium2", "imports": ["pypdfium2"], "usedFor": "turning PDF pages into images (installed with pdfplumber)" },
     { "name": "charset-normalizer", "imports": ["charset_normalizer"], "usedFor": "reading CSV files saved in unknown text encodings" },

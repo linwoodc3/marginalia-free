@@ -1,4 +1,5 @@
 import { hasProFeature, proFeatureHint } from './license/gate';
+import { FREE_SCHEDULED_JOBS } from './license/license';
 import { activePolicy, managedWritingGuidance } from './services/adminPolicy';
 import { newChatLeaf, openFileInWorkArea, previewLeaf } from './ui/previewPlacement';
 import { renderEnginePanel } from './services/engineUpgrade';
@@ -29,6 +30,7 @@ import { buildContextCheckpoint, resumeFromCheckpoint, CONTEXT_CHECKPOINT_CHAR_L
 import { TASK_EXPERIENCE_KEY, normalizeTaskExperience, guidedTaskPermission, taskById, taskFollowUps, type TaskDefinition } from './services/taskExperience';
 import { TaskWorkflowModal, TaskPersonalizationModal, TaskChooserModal } from './ui/taskWorkflowModal';
 import { loadDeviceValue, saveDeviceValue } from './services/habitsStore';
+import { RESEARCH_PARENT_TOPIC } from './research/forumMirror';
 import { listSubscriptionModels } from './agent/subscriptionModels';
 import { parseDocumentVisual, visualChatContext, type VisualChatDocument } from './services/documentVisual';
 import { previewDocumentVisual } from './ui/documentVisualModal';
@@ -134,14 +136,16 @@ import { ScheduledJobsModal } from './ui/scheduledJobsModal';
 import { NewProjectModal } from './ui/projectModal';
 import { ACTIVE_PROJECT_KEY, listProjects, PROJECT_INSTRUCTIONS_FILE, projectFolder, projectInstructionsFile, projectPrompt } from './services/projects';
 import { planProjectDelete, sessionLogFiles } from './services/deleteChats';
-import { dueSystemJob, firstDueJob, jobApprovalCovers, jobNeedsRenewal, renewJob, scheduledJobMessage, withJobApproval, type ScheduledJob } from './services/scheduledJobs';
+import { dueSystemJob, firstDueJob, jobApprovalCovers, jobNeedsRenewal, jobsAllowedToRun, overFreeJobLimit, renewJob, scheduledJobMessage, withJobApproval, type ScheduledJob } from './services/scheduledJobs';
 import { installSystemJob, removeSystemJob, systemJobFileExists, systemJobFilePresent, testSystemJob } from './services/systemScheduledJobs';
 import { SummarySourceModal, type SummarySourceSelection } from './ui/summarySourceModal';
 import { readDriveSummarySources } from './services/summarySources';
 import { listCorpusFiles, runSummarizeCorpus } from './skills/summarizeCorpus';
 import { REPORT_QUALITY_GUIDANCE, SKILL_AUTHORING_GUIDANCE, PLUGIN_COACH_GUIDANCE, SKILL_COACH_GUIDANCE, preferredFormatGuidance, visibleWorkProductRequest, wantsPluginCoach, wantsSkillCoach, type WorkTask, type WorkFormat, COACH_DONE_MARKER } from './services/workProducts';
 import { SO_WHAT_GUIDANCE } from './services/soWhatCoach';
-import { extractMovieFences, isMovieHtml } from './services/moviePreview';
+import { isMovieHtml } from './services/moviePreview';
+import { extractMovieFences } from './services/movieFences';
+import { teamLicenseGuidance } from './services/teamLicenseGuidance';
 import { extractEvidenceFences, extractForumFences } from './services/evidencePreview';
 import { isEvidenceExplorerHtml } from './evidence/explorer';
 import { conversationHasForum, findDbBrowser, launchDbBrowser, saveForumSnapshot, sliceForum } from './agent/forumBrowser';
@@ -1645,8 +1649,18 @@ export class MarginaliaView extends ItemView {
   /** The full guide, built into the plugin: it opens with or without a network. */
   private async openHelp(page?: string, anchor?: string): Promise<void> {
     const lang = interfaceLanguage(normalizeLanguageSettings(this.plugin.settings.language), getLanguage());
-    const { file, opened } = await openGuide({ lang, page, anchor }, this.plugin.manifest.version);
-    if (!opened) new Notice(i18nT('Could not open your browser. The help guide is saved at {0}', file), 15000);
+    const adapter = this.app.vault.adapter;
+    const pluginDir = adapter instanceof FileSystemAdapter ? path.join(adapter.getBasePath(), this.app.vault.configDir, 'plugins', this.plugin.manifest.id) : undefined;
+    const { file, opened, html } = await openGuide({ lang, page, anchor }, this.plugin.manifest.version, pluginDir);
+    if (opened) return;
+    // No browser took it (a fresh Linux desktop may have none): show the same local guide inside Obsidian.
+    new Notice(i18nT('Could not open your browser. The help guide is saved at {0}', file), 15000);
+    const modal = new Modal(this.app);
+    modal.modalEl.addClass('marginalia-help-modal');
+    const frame = modal.contentEl.createEl('iframe', { cls: 'marginalia-help-frame' });
+    frame.setAttribute('sandbox', 'allow-scripts');
+    frame.srcdoc = html;
+    modal.open();
   }
 
   private async markOnboardingDone(): Promise<void> {
@@ -1975,7 +1989,7 @@ export class MarginaliaView extends ItemView {
    */
   private topicGuides(analysisRuntime: DeterministicAnalysisDescriptor): TopicGuide[] {
     return [
-      { name: 'where-things-are', when: 'when the person asks where something is in Marginalia or Obsidian, how to change a setting or open a menu, before you tell them to click anything in Marginalia, and when they ask about plans (Free, Pro, Team), licenses, or whether a feature is available, including before drafting a scheduled job, image, movie, connector or other paid feature.', text: whereThingsAreGuide() },
+      { name: 'where-things-are', when: 'when the person asks where something is in Marginalia or Obsidian, how to change a setting or open a menu, before you tell them to click anything in Marginalia, and when they ask about plans (Free, Pro, Manage, Team), licenses, or whether a feature is available, including before drafting a scheduled job, image, movie, connector or other paid feature.', text: whereThingsAreGuide() },
       { name: 'previews', when: 'before making a requested preview page, or any report someone else will receive (morning roll-up, weekly roll-up or report up, organization brief), which always gets its page. Otherwise chat is the default; rows, dates, status and answer length do not require an artifact.', text: ARTIFACT_GUIDANCE },
       { name: 'documents', when: 'before reading or writing Word, PDF, PowerPoint or Excel files, or when the read tool cannot open a file.', text: docToolsGuidance(this.docToolsScriptPath(), analysisNodeExecutable(this.pluginDirPath())) },
       ...(analysisRuntime.runtimeAvailable ? [{ name: 'analysis', when: 'before analyzing data, computing statistics, charting from data or running Python.', text: deterministicAnalysisGuidance(analysisRuntime) }] : []),
@@ -1995,13 +2009,11 @@ export class MarginaliaView extends ItemView {
   /** Which tools answer each suite capability in this conversation (agent/workCapabilities.ts). */
   private workSourcesGuidance(connectorNames: string[]): string {
     const settings = this.plugin.settings;
-    // Built-in mail and Microsoft follow the same edition rule as the tool files (main.ts publishPrivateToolConfigs).
-    const connectors = hasProFeature('connectors');
     const account = settings.microsoftAccount;
-    const microsoft = connectors && account?.signIn?.accessToken ? (account.kind ?? 'legacy') : null;
+    const microsoft = account?.signIn?.accessToken ? (account.kind ?? 'legacy') : null;
     return workCapabilityGuidance({
       microsoft, microsoftItApproved: account?.itApproved === true,
-      mail: connectors && (settings.mailAccounts?.length ?? 0) > 0,
+      mail: (settings.mailAccounts?.length ?? 0) > 0,
       connectors: connectorNames,
       webSearch: webSearchConfigFor(settings.webSearch) !== null,
       learningEnabled: this.plugin.habits.enabled,
@@ -2040,6 +2052,7 @@ export class MarginaliaView extends ItemView {
       managedWritingGuidance(activePolicy()),
       preferredFormatGuidance(this.plugin.settings.preferredWorkFormat),
       languageGuidance(normalizeLanguageSettings(this.plugin.settings.language), getLanguage()),
+      hasProFeature('manager_tools') ? '' : teamLicenseGuidance(),
       teamNoteRule(localIsoDate(), onDemand.has('team-notes')),
       inline('team-notes', teamGuidance(localIsoDate(), periodOf(localIsoDate(), 'year', normalizeTeamConfig(this.plugin.settings.team).fiscalYearStart))),
       preferenceGuidance(this.plugin.habits),
@@ -3236,6 +3249,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
       const record = this.currentSessionRecord();
       if (record) { this.addChatProjectMenu(menu, moreBtn, record); this.addDeleteChatItem(menu, record); menu.addSeparator(); }
       // Only when this conversation has worked in the agent forum.
+      menu.addItem((item) => item.setTitle(i18nT('Show research forum')).setIcon('messages-square').onClick(() => void this.showConversationForum('preview', RESEARCH_PARENT_TOPIC)));
       if (this.forumAvailable) {
         menu.addItem((item) => item.setTitle(headerMenuCopy(menuLocale(), 'Show agent forum')).setIcon('messages-square').onClick(() => void this.showConversationForum('preview')));
         const browser = findDbBrowser();
@@ -4140,13 +4154,13 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
   // ---------- scheduled jobs ----------
 
   openScheduledJobs(draft?: ScheduledJob): void {
-    if (!hasProFeature('scheduled_jobs')) { new Notice(proFeatureHint('scheduled_jobs'), 10000); return; }
     new ScheduledJobsModal(
       this.app,
       this.plugin.settings.scheduledJobs ?? [],
       listProjects(this.app),
       async (jobs: ScheduledJob[]) => {
         const before = this.plugin.settings.scheduledJobs ?? [];
+        if (overFreeJobLimit(jobs, hasProFeature('scheduled_jobs'))) throw new Error(i18nT('Marginalia keeps up to {0} scheduled jobs running in every plan. Turn one off to turn this one on, or add a Pro key to run more. {1}', String(FREE_SCHEDULED_JOBS), proFeatureHint('scheduled_jobs')));
         const vaultPath = this.vaultBasePath();
         const vaultName = this.app.vault.getName();
         const undo: (() => Promise<void>)[] = [];
@@ -4197,7 +4211,6 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
 
   /** The OS handoff names a job; ordinary polling checks all due jobs. */
   checkScheduledJobs(jobId?: string): void {
-    if (!hasProFeature('scheduled_jobs')) return;
     if (this.busy || this.scheduledJobRunning || this.plugin.activeScheduledJobId || this.inputEl?.value.trim() || this.pendingAttachments.length) return;
     // With several chat tabs open, only the first idle one checks, so a job runs and its notices show once.
     if (!jobId) {
@@ -4210,7 +4223,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
       this.renewalNoticed.add(waiting.id);
       new Notice(i18nT("Scheduled job “{0}” has stopped until you renew it. Open Scheduled jobs and choose Renew or Test run.", waiting.name), 15000);
     }
-    const available = (this.plugin.settings.scheduledJobs ?? []).filter((entry) => !entry.systemSchedule || systemJobFilePresent(entry, this.app.vault.getName(), this.vaultBasePath()));
+    const available = jobsAllowedToRun(this.plugin.settings.scheduledJobs ?? [], hasProFeature('scheduled_jobs')).filter((entry) => !entry.systemSchedule || systemJobFilePresent(entry, this.app.vault.getName(), this.vaultBasePath()));
     const job = jobId ? dueSystemJob(available, jobId, new Date()) : firstDueJob(available, new Date());
     if (job) void this.runScheduledJob(job);
   }
@@ -7552,7 +7565,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     if (!id && !topic) { new Notice(i18nT('Start or open a conversation first.')); return; }
     try {
       const slice = await sliceForum(this.forumFile(), { conversation: id ? forumConversationKey(id) : undefined, topic });
-      if (!slice.topics.length) { new Notice(i18nT("This conversation hasn't used the agent forum yet.")); return; }
+      if (!slice.topics.length) { new Notice(topic ? i18nT('No research has been filed in the forum yet. Start one from Agentic research.') : i18nT("This conversation hasn't used the agent forum yet.")); return; }
       const summary = `${slice.postCount} post${slice.postCount === 1 ? '' : 's'} in ${slice.topics.length} topic${slice.topics.length === 1 ? '' : 's'}, ${slice.openItems} open`;
       const pluginDir = path.join(this.vaultBasePath(), this.plugin.manifest.dir ?? path.join('.obsidian', 'plugins', 'marginalia'));
       const browser = where === 'dbBrowser' ? findDbBrowser() : null;
@@ -7672,6 +7685,8 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
   private async presentYearNotesApprovals(items: ExtractedArtifact[], textEl: HTMLElement, live: boolean): Promise<void> {
     const wrap = createDiv({ cls: 'marginalia-team-cards' });
     textEl.insertAdjacentElement('afterend', wrap);
+    // The card saves records directly, not through the licensed tool, so it needs its own check.
+    if (!hasProFeature('year_notes')) { wrap.setText(proFeatureHint('year_notes')); return; }
     let repository: YearNotesRepository;
     try { repository = new YearNotesRepository(path.join(this.vaultBasePath(), YEAR_NOTES_FILE)); }
     catch { wrap.setText(i18nT('Year Notes need the desktop app.')); return; }
@@ -7720,6 +7735,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
   private async presentTeamDrafts(items: ExtractedArtifact[], textEl: HTMLElement, live: boolean): Promise<void> {
     const wrap = createDiv({ cls: 'marginalia-team-cards' });
     textEl.insertAdjacentElement('afterend', wrap);
+    if (!hasProFeature('team_journal')) { wrap.setText(proFeatureHint('team_journal')); return; }
     let vaultBase: string;
     try {
       vaultBase = this.vaultBasePath();

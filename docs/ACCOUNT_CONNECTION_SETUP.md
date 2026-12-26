@@ -10,7 +10,7 @@ Marginalia's **Settings → Connectors → Connect your accounts** signs in thro
 | Outlook mail and calendar, OneDrive; work accounts also SharePoint, Teams chats, OneNote, Planner and To Do | **Microsoft → Work or school** or **Personal** | A Microsoft Entra app only if this build has no bundled Microsoft app. Your organization may still require IT consent. |
 | Notion, Jira and Confluence, Dropbox, Linear, Airtable, monday.com, ClickUp, Todoist, Canva and other listed work apps | **Work apps → Connect** | Usually nothing. Sign in to the service in the browser. |
 | iCloud, Yahoo, Fastmail, Zoho, Proton Mail Bridge, or another IMAP mailbox | **Other email → Add** | An app password or Bridge password from your mail provider, not an OAuth app. Mail is read-only here. |
-| A service without a direct connection | **More services through Pipedream** or **Add connector** | Pipedream account linking, or the MCP server's own app/key setup. Pipedream processes data for linked accounts. |
+| A service without a direct connection | **Connectors from the marketplaces** or **Add connector** | The server's own sign-in (browser) or key, as its marketplace page says. |
 
 The direct Google connection asks for Gmail read access, calendar read and event access, and Drive read access. Google's `gmail.compose` scope also permits sending, so Marginalia's default Google connection does not request it. Microsoft's account connection asks for mail draft and calendar hold permissions, but its built-in tools do not send mail. The exact permissions are in `src/services/accountConnect.ts` and `src/agent/microsoftGraph.ts`; choose **Check connectors** after signing in to see which tools actually answer. A Google connection made with an older build may still hold the old scope: disconnect and connect again to replace its token.
 
@@ -36,7 +36,7 @@ For a build distributed to other people, put the Microsoft client ID in the same
 
 **Work apps** in Marginalia register the client automatically when their MCP server permits it. Click **Connect**, finish sign-in, and run **Check connectors**. If the service refuses registration, use its developer portal to make an OAuth app and enter its client ID and any required secret under that connector's **Sign-in app** section. Register Marginalia's return address shown there.
 
-**Pipedream** offers a broader one-click service list, including accounts that have no direct connection. Sign in to Pipedream, link each account on its page, return to Marginalia, and choose **Check connectors**. The service account is held by Pipedream, so use it only when that data route is acceptable for your organization.
+**Marketplace connectors** come from the Claude marketplace (claude.com/marketplace/plugins) and the ChatGPT plugins page (openai.com/business/plugins). Settings → Connectors lists the ones whose server address a marketplace page publishes (PubMed, which needs no sign-in, and Google Drive, which opens a Google sign-in). For any other plugin, copy its server address from its page and use **+ Online connector**. Marginalia no longer routes accounts through a third-party hub.
 
 **IMAP email** needs the provider's server address and an app password. Choose **Test and add** in Marginalia before relying on it for a scheduled job. The built-in IMAP tools can read mail but do not send, move, or delete it.
 

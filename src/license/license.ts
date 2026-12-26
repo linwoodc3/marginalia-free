@@ -18,34 +18,43 @@ export const MONTHLY_GRACE_DAYS = 7;
 /** Settings starts reminding this many days before the end date. */
 export const REMIND_DAYS = 7;
 
-export type LicenseTier = 'pro' | 'team';
+/** Pro: every Pro tool. Manage: Pro plus the manager tools, for one person who manages a team. Team: Manage plus shared folders, for a group. */
+export type LicenseTier = 'pro' | 'manage' | 'team';
 
 export const PRO_FEATURES = [
   'doc_review_multi', // more than one reviewer, merging, review workbench, ledgers, response letters
   'research_deep', // Investigate past one round, agentic research past round one (Free pauses after starting round two), evidence explorer
   'design_profiles', // every design profile and house-style templates
-  'image_generation',
   'movies',
   'python_full', // the bundled Python analysis runtime
-  'connectors',
-  'scheduled_jobs',
+  'connector_actions', // connectors that write to your account: draft mail in Outlook, hold calendar time. Reading through a connector is Free (decided 2026-12-25)
+  'scheduled_jobs', // more than FREE_SCHEDULED_JOBS enabled jobs; the first few are Free (decided 2026-12-25)
   'admin_policy', // the organization policy's required Word template and writing guide; its restrictions apply in every edition (2026-12-22)
 ] as const;
+/** Enabled scheduled jobs a Free install may keep; Pro lifts the limit. */
+export const FREE_SCHEDULED_JOBS = 3;
+// Free in every edition (decided 2026-12-25): connectors that read (mail, calendar, files, chat, and MCP servers you add), and image generation with your own key.
 // Free in every edition (decided 2026-12-05): documents in a different language from replies,
 // bilingual documents, terminology control, translation review and shared terminology.
 
-export const TEAM_ONLY_FEATURES = [
+/** In Manage and Team. */
+export const MANAGER_FEATURES = [
   'year_notes',
   'manager_tools',
   'team_journal',
+] as const;
+
+/** In Team only: what a group shares. */
+export const TEAM_ONLY_FEATURES = [
   'shared_folders',
 ] as const;
 
-export type ProFeature = (typeof PRO_FEATURES)[number] | (typeof TEAM_ONLY_FEATURES)[number];
+export type ProFeature = (typeof PRO_FEATURES)[number] | (typeof MANAGER_FEATURES)[number] | (typeof TEAM_ONLY_FEATURES)[number];
 
 export const TIER_FEATURES: Record<LicenseTier, readonly ProFeature[]> = {
   pro: PRO_FEATURES,
-  team: [...PRO_FEATURES, ...TEAM_ONLY_FEATURES],
+  manage: [...PRO_FEATURES, ...MANAGER_FEATURES],
+  team: [...PRO_FEATURES, ...MANAGER_FEATURES, ...TEAM_ONLY_FEATURES],
 };
 
 export interface LicenseClaims {
@@ -140,7 +149,7 @@ export function checkLicense(text: string | undefined, options: CheckOptions): L
   const day = Math.max(clockDay, seenDay);
   const daysLeft = dayNumber(claims.expires) - day;
   const who = claims.licensee.trim() || 'you';
-  const name = claims.tier === 'team' ? t('Team') : t('Pro');
+  const name = claims.tier === 'team' ? t('Team') : claims.tier === 'manage' ? t('Manage') : t('Pro');
   if (day < dayNumber(claims.issued) - 1) return invalid(t('This license key starts on a later date. Check your computer’s date.'));
   const grace = claims.plan === 'monthly' ? MONTHLY_GRACE_DAYS : GRACE_DAYS;
   if (daysLeft >= 0) {

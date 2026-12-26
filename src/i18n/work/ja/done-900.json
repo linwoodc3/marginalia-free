@@ -1,0 +1,11 @@
+{
+ "{0} added. Choose Check connectors to test it.": "{0} を追加しました。「コネクターを確認」を選んでテストしてください。",
+ "Add a connector from the Claude marketplace or the ChatGPT plugins page. Open a marketplace, copy the address of the connector’s server, and use + Online connector below. The ones listed here are ready to add.": "Claude マーケットプレイスまたは ChatGPT のプラグインページからコネクターを追加できます。マーケットプレイスを開き、コネクターのサーバーのアドレスをコピーして、下の「+ オンラインコネクター」を使ってください。ここに並んでいるものはすぐに追加できます。",
+ "Browse the marketplaces": "マーケットプレイスを見る",
+ "ChatGPT plugins": "ChatGPT プラグイン",
+ "Claude marketplace": "Claude マーケットプレイス",
+ "Connectors from the marketplaces": "マーケットプレイスのコネクター",
+ "Could not add {0}: {1}": "{0} を追加できませんでした: {1}",
+ "Read your Drive files. Google asks you to sign in.": "Drive のファイルを読み取ります。Google へのサインインが求められます。",
+ "Search medical and life-science papers. No sign-in needed.": "医学・生命科学の論文を検索します。サインインは不要です。"
+}

@@ -89,6 +89,7 @@ function tags(topic) {
 }
 function item(topic,words) {
   const li = node('li'), a = link(topic.slug,'');
+  if (topic.anchor) a.setAttribute('href','#/' + topic.slug + '/' + topic.anchor);
   a.append(node('strong','',topic.title),tags(topic));
   const at = words.length ? topic.text.toLowerCase().indexOf(words[0]) : -1;
   const summary = at < 0 ? topic.summary : (at > 60 ? '…' : '') + topic.text.slice(Math.max(0,at-60),at+120) + '…';
@@ -105,7 +106,12 @@ function contact() {
   return aside;
 }
 function index(root) {
-  const {ui,topics} = data.langs[lang];
+  const {ui,topics,pages} = data.langs[lang];
+  const examplePage = node('div'); examplePage.innerHTML = pages.workflows.html;
+  const examples = [...examplePage.querySelectorAll('h3')].map((heading) => {
+    const text = heading.nextElementSibling?.textContent?.replace(/\s+/g,' ').trim() || '';
+    return {slug:'workflows',anchor:heading.id,title:heading.textContent,summary:text.slice(0,160),text,editions:['free','pro','team']};
+  });
   root.append(crumbs());
   const hero = node('header','help-hero');
   hero.append(node('h1','',ui.heroTitle),node('p','',ui.heroText));
@@ -113,7 +119,7 @@ function index(root) {
   if (ui.aiNote) root.append(node('p','help-lang-note',ui.aiNote));
   const start = node('section','help-start');
   start.setAttribute('aria-label',ui.startHere);
-  ['getting-started','ai-setup','troubleshooting'].forEach((slug,i) => {
+  ['getting-started','workflows','troubleshooting'].forEach((slug,i) => {
     const topic = topics.find((t) => t.slug === slug), a = link(slug,'',i ? '' : 'help-start-primary');
     a.append(node('span','marginalia-eyebrow',[ui.startHere,ui.then,ui.stuck][i]),node('strong','',topic.title),node('small','',topic.summary));
     start.append(a);
@@ -134,7 +140,9 @@ function index(root) {
     results.replaceChildren();
     [...filters.children].forEach((button,i) => button.setAttribute('aria-pressed',String(['all','free','pro','team'][i] === edition)));
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const shown = topics.filter((t) => (edition === 'all' || t.editions.includes(edition)) && words.every((word) => (t.title + ' ' + t.summary + ' ' + t.text).toLowerCase().includes(word)));
+    const topicsShown = topics.filter((t) => (edition === 'all' || t.editions.includes(edition)) && words.every((word) => (t.title + ' ' + t.summary + ' ' + t.text).toLowerCase().includes(word)));
+    const matchingExamples = words.length ? examples.filter((t) => (edition === 'all' || t.editions.includes(edition)) && words.every((word) => (t.title + ' ' + t.text).toLowerCase().includes(word))) : [];
+    const shown = words.length && matchingExamples.length ? [...topicsShown.filter((t) => t.slug !== 'workflows'),...matchingExamples] : topicsShown;
     if (words.length) {
       const section = node('section','help-results'); section.setAttribute('aria-live','polite');
       section.append(node('h2','',shown.length ? ui.found[shown.length] : ui.none));

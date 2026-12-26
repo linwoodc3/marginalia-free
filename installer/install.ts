@@ -211,8 +211,8 @@ function ask(question: string, yes: boolean): boolean {
 
 async function installRuntimes(o: Options) {
   step(5, 'Python and R for data analysis');
-  const python = o.python ?? ask('Install Python for data analysis (charts, spreadsheets, statistics)? Downloads about 300 MB.', true);
-  const r = o.r ?? ask('Install R as well, for R code (ggplot2, dplyr, readr)? Downloads about 400 MB.', false);
+  const python = o.python ?? ask('Install Python for data analysis (charts, spreadsheets, statistics)? Downloads about 500 MB.', true);
+  const r = o.r ?? ask('Install R as well, for R code (tidyverse, arrow, data.table, haven)? Downloads about 600 MB.', false);
   if (!python && !r) { info('Skipped. To add them later, run this installer again.'); return; }
   const plugin = path.join(o.vault, '.obsidian', 'plugins', 'marginalia');
   const script = path.join(plugin, 'skills', 'marginalia-obsidian-sync', 'scripts', 'runtimes.mjs');

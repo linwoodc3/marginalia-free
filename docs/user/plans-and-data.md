@@ -1,12 +1,12 @@
 # Free, Pro, and Team
 
-**In short:** Free covers chat, files, documents, research, and one-reviewer Word review. Pro adds connected accounts, scheduled jobs, deeper research, several reviewers, design styles, images, movies, and Python analysis. Team adds manager tools, Year Notes, a team journal, and shared folders. No plan includes an AI service; you connect your own.
+**In short:** Free covers chat, files, documents, research, one-reviewer Word review, connected accounts that read (mail, calendars, cloud files, and work apps), image generation with your own key, and up to three scheduled jobs. Pro adds deeper research with checked quotes, several reviewers, design styles, movies, Python analysis, actions that write to your accounts, and unlimited scheduled jobs. Manage adds the manager tools for one person who manages a team: Year Notes, the manager start page, and a team journal. Team adds shared folders for a group and covers 5 people. No plan includes an AI service; you connect your own.
 
 ## Why pay for Marginalia?
 
 You pay for convenience: an AI tool built for knowledge work in the files, services, and routines you already use. I have put a lot of time into making research, documents, reviews, and repeat tasks work together. Pro and Team pay for the extra tools below and help fund their maintenance.
 
-Marginalia can notice preferences such as file formats and preview choices, then suggest changes for you to accept or reject. You can save current priorities for email catch-up and goals for work that calls for them. These controls are available in Free too; a paid plan adds the Pro and Team features below. Review or turn off learning under **Settings → Marginalia → How I work**.
+Marginalia can notice preferences such as file formats and preview choices, then suggest changes for you to accept or reject. You can save current priorities for email catch-up and goals for work that calls for them. These controls are available in Free too; a paid plan adds the Pro, Manage, and Team features below. Review or turn off learning under **Settings → Marginalia → How I work**.
 
 A Claude or ChatGPT subscription pays Anthropic or OpenAI for the AI used through Claude Code or Codex. A Marginalia plan is a separate payment and includes no AI service.
 
@@ -14,8 +14,9 @@ A Claude or ChatGPT subscription pays Anthropic or OpenAI for the AI used throug
 
 | Your work | Start with | Move up when you need |
 | --- | --- | --- |
-| Work alone with files, research, drafts, and one-reviewer Word edits | Free | Accounts connected in Marginalia, repeat jobs, deeper research, or several reviewers |
-| Deliver research or reviewed documents often, or need design and media tools | Pro | Shared folders, manager workflows, or Year Notes for a team |
+| Work alone with files, connected accounts, research, drafts, and one-reviewer Word edits | Free | More than three repeat jobs, deeper research, several reviewers, or actions that write to your accounts |
+| Deliver research or reviewed documents often, or need design and media tools | Pro | Manager workflows or Year Notes for a team you lead |
+| Manage a team yourself, with Year Notes, a team journal, and the manager page | Manage | Shared folders, or other people using Marginalia with you |
 | Coordinate work and reviews across at least five people | Team | A custom organization agreement or policy setup |
 
 Start with Free if you are unsure. Your AI service or local model is separate from the Marginalia plan.
@@ -24,36 +25,41 @@ Start with Free if you are unsure. Your AI service or local model is separate fr
 | --- | --- |
 | Free | $0 |
 | Pro, one person | $39.99 a year, or $4.99 a month |
+| Manage, one person | $59.99 a year, or $6.99 a month |
 | Team, 5 people | $149.99 a year, or $19.99 a month |
 | Each added Team member | $29.99 a year, or $3.99 a month |
 | Organization | Custom quote |
 
 Launch prices stay the same for as long as you stay subscribed. Sales tax may be added where it applies.
 
-| Feature | Free | Pro | Team |
-| --- | :-: | :-: | :-: |
-| Chat with your own AI service, subscription, or local model | ✓ | ✓ | ✓ |
-| Read Word, Excel, PowerPoint, PDF, email, CSV, and images | ✓ | ✓ | ✓ |
-| Create Word, Excel, PowerPoint, PDF, notes, and HTML pages | ✓ | ✓ | ✓ |
-| Review a Word file with one reviewer, tracked changes kept | ✓ | ✓ | ✓ |
-| Skills, plugin marketplaces, translation and terminology tools | ✓ | ✓ | ✓ |
-| Research search (OpenAlex, Crossref, PubMed, arXiv, Federal Register) | ✓ | ✓ | ✓ |
-| Transcribe recordings with a speech-to-text model you choose | ✓ | ✓ | ✓ |
-| GitHub connection | ✓ | ✓ | ✓ |
-| Investigate a question | 1 round | up to 4 | up to 4 |
-| Mail, calendar, cloud files, and work-app connections | | ✓ | ✓ |
-| Scheduled jobs | | ✓ | ✓ |
-| Several reviewers, combined comments, response letters | | ✓ | ✓ |
-| Agentic research: one full round and the start of the second | ✓ | ✓ | ✓ |
-| Agentic research past round one, and the evidence explorer | | ✓ | ✓ |
-| All design profiles and house styles | | ✓ | ✓ |
-| Image generation and interactive movies | | ✓ | ✓ |
-| Bundled Python analysis tools | | ✓ | ✓ |
-| Organization policy for IT: lock access, AI services and connectors | ✓ | ✓ | ✓ |
-| Organization policy for IT: required Word template and writing guide | | ✓ | ✓ |
-| Manager start, Year Notes, team journal, shared folders | | | ✓ |
+| Feature | Free | Pro | Manage | Team |
+| --- | :-: | :-: | :-: | :-: |
+| Chat with your own AI service, subscription, or local model | ✓ | ✓ | ✓ | ✓ |
+| Read Word, Excel, PowerPoint, PDF, email, CSV, and images | ✓ | ✓ | ✓ | ✓ |
+| Create Word, Excel, PowerPoint, PDF, notes, and HTML pages | ✓ | ✓ | ✓ | ✓ |
+| Review a Word file with one reviewer, tracked changes kept | ✓ | ✓ | ✓ | ✓ |
+| Skills, plugin marketplaces, translation and terminology tools | ✓ | ✓ | ✓ | ✓ |
+| Built-in skills: 58 in Free, 59 more with Pro, 16 manager skills with Manage and Team (a locked skill is not loaded; Marginalia says which plan adds it) | 58 | 117 | 133 | 133 |
+| Research search (OpenAlex, Crossref, PubMed, arXiv, Federal Register) | ✓ | ✓ | ✓ | ✓ |
+| Transcribe recordings with a speech-to-text model you choose | ✓ | ✓ | ✓ | ✓ |
+| GitHub connection | ✓ | ✓ | ✓ | ✓ |
+| Investigate a question | 1 round | up to 4 | up to 4 | up to 4 |
+| Mail, calendar, cloud files, and work-app connections that read, and MCP connectors you add | ✓ | ✓ | ✓ | ✓ |
+| Image generation with your own image key | ✓ | ✓ | ✓ | ✓ |
+| Scheduled jobs | up to 3 | unlimited | unlimited | unlimited |
+| Actions that write to your account: Outlook drafts and calendar holds |  | ✓ | ✓ | ✓ |
+| Several reviewers, combined comments, response letters |  | ✓ | ✓ | ✓ |
+| Agentic research: one full round and the start of the second | ✓ | ✓ | ✓ | ✓ |
+| Agentic research past round one, and the evidence explorer |  | ✓ | ✓ | ✓ |
+| All design profiles and house styles |  | ✓ | ✓ | ✓ |
+| Interactive movies |  | ✓ | ✓ | ✓ |
+| Bundled Python analysis tools |  | ✓ | ✓ | ✓ |
+| Organization policy for IT: lock access, AI services and connectors | ✓ | ✓ | ✓ | ✓ |
+| Organization policy for IT: required Word template and writing guide |  | ✓ | ✓ | ✓ |
+| Manager start, Year Notes, team journal | | | ✓ | ✓ |
+| Shared folders for a team | | | | ✓ |
 
-See the current list in Marginalia under **Settings → Marginalia → License → Compare Free, Pro and Team**.
+See the current list in Marginalia under **Settings → Marginalia → License → Compare Free, Pro, Manage and Team**.
 
 <details>
 <summary>What if I choose a paid feature without a key?</summary>

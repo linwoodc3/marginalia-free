@@ -2,6 +2,16 @@
 
 **Start with a result you need.** You can describe it in ordinary words, use **Create** at the top of chat, or choose a starter from **Create → Start a work task**. A starter fills in a request you can edit before sending. You do not need to learn every setting first.
 
+**Choose an example:**
+
+- [Financial analysis: compare three companies](#financial-analyst-compare-three-public-companies-free-to-read-pro-to-calculate)
+- [Crime analysis: separate incidents from trends](#crime-analyst-separate-reported-incidents-from-trends-free-pro-for-large-data)
+- [Legal work: build a case note](#lawyer-build-a-case-note-from-the-controlling-text-free)
+- [Academic research: compare studies](#academic-compare-a-review-with-one-underlying-study-free-pro-for-deeper-research)
+- [Journalism: test a federal spending claim](#journalist-test-a-federal-spending-claim-free-pro-for-multi-source-research)
+- [Small business: plan around cash risk](#small-business-owner-use-a-survey-as-context-for-a-cash-plan-free)
+- [Council staff: question 311 service data](#council-member-or-district-staff-turn-311-data-into-a-service-question-free-team-for-shared-review)
+
 ## Choose how much help you want
 
 Under **…** below the message box, open **Chat preferences…**. Choose **Teach me** for steps and explanations, **Standard** for an answer with brief reasons, or **Terse** for a shorter answer with its basis. This changes how Marginalia explains work; it does not change your access level or make the result verified.
@@ -56,9 +66,13 @@ For each example, make three checks before sharing: **(1)** open the original so
 
 On the website, select a screenshot to open the full-size image. This is especially useful on a phone.
 
+
 ![Add files to a Marginalia chat](images/add-menu.png)
 
 ### Financial analyst: compare three public companies (Free to read; Pro to calculate)
+
+<details>
+<summary>Show sources, steps, and checks</summary>
 
 **Question:** How do Coca-Cola, American Express, and GE Aerospace compare on accounting signals and a simple cash-flow valuation?
 
@@ -89,7 +103,12 @@ The safeguards matter more than a neat ranking: a card issuer is marked **not ap
 
 **Check:** Match the saved values and warning text to the comparison's data file if you have the skill checkout. Confirm the filing years in EDGAR. Re-run with current inputs before a decision; the model uses default rates and most of its value can come from years beyond the forecast.
 
+</details>
+
 ### Crime analyst: separate reported incidents from trends (Free; Pro for large data)
+
+<details>
+<summary>Show sources, steps, and checks</summary>
 
 **Question:** Did reported felony complaints change in one NYC precinct between two complete calendar years?
 
@@ -99,7 +118,12 @@ The safeguards matter more than a neat ranking: a card issuer is marked **not ap
 2. Add the CSV to Marginalia. Ask: `Count complaint records by occurrence month and offense description for each year. Show the exact filters, missing dates, and a table behind the chart. Call these reported complaints, not crimes committed or people arrested.` Pro's Python analysis helps when the filtered file is large; Free can work with a smaller export.
 3. Check the row count and date range against the Open Data filter, recompute two monthly cells from the CSV, and compare the definition with NYPD's statistical notes. Do not infer a change in victimization or policing from complaint counts alone.
 
+</details>
+
 ### Lawyer: build a case note from the controlling text (Free)
+
+<details>
+<summary>Show sources, steps, and checks</summary>
 
 **Question:** What did *Loper Bright Enterprises v. Raimondo* decide, and what questions does it leave for a specific agency matter?
 
@@ -109,7 +133,12 @@ The safeguards matter more than a neat ranking: a card issuer is marked **not ap
 2. Open each cited page in the opinion. Confirm the judgment and date on the docket. Check whether a sentence comes from the majority or a separate opinion.
 3. For client work, add the actual statute, agency action, jurisdiction, and later authorities. Ask for an issue list with evidence gaps; a lawyer checks the current law before relying on the note.
 
+</details>
+
 ### Academic: compare a review with one underlying study (Free; Pro for deeper research)
+
+<details>
+<summary>Show sources, steps, and checks</summary>
 
 **Question:** How strong is the evidence that urban green space reduces heat-related health harm?
 
@@ -119,7 +148,12 @@ The safeguards matter more than a neat ranking: a card issuer is marked **not ap
 2. Check each DOI and publication type on PubMed, then check the extracted estimate and caveat in the full paper. PubMed's abstract is a finding aid, not a substitute for the methods and results.
 3. **Pro:** Use deeper research to seek later studies and competing findings. Record the search date and inclusion rule. Do not combine the review's study count and the London estimate as though they measure the same outcome.
 
+</details>
+
 ### Journalist: test a federal spending claim (Free; Pro for multi-source research)
+
+<details>
+<summary>Show sources, steps, and checks</summary>
 
 **Question:** What does the public record support about federal wildfire assistance?
 
@@ -139,7 +173,12 @@ Open **Show basis** below the answer to inspect the recorded quote checks. In th
 2. Check the $3.8 billion figure and its fiscal-year span in the report. Open GAO's methods and program list before writing a headline. Do not call it all wildfire spending or a current-year total.
 3. **Pro:** Research a second primary source, such as a FEMA program page, and ask for agreements and conflicts. Verify any live policy or program status again at publication. Keep confidential source material out of a cloud AI service unless your newsroom permits it.
 
+</details>
+
 ### Small business owner: use a survey as context for a cash plan (Free)
+
+<details>
+<summary>Show sources, steps, and checks</summary>
 
 **Question:** How should a neighborhood business describe financing risk in its next-quarter plan?
 
@@ -147,9 +186,14 @@ Open **Show basis** below the answer to inspect the recorded quote checks. In th
 
 1. Save the report and add your own monthly sales, costs, and cash table. Ask: `Draft a one-page cash planning note for my business. Show my actual three-month cash change separately from what the Federal Reserve survey says about other firms. List assumptions for a lower-sales scenario.`
 2. Recompute the opening-to-closing cash bridge from your records. Check the survey's sample and question wording before citing 75%. Remove customer names or other private fields unless your AI setup allows them.
-3. If you repeat the same monthly review, **Pro** can schedule a reminder or a draft from approved files. Review the new numbers before sharing it with a lender or partner.
+3. If you repeat the same monthly review, a scheduled job can send yourself a reminder or a draft from approved files (three jobs are in every plan). Review the new numbers before sharing it with a lender or partner.
+
+</details>
 
 ### Council member or district staff: turn 311 data into a service question (Free; Team for shared review)
+
+<details>
+<summary>Show sources, steps, and checks</summary>
 
 **Question:** Which service requests in Council District 04 should staff ask agencies about after the fourth quarter of 2025?
 
@@ -158,3 +202,5 @@ Open **Show basis** below the answer to inspect the recorded quote checks. In th
 1. Follow the city's filter guide and export those rows. Record the export date, created-date range, district, and NYPD exclusion. Ask: `Group these requests by problem and agency. Show counts and the share still open, with a table of the underlying rows. Draft five questions for an agency meeting; do not name requesters or treat requests as verified incidents.`
 2. Check the export count, two category counts, and status definitions in the original dataset. The data changes daily and does not represent every call to 311, so label the snapshot date and coverage.
 3. **Team:** Put the draft briefing in a shared folder for staff review. A colleague can suggest edits; check the source table and any tracked changes before publishing or sending it.
+
+</details>

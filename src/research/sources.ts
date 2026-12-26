@@ -23,8 +23,8 @@ export async function extractSource(bytes: Buffer, extension: string, pluginDir:
         if (result.ok !== true)
             throw new Error('Source reader did not report success.');
         const content = typeof result.text === 'string' ? result.text : JSON.stringify(result, null, 2);
-        if (!content.trim() || content.length > 1000000)
-            throw new Error('Empty or oversized extraction. Scanned PDFs require OCR before research.');
+        if (!content.trim())
+            throw new Error('No text could be read from this file. Scanned PDFs require OCR before research.');
         return { content, originalBinary: bytes.toString('base64'), originalHash: createHash('sha256').update(bytes).digest('hex'), extraction: `${command}; existing bundled reader; plain text/cell values only. No OCR or image interpretation. Original bytes preserved.` };
     }
     finally {

@@ -62,6 +62,16 @@ test('the page needs no network: search, every topic and language work from the 
   await page.locator('.marginalia-filters button', { hasText: 'All plans' }).click();
   await page.fill('#search', 'proxy');
   assert.ok(await page.locator('#topics a', { hasText: 'networks' }).count());
+  await page.fill('#search', 'financial analysis');
+  const financial = page.locator('#topics a[href^="#/workflows/financial-analyst"]');
+  assert.equal(await financial.count(), 1, 'search links to the matching workflow example');
+  await financial.click();
+  const example = page.locator('h3#financial-analyst-compare-three-public-companies-free-to-read-pro-to-calculate + details');
+  await example.waitFor({ state: 'visible' });
+  assert.equal(await example.getAttribute('open'), null, 'long example starts collapsed');
+  await example.locator(':scope > summary').click();
+  assert.notEqual(await example.getAttribute('open'), null, 'the example can be expanded');
+  await page.evaluate(() => { location.hash = '#/'; });
   await page.fill('#search', 'zzzqqq');
   assert.match(await page.locator('#topics').textContent(), /No pages found/);
   await page.locator('#theme-toggle').click();

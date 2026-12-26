@@ -1,8 +1,8 @@
 # Run a scheduled job
 
-**In short (Pro or Team):** Test the request in a normal chat first, then save it under **…** below the message box → **Scheduled jobs**, and use **Run now** to check it.
+**In short:** Test the request in a normal chat first, then save it under **…** below the message box → **Scheduled jobs**, and use **Run now** to check it.
 
-Scheduled jobs are a **Pro** feature. Each job saves a request and opens a new chat at a daily, weekday, or weekly time. You can use Marginalia while it is open, or ask this computer's own scheduler to open Obsidian when the time arrives.
+Every plan can keep up to **three** scheduled jobs running. **Pro** removes the limit. If you have more than three turned on without Pro, the first three keep running and the rest wait; nothing is deleted. Each job saves a request and opens a new chat at a daily, weekday, or weekly time. You can use Marginalia while it is open, or ask this computer's own scheduler to open Obsidian when the time arrives.
 
 ## Create and test a job
 

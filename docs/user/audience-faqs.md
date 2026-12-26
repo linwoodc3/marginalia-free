@@ -17,7 +17,7 @@ You turn scattered notes, reports, and meetings into a recommendation or a docum
 <details>
 <summary>Why would I use this instead of my desktop AI app?</summary>
 
-For a quick answer, your desktop AI app may be enough. Use Marginalia to compare source files, draft a brief, and review its claims and changes before sharing it. Check the sources yourself. Start with Free; consider Pro if you regularly need connected accounts, recurring jobs, or several reviewers.
+For a quick answer, your desktop AI app may be enough. Use Marginalia to compare source files, draft a brief, and review its claims and changes before sharing it. Check the sources yourself. Start with Free, which includes connected accounts and three recurring jobs; consider Pro if you regularly need deeper research with checked quotes, several reviewers, or more than three jobs.
 </details>
 
 <details>
@@ -243,7 +243,7 @@ Yes. Choose one under **Settings → Marginalia → Chat runtime**, or use the b
 <details>
 <summary>Can I add MCP servers, plugins, and skills?</summary>
 
-Yes. Skills and plugin marketplaces work in every plan (type `/plugin marketplace add owner/repo`). MCP servers from installed plugins or OpenCode work in Free. Adding an MCP address or local command in Settings needs Pro. The GitHub connection is read-only and Free.
+Yes. Skills and plugin marketplaces work in every plan (type `/plugin marketplace add owner/repo`). MCP servers from installed plugins or OpenCode work in Free, and so does adding an MCP address or local command in Settings. The GitHub connection is read-only and Free.
 </details>
 
 <details>
@@ -277,7 +277,7 @@ Yes, in Pro. Attach your Word template, or ask for one of the design profiles. F
 <details>
 <summary>Who owns generated images?</summary>
 
-Your image provider's terms decide. Image generation (Pro) uses the provider you set. Check its terms on commercial use before printing generated images.
+Your image provider's terms decide. Image generation uses the provider you set. Check its terms on commercial use before printing generated images.
 </details>
 
 ## Policy, intelligence, and business analysts

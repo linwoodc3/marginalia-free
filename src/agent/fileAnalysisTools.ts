@@ -74,7 +74,15 @@ interface ToolSpec {
 
 const WORD = ['.docx', '.docm', '.dotx', '.dotm'];
 const OFFICE = [...WORD, '.pptx', '.pptm', '.potx', '.potm', '.ppsx', '.ppsm', '.xlsx', '.xlsm', '.xltx', '.xltm'];
-const TABLES = ['.csv', '.tsv', '.txt', '.tab', '.xlsx', '.xlsm', '.xltx', '.xls', '.xlsb'];
+/** Data formats other tools write; describe_data reads each by its own library (see load_other in describe_data.py). */
+const OTHER_DATA = [
+  '.feather', '.arrow', '.ipc', '.orc', '.avro',
+  '.sav', '.zsav', '.por', '.dta', '.sas7bdat', '.xpt',
+  '.json', '.jsonl', '.ndjson', '.xml', '.ods',
+  '.h5', '.hdf5', '.hdf', '.nc', '.mat',
+  '.gz', '.bz2', '.xz', '.zst', '.zip',
+];
+const TABLES = ['.csv', '.tsv', '.txt', '.tab', '.xlsx', '.xlsm', '.xltx', '.xls', '.xlsb', '.parquet', ...OTHER_DATA];
 const PDF = ['.pdf'];
 const HTML = ['.html', '.htm', '.xhtml', '.mhtml', '.mht'];
 const LEGACY_OFFICE = ['.doc', '.ppt', '.dot', '.pot', '.pps', '.xlt'];
@@ -91,7 +99,7 @@ const TOOLS: Record<FileToolName, ToolSpec> = {
   docx_revisions: { family: 'ooxml', scripts: [ooxmlCommon, docxRevisionsScript], extensions: WORD, label: 'Word files (.docx)', output: 'optional', folderSuffix: 'changes', timeoutMs: 3 * MINUTE },
   extract_images: { family: 'ooxml', scripts: [ooxmlCommon, extractImagesScript], extensions: OFFICE, label: OFFICE_LABEL, output: 'required', folderSuffix: 'images', timeoutMs: 3 * MINUTE },
   chart_data: { family: 'ooxml', scripts: [ooxmlCommon, chartDataScript], extensions: OFFICE, label: OFFICE_LABEL, output: 'optional', folderSuffix: 'charts', timeoutMs: 3 * MINUTE },
-  describe_data: { family: 'table', scripts: [describeDataScript], extensions: TABLES, label: 'spreadsheets and data files (.xlsx/.xls/.csv/.tsv)', output: 'optional', folderSuffix: 'profile', timeoutMs: 5 * MINUTE },
+  describe_data: { family: 'table', scripts: [describeDataScript], extensions: TABLES, label: 'spreadsheets and data files (.xlsx/.xls/.csv/.tsv/.parquet/.feather/.json/.sav/.dta/.sas7bdat/.h5/.nc and similar)', output: 'optional', folderSuffix: 'profile', timeoutMs: 5 * MINUTE },
   pdf_tables: { family: 'pdf', scripts: [pdfCommon, pdfTablesScript], extensions: PDF, label: 'PDF files', output: 'required', folderSuffix: 'tables', timeoutMs: 5 * MINUTE },
   pdf_pages: { family: 'pdf', scripts: [pdfCommon, pdfPagesScript], extensions: PDF, label: 'PDF files', output: 'required', folderSuffix: 'pages', timeoutMs: 5 * MINUTE },
   pdf_review: { family: 'pdf', scripts: [pdfCommon, pdfReviewScript], extensions: PDF, label: 'PDF files', output: 'optional', folderSuffix: 'review', timeoutMs: 3 * MINUTE },
@@ -165,9 +173,11 @@ function suggestTool(ext: string): string {
   return 'Check the file type, or save a copy in a supported format.';
 }
 
-type Sniffed = 'zip' | 'ole' | 'pdf' | 'text' | 'binary';
+type Sniffed = 'zip' | 'ole' | 'pdf' | 'parquet' | 'text' | 'binary';
 
 function sniff(head: Buffer): Sniffed {
+  // Parquet files start with PAR1 (and end with it).
+  if (head.length >= 4 && head.subarray(0, 4).equals(Buffer.from('PAR1'))) return 'parquet';
   if (head.length >= 4 && head[0] === 0x50 && head[1] === 0x4b && (head[2] === 0x03 || head[2] === 0x05) && (head[3] === 0x04 || head[3] === 0x06)) return 'zip';
   if (head.length >= 8 && head.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]))) return 'ole';
   // PDF readers accept up to 1 KB of junk before the header.
@@ -182,6 +192,7 @@ const DESCRIBE: Record<Sniffed, string> = {
   zip: 'an Office (or other zip) file',
   ole: 'an older-format Office file',
   pdf: 'a PDF',
+  parquet: 'a Parquet data file',
   text: 'a text or web-page file',
   binary: 'a binary file',
 };
@@ -257,11 +268,13 @@ export async function inspectInputFile(tool: FileToolName, inputFile: string): P
       ooxml: ['zip'],
       // Spreadsheets: zip (xlsx/xlsb) or old binary (xls) whatever the
       // extension says — both are read. Text for CSV/TSV.
-      table: ['.csv', '.tsv', '.txt', '.tab'].includes(ext) ? ['text'] : ['zip', 'ole'],
+      table: ['.csv', '.tsv', '.txt', '.tab'].includes(ext) ? ['text'] : ext === '.parquet' ? ['parquet'] : ['zip', 'ole', 'parquet'],
       pdf: ['pdf'],
       html: ['text'],
     };
     if (accepted[family].includes(kind)) return null;
+    // Other data formats are checked by the library that reads them, which reports a damaged file by name.
+    if (family === 'table' && OTHER_DATA.includes(ext) && kind !== 'pdf') return null;
 
     if (family === 'ooxml' && kind === 'ole') {
       return problem(
@@ -299,7 +312,7 @@ export async function inspectInputFile(tool: FileToolName, inputFile: string): P
 }
 
 function kindExtension(kind: Sniffed): string {
-  return { zip: '.docx', ole: '.xls', pdf: '.pdf', text: '.html', binary: '' }[kind];
+  return { zip: '.docx', ole: '.xls', pdf: '.pdf', parquet: '.parquet', text: '.html', binary: '' }[kind];
 }
 
 /**

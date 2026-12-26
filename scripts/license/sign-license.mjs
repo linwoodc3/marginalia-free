@@ -1,7 +1,7 @@
 // Signs Marginalia licenses by hand. Works offline.
 //
 // New license:
-//   node scripts/license/sign-license.mjs --licensee "Ana Ruiz" [--tier pro|team] [--plan monthly|yearly]
+//   node scripts/license/sign-license.mjs --licensee "Ana Ruiz" [--tier pro|manage|team] [--plan monthly|yearly]
 //        [--months N | --expires YYYY-MM-DD] [--seats 5] [--features image_generation,movies]
 // Next period for a customer who paid (same id, tier, seats and features; starts where the last key ends):
 //   node scripts/license/sign-license.mjs --renew <license id>
@@ -75,13 +75,14 @@ if (has('renew')) {
   const tier = opt('tier', 'pro');
   const plan = opt('plan');
   if (!licensee) throw new Error('Give --licensee "Name or organization".');
-  if (!['pro', 'team'].includes(tier)) throw new Error('--tier is pro or team.');
+  if (!['pro', 'manage', 'team'].includes(tier)) throw new Error('--tier is pro, manage or team.');
   if (plan && !PLAN_MONTHS[plan]) throw new Error('--plan is monthly or yearly.');
   const expires = opt('expires') ?? addMonths(today, Number(opt('months', String(PLAN_MONTHS[plan ?? 'yearly']))));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(expires) || expires < today) throw new Error('--expires must be a date (YYYY-MM-DD) after today.');
   claims = { v: 1, kid, id: opt('id', randomUUID()), licensee, tier, issued: today, expires };
   if (plan) claims.plan = plan;
   if (opt('seats')) claims.seats = Number(opt('seats'));
+  else if (tier === 'manage') claims.seats = 1;
   if (opt('features')) claims.features = opt('features').split(',').map((s) => s.trim()).filter(Boolean);
 }
 
@@ -90,12 +91,14 @@ const key = `${body}.${sign(null, Buffer.from(body, 'utf8'), privateKey).toStrin
 const { v, ...record } = claims;
 appendFileSync(log, JSON.stringify(record) + '\n', { mode: 0o600 });
 console.log(key);
-console.error(`\n${claims.tier === 'team' ? 'Team' : 'Pro'}${claims.plan ? ` (${claims.plan})` : ''} license for ${claims.licensee}, until ${claims.expires}. Recorded in ${log}.`);
+console.error(`\n${tierName(claims.tier)}${claims.plan ? ` (${claims.plan})` : ''} license for ${claims.licensee}, until ${claims.expires}. Recorded in ${log}.`);
 if (has('email')) console.log(`\n----- Email to send (to stdout) -----\n${await keyEmail(key, claims)}`);
+
+function tierName(tier) { return tier === 'team' ? 'Team' : tier === 'manage' ? 'Manage' : 'Pro'; }
 
 /** A ready-to-send key email. Download links come from the live update feed, so they match the latest release. */
 async function keyEmail(key, claims) {
-  const plan = claims.tier === 'team' ? 'Team' : 'Pro';
+  const plan = tierName(claims.tier);
   const labels = { 'darwin-x64': 'Mac with an Intel chip', 'darwin-arm64': 'Mac with Apple silicon (M1 or later)', 'win32-x64': 'Windows 10 or 11 (64-bit)', 'linux-x64': 'Ubuntu or Debian (64-bit)' };
   let links = '';
   try {

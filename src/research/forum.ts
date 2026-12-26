@@ -1,5 +1,5 @@
 import initSqlJs, { type Database, type SqlValue } from 'sql.js';
-import { existsSync, mkdirSync, readFileSync, openSync, closeSync, writeFileSync, fsyncSync, renameSync, unlinkSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, openSync, closeSync, writeFileSync, fsyncSync, renameSync, unlinkSync, statSync, utimesSync } from 'fs';
 import path from 'path';
 import { randomUUID, createHash } from 'crypto';
 import { validateResearchTools } from './team';
@@ -27,6 +27,8 @@ export interface Limits {
     python: boolean;
 }
 export const DEFAULT_LIMITS: Limits = { rounds: 5, concurrency: 2, invocations: 160, minutes: 60, contextChars: 32000, outputChars: 24000, taskSeconds: 300, retries: 1, python: false };
+/** Set by a mirror that copies the investigation elsewhere; a failure there never reaches the research. */
+export type RecordListener = (event: import('./forumMirror').MirrorEvent) => void;
 export interface Thread {
     id: string;
     project: string;
@@ -198,6 +200,8 @@ export class Forum {
     event(thread: string, type: string, payload: unknown, item: string | null = null): void {
         this.db.run('INSERT INTO events(thread,item,type,payload,created) VALUES(?,?,?,?,?)', [thread, item, type, JSON.stringify(payload), now()]);
     }
+    onRecord?: RecordListener;
+    private notify(event: Parameters<RecordListener>[0]): void { try { this.onRecord?.(event); } catch { /* mirroring must not affect research */ } }
     create(project: string, question: string, families: Family[], limits: Limits, initialStatus = 'paused'): Thread {
         textInput(project, 'Project', 120);
         textInput(question, 'Question', 8000);
@@ -208,7 +212,9 @@ export class Forum {
             this.db.run('INSERT INTO threads(id,project,question,config,status,phase,round,created) VALUES(?,?,?,?,?,?,?,?)', [id, project, question, JSON.stringify({ families, limits }), initialStatus, 'research', 0, now()]);
             this.event(id, 'created', { families, limits });
         });
-        return this.thread(id);
+        const created = this.thread(id);
+        this.notify({ type: 'thread', thread: created });
+        return created;
     }
     thread(id: string): Thread {
         const r = this.rows('SELECT * FROM threads WHERE id=?', [id])[0];
@@ -268,6 +274,11 @@ export class Forum {
         if (!report)
             throw new Error('No final submission to recover.');
         this.transaction(() => { this.db.run("UPDATE tasks SET status='done',error='' WHERE id=?", [id]); this.event(t.thread, 'task_recovered_from_report', { task: id, report: report.id, priorError: t.error }); });
+    }
+    /** A revision is optional: when a model cannot submit one, keep its earlier report and let the investigation finish. */
+    keepPriorReport(id: string, reason: string): void {
+        const t = this.task(id);
+        this.transaction(() => { this.db.run("UPDATE tasks SET status='done',error=? WHERE id=?", [reason.slice(0, 500), id]); this.event(t.thread, 'task_kept_prior_report', { task: id, reason }); });
     }
     deleteThread(thread: string, reason: string): void {
         const t = this.thread(thread);
@@ -355,7 +366,7 @@ export class Forum {
         textInput(text, 'Submission', t.limits.outputChars);
         if (!KINDS.includes(kind))
             throw new Error('Invalid forum record type');
-        if (JSON.stringify(data).length > (kind === 'source' ? 3000000 : t.limits.outputChars) || refs.length > 100 || !refs.every(r => typeof r === 'string'))
+        if (JSON.stringify(data).length > (kind === 'source' ? 300000000 : t.limits.outputChars) || refs.length > 100 || !refs.every(r => typeof r === 'string'))
             throw new Error('Submission exceeds resource limit');
         if (task && key) {
             const r = this.rows('SELECT item FROM submissions WHERE task=? AND key=?', [task, key])[0];
@@ -383,20 +394,34 @@ export class Forum {
             if (previous)
                 this.event(thread, 'status', { status: 'SUPERSEDED', successor: id }, previous);
         });
-        return this.items(thread).find(i => i.id === id)!;
+        const added = this.items(thread).find(i => i.id === id)!;
+        this.notify({ type: 'item', item: added });
+        return added;
     }
     setStatus(thread: string, id: string, status: string, reason: string): void { if (!this.items(thread).some(i => i.id === id))
-        throw new Error('Record not in this thread'); this.transaction(() => this.event(thread, 'status', { status, reason }, id)); }
+        throw new Error('Record not in this thread'); this.transaction(() => this.event(thread, 'status', { status, reason }, id)); this.notify({ type: 'status', thread, item: id, status, reason }); }
     seal(thread: string, phase: Phase, round: number): void { this.transaction(() => { for (const i of this.items(thread).filter(i => i.phase === phase && i.round === round && !i.sealed))
         this.event(thread, 'sealed', {}, i.id); this.event(thread, 'phase_sealed', { phase, round }); }); }
     changes(thread: string): unknown[] { return this.rows('SELECT seq,type,payload,created,item FROM events WHERE thread=? ORDER BY seq', [thread]).map(r => ({ ...r, payload: JSON.parse(String(r.payload)) as unknown })); }
     export(thread: string): unknown { return { schemaVersion: 2, thread: this.thread(thread), items: this.items(thread), tasks: this.tasks(thread), events: this.changes(thread), invocations: this.rows('SELECT v.* FROM invocations v JOIN tasks t ON t.id=v.task WHERE t.thread=?', [thread]), checkpoints: this.rows('SELECT * FROM checkpoints WHERE thread=?', [thread]) }; }
     close(): void { if (this.closed)
-        return; this.db.close(); this.closed = true; owners.delete(this.file); if (existsSync(this.lock))
+        return; this.db.close(); this.closed = true; owners.delete(this.file); stopHeartbeat(this.file); if (existsSync(this.lock))
         unlinkSync(this.lock); }
+}
+const heartbeats = new Map<string, ReturnType<typeof setInterval>>();
+const HEARTBEAT_MS = 10000;
+/** A lock not touched for this long is left over from a crash, whatever process id it names (ids are reused). */
+const STALE_LOCK_MS = 45000;
+function stopHeartbeat(file: string): void {
+    const timer = heartbeats.get(file);
+    if (timer) clearInterval(timer);
+    heartbeats.delete(file);
 }
 export async function openForum(file: string, wasm: string): Promise<Forum> {
     file = path.resolve(file);
+    // Turning Marginalia off and on closes the old copy a moment after the new one starts; wait for it.
+    for (let waited = 0; owners.has(file) && waited < 3000; waited += 250)
+        await new Promise(r => setTimeout(r, 250));
     if (owners.has(file))
         throw new Error('Research database already has a writer.');
     mkdirSync(path.dirname(file), { recursive: true });
@@ -404,12 +429,18 @@ export async function openForum(file: string, wasm: string): Promise<Forum> {
     if (existsSync(lock)) {
         const pid = Number(readFileSync(lock, 'utf8'));
         let alive = true;
-        try {
-            process.kill(pid, 0);
-        }
-        catch (err) {
-            if ((err as NodeJS.ErrnoException).code === 'ESRCH')
-                alive = false;
+        // Our own process id with no open database here means a previous load of this plugin left it; a crash
+        // or an old lock nobody has refreshed lately is also stale, even if another program now has that id.
+        if (pid === process.pid || Date.now() - statSync(lock).mtimeMs > STALE_LOCK_MS)
+            alive = false;
+        else {
+            try {
+                process.kill(pid, 0);
+            }
+            catch (err) {
+                if ((err as NodeJS.ErrnoException).code === 'ESRCH')
+                    alive = false;
+            }
         }
         if (alive)
             throw new Error('Research database is in use by another window.');
@@ -419,6 +450,9 @@ export async function openForum(file: string, wasm: string): Promise<Forum> {
     writeFileSync(fd, String(process.pid));
     closeSync(fd);
     owners.add(file);
+    const beat = setInterval(() => { try { const now = new Date(); utimesSync(lock, now, now); } catch { /* lock gone: closed */ } }, HEARTBEAT_MS);
+    beat.unref?.();
+    heartbeats.set(file, beat);
     try {
         const bytes = readFileSync(wasm);
         const SQL = await initSqlJs({ wasmBinary: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
@@ -439,6 +473,7 @@ export async function openForum(file: string, wasm: string): Promise<Forum> {
     }
     catch (err) {
         owners.delete(file);
+        stopHeartbeat(file);
         if (existsSync(lock))
             unlinkSync(lock);
         throw err;

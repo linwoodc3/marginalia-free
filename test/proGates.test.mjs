@@ -36,7 +36,7 @@ function call(env, name, args = {}) {
 
 test('gated tools say which license they need; licensed and unrestricted runs go through', { skip: PAID_SKIP }, async () => {
   const free = { MARGINALIA_LICENSE_FEATURES: '' };
-  for (const [tool, words] of [['make_movie', /Marginalia Pro/], ['make_evidence_explorer', /Marginalia Pro/], ['team_journal', /Marginalia Team/], ['shared_files', /Marginalia Team/], ['generate_image', /Marginalia Pro/]]) {
+  for (const [tool, words] of [['make_movie', /Marginalia Pro/], ['make_evidence_explorer', /Marginalia Pro/], ['team_journal', /Marginalia Team/], ['shared_files', /Marginalia Team/], ['outlook_draft', /Marginalia Pro/]]) {
     const result = await call(free, tool);
     assert.equal(result.isError, true, tool);
     assert.match(result.content[0].text, words, tool);
@@ -50,15 +50,12 @@ test('gated tools say which license they need; licensed and unrestricted runs go
   assert.doesNotMatch((await call({ MARGINALIA_LICENSE_FEATURES: '*' }, 'shared_files', {})).content[0].text, /pro_feature/);
 });
 
-test('without the connectors feature, Settings connectors are left out but GitHub and plugin connectors stay', () => {
+test('Settings connectors work in every plan, with GitHub and plugin connectors', () => {
   const capabilities = { mcpServers: { fromPlugin: { type: 'local', command: ['x'] } }, mcpServerSources: { fromPlugin: 'some-plugin' } };
   const settings = { connectors: [{ name: 'notes', transport: 'remote', command: '', url: 'https://example.com/mcp', headerName: 'Authorization', headerValue: 'Bearer k' }], disabledConnectorNames: [], githubConnections: [{ host: 'github.com', token: 't' }] };
-  const licensed = m.applyConnectorSettings(capabilities, settings, '/usr/bin', true);
-  const free = m.applyConnectorSettings(capabilities, settings, '/usr/bin', false);
-  // The Free source has no Settings connectors at all, so a license does not add them there.
-  if (FREE_SOURCE) assert.equal(licensed.mcpServers.notes, undefined);
-  else assert.ok(licensed.mcpServers.notes);
-  assert.equal(free.mcpServers.notes, undefined);
+  const free = m.applyConnectorSettings(capabilities, settings, '/usr/bin');
+  // Free since 2026-12-25: connectors you add are in every plan.
+  assert.ok(free.mcpServers.notes);
   assert.ok(free.mcpServers.fromPlugin);
   assert.ok(free.mcpServers.github, 'GitHub stays free');
 });

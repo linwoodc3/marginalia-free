@@ -1,8 +1,8 @@
 # Connect accounts and outside services
 
-**In short (Pro or Team):** Connect in **Settings → Marginalia → Connectors → Connect your accounts**, choose **Check connectors**, then try a small request in a new chat.
+**In short:** Connect in **Settings → Marginalia → Connectors → Connect your accounts**, choose **Check connectors**, then try a small request in a new chat.
 
-Marginalia can use your own notes without a work-account connection. Connected mail, calendars, cloud files, and work apps require **Pro or Team**. Add a connection when you want a task to use one of those services. A GitHub connection and built-in research search are available in Free; see [Free, Pro, and Team](plans-and-data.md).
+Marginalia can use your own notes without a work-account connection. Connected mail, calendars, cloud files, work apps, and MCP connectors you add all work in Free, and they read: Marginalia looks things up and can save a copy of a file into your vault. Actions that write to your account, such as saving an Outlook draft or holding time on your calendar, need **Pro**. Add a connection when you want a task to use one of those services. See [Free, Pro, and Team](plans-and-data.md).
 
 ## Connect an account
 
@@ -26,11 +26,22 @@ Connections also lists skills whose main job is to provide access to an outside 
 | Outlook, Microsoft Calendar, OneDrive, and supported work services | **Microsoft**; choose work/school or personal sign-in |
 | Notion, Jira, Dropbox, Linear, and other listed work apps | The named service under **Connect your accounts** |
 | A mail provider with IMAP access | **Other email** and an app password or bridge password |
-| A service without a direct choice | **More services through Pipedream** or **Add connector** |
+| A service without a direct choice | **Connectors from the marketplaces** or **Add connector** |
 
 IMAP is a mail-reading connection, and an app password is a separate password issued by the mail provider. MCP is the connector protocol used by some outside tools. You do not need to configure MCP to use a built-in account button.
 
 Your organization may need to approve a sign-in. Some builds require the person distributing Marginalia to register a Google or Microsoft sign-in app before those buttons work. See [Account registration and permissions](../ACCOUNT_CONNECTION_SETUP.md) for the exact setup, scopes, and developer registration steps. Do not send a client secret or account password in chat.
+
+## Add a connector from the marketplaces
+
+Marginalia works with the connectors listed in the [Claude marketplace](https://claude.com/marketplace/plugins) and the [ChatGPT plugins page](https://openai.com/business/plugins/).
+
+1. Open **Settings → Marginalia → Connectors → Connectors from the marketplaces**.
+2. Choose **Add** beside **PubMed** (no sign-in needed) or **Google Drive** (opens a Google sign-in in your browser).
+3. For any other plugin, open its marketplace page, copy the address of its server, choose **+ Online connector**, and paste the address. If the server asks you to sign in, Marginalia opens your browser.
+4. Choose **Check connectors**. A green result means the connector works and lists what it offers.
+
+If a connector will not connect, open **Check connectors** and read the plain-language reason. The usual causes are a sign-in that expired (choose **Sign in** again) and a server address with a typo.
 
 ## Use a connection in a request
 

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,readFile,writeFile,rename} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,writeFile,rename,utimes} from 'node:fs/promises';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
 import test from 'node:test';
 import {createRequire} from 'node:module';
 import esbuild from 'esbuild';
 const bundle=path.resolve('.research.test.cjs');
-await esbuild.build({stdin:{contents:"export * from './src/research/forum'; export * from './src/research/tools'; export * from './src/research/engine'; export * from './src/research/gateway'; export * from './src/research/report'; export * from './src/research/sources'; export * from './src/research/config'; export * from './src/agent/workProviders'; export * from './src/agent/taskRuntime'; export * from './src/agent/openCodeBridge';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',external:['sql.js'],outfile:bundle});
-const require=createRequire(import.meta.url);const {openForum,DEFAULT_LIMITS,TOOL_NAMES,TOOL_DEFINITIONS,CHANGE_TYPES,ForumTools,ResearchEngine,stopDecision,digest,buildContext,adjudicate,successfulComputation,ForumGateway,researchReport,extractSource,buildOpenCodeConfig,researchProviders,researchLineage,taskRuntime}=require(bundle);
+await esbuild.build({stdin:{contents:"export * from './src/research/forum'; export * from './src/research/forumMirror'; export {forumRead} from './src/agent/workForum'; export * from './src/research/tools'; export * from './src/research/engine'; export * from './src/research/gateway'; export * from './src/research/report'; export * from './src/research/sources'; export * from './src/research/config'; export * from './src/agent/workProviders'; export * from './src/agent/taskRuntime'; export * from './src/agent/openCodeBridge';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',external:['sql.js'],outfile:bundle});
+const require=createRequire(import.meta.url);const {ResearchForumMirror,forumRead,openForum,DEFAULT_LIMITS,TOOL_NAMES,TOOL_DEFINITIONS,CHANGE_TYPES,ForumTools,ResearchEngine,stopDecision,digest,buildContext,adjudicate,successfulComputation,ForumGateway,researchReport,extractSource,buildOpenCodeConfig,researchProviders,researchLineage,taskRuntime}=require(bundle);
 const wasm=path.resolve('node_modules/sql.js/dist/sql-wasm.wasm');
 test.after(()=>rm(bundle,{force:true}));
 const families=[{family:'gpt',providerId:'a',model:'gpt-test'},{family:'claude',providerId:'b',model:'claude-test'}];
@@ -36,6 +36,13 @@ function finish(forum,x,output='done',error=''){forum.finishTask(x.task.id,x.inv
 async function researchPair(forum,t){const s=source(forum,t),a=toolTask(forum,t),b=toolTask(forum,t,'claude');const e=evidence(a.tools,s),c=claim(a.tools,e),r=report(a.tools,[c.id,e.id]);const er=evidence(b.tools,s),cr=claim(b.tools,er,'Alternative reading: common cause could explain the pairs.'),rr=report(b.tools,[cr.id]);finish(forum,a);finish(forum,b);forum.seal(t.id,'research',0);return{s,c,r,cr,rr};}
 
 test('schema migrations, foreign keys and immutable submissions preserve restart state',()=>fixture(async({forum,reopen})=>{const t=thread(forum),s=source(forum,t);assert.equal(forum.rows('PRAGMA user_version')[0].user_version,2);assert.throws(()=>forum.transaction(()=>forum.rows('UPDATE items SET text=? WHERE id=?',['tampered',s.id])),/immutable/i);assert.throws(()=>forum.transaction(()=>forum.rows("INSERT INTO links VALUES('missing','missing','missing')")),/FOREIGN KEY/);forum=await reopen();assert.equal(forum.items(t.id)[0].data.content,s.data.content);assert.equal(forum.thread(t.id).status,'paused');}));
+test('a lock left by an earlier load of this plugin, or an old crash, is taken over',async()=>{
+ const dir=await mkdtemp(path.join(tmpdir(),'marginalia-lock-'));const file=path.join(dir,'research.sqlite');
+ try{
+  await writeFile(file+'.lock',String(process.pid));let f=await openForum(file,wasm);f.close();
+  await writeFile(file+'.lock','1');const old=new Date(Date.now()-120000);await utimes(file+'.lock',old,old);f=await openForum(file,wasm);f.close();
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
 test('single writer rejects parallel owners',()=>fixture(async({dir})=>{await assert.rejects(openForum(path.join(dir,'research.sqlite'),wasm),/writer|in use/);}));
 test('rollback prevents partially completed records and events',()=>fixture(async({forum})=>{const t=thread(forum);const prior=forum.changes(t.id).length;assert.throws(()=>forum.transaction(()=>{forum.event(t.id,'partial',{});throw new Error('crash');}),/crash/);assert.equal(forum.changes(t.id).length,prior);assert.equal(forum.thread(t.id).question,t.question);}));
 test('durability failure rolls back memory and rejects success',()=>fixture(async({forum,dir})=>{const t=thread(forum);await rename(path.join(dir,'research.sqlite'),path.join(dir,'saved'));await rm(path.join(dir,'research.sqlite.lock'));await writeFile(path.join(dir,'research.sqlite.lock'),'ignored');await import('node:fs/promises').then(fs=>fs.mkdir(path.join(dir,'research.sqlite')));assert.throws(()=>forum.update(t.id,{status:'completed'}));assert.equal(forum.thread(t.id).status,'running');await rm(path.join(dir,'research.sqlite'),{recursive:true});await rename(path.join(dir,'saved'),path.join(dir,'research.sqlite'));}));
@@ -68,6 +75,7 @@ function mockResearch({failPhase,withDiscovery=false}={}){return async r=>{if(r.
 test('two-family end-to-end run discovers a qualified relationship and reaches bounded equilibrium',()=>fixture(async({forum})=>{const t=thread(forum);source(forum,t);const engine=new ResearchEngine(forum,mockResearch({withDiscovery:true}));await engine.start(t.id);assert.equal(forum.thread(t.id).status,'completed');assert.match(forum.thread(t.id).outcome,/BOUNDED_EQUILIBRIUM/);assert.equal(forum.thread(t.id).round,2);assert.ok(forum.items(t.id).some(i=>i.kind==='hypothesis'));assert.ok(forum.items(t.id).some(i=>i.kind==='discovery'));assert.ok(!forum.items(t.id).some(i=>i.status==='VERIFIED_FINDING'));assert.match(researchReport(forum,t.id),/causal|causation/);assert.equal(forum.tasks(t.id).length,18);}));
 test('four-family orchestration assigns every report three independent challengers and verifiers',()=>fixture(async({forum})=>{const fs=[...families,{family:'gemini',providerId:'c',model:'gemini'},{family:'grok',providerId:'d',model:'grok'}];const t=forum.create('p','q',fs,{...DEFAULT_LIMITS,rounds:1});source(forum,t);const engine=new ResearchEngine(forum,mockResearch());await engine.start(t.id);assert.equal(forum.tasks(t.id).filter(t=>t.phase==='challenge').length,12);assert.equal(forum.tasks(t.id).filter(t=>t.phase==='verify').length,12);assert.equal(forum.thread(t.id).status,'completed');}));
 test('provider failure retains research and resume skips already completed tasks',()=>fixture(async({forum})=>{const t=thread(forum);source(forum,t);await new ResearchEngine(forum,mockResearch({failPhase:'challenge'})).start(t.id);assert.equal(forum.thread(t.id).status,'failed');const researchAttempts=forum.tasks(t.id).filter(t=>t.phase==='research').map(t=>t.attempts);await new ResearchEngine(forum,mockResearch()).start(t.id);assert.equal(forum.thread(t.id).status,'completed');assert.deepEqual(forum.tasks(t.id).filter(t=>t.phase==='research').map(t=>t.attempts),researchAttempts);}));
+test('a revision that never arrives keeps the earlier report and the investigation still finishes',()=>fixture(async({forum})=>{const t=thread(forum);source(forum,t);await new ResearchEngine(forum,mockResearch({failPhase:'revise'})).start(t.id);assert.equal(forum.thread(t.id).status,'completed');assert.ok(forum.tasks(t.id).filter(x=>x.phase==='revise').every(x=>x.status==='done'));}));
 test('crash recovery resets running tasks and retains raw prompt and submissions',()=>fixture(async({forum,reopen})=>{const t=thread(forum),s=source(forum,t),x=toolTask(forum,t);evidence(x.tools,s);forum=await reopen();assert.equal(forum.task(x.task.id).status,'pending');assert.equal(forum.thread(t.id).status,'paused');assert.equal(forum.items(t.id).filter(i=>i.kind==='evidence').length,1);assert.equal(forum.task(x.task.id).prompt,'test prompt');assert.equal(forum.rows('SELECT state FROM invocations')[0].state,'interrupted');}));
 test('human pause aborts active execution and resume uses persisted workflow',()=>fixture(async({forum})=>{const t=thread(forum);source(forum,t);let entered;const ready=new Promise(r=>entered=r);const executor=async r=>{entered();await new Promise((_,reject)=>r.signal.addEventListener('abort',()=>reject(new Error('cancelled')),{once:true}));};const engine=new ResearchEngine(forum,executor);const running=engine.start(t.id);await ready;engine.pause(t.id);await running;assert.equal(forum.thread(t.id).status,'paused');await new ResearchEngine(forum,mockResearch()).start(t.id);assert.equal(forum.thread(t.id).status,'completed');}));
 test('task timeouts fail visibly and invocation budget stops further model calls',()=>fixture(async({forum})=>{const t=thread(forum,{invocations:1,concurrency:1});source(forum,t);let calls=0;const engine=new ResearchEngine(forum,async r=>{calls++;return mockResearch()(r);});await engine.start(t.id);assert.equal(calls,1);assert.equal(forum.thread(t.id).outcome,'BUDGET_EXHAUSTED');}));
@@ -141,7 +149,7 @@ test('independent incorrect and indeterminate verdicts cannot become supported f
  }
 }));
 test('oversized assigned reports are fully reconstructible by phase-filtered paginated expansion',()=>fixture(async({forum})=>{
- const t=thread(forum,{contextChars:4000,outputChars:50000}),s=source(forum,t),a=toolTask(forum,t),e=evidence(a.tools,s),c=claim(a.tools,e);const r=report(a.tools,[c.id,e.id],'Long finding '+ 'measurement limits '.repeat(1700));finish(forum,a);forum.seal(t.id,'research',0);const v=toolTask(forum,t,'claude','challenge',1,r.id);assert.equal(buildContext(forum,v.a).truncated,true);
+ const t=thread(forum,{contextChars:6500,outputChars:50000}),s=source(forum,t),a=toolTask(forum,t),e=evidence(a.tools,s),c=claim(a.tools,e);const r=report(a.tools,[c.id,e.id],'Long finding '+ 'measurement limits '.repeat(1700));finish(forum,a);forum.seal(t.id,'research',0);const v=toolTask(forum,t,'claude','challenge',1,r.id);assert.equal(buildContext(forum,v.a).truncated,true);
  let text='',offset=0;while(true){const page=v.tools.call('inspect_record',{id:r.id,offset,chars:1000});text+=page.content;offset+=page.content.length;if(!page.truncated)break;}const rebuilt=JSON.parse(text);assert.equal(rebuilt.text,r.text);assert.deepEqual(rebuilt.refs,r.refs);assert.equal(v.tools.call('search_forum',{id:c.id,chars:4000}).records[0].id,c.id);
  const b=toolTask(forum,t,'claude','research',0);const be=evidence(b.tools,s),bc=claim(b.tools,be,'Private initial peer finding');const hidden=toolTask(forum,t,'gpt','research',0,'different task');assert.throws(()=>hidden.tools.call('inspect_record',{id:bc.id}),/not visible/);
 }));
@@ -200,7 +208,7 @@ test('Free runs one full round and the challenges of round two, then pauses; Pro
 
 test('sources can be added by vault folder, computer files or a computer folder, and computer files are snapshotted', async () => {
   const modal = await readFile(path.join(process.cwd(), 'src/research/researchModal.ts'), 'utf8');
-  for (const label of ['+ Add a vault folder', '+ Add files from this computer', '+ Add a folder from this computer']) assert.ok(modal.includes(`'${label}'`), label);
+  for (const label of ['Browse this vault…', '+ Add files…', 'Browse a folder on this computer…']) assert.ok(modal.includes(`'${label}'`), label);
   assert.match(modal, /Choose sources \(\{0\} selected\)/);
   assert.match(modal, /MAX_RESEARCH_SOURCES = 100/);
   const service = await readFile(path.join(process.cwd(), 'src/research/service.ts'), 'utf8');
@@ -208,3 +216,31 @@ test('sources can be added by vault folder, computer files or a computer folder,
   assert.match(service, /human-selected file on this computer/);
   assert.match(service, /Source escapes the vault/, 'vault-relative paths still may not escape the vault');
 });
+
+test('an investigation is copied into the agent forum as topic, claims, challenges and responses',()=>fixture(async({dir,forum})=>{
+ const vault=await mkdtemp(path.join(tmpdir(),'marginalia-vault-'));
+ try{
+  await (await import('node:fs/promises')).mkdir(path.join(vault,'Marginalia'),{recursive:true});
+  const mirror=new ResearchForumMirror(vault,forum);
+  const t=forum.create('project','Does the record show a pattern?',families,DEFAULT_LIMITS,'running');
+  const claim=forum.add(t.id,'claim','The budget was cut twice.',{},[],'gpt');
+  const challenge=forum.add(t.id,'challenge','No source shows the second cut.',{},[claim.id],'claude');
+  forum.add(t.id,'response','The second cut is in the June minutes.',{},[challenge.id],'gpt');
+  await mirror.flush();
+  const file=path.join(vault,'Marginalia','Agent forum.sqlite');
+  const topics=await forumRead(file,{});
+  const title=(topics.topics??[]).map(x=>x.title).find(x=>x.startsWith('Research · Does the record show a pattern?'));
+  assert.ok(title,JSON.stringify(topics).slice(0,300));
+  const read=await forumRead(file,{topic:title,limit:50});
+  const posts=read.posts;
+  const kinds=posts.map(p=>p.kind);
+  assert.deepEqual(kinds.filter(k=>k!=='note'),['finding','challenge','response']);
+  const byKind=Object.fromEntries(posts.map(p=>[p.kind,p]));
+  assert.equal(byKind.challenge.replyTo??byKind.challenge.reply_to,byKind.finding.id,'a challenge replies to the claim it disputes');
+  assert.equal(byKind.response.replyTo??byKind.response.reply_to,byKind.challenge.id);
+  assert.equal(byKind.challenge.author,'claude');
+  const all=(await forumRead(file,{})).topics.map(x=>x.title);
+  assert.ok(all.includes('Marginalia research'),'investigations are filed under one research topic');
+  assert.equal(await mirror.backfill(t.id),0,'copying an investigation that is already in the forum adds nothing');
+ }finally{await rm(vault,{recursive:true,force:true});}
+}));

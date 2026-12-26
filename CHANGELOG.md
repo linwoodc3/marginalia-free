@@ -4,6 +4,36 @@
 
 Release notes reconstructed from Git history. Version numbers skipped in the repository are not invented here.
 
+# Marginalia 1.0.1 (Pro, Manage and Team)
+
+Released 2026-12. Requires Obsidian 1.8.7 or later on desktop.
+
+### New
+- **Take the Marginalia tour** (command palette). It copies a few sample files into your vault and walks you through reading Word, Excel, PowerPoint, PDF, CSV and email files, writing a Word document, and teaching Marginalia something. It shows only what your plan includes, and shows the locked message for the rest.
+- **Skills follow your plan.** Free loads its 58 built-in skills. A Pro key adds 59 more. Manage and Team add the 16 manager skills (Year Notes, team journal, one-on-ones, team goals and health). A skill your key does not unlock is not loaded, and Marginalia tells you which plan adds it. Skills you install or write yourself are never locked.
+- **Marketplace connectors.** Settings → Connectors now opens the Claude marketplace and the ChatGPT plugins page and adds PubMed (no sign-in) and Google Drive in one click; any other plugin's server address goes in **+ Online connector**. The third-party connector hub and its sign-in are gone.
+- **More is free.** Connected accounts that read (mail, calendars, cloud files, work apps, and MCP connectors you add), image generation with your own key, and up to three scheduled jobs now work in Free. Pro keeps unlimited scheduled jobs and the connector actions that write to your account (Outlook drafts, calendar holds). Existing keys keep working.
+- New plan, **Manage**: Year Notes, manager tools and the team journal for one person who manages a team alone. Shared folders stay in Team.
+
+### Fixed
+- The blinking cursor no longer stays after a reply finishes, and finished replies are still there when you return to a chat (Free).
+- The help guide is a local file that comes with every edition, and opens inside Marginalia when no browser can.
+- Year Notes and team-journal cards no longer save records on a plan without them.
+- Pro, Manage and Team install Marginalia’s Python from **Settings → Install Marginalia Python**, so the data tools work without a manual setup.
+
+
+# Marginalia 0.3.22 (Free)
+
+Released 2026-12. Requires Obsidian 1.8.7 or later on desktop.
+
+### New
+- **Take the Marginalia tour** (command palette). It copies a few sample files into your vault and walks you through reading Word, Excel, PowerPoint, PDF, CSV and email files, writing a Word document, and teaching Marginalia something. It shows only what your plan includes, and shows the locked message for the rest.
+
+### Fixed
+- The blinking cursor no longer stays after a reply finishes, and finished replies are still there when you return to a chat (Free).
+- The help guide is a local file that comes with every edition, and opens inside Marginalia when no browser can.
+
+
 # Marginalia 0.3.21 (Free)
 
 Released 2026-12. Requires Obsidian 1.8.7 or later on desktop. The first Free version offered in Obsidian's Community plugins.

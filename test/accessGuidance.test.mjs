@@ -36,7 +36,8 @@ test('the agent guide lists every plan feature from the license code and says wh
   const guide = readFileSync('src/services/whereThingsAre.ts', 'utf8');
   assert.match(guide, /const FEATURE_DESCRIPTION: Record<ProFeature, string>/, 'a new paid feature must get a description');
   assert.match(guide, /\.\.\.PRO_FEATURES\.map/);
+  assert.match(guide, /\.\.\.MANAGER_FEATURES\.map/);
   assert.match(guide, /\.\.\.TEAM_ONLY_FEATURES\.map/);
   assert.match(guide, /This copy: \$\{plan\}/);
-  assert.match(view, /when they ask about plans \(Free, Pro, Team\)/);
+  assert.match(view, /when they ask about plans \(Free, Pro, Manage, Team\)/);
 });

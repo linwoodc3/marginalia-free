@@ -28,7 +28,7 @@ import { cleanOutsideDestinations } from './agent/outsideDestination';
 import { DEFAULT_VISUAL_STYLE, isVisualStyle } from './services/visualStyles';
 import { isEditorialChoice, profileForStyle } from './services/editorialDesign';
 import { randomUUID } from 'crypto';
-import { cleanScheduledJobs, isJobDue, jobNeedsRenewal, parseJobTime, type JobFrequency, type ScheduledJob } from './services/scheduledJobs';
+import { cleanScheduledJobs, isJobDue, jobsAllowedToRun, jobNeedsRenewal, parseJobTime, type JobFrequency, type ScheduledJob } from './services/scheduledJobs';
 import { systemJobFilePresent } from './services/systemScheduledJobs';
 import { shell } from 'electron';
 import { FileSystemAdapter, Notice, Plugin, TFile, TFolder, View, WorkspaceLeaf, addIcon, getLanguage, requestUrl } from 'obsidian';
@@ -36,7 +36,7 @@ import { MARGINALIA_ICON, MARGINALIA_ICON_SVG } from './ui/brandMark';
 import { reapLeftoverServers, setServerRegistryFile } from './agent/serverRegistry';
 import { adoptConnectorForSignIn, plainConnectorError, setBuiltInPluginFolders, setBundledPluginRoots, setGitHubTokenRefresher, setHostedTokenRefresher } from './services/connectors';
 import { refreshConnectorSignIn, signInConnector } from './services/connectorSignIn';
-import { marginaliaBundledPluginRoots } from './services/skillRegistry';
+import { marginaliaBundledPluginRoots, setSkillEntitlement } from './services/skillRegistry';
 import { renewGitHubSignIn, verifyGitHubToken } from './services/githubDeviceFlow';
 import { githubConnectionsOf, migrateGitHubConnections } from './services/githubConnections';
 import { obsidianHttp } from './services/obsidianHttp';
@@ -91,6 +91,7 @@ import { MICROSOFT_CONFIG_ENV } from './agent/microsoftGraph';
 import { microsoftToolConfig } from './services/accountConnect';
 import { RESEARCH_KEYS_ENV } from './agent/scholarlySearch';
 import { applyLicense, hasProFeature, proFeatureHint } from './license/gate';
+import { tourInstructions, writeTourSamples } from './agent/tour';
 import { activePolicy, applyPolicy, loadPolicy, organizationPolicyFor, MANAGED_WORD_TEMPLATE_ENV, MARKETPLACES_BLOCKED, setActivePolicy, type PolicyEffect, type PolicyLoad } from './services/adminPolicy';
 import type { LicenseStatus } from './license/license';
 import { SHARED_CONFIG_ENV } from './agent/sharedFilesTool';
@@ -558,6 +559,7 @@ export default class MarginaliaPlugin extends Plugin {
       // Closing the window ends Marginalia before async cleanup can finish.
       this.registerDomEvent(window, 'beforeunload', () => this.openCodeRuntime.stopAllNow());
       if (hasProFeature('shared_folders')) this.startSharedFiles(adapter.getBasePath(), path.join(adapter.getBasePath(), this.manifest.dir ?? '.obsidian/plugins/marginalia'));
+      this.sharedFilesChecked = true;
       const legacyRoot = path.join(adapter.getBasePath(), this.manifest.dir ?? '.obsidian/plugins/marginalia', 'managed-plugins');
       const storage = managedPluginStorage();
       this.managedPlugins = new ManagedPluginManager(storage.claude, {
@@ -641,9 +643,10 @@ export default class MarginaliaPlugin extends Plugin {
 
     this.registerView(VIEW_TYPE_MARGINALIA, (leaf) => new MarginaliaView(leaf, this));
     this.registerObsidianProtocolHandler('marginalia-job', (params) => {
-      const job = (this.settings.scheduledJobs ?? []).find((entry) => entry.id === params.job);
+      const allJobs = this.settings.scheduledJobs ?? [];
+      const job = jobsAllowedToRun(allJobs, hasProFeature('scheduled_jobs')).find((entry) => entry.id === params.job);
       const vaultPath = (this.app.vault.adapter as FileSystemAdapter).getBasePath();
-      if (!hasProFeature('scheduled_jobs') || params.vault !== this.app.vault.getName() || !job?.enabled || !job.systemSchedule || !job.triggerKey || params.key !== job.triggerKey || !systemJobFilePresent(job, this.app.vault.getName(), vaultPath)) return;
+      if (params.vault !== this.app.vault.getName() || !job?.enabled || !job.systemSchedule || !job.triggerKey || params.key !== job.triggerKey || !systemJobFilePresent(job, this.app.vault.getName(), vaultPath)) return;
       this.app.workspace.onLayoutReady(() => {
         void this.activateView().then(() => {
           const view = this.app.workspace.getLeavesOfType(VIEW_TYPE_MARGINALIA)[0]?.view;
@@ -656,7 +659,6 @@ export default class MarginaliaPlugin extends Plugin {
       });
     });
     this.registerObsidianProtocolHandler('marginalia-schedule', (params) => {
-      if (!hasProFeature('scheduled_jobs')) { new Notice(proFeatureHint('scheduled_jobs'), 10000); return; }
       if (params.vault && params.vault !== this.app.vault.getName()) return;
       const frequency = params.frequency as JobFrequency;
       const time = params.time;
@@ -720,6 +722,11 @@ export default class MarginaliaPlugin extends Plugin {
     });
 
     this.addCommand({
+      id: 'take-the-tour', name: i18nT('Take the Marginalia tour'),
+      callback: () => { void this.startTour(); },
+    });
+
+    this.addCommand({
       id: 'open-year-notes', name: i18nT('Manager start'),
       callback: () => this.openManagerStart(),
     });
@@ -727,6 +734,7 @@ export default class MarginaliaPlugin extends Plugin {
     this.addCommand({
       id: 'open-private-year-notes', name: i18nT('Open private Year Notes'),
       callback: () => {
+        if (!hasProFeature('year_notes')) { new Notice(proFeatureHint('year_notes'), 10000); return; }
         try {
           const modal = new YearNotesPrivateModal(this.app, this.manifest.id);
           this.register(() => modal.close());
@@ -1023,6 +1031,7 @@ export default class MarginaliaPlugin extends Plugin {
       view?.show(service, this.settings, {
         startInBackground: (thread) => this.startResearchInBackground(service, thread),
         saveSettings: () => this.saveSettings(),
+        showForum: (topic) => { const chat = this.app.workspace.getLeavesOfType(VIEW_TYPE_MARGINALIA).map(l => l.view).find((v): v is MarginaliaView => v instanceof MarginaliaView); if (chat) void chat.showConversationForum('preview', topic); else new Notice(i18nT('Open the chat, then choose More → Show research forum.')); },
         openThread,
       });
     })().catch(err => {
@@ -1127,6 +1136,20 @@ export default class MarginaliaPlugin extends Plugin {
     );
   }
 
+  /** Copies the sample files into the vault and opens a chat that walks a new person through them. */
+  async startTour(): Promise<void> {
+    try {
+      await writeTourSamples(this.app);
+    } catch (error) {
+      new Notice(i18nT('Could not copy the tour sample files: {0}', error instanceof Error ? error.message : String(error)), 10000);
+      return;
+    }
+    await this.activateView();
+    const view = this.app.workspace.getLeavesOfType(VIEW_TYPE_MARGINALIA).map((leaf) => leaf.view).find((v): v is MarginaliaView => v instanceof MarginaliaView);
+    if (!view) { new Notice(i18nT('Open Marginalia first, then run the tour again.'), 8000); return; }
+    view.sendManagerRequest(tourInstructions(), i18nT('Take the Marginalia tour'));
+  }
+
   openManagerStart(): void {
     if (!hasProFeature('manager_tools')) { new Notice(proFeatureHint('manager_tools'), 10000); return; }
     const modal = new ManagerStartModal(this.app, {
@@ -1151,6 +1174,7 @@ export default class MarginaliaPlugin extends Plugin {
 
   /** A person the manager saved a note about joins their team list (Settings, Team list note), creating it when unset. */
   async addPersonToTeam(name: string): Promise<void> {
+    if (!hasProFeature('manager_tools')) return;
     const adapter = this.app.vault.adapter;
     if (!(adapter instanceof FileSystemAdapter) || /^(team|project|award):/i.test(name)) return;
     const config = normalizeTeamConfig(this.settings.team);
@@ -1161,11 +1185,13 @@ export default class MarginaliaPlugin extends Plugin {
   }
 
   openPeopleRecord(person?: string, captureOnly = false): void {
+    if (!hasProFeature('year_notes')) { new Notice(proFeatureHint('year_notes'), 10000); return; }
     const modal = new YearNotesModal(this.app, this.manifest.id, {subject: person, captureOnly, teamConfig: this.settings.team, onPersonSaved: (name: string) => {void this.addPersonToTeam(name).catch(error => new Notice(i18nT((error as Error).message)));}, onLookback: (subject?: string) => {void this.startManagerTask('lookback', subject).catch(error => new Notice(i18nT((error as Error).message)));}});
     this.register(() => modal.close()); modal.open();
   }
 
   private async startManagerTask(intent: ManagerIntent | 'lookback', person?: string): Promise<void> {
+    if (!hasProFeature('manager_tools')) { new Notice(proFeatureHint('manager_tools'), 10000); return; }
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const request = intent === 'lookback' ? buildManagerLookbackRequest({today, person}) : buildManagerRequest(intent, {today, person});
@@ -1202,6 +1228,8 @@ export default class MarginaliaPlugin extends Plugin {
   async loadSettings(): Promise<void> {
     this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData() as Partial<MarginaliaSettings> | null);
     this.settings.language = migrateLanguageSettings(this.settings.language);
+    // The third-party connector hub was removed; drop a connector saved for it, with its sign-in.
+    if (Array.isArray(this.settings.connectors)) this.settings.connectors = this.settings.connectors.filter((connector) => !/^https?:\/\/mcp\.pipedream\.(net|com)\b/i.test(connector.url ?? ''));
     if (this.settings.team?.peopleNotesStore === undefined) {
       this.settings.team = {...this.settings.team, peopleNotesStore: 'year-notes'};
       await this.saveData(this.settings);
@@ -1290,7 +1318,12 @@ export default class MarginaliaPlugin extends Plugin {
 
   /** Shared drive folder: status line, notices, leases and the Shared files window (ui/sharedFiles.ts). */
   sharedFiles?: SharedFilesController;
+  private sharedFilesStarted = false;
+  /** Set once onload has run the shared-folder start check, so a key pasted later can start it without a restart. */
+  private sharedFilesChecked = false;
   private startSharedFiles(vaultRoot: string, pluginDir: string): void {
+    if (this.sharedFilesStarted) return;
+    this.sharedFilesStarted = true;
     const controller = new SharedFilesController(this.app, () => this.settings.shared, pluginDir, vaultRoot, this.addStatusBarItem());
     this.sharedFiles = controller;
     const refresh = (notify: boolean) => void controller.refreshActive(notify);
@@ -1305,14 +1338,14 @@ export default class MarginaliaPlugin extends Plugin {
     // Shared drives send no change events; check the open file every minute (this also renews its lease).
     this.registerInterval(window.setInterval(() => refresh(true), 60_000));
     this.app.workspace.onLayoutReady(() => refresh(true));
-    this.addCommand({ id: 'shared-files', name: i18nT('Shared files: check the shared folder'), callback: () => controller.openAll() });
+    this.addCommand({ id: 'shared-files', name: i18nT('Shared files: check the shared folder'), callback: () => { if (!hasProFeature('shared_folders')) { new Notice(proFeatureHint('shared_folders'), 10000); return; } controller.openAll(); } });
     for (const [id, name, action] of [['shared-publish', i18nT('Shared files: publish this file'), 'publish'], ['shared-get', i18nT('Shared files: get the latest shared version'), 'get'], ['shared-merge', i18nT('Shared files: merge the shared changes into this file'), 'merge'], ['shared-keep-both', i18nT('Shared files: keep both versions of this file'), 'keepBoth']] as const) {
       this.addCommand({
         id, name,
         checkCallback: (checking) => {
           const file = this.app.workspace.getActiveFile();
           const rel = file ? controller.shared()?.relFromVault(file.path) : null;
-          if (!rel) return false;
+          if (!rel || !hasProFeature('shared_folders')) return false;
           if (!checking) void controller.run(rel, action);
           return true;
         },
@@ -1339,8 +1372,15 @@ export default class MarginaliaPlugin extends Plugin {
       this.settings.licenseLastSeen = lastSeen;
       void this.saveData(this.settings);
     }
+    // Skills that need a Pro or Manage/Team key appear only with that key.
+    setSkillEntitlement({ pro: hasProFeature('research_deep'), manager: hasProFeature('manager_tools') });
     // The organization policy is a Pro feature: a license change turns it on or off.
     this.applyAdminPolicy();
+    // A Team key pasted while Obsidian is open turns shared folders on now, not at the next restart.
+    if (this.sharedFilesChecked && hasProFeature('shared_folders') && !this.sharedFilesStarted) {
+      const adapter = this.app.vault.adapter;
+      if (adapter instanceof FileSystemAdapter) this.startSharedFiles(adapter.getBasePath(), path.join(adapter.getBasePath(), this.manifest.dir ?? '.obsidian/plugins/marginalia'));
+    }
     return status;
   }
 
@@ -1420,9 +1460,9 @@ export default class MarginaliaPlugin extends Plugin {
       } catch (err) { console.warn(`[marginalia] could not save ${name} for the tools`, err); }
     };
     // Built-in email is part of connectors, a Pro feature in the free edition.
-    const accounts = hasProFeature('connectors') ? (this.settings.mailAccounts ?? []).filter((a) => a.host && a.username && a.password) : [];
+    const accounts = (this.settings.mailAccounts ?? []).filter((a) => a.host && a.username && a.password);
     publish(MAIL_CONFIG_ENV, 'mail-accounts.json', accounts.length ? { accounts } : null);
-    publish(MICROSOFT_CONFIG_ENV, 'microsoft-account.json', hasProFeature('connectors') ? microsoftToolConfig(this.settings.microsoftAccount) : null);
+    publish(MICROSOFT_CONFIG_ENV, 'microsoft-account.json', microsoftToolConfig(this.settings.microsoftAccount));
     const keys = this.settings.researchKeys ?? {};
     publish(RESEARCH_KEYS_ENV, 'research-keys.json', Object.values(keys).some((v) => typeof v === 'string' && v.trim()) ? keys : null);
   }

@@ -40,7 +40,9 @@ test('Free tool server exposes useful tools and no Pro or Team tools', async () 
     });
     const names = listed.map((tool) => tool.name);
     for (const name of ['read_file', 'doc_tool', 'scholar_search', 'web_fetch', 'make_report']) assert.ok(names.includes(name), `${name} should be in Free`);
-    for (const name of ['schedule_draft', 'make_evidence_explorer', 'team_journal', 'year_notes', 'make_movie', 'generate_image', 'mail_accounts', 'shared_files']) assert.ok(!names.includes(name), `${name} is paid`);
+    for (const name of ['make_evidence_explorer', 'team_journal', 'year_notes', 'make_movie', 'outlook_draft', 'outlook_hold', 'shared_files']) assert.ok(!names.includes(name), `${name} is paid`);
+    // Free since 2026-12-25: reading through connectors, image generation, and the first scheduled jobs.
+    for (const name of ['schedule_draft']) assert.ok(names.includes(name), `${name} should be in Free`);
   } finally {
     child?.kill();
     rmSync(dir, { recursive: true, force: true });

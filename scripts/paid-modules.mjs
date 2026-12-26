@@ -16,6 +16,7 @@ export const PAID_MODULES = {
   // Files Free code imports get a stand-in. Files only paid code imports are left out of the
   // public repo automatically (paidOnlyFiles), so they need no entry.
   'movie/movieTool.ts': {},
+  'services/analysisRuntimeInstall.ts': {},
   // `types` gives a name from a file the public repo leaves out (default any) the shape Free reads.
   'movie/offline.ts': { values: { movieCsp: "(_localFiles?: any) => ''" }, types: { MovieSpec: '{ id: string; title: string; [key: string]: unknown }' } },
   'services/moviePreview.ts': { values: { extractMovieFences: '(_markdown?: any): any => []', isMovieHtml: '(_html?: any) => false' } },
@@ -30,8 +31,9 @@ export const PAID_MODULES = {
   'agent/viz/yearNotesArtifacts.ts': {}, 'agent/viz/managerArtifacts.ts': {},
   'services/reviewWorkbenchHtml.ts': { values: { connectableReviewWorkbenchHtml: '(html: string) => html' } },
   'services/reviewWorkbenchHost.ts': {},
-  'agent/imageGeneration.ts': {},
   'evidence/explorerTool.ts': {},
+  // Connectors that write to a mailbox or calendar (Pro); reading through connectors is Free.
+  'agent/connectorActions.ts': {},
   // Style profiles ("First pass as…"): the doc-tools commands refuse in Free instead of returning nothing.
   'docTools/styleProfile.ts': { values: Object.fromEntries(['extract', 'count', 'verify', 'score', 'readPairs'].map((name) =>
     [name, "(..._args: any[]): any => { throw new Error('pro_feature: style profiles are part of Marginalia Pro.'); }"])) },
@@ -41,19 +43,7 @@ export const PAID_MODULES = {
     evidenceExplorerHtml: "(..._args: any[]): string => { throw new Error('pro_feature: evidence explorer'); }",
     evidenceSrcdoc: '(_html: string) => ""',
   } },
-  // Paid connections, scheduled work, and shared folders. Keep saved jobs as-is when a
-  // Free install opens settings so switching editions cannot erase their configuration.
-  'services/accountConnect.ts': {},
-  'services/connectorCatalog.ts': {},
-  'services/connectorSignIn.ts': {},
-  'ui/connectorInspector.ts': {},
-  'ui/connectionBadge.ts': {},
-  'agent/mailImap.ts': { values: { MAIL_PRESETS: '{} as Record<string, any>', readMailAccounts: '(): any[] => []' } },
-  'agent/microsoftGraph.ts': {},
-  'agent/microsoft365.ts': {},
-  'services/scheduledJobs.ts': { values: { cleanScheduledJobs: '(jobs?: ScheduledJob[]) => jobs ?? []' } },
-  'services/systemScheduledJobs.ts': {},
-  'ui/scheduledJobsModal.ts': {},
+  // Shared folders are Team-only. Connections that read, image generation and scheduled jobs are Free (decided 2026-12-25).
   'services/sharedFolder.ts': {},
   'agent/sharedFilesTool.ts': {},
   'ui/sharedFiles.ts': {},
@@ -83,33 +73,6 @@ export function freeLibraryText(rel, source) {
 const FREE_METHODS = {
   'settings.ts': {
     renderShared: "{ containerEl.createEl('p', { text: proFeatureHint('shared_folders') }); }",
-    // Research source keys are Free; account connections and added connectors are Pro.
-    renderConnectors: "{ containerEl.createEl('p', { text: proFeatureHint('connectors') }); this.renderResearchKeys(containerEl); }",
-    renderAccountConnections: '{}', renderMailAccounts: '{}',
-    showSignInAppProblem: '{}', renderConnectorSignInApp: '{}', renderNameValueList: '{}',
-  },
-  'services/connectors.ts': {
-    gmailConnector: '{ return emptyConnector(); }',
-    hostedConnector: '{ return emptyConnector(); }',
-    ownConnectorNeedsSignIn: '{ return false; }',
-    adoptConnectorForSignIn: '{ return null; }',
-    isGmailConnector: '{ return false; }',
-    connectorServerConfig: '{ return null; }',
-    setHostedTokenRefresher: '{}',
-    describeConnectorStatus: "{ return { status: status?.status ?? 'unknown', tone: 'neutral', label: t('Not checked') }; }",
-    applyConnectorSettings: `{
-      const mcpServers: OpenCodeMcpConfig = { ...capabilities.mcpServers };
-      const mcpServerSources: Record<string, string> = { ...capabilities.mcpServerSources };
-      for (const plan of githubConnectorPlans(githubConnectionsOf(settings), searchPath)) {
-        if (!plan.config) continue;
-        mcpServers[plan.name] = plan.config;
-        mcpServerSources[plan.name] = CONNECTOR_ORIGIN_GITHUB;
-      }
-      for (const name of settings.disabledConnectorNames ?? []) {
-        delete mcpServers[name]; delete mcpServerSources[name];
-      }
-      return { ...capabilities, mcpServers, mcpServerSources };
-    }`,
   },
 };
 
@@ -131,7 +94,7 @@ function freeAnalysisServer(source) {
     ts.forEachChild(node, visit);
   };
   visit(tree);
-  if (!paidNames || paidNames.size < 20 || !allTools || !runTool) throw new Error('free-source: paid analysis tool boundary changed');
+  if (!paidNames || paidNames.size < 5 || !allTools || !runTool) throw new Error('free-source: paid analysis tool boundary changed');
   const walk = (node, fn) => { fn(node); ts.forEachChild(node, (child) => walk(child, fn)); };
   // Names this server imports from paid modules: in Free they are empty stand-ins.
   const paidImports = new Set();
@@ -174,7 +137,7 @@ function freeAnalysisServer(source) {
     }
   });
   // image_info reads pictures for movies; it is handled by the movie code, which Free leaves out.
-  if (removedDefinitions < 2 || removedEntries < 5 || removedCases !== paidNames.size + 1) throw new Error(`free-source: removed ${removedDefinitions} definitions, ${removedEntries} paid list entries and ${removedCases}/${paidNames.size + 1} paid handlers`);
+  if (removedDefinitions < 1 || removedEntries < 3 || removedCases !== paidNames.size + 1) throw new Error(`free-source: removed ${removedDefinitions} definitions, ${removedEntries} paid list entries and ${removedCases}/${paidNames.size + 1} paid handlers`);
   for (const [start, end, replacement] of replacements.sort((a, b) => b[0] - a[0])) source = source.slice(0, start) + replacement + source.slice(end);
   return '// marginalia-free-analysis-server\n' + source.replace(/[ \t]+(?=\n)/g, '');
 }
@@ -255,9 +218,6 @@ function freeSourceBodies(rel, source) {
   visit(tree);
   for (const name of Object.keys(methods)) if (!found.has(name)) throw new Error(`free-source: missing ${rel}:${name}`);
   for (const [start, end, replacement] of replacements.sort((a, b) => b[0] - a[0])) source = source.slice(0, start) + replacement + source.slice(end);
-  if (rel === 'services/connectors.ts') {
-    source = source.replace(/export const (GMAIL_MCP_URL|GMAIL_READONLY_SCOPE|PIPEDREAM_MCP_URL) = '[^']*';/g, "export const $1 = '';" );
-  }
   return source;
 }
 
@@ -474,7 +434,7 @@ export async function paidOnlyFiles(root) {
     const r = await esbuild.build({
       entryPoints: entries, bundle: true, write: false, metafile: true, outdir: path.join(root, '.paid-scan'), platform: 'node', format: 'cjs', logLevel: 'silent', jsx: 'automatic', plugins,
       external: ['obsidian', 'electron', '@codemirror/*', '@lezer/*', 'marginalia-payload', 'react', 'react/jsx-runtime', 'react-dom', 'remotion', '@remotion/*'],
-      loader: { '.txt': 'text', '.ttf': 'base64', '.html': 'text', '.py': 'text' }, define: { __MARGINALIA_EDITION__: '"free"', __MARGINALIA_HELP__: '{}', __MARGINALIA_SIGN_IN_APPS__: '{}' },
+      loader: { '.txt': 'text', '.ttf': 'base64', '.html': 'text', '.py': 'text' }, define: { __MARGINALIA_EDITION__: '"free"', __MARGINALIA_HELP__: '{}', __MARGINALIA_SIGN_IN_APPS__: '{}', __MARGINALIA_RUNTIME_INSTALLER__: '""' },
     });
     return new Set(Object.keys(r.metafile.inputs).filter((f) => f.startsWith('src/')));
   };

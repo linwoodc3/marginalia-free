@@ -4,7 +4,6 @@ import test from 'node:test';
 import { createRequire } from 'node:module';
 import { rm, writeFile } from 'node:fs/promises';
 import esbuild from 'esbuild';
-import { PAID_SKIP } from './helpers/edition.mjs';
 
 // One bundle for the pure analytics, combiner and connector modules.
 const entry = path.resolve('.analyticsSharing.entry.ts');
@@ -124,7 +123,7 @@ test('combining hides values from fewer than k people and counts each person onc
   assert.ok(result.suppressedRows > 0);
 });
 
-test('Settings connectors join discovered ones, and turned-off connectors are removed', { skip: PAID_SKIP }, () => {
+test('Settings connectors join discovered ones, and turned-off connectors are removed', () => {
   assert.deepEqual(m.splitCommandLine('npx -y "@scope/my server" --flag'), ['npx', '-y', '@scope/my server', '--flag']);
   assert.equal(m.connectorNameFrom('  Team Wiki! '), 'team-wiki');
   assert.equal(m.connectorServerConfig({ name: 'x', transport: 'remote', url: 'ftp://nope', command: '', headerName: '', headerValue: '' }), null);

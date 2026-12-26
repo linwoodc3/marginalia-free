@@ -78,9 +78,9 @@ npm run build
 ## Before you install (required disclosures)
 
 - **Payment (optional payments):** The plugin is free and open source. It needs an AI service, which usually costs money: a Claude or ChatGPT plan, or an API key from a model provider. A model running on your own computer costs nothing. Some features need a paid Marginalia Pro license key, checked offline on your computer. Some services you can connect have their own paid plans.
-- **Accounts:** Marginalia has no account of its own. You sign in to the AI service you choose. Pro adds optional connections to other services using your own accounts.
+- **Accounts:** Marginalia has no account of its own. You sign in to the AI service you choose. You can also connect other services with your own accounts; Pro adds actions that write to them.
 - **Network use:** Marginalia sends your requests to the model service you configure (your own API endpoint, or the agent program you choose). It contacts other services only when you connect them or ask for them:
-  - **Pro connections:** The separate Pro download can connect Google, Microsoft, work apps, Pipedream, and mail servers. These connections are not included in Free.
+  - **Pro connections:** The separate Pro download can save Outlook drafts and calendar holds (actions that write). Connectors that only read, such as mail, calendar, files and marketplace servers, are included in Free.
   - **GitHub**, when you sign in: github.com and api.github.com (including an hourly check that your sign-in still works), and api.githubcopilot.com, GitHub's own server for the agent's read-only GitHub tools.
   - **Research sources**, when the agent searches: api.openalex.org, api.crossref.org, eutils.ncbi.nlm.nih.gov (PubMed), export.arxiv.org and arxiv.org, api.semanticscholar.org (with a key), www.federalregister.gov, www.courtlistener.com (with a token) and archive.org (Wayback Machine). Only the search words are sent.
   - **AI model services** you set up: for example api.anthropic.com, api.openai.com or generativelanguage.googleapis.com, or the address of your own endpoint or a model on your computer.

@@ -968,12 +968,12 @@ test('a thousand skills cost about as much as fifty: groups and search instead o
   assert.equal(found.skills[0].name, 'plugin-1:skill-777');
 });
 
-test('without a license that includes it, generate_image refuses and makes nothing', { skip: PAID_SKIP }, async () => {
+test('without a license that includes it, outlook_draft refuses and writes nothing', { skip: PAID_SKIP }, async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'marginalia-license-'));
   const child = spawn(process.execPath, [mcpBundlePath], { env: { ...process.env, MARGINALIA_ANALYSIS_WORKSPACE: root, MARGINALIA_ANALYSIS_PYTHON: '0', MARGINALIA_LICENSE_FEATURES: 'movies' }, stdio: ['pipe', 'pipe', 'pipe'] });
   const client = new McpTestClient(child);
   try {
-    const result = await client.request('tools/call', { name: 'generate_image', arguments: { prompt: 'A lighthouse' } });
+    const result = await client.request('tools/call', { name: 'outlook_draft', arguments: { body: 'Hello' } });
     assert.equal(result.isError, true);
     assert.match(result.content[0].text, /Marginalia Pro/);
   } finally {

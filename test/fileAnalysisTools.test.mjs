@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, readdir, rm, stat, writeFile, copyFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, stat, writeFile, copyFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -13,7 +13,7 @@ import esbuild from 'esbuild';
 
 const testRoot = await mkdtemp(path.join(tmpdir(), 'marginalia-office-tests-'));
 const bundlePath = path.resolve('.fileAnalysisTools.test.cjs');
-const localPythonPath = path.resolve('.marginalia-python', process.platform === 'win32' ? 'python.exe' : path.join('bin', 'python'));
+const localPythonPath = process.env.MARGINALIA_TEST_PYTHON || path.resolve('.marginalia-python', process.platform === 'win32' ? 'python.exe' : path.join('bin', 'python'));
 
 await esbuild.build({
   stdin: {
@@ -421,6 +421,50 @@ test('describe_data finds the planted problems in a messy workbook, with origina
   assert.equal(payload.charts, undefined, 'plotting arrays are only for the report');
 });
 
+const hasParquet = (() => { try { execFileSync(pythonPath, ['-c', 'import pyarrow.parquet'], { stdio: 'pipe' }); return false; } catch { return 'the analysis Python has no pyarrow'; } })();
+test('describe_data reads a Parquet file with its stored types and column names', { skip: skip || hasParquet }, async () => {
+  const file = path.join(testRoot, 'votes.parquet');
+  execFileSync(pythonPath, ['-c', [
+    'import datetime, decimal, sys',
+    'import pyarrow as pa, pyarrow.parquet as pq',
+    'n = 300',
+    'table = pa.table({',
+    '  "Year": [2026] * n,',
+    '  "Date": [datetime.date(2026, 7, 1) + datetime.timedelta(days=i % 150) for i in range(n)],',
+    '  "Council Member": ["Member %d" % (i % 10) for i in range(n)],',
+    '  "Vote": ["Yea"] * n,',
+    '  "Amount": [None if i % 50 == 0 else i * 1.5 for i in range(n)],',
+    '  "Fee": [decimal.Decimal("%d.25" % i) for i in range(n)],',
+    '  "2024": list(range(n)),',
+    '  "Tags": [["a", "b"] for _ in range(n)],',
+    '})',
+    'pq.write_table(table, sys.argv[1])',
+  ].join('\n'), file], { stdio: 'pipe' });
+  assert.equal(checkFileInput('describe_data', file), null);
+  assert.equal(checkFileInput('docx_revisions', file).error, 'wrong_type');
+  const { ok, payload } = await runFileTool('describe_data', file);
+  assert.equal(ok, true, JSON.stringify(payload));
+  assert.equal(payload.rows, 300);
+  assert.match(payload.source.format, /Parquet/);
+  assert.deepEqual(payload.columnDetails.map((c) => c.name), ['Year', 'Date', 'Council Member', 'Vote', 'Amount', 'Fee', '2024', 'Tags']);
+  const cols = Object.fromEntries(payload.columnDetails.map((c) => [c.name, c]));
+  assert.match(cols.Date.type, /date/);
+  assert.match(cols.Amount.type, /number/);
+  assert.equal(cols.Amount.missing, 6, 'nulls are counted as missing');
+  assert.equal(cols.Date.earliest, '2026-07-01');
+  assert.equal(cols.Date.latest, '2026-11-27');
+  assert.equal(cols.Fee.type, 'decimal number', 'decimals read as numbers');
+  assert.equal(cols['2024'].type, 'whole number', 'a column named 2024 is still a column name');
+});
+
+test('a text file named .parquet is explained, not read as data', { skip }, async () => {
+  const file = path.join(testRoot, 'fake.parquet');
+  await writeFile(file, 'a,b\n1,2\n');
+  const { ok, payload } = await runFileTool('describe_data', file);
+  assert.equal(ok, false);
+  assert.equal(payload.error, 'wrong_content');
+});
+
 test('describe_data reads a semicolon CSV in a legacy encoding and flags the ragged row', { skip }, async () => {
   const { payload } = await runFileTool('describe_data', path.join(fixtureDir, 'messy.csv'));
   assert.match(payload.source.format, /semicolon/);
@@ -651,4 +695,52 @@ test('edge-case gauntlet produces reports for every file family', { skip, timeou
     const visibleHtml = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
     assert.doesNotMatch(visibleHtml, /\b(?:NaN|Infinity)\b/, `${tool} ${file} has finite displayed values`);
   }
+});
+
+const hasDataLibs = (() => { try { execFileSync(pythonPath, ['-c', 'import pyarrow, pyreadstat, h5py, xarray, fastavro, zstandard, python_calamine, tables'], { stdio: 'pipe' }); return false; } catch { return 'the analysis Python lacks the data-format libraries'; } })();
+test('describe_data reads the data formats statistics and analysis tools write', { skip: skip || hasDataLibs }, async () => {
+  const dir = path.join(testRoot, 'formats');
+  await mkdir(dir, { recursive: true });
+  execFileSync(pythonPath, ['-c', [
+    'import sys, os, json, gzip, bz2, lzma, zipfile, numpy as np, pandas as pd',
+    'out = sys.argv[1]',
+    'df = pd.DataFrame({"id": range(1, 41), "group": ["a", "b", "c", "d"] * 10, "score": [i * 1.5 for i in range(40)]})',
+    'df.to_feather(os.path.join(out, "t.feather"))',
+    'import pyarrow as pa, pyarrow.orc as orc, pyarrow.feather as ft',
+    'orc.write_table(pa.Table.from_pandas(df), os.path.join(out, "t.orc"))',
+    'df.to_stata(os.path.join(out, "t.dta"), write_index=False)',
+    'import pyreadstat; pyreadstat.write_sav(df, os.path.join(out, "t.sav"))',
+    'df.to_json(os.path.join(out, "t.json"), orient="records")',
+    'df.to_json(os.path.join(out, "t.jsonl"), orient="records", lines=True)',
+    'json.dump({"meta": {"n": 40}, "data": df.to_dict("records")}, open(os.path.join(out, "wrapped.json"), "w"))',
+    'df.to_xml(os.path.join(out, "t.xml"), index=False)',
+    'df.to_hdf(os.path.join(out, "t.h5"), key="d", mode="w")',
+    'df.set_index("id").to_xarray().to_netcdf(os.path.join(out, "t.nc"))',
+    'import fastavro; fastavro.writer(open(os.path.join(out, "t.avro"), "wb"), {"type": "record", "name": "r", "fields": [{"name": "id", "type": "long"}, {"name": "group", "type": "string"}, {"name": "score", "type": "double"}]}, df.to_dict("records"))',
+    'csv = df.to_csv(index=False).encode()',
+    'gzip.open(os.path.join(out, "t.csv.gz"), "wb").write(csv)',
+    'bz2.open(os.path.join(out, "t.csv.bz2"), "wb").write(csv)',
+    'lzma.open(os.path.join(out, "t.csv.xz"), "wb").write(csv)',
+    'import zstandard; open(os.path.join(out, "t.csv.zst"), "wb").write(zstandard.ZstdCompressor().compress(csv))',
+    'zipfile.ZipFile(os.path.join(out, "t.csv.zip"), "w").writestr("data.csv", csv)',
+    'with pd.ExcelWriter(os.path.join(out, "t.ods"), engine="odf") as w: df.to_excel(w, index=False)',
+  ].join('\n'), dir], { stdio: 'pipe' });
+  for (const file of (await readdir(dir)).sort()) {
+    const full = path.join(dir, file);
+    assert.equal(checkFileInput('describe_data', full), null, file);
+    const { ok, payload } = await runFileTool('describe_data', full);
+    assert.equal(ok, true, `${file}: ${JSON.stringify(payload)}`);
+    assert.equal(payload.rows, 40, file);
+    const names = payload.columnDetails.map((c) => c.name);
+    assert.ok(['id', 'group', 'score'].every((n) => names.includes(n)) || file === 'wrapped.json', `${file}: ${names}`);
+  }
+});
+
+test('describe_data names a damaged data file instead of failing silently', { skip: skip || hasDataLibs }, async () => {
+  const file = path.join(testRoot, 'broken.sav');
+  await writeFile(file, 'this is not an spss file');
+  const { ok, payload } = await runFileTool('describe_data', file);
+  assert.equal(ok, false);
+  assert.equal(payload.error, 'damaged_file');
+  assert.match(payload.message, /broken\.sav/);
 });

@@ -4,7 +4,6 @@ import path from 'node:path';
 import test from 'node:test';
 import { createRequire } from 'node:module';
 import esbuild from 'esbuild';
-import { PAID_SKIP } from './helpers/edition.mjs';
 
 // Sign in with GitHub (device sign-in), renewal, SAML/approval checks, and sign-in apps for other connectors.
 const bundlePath = path.resolve('.githubSignIn.test.cjs');
@@ -135,7 +134,7 @@ test('organizations needing single sign-on or owner approval are named with wher
   await assert.rejects(g.checkOrgAccess(fakeGitHub({ '/user/orgs': { status: 401, body: {} } }).http, 'github.com', 'bad'), /didn’t accept the token/);
 });
 
-test('other online connectors can use a registered sign-in app; keys turn browser sign-in off', { skip: PAID_SKIP }, () => {
+test('other online connectors can use a registered sign-in app; keys turn browser sign-in off', () => {
   const base = { name: 'svc', transport: 'remote', url: 'https://svc.example/mcp', command: '', headerName: '', headerValue: '' };
   assert.deepEqual(g.connectorServerConfig({ ...base, headers: [], oauth: { clientId: ' cid ', clientSecret: ' sec ', scope: 'read' } }).oauth, { clientId: 'cid', clientSecret: 'sec', scope: 'read' });
   assert.deepEqual(g.connectorServerConfig({ ...base, headers: [], oauth: { clientId: 'cid' } }).oauth, { clientId: 'cid' });

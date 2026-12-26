@@ -18,6 +18,9 @@ import type { MarginaliaSettings } from '../types';
 import { t as i18nT } from '../i18n/t';
 import { hasProFeature, isFreeEdition } from '../license/gate';
 import { openFileInWorkArea } from '../ui/previewPlacement';
+import { ACTIVE_PROJECT_KEY, listProjects, projectFolder } from '../services/projects';
+import { loadDeviceValue } from '../services/habitsStore';
+import { NewProjectModal } from '../ui/projectModal';
 /** The service accepts one to this many source files. */
 const MAX_RESEARCH_SOURCES = 100;
 /** Supported files in a folder on this computer, skipping hidden entries and links; stops at the source limit. */
@@ -51,6 +54,8 @@ export type ResearchHooks = {
     /** Starts the run outside this window, so closing it changes nothing. */
     startInBackground: (thread: string) => void;
     saveSettings: () => Promise<void>;
+    /** Opens one forum topic in the preview pane. */
+    showForum?: (topic: string) => void;
     openThread?: string;
 };
 /** Where research is drawn: a pane in the work area, or a pop-up window. */
@@ -77,7 +82,7 @@ class ResearchPanel {
     private onOpen(): void {
         this.contentEl.addClass('marginalia-research');
         this.contentEl.createEl('h2', { text: i18nT('Agentic research') });
-        this.contentEl.createEl('p', { text: i18nT('Investigate a question, test explanations and compare model challenges. Selected source snapshots are sent to the models you choose. Findings remain agent-generated until you approve them.') });
+        this.contentEl.createEl('p', { cls: 'marginalia-research-lede', text: i18nT('Ask a question. Several AI models read your files, challenge each other’s findings, and hand you a report you can check. Your chosen files are sent to the models you pick.') });
         const sessions = this.contentEl.createDiv({ cls: 'marginalia-research-row' });
         const select = sessions.createEl('select', { attr: { 'aria-label': i18nT('Research investigation') } });
         select.createEl('option', { text: i18nT('New investigation'), value: '' });
@@ -89,25 +94,70 @@ class ResearchPanel {
         }
         select.onchange = () => { this.selected = select.value; this.signature = ''; form.classList.toggle('marginalia-hidden', !!this.selected); controls.classList.toggle('marginalia-hidden', !this.selected); this.refresh(); };
         const form = this.contentEl.createDiv({ cls: 'marginalia-research-form' });
-        const question = this.field(form, i18nT('Research question'), 'textarea');
-        question.setAttribute('rows', '3');
+        const stepCard = (parent: HTMLElement, number: string, title: string, hint: string): HTMLElement => {
+            const card = parent.createDiv({ cls: 'marginalia-research-step' });
+            const head = card.createDiv({ cls: 'marginalia-research-step-head' });
+            head.createSpan({ cls: 'marginalia-research-step-number', text: i18nT(number) });
+            const titles = head.createDiv();
+            titles.createEl('h3', { text: i18nT(title) });
+            if (hint) titles.createEl('p', { cls: 'marginalia-research-step-hint', text: i18nT(hint) });
+            return card;
+        };
+        const past = this.service.forum.list();
+        const refillRow = form.createDiv({ cls: 'marginalia-research-refill' });
+        const refillSelect = refillRow.createEl('select', { attr: { 'aria-label': i18nT('Start from a previous investigation') } });
+        refillSelect.createEl('option', { text: i18nT('Start from a previous investigation…'), value: '' });
+        for (const t of past) refillSelect.createEl('option', { text: `${t.project}: ${t.question.slice(0, 70)}`, value: t.id });
+        refillRow.toggleClass('marginalia-hidden', !past.length);
+        const step1 = stepCard(form, '1', i18nT('What do you want to find out?'), i18nT('Ask it the way you would ask a colleague. Name the people, place and time you care about.'));
+        const question = this.field(step1, '', 'textarea');
+        question.setAttribute('rows', '4');
+        question.setAttribute('aria-label', i18nT('Research question'));
+        question.setAttribute('placeholder', i18nT('Example: How did the city respond the last time residents criticized the budget, and what did the record show?'));
         question.value = this.linked?.question ?? '';
-        const project = this.field(form, i18nT('Project'), 'input');
-        project.value = this.app.vault.getName();
-        const sourceDetails = form.createEl('details');
-        sourceDetails.open = true;
-        const sourceSummary = sourceDetails.createEl('summary', { text: i18nT('Choose sources') });
-        sourceDetails.createEl('p', { text: i18nT('Choose documents or data files. Word, PowerPoint, spreadsheets, email and PDFs use the existing text readers; scanned PDFs need OCR first. The investigation uses these snapshots even if the originals change.') });
+        const projectRow = step1.createDiv({ cls: 'marginalia-research-project-row' });
+        projectRow.createSpan({ cls: 'marginalia-research-project-label', text: i18nT('Project') });
+        const project = projectRow.createEl('select', { attr: { 'aria-label': i18nT('Project') } });
+        const NEW_PROJECT = '__new__';
+        const fillProjects = (pick?: string) => {
+            project.empty();
+            project.createEl('option', { text: i18nT(this.app.vault.getName()), value: this.app.vault.getName() });
+            for (const name of listProjects(this.app)) project.createEl('option', { text: i18nT(name), value: name });
+            project.createEl('option', { text: i18nT('+ New project…'), value: NEW_PROJECT });
+            if (pick) project.value = pick;
+        };
+        const activeProject = loadDeviceValue(this.app, ACTIVE_PROJECT_KEY);
+        fillProjects(typeof activeProject === 'string' && listProjects(this.app).includes(activeProject) ? activeProject : undefined);
+        let lastProject = project.value;
+        project.onchange = () => {
+            if (project.value !== NEW_PROJECT) { lastProject = project.value; return; }
+            project.value = lastProject;
+            new NewProjectModal(this.app, (name) => { fillProjects(name); lastProject = name; }).open();
+        };
+        const useProjectFiles = projectRow.createEl('button', { text: i18nT('+ Use this project’s files'), attr: { type: 'button', title: i18nT('Add every document in the project folder as a source') } });
+        useProjectFiles.onclick = (e) => {
+            e.preventDefault();
+            const folder = this.app.vault.getAbstractFileByPath(projectFolder(project.value));
+            if (folder instanceof TFolder) addVaultFolder(folder);
+            else new Notice(i18nT('This project has no folder yet. Use Browse to pick files.'));
+        };
+        const step2 = stepCard(form, '2', i18nT('What should it read?'), i18nT('Add the documents, notes and data files to start from. The models can read them in pieces, so large files are fine.'));
+        const sourceSummary = step2.createDiv({ cls: 'marginalia-research-count' });
+        const sourceDetails = step2.createDiv({ cls: 'marginalia-research-sourcebox' });
+        const kinds = sourceDetails.createEl('details', { cls: 'marginalia-research-quiet' });
+        kinds.createEl('summary', { text: i18nT('What kinds of files work?') });
+        kinds.createEl('p', { cls: 'marginalia-research-source-hint', text: i18nT('Word, PowerPoint, Excel, email, PDF, web pages, notes and data files all work. Scanned PDFs need text recognition first. The research keeps its own copy of each file, so later edits do not change it.') });
         const selectedSources = new Set<string>();
         const files = this.app.vault.getFiles().filter(f => SOURCE_EXTENSIONS.has(f.extension.toLowerCase()) && !f.path.split('/').some(p => p.startsWith('.'))).sort((a, b) => a.path.localeCompare(b.path));
         const actions = sourceDetails.createDiv({ cls: 'marginalia-research-source-actions' });
         const chosenList = sourceDetails.createDiv({ cls: 'marginalia-research-chosen' });
-        sourceDetails.createEl('p', { cls: 'marginalia-research-source-hint', text: i18nT('Or tick files in this vault:') });
-        const search = sourceDetails.createEl('input', { attr: { type: 'search', placeholder: i18nT('Filter source files'), 'aria-label': i18nT('Filter source files') } });
-        const sourceList = sourceDetails.createDiv({ cls: 'marginalia-research-sources' });
+        const pickDetails = sourceDetails.createEl('details', { cls: 'marginalia-research-pick' });
+        pickDetails.createEl('summary', { text: i18nT('Or tick individual files from this vault') });
+        const search = pickDetails.createEl('input', { attr: { type: 'search', placeholder: i18nT('Filter source files'), 'aria-label': i18nT('Filter source files') } });
+        const sourceList = pickDetails.createDiv({ cls: 'marginalia-research-sources' });
         const renderChosen = () => {
             chosenList.empty();
-            sourceSummary.setText(selectedSources.size ? i18nT('Choose sources ({0} selected)', String(selectedSources.size)) : i18nT('Choose sources'));
+            sourceSummary.setText(selectedSources.size ? i18nT('Choose sources ({0} selected)', String(selectedSources.size)) : '');
             if (!selectedSources.size) { chosenList.createEl('p', { cls: 'marginalia-research-source-hint', text: i18nT('No sources selected yet.') }); return; }
             for (const source of selectedSources) {
                 const row = chosenList.createDiv({ cls: 'marginalia-research-chosen-row' });
@@ -163,9 +213,9 @@ class ResearchPanel {
             catch (err) { new Notice(i18nT('Could not open the picker: {0}', (err as Error).message)); }
         };
         const actionButton = (text: string, onClick: () => void) => { const b = actions.createEl('button', { text }); b.onclick = (e) => { e.preventDefault(); onClick(); }; };
-        actionButton(i18nT('+ Add a vault folder'), () => new VaultFolderPicker(this.app, addVaultFolder).open());
-        actionButton(i18nT('+ Add files from this computer'), () => void addFromComputer(false));
-        actionButton(i18nT('+ Add a folder from this computer'), () => void addFromComputer(true));
+        actionButton(i18nT('Browse this vault…'), () => new VaultFolderPicker(this.app, addVaultFolder).open());
+        actionButton(i18nT('+ Add files…'), () => void addFromComputer(false));
+        actionButton(i18nT('Browse a folder on this computer…'), () => void addFromComputer(true));
         search.oninput = renderSources;
         renderChosen();
         renderSources();
@@ -173,11 +223,12 @@ class ResearchPanel {
             form.createEl('p', { cls: 'marginalia-pro-note', text: isFreeEdition()
                 ? i18nT('Marginalia Free runs one full round and starts the second, then pauses. To continue with responses, verification and further rounds, install the Pro files and add a Pro key.')
                 : i18nT('Without a Pro key, research runs one full round and starts the second, then pauses. Paste a Pro license key in Settings → License to continue with responses, verification and further rounds.') });
-        form.createEl('h3', { text: i18nT('Research models') });
-        form.createEl('p', { text: i18nT('Pick the models that research and check each other. Not sure? Choose Suggest models for me: it picks one model from each family you have set up. Models from different families (for example Claude and GPT) check each other independently; models from the same family only compare notes.') });
-        const familyList = form.createDiv();
-        const familyWarning = form.createEl('p', { cls: 'marginalia-research-model-warning' });
-        form.createEl('p', { cls: 'marginalia-research-model-info', text: i18nT('Model descriptions follow each maker’s own model list as of {0}. Names describe a model’s place in its maker’s line-up, not a ranking across makers.', MODEL_NAMES_AS_OF) });
+        const step3 = stepCard(form, '3', i18nT('Which AI models should do the research?'), i18nT('Use two or more from different companies so they check each other’s work. Not sure? Press Suggest models for me.'));
+        const familyList = step3.createDiv({ cls: 'marginalia-research-families' });
+        const familyWarning = step3.createEl('p', { cls: 'marginalia-research-model-warning' });
+        const modelNotes = step3.createEl('details', { cls: 'marginalia-research-quiet' });
+        modelNotes.createEl('summary', { text: i18nT('About these model names') });
+        modelNotes.createEl('p', { cls: 'marginalia-research-model-info', text: i18nT('Model descriptions follow each maker’s own model list as of {0}. Names describe a model’s place in its maker’s line-up, not a ranking across makers.', MODEL_NAMES_AS_OF) });
         const choices: {
             provider: HTMLSelectElement;
             model: HTMLInputElement;
@@ -232,7 +283,7 @@ class ResearchPanel {
             const modelCell = row.createDiv({ cls: 'marginalia-research-model-cell' });
             const picker = modelCell.createEl('select', { attr: { 'aria-label': i18nT('Research model') } });
             const model = modelCell.createEl('input', { attr: { 'aria-label': i18nT('Other model ID'), placeholder: i18nT('Model ID') } });
-            const suggestions = form.createEl('datalist');
+            const suggestions = step3.createEl('datalist');
             const listId = `marginalia-research-models-${modelNumber}-${Date.now()}`;
             suggestions.id = listId;
             model.setAttribute('list', listId);
@@ -278,7 +329,7 @@ class ResearchPanel {
             updateWarning();
         };
         if (!providers.length)
-            form.createEl('p', { cls: 'marginalia-research-error', text: i18nT('No research runtimes are available. Set up Claude Code, Codex, or a provider in Settings first.') });
+            step3.createEl('p', { cls: 'marginalia-research-error', text: i18nT('No research runtimes are available. Set up Claude Code, Codex, or a provider in Settings first.') });
         // Last lineup first, then the chat's main model: never a guess from an alphabetical list.
         const remembered = (this.settings.researchFamilies ?? []).filter(available);
         if (remembered.length)
@@ -286,9 +337,9 @@ class ResearchPanel {
                 addFamily(f);
         else if (providers.length)
             addFamily(available({ providerId: this.settings.primaryProviderId, model: this.settings.primaryModel }) ? { providerId: this.settings.primaryProviderId, model: this.settings.primaryModel } : undefined);
-        const add = form.createEl('button', { text: i18nT('Add a model'), attr: { type: 'button' } });
+        const add = step3.createEl('button', { text: i18nT('+ Add another model'), attr: { type: 'button' } });
         add.onclick = () => addFamily();
-        if (providers.length) this.button(form, i18nT('Suggest models for me'), () => {
+        if (providers.length) this.button(step3, i18nT('Suggest models for me'), () => {
             const lineup = suggestLineup(providers.map(p => ({ id: p.id, models: modelsFor(p.id).filter(m => m !== 'default') })));
             if (!lineup.length) { new Notice(i18nT('No models to suggest yet. Add a provider in Settings.')); return; }
             familyList.empty(); for (const choice of choices) choice.suggestions.remove(); choices.splice(0); refreshers.splice(0);
@@ -297,7 +348,7 @@ class ResearchPanel {
         });
         const savedTeam = agentTeamSettings(this.settings);
         const team = savedTeam ? { ...savedTeam, agents: savedTeam.agents.filter(a => !a.purpose || a.purpose === 'research') } : undefined;
-        if (team?.agents.length) this.button(form, i18nT('Use research agent models'), () => {
+        if (team?.agents.length) this.button(step3, i18nT('Use research agent models'), () => {
             const valid = team.agents.filter(a => available(a));
             familyList.empty(); for (const choice of choices) choice.suggestions.remove(); choices.splice(0); refreshers.splice(0);
             for (const agent of valid) {
@@ -308,7 +359,9 @@ class ResearchPanel {
         });
         const permittedTools = [...new Set((team?.agents ?? []).flatMap(a => a.tools.filter(t => t.includes('_') && !/^(marginalia|research)_/.test(t))))];
         const selectedTools = new Set<string>();
-        const toolsSection = form.createEl('details');
+        const step4 = form.createEl('details', { cls: 'marginalia-research-step marginalia-research-advanced' });
+        step4.createEl('summary', { text: i18nT('Advanced options (optional)') });
+        const toolsSection = step4.createEl('details');
         toolsSection.createEl('summary', { text: i18nT('Research connectors') });
         toolsSection.createEl('p', { text: i18nT('Choose which external tools every model in this investigation may use to search and retrieve sources. Source snapshots may be sent to these connectors. Your choice is saved with this investigation. Direct browsing and further delegation remain disabled.') });
         if (!permittedTools.length) toolsSection.createEl('p', { text: i18nT('Add research agents and permitted connector tools under Settings → Agent team to offer them here. Without research tools, choose source files above.') });
@@ -318,11 +371,11 @@ class ResearchPanel {
             label.createSpan({ text: i18nT(tool) });
             check.onchange = () => { if (check.checked) selectedTools.add(tool); else selectedTools.delete(tool); };
         }
-        const budgetDetails = form.createEl('details');
-        budgetDetails.createEl('summary', { text: i18nT('Rigor, budgets and tools') });
+        const budgetDetails = step4.createEl('details');
+        budgetDetails.createEl('summary', { text: i18nT('How long and how thorough') });
         const limits = { ...DEFAULT_LIMITS };
         const inputs = new Map<keyof Limits, HTMLInputElement>();
-        for (const [key, label] of [['rounds', i18nT('Maximum challenge rounds')], ['concurrency', i18nT('Concurrent model tasks')], ['invocations', i18nT('Maximum model invocations')], ['minutes', i18nT('Active time budget (minutes)')], ['taskSeconds', i18nT('Task deadline (seconds)')], ['contextChars', i18nT('Context budget (characters)')], ['outputChars', i18nT('Output budget (characters)')], ['retries', i18nT('Retries per attempt')]] as [
+        for (const [key, label] of [['rounds', i18nT('Rounds of challenge and response')], ['concurrency', i18nT('Concurrent model tasks')], ['invocations', i18nT('Maximum model invocations')], ['minutes', i18nT('Active time budget (minutes)')], ['taskSeconds', i18nT('Task deadline (seconds)')], ['contextChars', i18nT('Context budget (characters)')], ['outputChars', i18nT('Output budget (characters)')], ['retries', i18nT('Retries per attempt')]] as [
             keyof Limits,
             string
         ][]) {
@@ -335,8 +388,25 @@ class ResearchPanel {
         const pythonLabel = budgetDetails.createEl('label');
         const python = pythonLabel.createEl('input', { attr: { type: 'checkbox' } });
         pythonLabel.createSpan({ text: i18nT('Allow sandboxed Python tests on selected source snapshots') });
+        refillSelect.onchange = () => {
+            const old = past.find(t => t.id === refillSelect.value);
+            if (!old) return;
+            question.value = old.question;
+            fillProjects(old.project);
+            if (project.value !== old.project) fillProjects();
+            lastProject = project.value;
+            selectedSources.clear();
+            const paths = this.service.forum.items(old.id).filter(i => i.kind === 'source' && i.author === 'human').map(i => (typeof i.data.originalPath === 'string' ? i.data.originalPath : '')).filter(Boolean);
+            addSources(paths.filter(p => path.isAbsolute(p) || this.app.vault.getAbstractFileByPath(p)));
+            const missing = paths.length - selectedSources.size;
+            familyList.empty(); for (const choice of choices) choice.suggestions.remove(); choices.splice(0); refreshers.splice(0);
+            for (const f of old.families) if (available(f)) addFamily({ providerId: f.providerId, model: f.model, family: f.family });
+            if (!choices.length) addFamily();
+            renderChosen(); renderSources();
+            new Notice(missing > 0 ? i18nT('Filled in from the earlier investigation. {0} of its files could not be found.', String(missing)) : i18nT('Filled in from the earlier investigation. Change anything you like, then start.'));
+        };
         const error = form.createEl('p', { cls: 'marginalia-research-error', attr: { role: 'alert' } });
-        const start = form.createEl('button', { text: this.hooks ? i18nT('Start in background') : i18nT('Start research'), cls: 'mod-cta', attr: { type: 'button' } });
+        const start = form.createEl('button', { text: this.hooks ? i18nT('Start research') : i18nT('Start research'), cls: 'mod-cta marginalia-research-start', attr: { type: 'button' } });
         start.onclick = async () => {
             start.disabled = true;
             error.setText(i18nT('Capturing source snapshots…'));
@@ -376,6 +446,7 @@ class ResearchPanel {
         this.button(controls, i18nT('Resume'), () => this.hooks ? this.hooks.startInBackground(this.selected) : this.launch());
         this.button(controls, i18nT('Change available models'), () => this.changeFamilies());
         this.button(controls, i18nT('Stop'), () => this.service.engine.pause(this.selected, true));
+        this.button(controls, i18nT('Open in the agent forum'), () => { const id = this.selected; void this.service.copyToForum(id).then(() => { if (this.hooks?.showForum) this.hooks.showForum(this.service.forumTopic(id)); else new Notice(i18nT('Open the chat, then choose More → Show research forum.')); }).catch(err => new Notice(i18nT('Could not open the forum: {0}', err instanceof Error ? err.message : String(err)))); });
         this.button(controls, i18nT('Export report and record'), () => void this.export());
         const filter = controls.createEl('select', { attr: { 'aria-label': i18nT('Research records') } });
         for (const [value, label] of [['report', i18nT('Findings')], ['challenge', i18nT('Challenges and responses')], ['evidence', i18nT('Evidence and sources')], ['discovery', i18nT('Discoveries and hypotheses')], ['branch', i18nT('Proposed branches')], ['gap', i18nT('Unresolved questions')], ['history', i18nT('Report versions and changes')], ['tasks', i18nT('Agent activity')], ['all', i18nT('Shared forum')]])
@@ -383,7 +454,9 @@ class ResearchPanel {
         filter.value = this.filter;
         filter.onchange = () => { this.filter = filter.value; this.signature = ''; this.refresh(); };
         this.button(controls, i18nT('Add human challenge or note'), () => this.annotate());
-        this.button(controls, i18nT('Delete investigation'), () => this.deleteInvestigation());
+        this.button(controls, i18nT('Start a new one from this'), () => { const id = this.selected; select.value = ''; this.selected = ''; form.classList.remove('marginalia-hidden'); controls.classList.add('marginalia-hidden'); refillSelect.value = id; refillSelect.onchange?.(new Event('change')); });
+        const del = controls.createEl('button', { text: i18nT('Delete investigation'), cls: 'mod-warning', attr: { type: 'button' } });
+        del.onclick = () => { try { this.deleteInvestigation(); } catch (err) { new Notice(err instanceof Error ? i18nT(err.message) : i18nT(String(err))); } };
         this.progress = this.contentEl.createDiv({ cls: 'marginalia-research-progress', attr: { role: 'status', 'aria-live': 'polite' } });
         this.ledger = this.contentEl.createDiv({ cls: 'marginalia-research-ledger' });
         this.refresh();
@@ -391,7 +464,7 @@ class ResearchPanel {
     }
     private field(parent: HTMLElement, label: string, tag: 'input'): HTMLInputElement;
     private field(parent: HTMLElement, label: string, tag: 'textarea'): HTMLTextAreaElement;
-    private field(parent: HTMLElement, label: string, tag: 'input' | 'textarea'): HTMLInputElement | HTMLTextAreaElement { const row = parent.createDiv({ cls: 'marginalia-research-field' }); const id = `research-${Math.random().toString(36).slice(2)}`; row.createEl('label', { text: i18nT(label), attr: { for: id } }); return row.createEl(tag, { attr: { id } }); }
+    private field(parent: HTMLElement, label: string, tag: 'input' | 'textarea'): HTMLInputElement | HTMLTextAreaElement { const row = parent.createDiv({ cls: 'marginalia-research-field' }); const id = `research-${Math.random().toString(36).slice(2)}`; if (label) row.createEl('label', { text: i18nT(label), attr: { for: id } }); return row.createEl(tag, { attr: { id } }); }
     private button(parent: HTMLElement, text: string, fn: () => void): void { const b = parent.createEl('button', { text, attr: { type: 'button' } }); b.onclick = () => { try {
         fn();
         this.signature = '';

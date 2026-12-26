@@ -494,3 +494,9 @@ checks. Reports embed Marginalia Sans, the edition's sans font (Geist in the
 free and pro editions); unsupported glyphs use system font fallbacks. The build
 also copies that font into `fonts/MarginaliaSans.ttf` for sandboxed matplotlib
 charts.
+
+## Data files the analysis tools read (Pro and Team)
+
+`marginalia_describe_data` reads, in addition to Excel and delimited text: Parquet, Feather/Arrow, ORC, Avro, SPSS (`.sav`, `.zsav`, `.por`), Stata (`.dta`), SAS (`.sas7bdat`, `.xpt`), JSON, JSON Lines, XML, OpenDocument spreadsheets (`.ods`), HDF5, NetCDF, MATLAB (`.mat`), and compressed files (`.gz`, `.bz2`, `.xz`, `.zst`, `.zip`) around any of these. A damaged file is named in the error; a missing library says which one to install.
+
+The runtime installer adds the libraries these need (pyarrow, pyreadstat, h5py, netCDF4, xarray, fastavro, python-calamine, odfpy, zstandard, PyTables) plus scikit-learn, seaborn, plotly, SQLAlchemy and BeautifulSoup for Python, and the tidyverse, haven, readxl, arrow, data.table, lme4 and others for R. Python downloads about 220 MB on a Mac and up to about 540 MB on Windows; R about 430 to 590 MB. Geospatial formats (GeoPackage, shapefile) are not included.

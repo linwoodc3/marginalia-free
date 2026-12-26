@@ -5,7 +5,7 @@ import { buildHelp } from './scripts/build-help.mjs';
 import { freeSourcePlugin, freeStandInPlugin } from './scripts/paid-modules.mjs';
 import { buildPayload } from './scripts/self-contained-payload.mjs';
 import { BUILD_RECORD, applyFontRegion, checkFontFiles, editionDefines, fontRedirectPlugin, fontSet, readEdition } from './scripts/font-editions.mjs';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -49,7 +49,18 @@ try { signInApps = JSON.parse(process.env.MARGINALIA_SIGN_IN_APPS || (existsSync
 catch (error) { console.warn(`sign-in apps ignored: ${error.message}`); }
 // A copy of the checkout (git worktree) has no git-ignored file, so one-click sign-in silently drops out.
 if (mode === 'build') console.log(`[marginalia] built-in sign-in apps: ${Object.keys(signInApps).join(', ') || 'NONE'}`);
-const defines = { ...editionDefines(edition), __MARGINALIA_HELP__: JSON.stringify(buildHelp(__dirname)), __MARGINALIA_SIGN_IN_APPS__: JSON.stringify(signInApps) };
+// The Python/R installer script and its checksum-locked package lists, packed into main.js so the three Pro and Team
+// files can install Marginalia's Python from Settings (src/services/analysisRuntimeInstall.ts). Not in Free.
+function runtimeInstallerPayload() {
+  if (edition === 'free') return '';
+  const base = path.join(__dirname, 'skills/marginalia-obsidian-sync');
+  try {
+    const files = { 'scripts/runtimes.mjs': readFileSync(path.join(base, 'scripts/runtimes.mjs'), 'utf8') };
+    for (const name of readdirSync(path.join(base, 'runtimes'))) files[`runtimes/${name}`] = readFileSync(path.join(base, 'runtimes', name), 'utf8');
+    return JSON.stringify(files);
+  } catch (error) { console.warn(`runtime installer not packed: ${error.message}`); return ''; }
+}
+const defines = { ...editionDefines(edition), __MARGINALIA_HELP__: JSON.stringify(buildHelp(__dirname)), __MARGINALIA_SIGN_IN_APPS__: JSON.stringify(signInApps), __MARGINALIA_RUNTIME_INSTALLER__: JSON.stringify(runtimeInstallerPayload()) };
 
 const config = {
   entryPoints: [path.join(__dirname, 'src/main.ts')],

@@ -7493,3 +7493,45 @@ summary.marginalia-history-group-label.is-folder.has-running .marginalia-history
 @media (prefers-reduced-motion: reduce) {
   .marginalia-chat-tool-header.is-running[data-helper-role] .marginalia-chat-task-icon { animation: none; }
 }
+
+/* Research: start form as three plain steps. One accent (the Start button); everything else neutral. */
+.marginalia-research { font-family: marginalia-sans, var(--font-interface); }
+.marginalia-research h2 { font-size: 1.6em; font-weight: 650; margin-bottom: 4px; }
+.marginalia-research-lede { color: var(--text-muted); max-width: 60ch; margin: 0 0 18px; line-height: 1.5; }
+.marginalia-research-step { border: 0; border-top: 1px solid var(--background-modifier-border); background: transparent; border-radius: 0; padding: 18px 0 8px; margin: 0; }
+.marginalia-research-step-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 10px; }
+.marginalia-research-step-number { flex: none; color: var(--text-faint); font-size: 1.6em; font-weight: 650; line-height: 1; min-width: 1ch; }
+.marginalia-research-step-head h3 { margin: 0; font-size: 1.15em; font-weight: 650; color: var(--text-normal); }
+.marginalia-research-step-hint { margin: 2px 0 0; color: var(--text-muted); font-size: var(--font-ui-small); }
+.marginalia-research-step .marginalia-research-field { margin: 0; }
+.marginalia-research-step textarea { width: 100%; min-height: 96px; padding: 12px 14px; border-radius: 8px; font-size: var(--font-ui-medium); line-height: 1.5; resize: vertical; background: var(--background-primary); border: 1px solid var(--background-modifier-border); }
+.marginalia-research-step textarea:focus { border-color: var(--text-normal); box-shadow: none; }
+.marginalia-research-project-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.marginalia-research-project-label { color: var(--text-muted); font-size: var(--font-ui-small); }
+.marginalia-research-project-row select { min-width: 200px; }
+.marginalia-research-step button:not(.mod-cta) { border-radius: 8px; background: transparent; border: 1px solid var(--background-modifier-border); box-shadow: none; color: var(--text-normal); }
+.marginalia-research-step button:not(.mod-cta):hover { background: var(--background-modifier-hover); }
+.marginalia-research-source-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.marginalia-research-count { font-weight: 650; margin: 2px 0 6px; color: var(--text-normal); }
+.marginalia-research-count:empty { display: none; }
+.marginalia-research-chosen { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.marginalia-research-chosen > .marginalia-research-source-hint { width: 100%; }
+.marginalia-research-chosen-row { background: var(--background-secondary); border: 0; border-radius: 999px; padding: 2px 4px 2px 12px; max-width: 100%; }
+.marginalia-research-chosen-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch; }
+.marginalia-research-quiet, .marginalia-research-pick { margin: 6px 0; }
+.marginalia-research-quiet > summary, .marginalia-research-pick > summary, .marginalia-research-advanced > summary { cursor: pointer; color: var(--text-muted); font-size: var(--font-ui-small); }
+.marginalia-research-advanced { padding-top: 14px; }
+.marginalia-research-families .marginalia-research-family { background: transparent; border: 1px solid var(--background-modifier-border); border-radius: 10px; padding: 10px; }
+.marginalia-research-family button { width: auto; justify-self: start; padding: 4px 12px; }
+.marginalia-research-start { display: block; margin: 22px 0 8px auto; padding: 11px 32px; font-size: var(--font-ui-medium); font-weight: 650; border-radius: 10px; }
+.marginalia-research-refill { margin: 4px 0 10px; }
+.marginalia-research-refill select { max-width: 100%; }
+.marginalia-research-start { height: auto; line-height: 1.3; }
+.marginalia-research-step > button { margin: 10px 8px 0 0; height: auto; padding: 6px 14px; }
+.marginalia-research-progress:empty { display: none; }
+.marginalia-research-family button { height: auto; }
+.marginalia-research-source-actions button, .marginalia-research-project-row button { height: auto; padding: 6px 12px; }
+
+/* The help guide shown inside Obsidian when no browser opens it. */
+.marginalia-help-modal { width: 90vw; max-width: 1100px; }
+.marginalia-help-frame { width: 100%; height: 75vh; border: 0; }

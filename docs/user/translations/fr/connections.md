@@ -26,7 +26,7 @@ Le menu **…** sous la zone de message contient **Connexions** pour voir quels 
 | Outlook, Calendrier Microsoft, OneDrive et services professionnels pris en charge | **Microsoft** ; choisissez une connexion professionnelle/scolaire ou personnelle |
 | Notion, Jira, Dropbox, Linear et autres applications de travail listées | Le service nommé sous **Connecter vos comptes** |
 | Un fournisseur de messagerie avec accès IMAP | **Autre messagerie** et un mot de passe d’application ou un mot de passe de passerelle (bridge) |
-| Un service sans choix direct | **Plus de services via Pipedream** ou **Ajouter un connecteur** |
+| Un service sans choix direct | **Connecteurs des places de marché** ou **Ajouter un connecteur** |
 
 IMAP est un mode de connexion pour lire les e-mails, et un mot de passe d’application est un mot de passe distinct délivré par le fournisseur de messagerie. MCP est le protocole de connecteurs utilisé par certains outils extérieurs. Vous n’avez pas besoin de configurer MCP pour utiliser un bouton de compte intégré.
 

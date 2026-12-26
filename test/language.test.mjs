@@ -4,7 +4,6 @@ import { buildSync } from 'esbuild';
 import { createRequire } from 'node:module';
 import { writeFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { PAID_SKIP } from './helpers/edition.mjs';
 
 const out = path.resolve('.language.test.cjs');
 buildSync({ entryPoints: ['src/services/language.ts'], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'silent' });
@@ -114,7 +113,7 @@ test('plugin and connection controls preserve supplied names in every locale', (
   } finally { rmSync(catalogOut, { force: true }); }
 });
 
-test('connector inspection warnings and recovery have copy in every locale', { skip: PAID_SKIP }, () => {
+test('connector inspection warnings and recovery have copy in every locale', () => {
   const catalogOut = path.resolve('.connectorInspectorSafetyCopy.test.cjs');
   try {
     buildSync({ entryPoints: ['src/services/connectorInspectorSafetyCopy.ts'], bundle: true, platform: 'node', format: 'cjs', outfile: catalogOut, logLevel: 'silent' });

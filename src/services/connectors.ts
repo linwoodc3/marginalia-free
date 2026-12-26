@@ -1,10 +1,9 @@
 import { activePolicy, connectorAllowed } from './adminPolicy';
-import { hasProFeature } from '../license/gate';
 import type { MarginaliaSettings } from '../types';
 import { augmentedPath } from '../agent/runtimeDetector';
 import { githubHostKind } from './githubDeviceFlow';
 import { githubConnectionsOf, githubConnectorPlans, githubHostedMcpUrl } from './githubConnections';
-import { discoverInstalledAgentCapabilities, type InstalledAgentCapabilities, type OpenCodeMcpConfig } from './agentCapabilityRegistry';
+import { discoverInstalledAgentCapabilities, platformMcpCommand, type InstalledAgentCapabilities, type OpenCodeMcpConfig } from './agentCapabilityRegistry';
 
 import { t } from '../i18n/t';
 /**
@@ -19,10 +18,8 @@ export const CONNECTOR_ORIGIN_GITHUB = 'marginalia_github';
 
 /** GitHub's hosted MCP server for github.com. */
 export const GITHUB_MCP_URL = 'https://api.githubcopilot.com/mcp/';
-export const GMAIL_MCP_URL = '';
-export const GMAIL_READONLY_SCOPE = '';
-export const PIPEDREAM_MCP_URL = '';
-export { HOSTED_CONNECTOR_SERVICES, CONNECTION_AUDIENCES, CONNECTION_GROUPS, servicesFor, type HostedService, type ConnectionAudience } from './connectorCatalog';
+export const GMAIL_MCP_URL = 'https://gmailmcp.googleapis.com/mcp/v1self';
+export const GMAIL_READONLY_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
 
 export function githubHostIsDotCom(host: string | undefined): boolean {
   return githubHostKind(host) === 'dotcom';
@@ -103,25 +100,42 @@ export function emptyConnector(): ConnectorConfig {
 }
 
 /** Google's self-mode endpoint works without MCP form elicitation; the OAuth app is supplied in Settings. */
-export function gmailConnector(): ConnectorConfig { return emptyConnector(); }
-
-export function hostedConnector(): ConnectorConfig { return emptyConnector(); }
+export function gmailConnector(): ConnectorConfig {
+  return { ...emptyConnector(), name: 'gmail', url: GMAIL_MCP_URL, headers: [], oauth: { clientId: '', scope: GMAIL_READONLY_SCOPE } };
+}
 
 /**
  * A remote connector with its own sign-in app (client ID) but no token yet must be signed in,
  * even when the server lists tools without a sign-in (Google's Gmail server does): otherwise the
  * check reads "Working", no Sign in button shows, and every real tool call is refused.
  */
-export function ownConnectorNeedsSignIn(connector: ConnectorConfig | undefined): boolean { return false; }
+export function ownConnectorNeedsSignIn(connector: ConnectorConfig | undefined): boolean {
+  if (!connector || connector.transport !== 'remote') return false;
+  if (connector.signIn?.accessToken) return false;
+  if (connector.headerValue?.trim() || connector.headers?.some((h) => h.value?.trim())) return false;
+  return Boolean(connector.oauth?.clientId?.trim()) || isGmailConnector(connector);
+}
 
 /**
  * Makes a remote connector that came from elsewhere (an OpenCode config, a plugin) Marginalia's own,
  * under the same name and address, so Marginalia's browser sign-in covers it and every agent engine
  * (OpenCode, Claude Code, Codex, built-in) uses that one sign-in. Settings connectors win by name.
  */
-export function adoptConnectorForSignIn(connectors: ConnectorConfig[], name: string, config: Record<string, unknown> | undefined): ConnectorConfig | null { return null; }
+export function adoptConnectorForSignIn(connectors: ConnectorConfig[], name: string, config: Record<string, unknown> | undefined): ConnectorConfig | null {
+  if (config?.type !== 'remote' || typeof config.url !== 'string' || !/^https?:\/\//i.test(config.url)) return null;
+  const existing = connectors.find((c) => c.transport === 'remote' && connectorNameFrom(c.name) === name);
+  if (existing) return existing;
+  const oauth = config.oauth && typeof config.oauth === 'object' ? config.oauth as { clientId?: unknown; clientSecret?: unknown; scope?: unknown } : undefined;
+  const adopted: ConnectorConfig = { ...emptyConnector(), name, url: config.url, headers: [],
+    ...(typeof oauth?.clientId === 'string' && oauth.clientId ? { oauth: { clientId: oauth.clientId, ...(typeof oauth.clientSecret === 'string' ? { clientSecret: oauth.clientSecret } : {}), ...(typeof oauth.scope === 'string' ? { scope: oauth.scope } : {}) } } : {}) };
+  connectors.push(adopted);
+  return adopted;
+}
 
-export function isGmailConnector(connector: ConnectorConfig): boolean { return false; }
+export function isGmailConnector(connector: ConnectorConfig): boolean {
+  try { return new URL(connector.url).hostname === 'gmailmcp.googleapis.com'; }
+  catch { return false; }
+}
 
 /** Lowercase letters, digits, `-` and `_`, matching how the runtime names tools. */
 export function connectorNameFrom(raw: string): string {
@@ -138,7 +152,35 @@ export function splitCommandLine(command: string): string[] {
 }
 
 /** The runtime config for one Settings connector, or null while it is incomplete. */
-export function connectorServerConfig(connector: ConnectorConfig): Record<string, unknown> | null { return null; }
+export function connectorServerConfig(connector: ConnectorConfig): Record<string, unknown> | null {
+  if (!connectorNameFrom(connector.name)) return null;
+  if (connector.transport === 'local') {
+    const command = splitCommandLine(connector.command);
+    const environment = nameValueRecord(connector.env);
+    return command.length > 0 ? { type: 'local', command: platformMcpCommand(command), enabled: true, ...(Object.keys(environment).length ? { environment } : {}) } : null;
+  }
+  const url = connector.url.trim();
+  if (!/^https?:\/\//i.test(url)) return null;
+  const headers = nameValueRecord(connectorHeaders(connector));
+  // Marginalia's own sign-in wins over any older OpenCode-only browser sign-in.
+  if (connector.signIn?.accessToken && !headers.Authorization) headers.Authorization = `Bearer ${connector.signIn.accessToken}`;
+  // With a key in the headers, never fall back to a browser sign-in: a refused key should say so.
+  const clientId = connector.oauth?.clientId.trim();
+  const clientSecret = connector.oauth?.clientSecret?.trim();
+  if (isGmailConnector(connector) && (!clientId || !clientSecret) && !Object.keys(headers).length) return null;
+  const oauth = Object.keys(headers).length
+    ? false
+    : clientId
+      ? { clientId, ...(clientSecret ? { clientSecret } : {}), ...(connector.oauth?.scope?.trim() ? { scope: connector.oauth.scope.trim() } : {}) }
+      : undefined;
+  return {
+    type: 'remote',
+    url,
+    enabled: true,
+    ...(Object.keys(headers).length ? { headers } : {}),
+    ...(oauth !== undefined ? { oauth } : {}),
+  };
+}
 
 export function connectorTransport(server: Record<string, unknown> | undefined): string {
   return server?.type === 'remote' ? 'remote' : server?.type === 'local' ? 'local' : 'other';
@@ -154,21 +196,27 @@ export function applyConnectorSettings(
   capabilities: InstalledAgentCapabilities,
   settings: Pick<MarginaliaSettings, 'connectors' | 'disabledConnectorNames'> & Partial<Pick<MarginaliaSettings, 'githubConnection' | 'githubConnections'>>,
   searchPath: string = augmentedPath(),
-  /** Connectors added in Settings (one-click and custom) are a Pro feature in the free edition; GitHub and plugin connectors are not. */
-  allowSettingsConnectors = true,
 ): InstalledAgentCapabilities {
-      const mcpServers: OpenCodeMcpConfig = { ...capabilities.mcpServers };
-      const mcpServerSources: Record<string, string> = { ...capabilities.mcpServerSources };
-      for (const plan of githubConnectorPlans(githubConnectionsOf(settings), searchPath)) {
-        if (!plan.config) continue;
-        mcpServers[plan.name] = plan.config;
-        mcpServerSources[plan.name] = CONNECTOR_ORIGIN_GITHUB;
-      }
-      for (const name of settings.disabledConnectorNames ?? []) {
-        delete mcpServers[name]; delete mcpServerSources[name];
-      }
-      return { ...capabilities, mcpServers, mcpServerSources };
-    }
+  const mcpServers: OpenCodeMcpConfig = { ...capabilities.mcpServers };
+  const mcpServerSources: Record<string, string> = { ...capabilities.mcpServerSources };
+  for (const plan of githubConnectorPlans(githubConnectionsOf(settings), searchPath)) {
+    if (!plan.config) continue;
+    mcpServers[plan.name] = plan.config;
+    mcpServerSources[plan.name] = CONNECTOR_ORIGIN_GITHUB;
+  }
+  for (const connector of settings.connectors ?? []) {
+    const config = connectorServerConfig(connector);
+    if (!config) continue;
+    const name = connectorNameFrom(connector.name);
+    mcpServers[name] = config;
+    mcpServerSources[name] = CONNECTOR_ORIGIN_SETTINGS;
+  }
+  for (const name of settings.disabledConnectorNames ?? []) {
+    delete mcpServers[name];
+    delete mcpServerSources[name];
+  }
+  return { ...capabilities, mcpServers, mcpServerSources };
+}
 
 /**
  * Plugin folders Marginalia always looks in, set once at startup: plugins
@@ -198,7 +246,7 @@ export function setGitHubTokenRefresher(refresher: (() => Promise<void>) | null)
   githubTokenRefresher = refresher;
 }
 let hostedTokenRefresher: (() => Promise<void>) | null = null;
-export function setHostedTokenRefresher(refresher: (() => Promise<void>) | null): void {}
+export function setHostedTokenRefresher(refresher: (() => Promise<void>) | null): void { hostedTokenRefresher = refresher; }
 
 /** Every installed plugin, OpenCode connector and Settings connector, minus anything turned off. */
 function pluginFoldersFor(settings: MarginaliaSettings): string[] {
@@ -211,7 +259,7 @@ export async function discoverAgentCapabilitiesForSettings(settings: MarginaliaS
   if (githubTokenRefresher) await githubTokenRefresher().catch((err) => console.warn('[Marginalia] GitHub sign-in renewal failed:', err));
   if (hostedTokenRefresher) await hostedTokenRefresher().catch((err) => console.warn('[Marginalia] Hosted connector renewal failed:', err));
   const discovered = await discoverInstalledAgentCapabilities(undefined, pluginFoldersFor(settings), settings.ignoredAgentPluginKeys, bundledPluginRoots);
-  const result = applyConnectorSettings(discovered, settings, undefined, hasProFeature('connectors'));
+  const result = applyConnectorSettings(discovered, settings);
   // The organization policy decides which connectors any conversation may use (services/adminPolicy.ts).
   const policy = activePolicy();
   if (policy) for (const [name, config] of Object.entries(result.mcpServers)) if (!connectorAllowed(name, config, policy)) delete result.mcpServers[name];
@@ -226,7 +274,7 @@ export async function discoverAgentCapabilitiesForSettings(settings: MarginaliaS
 export async function discoverAllAgentCapabilities(settings: MarginaliaSettings): Promise<InstalledAgentCapabilities> {
   if (hostedTokenRefresher) await hostedTokenRefresher().catch((err) => console.warn('[Marginalia] Hosted connector renewal failed:', err));
   const discovered = await discoverInstalledAgentCapabilities(undefined, pluginFoldersFor(settings), [], bundledPluginRoots);
-  return applyConnectorSettings(discovered, { ...settings, disabledConnectorNames: [] }, undefined, hasProFeature('connectors'));
+  return applyConnectorSettings(discovered, { ...settings, disabledConnectorNames: [] });
 }
 
 /** What Settings shows for one connector after Check connectors. */
@@ -267,4 +315,28 @@ export async function describeConnectorStatus(
   status: { status: string; error?: string } | undefined,
   config: Record<string, unknown> | undefined,
   listTools: (config: Record<string, unknown>) => Promise<string[] | null> = async (c) => (await import('./connectorTools')).listConnectorTools(c),
-): Promise<ConnectorCheckView> { return { status: status?.status ?? 'unknown', tone: 'neutral', label: t('Not checked') }; }
+): Promise<ConnectorCheckView> {
+  switch (status?.status) {
+    case 'connected': {
+      if (!config) return { status: 'connected', tone: 'ok', label: t('Working') };
+      try {
+        const tools = await listTools(config);
+        return tools === null
+          ? { status: 'connected', tone: 'ok', label: t('Working'), detail: t('Signed in through your browser. Its tools appear in conversations.') }
+          : { status: 'connected', tone: 'ok', label: t('Working'), tools };
+      } catch (err) {
+        return { status: 'connected', tone: 'ok', label: t('Working'), detail: t("Connected, but its tool list couldn’t be read here: {0}", (err as Error).message) };
+      }
+    }
+    case 'needs_auth':
+      return { status: 'needs_auth', tone: 'warn', label: t('Needs you to sign in'), detail: t('Click Sign in. Your browser opens so you can sign in to the service; Marginalia never sees your password.') };
+    case 'needs_client_registration':
+      return { status: 'needs_client_registration', tone: 'error', label: t('Can’t sign in yet'), detail: t('This service needs a client ID from its maker before you can sign in. Ask them, or use a key in Sign-in headers instead.') };
+    case 'failed':
+      return { status: 'failed', tone: 'error', label: t('Not working'), detail: plainConnectorError(status.error) };
+    case 'disabled':
+      return { status: 'disabled', tone: 'neutral', label: t('Turned off') };
+    default:
+      return { status: 'unknown', tone: 'neutral', label: t('Not checked'), detail: status?.error ? plainConnectorError(status.error) : undefined };
+  }
+}

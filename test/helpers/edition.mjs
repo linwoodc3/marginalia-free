@@ -13,4 +13,4 @@ export const FREE_SOURCE = existsSync(marker) && readFileSync(marker, 'utf8').st
 export const PAID_SKIP = FREE_SOURCE ? 'Pro or Team feature: the Free source leaves it out.' : false;
 
 /** Tool names the Free analysis server leaves out. */
-export const PAID_TOOLS = ['make_evidence_explorer', 'make_movie', 'schedule_draft', 'team_journal', 'year_notes', 'generate_image', 'image_info'];
+export const PAID_TOOLS = ['make_evidence_explorer', 'make_movie', 'team_journal', 'year_notes', 'outlook_draft', 'outlook_hold', 'shared_files', 'image_info'];

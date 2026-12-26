@@ -1,12 +1,15 @@
 # License keys, plans, and billing
 
-**In short:** Free needs no key. For Pro or Team, buy a plan and install the paid files from the link in your license email. Then paste the key into **Settings → Marginalia → License → License key → Use this key**. The key is checked on your computer and works offline. A key alone cannot unlock the Free download.
+**In short:** Free needs no key. For Pro, Manage, or Team, buy a plan and install the paid files from the link in your license email. Then paste the key into **Settings → Marginalia → License → License key → Use this key**. The key is checked on your computer and works offline. A key alone cannot unlock the Free download.
 
-## Turn on Pro or Team
+## Turn on Pro, Manage, or Team
 
 1. Buy a plan on the [pricing page](https://marginalia-plugin.com/pricing). Stripe handles checkout and emails a receipt.
 2. Wait for the license email, which arrives within one business day. It has the paid download link and a key that starts with `MARGINALIA-1.`
-3. Install the three paid files from that link as an update, keeping your `data.json` and chat history.
+3. Install the paid build from the link in the email. Choose the easiest way for your computer:
+   - **Windows or Linux:** download the installer, run it, choose your existing vault, and paste the key when it asks. It installs the paid build and sets up the analysis and AI tools for you. Your settings and chats stay.
+   - **Mac:** download the Mac ZIP. In Marginalia, say "update my Marginalia" and give it the ZIP's location. Your settings and chats stay.
+   - **By hand:** install the three paid files as an update, keeping your `data.json` and chat history.
 4. In Obsidian, open **Settings → Marginalia → License**. Paste the whole key into **License key** and choose **Use this key**.
 5. Check the message under the key. It names your plan and its end date, for example *Marginalia Pro for Contoso, until 2027-12-08.*
 
@@ -44,6 +47,12 @@ Keys are signed by hand and checked offline, so Marginalia never contacts a serv
 - **Refunds:** email [billing@marginalia-plugin.com](mailto:billing@marginalia-plugin.com?subject=Marginalia%20refund).
 
 <details>
+<summary>Manage: one person who manages a team</summary>
+
+Manage is for one person. It adds the manager tools to Pro: Year Notes, the manager start page, and a team journal. It does not include shared folders. If other people start using Marginalia with you, move to Team.
+</details>
+
+<details>
 <summary>Team: 5 people, then more</summary>
 
 One Team plan covers 5 people. Add more people at checkout, at $29.99 a year or $3.99 a month each. To add people later, email billing from the address you paid with. Each person on the team pastes the Team key into their own Marginalia. For a larger organization, email billing for a quote.
@@ -56,9 +65,9 @@ One Team plan covers 5 people. Add more people at checkout, at $29.99 a year or 
 </details>
 
 <details>
-<summary>Do Pro and Team need a different download?</summary>
+<summary>Do Pro, Manage, and Team need a different download?</summary>
 
-Yes. Pro and Team use the same paid build, with the larger skill library and bundled Python analysis tools. Their signed keys select different features. The Free download lacks the paid code, so install the paid files from your license email before using the key. See [Install, update, or remove](install-update-remove.md).
+Yes. Pro, Manage, and Team use the same paid build, with the larger skill library and bundled Python analysis tools. Their signed keys select different features. The Free download lacks the paid code, so install the paid files from your license email before using the key. See [Install, update, or remove](install-update-remove.md).
 </details>
 
 See [Free, Pro, and Team](plans-and-data.md) for what each plan includes.

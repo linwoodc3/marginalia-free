@@ -89,7 +89,7 @@ exit /b %errorlevel%
     },
     {
         'name': 'setup-marginalia<<hex:2e707331>>',
-        'sha256': '9a877778b0bff4f96704dd3b5aa99579e9aeb6f409a6f72a66b4ed3fea3492a4',
+        'sha256': 'f910f1271c001eef750f61b3efdf43603363c3a24c2de6035149ef71755457a8',
         'text': r'''<#
 .SYNOPSIS
   Sets up Marginalia in an Obsidian vault on Windows from the downloaded release ZIP.
@@ -1324,8 +1324,8 @@ exit `$LASTEXITCODE
             if ($wantPython) { if ($pythonGiven) { $runtimeArgs += @('--python-path', $pythonGiven) } else { $runtimeArgs += '--python' } }
             if ($wantR) { if ($rGiven) { $runtimeArgs += @('--r-path', $rGiven) } else { $runtimeArgs += '--r' } }
             $downloads = @()
-            if ($wantPython -and -not $pythonGiven) { $downloads += 'Python (about 300 MB)' }
-            if ($wantR -and -not $rGiven) { $downloads += 'R (about 400 MB)' }
+            if ($wantPython -and -not $pythonGiven) { $downloads += 'Python (about 500 MB)' }
+            if ($wantR -and -not $rGiven) { $downloads += 'R (about 600 MB)' }
             if ($downloads.Count) { Write-Note "Downloading Marginalia's own $($downloads -join ' and '). This takes a few minutes." }
             & $node $runtimesScript @runtimeArgs
             if ($LASTEXITCODE -eq 0) { Write-Ok 'Data analysis is ready.' }

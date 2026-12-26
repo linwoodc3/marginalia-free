@@ -8,7 +8,7 @@
 
 For quick answers, Claude or ChatGPT Desktop may be enough. Use Marginalia when you need to check sources and review changes before sharing a document. It can use a supported Claude or ChatGPT subscription. [Choose and connect your AI](ai-setup.md) explains how.
 
-Free can read files, make documents, and review a Word file. Buy **Pro** for work you repeat with connected accounts, recurring jobs, deeper research, several reviewers, design tools, or optional Python analysis. Buy **Team** for manager tools and shared folders. Your AI service may cost extra. [Compare plans](plans-and-data.md) or [find your kind of work](audience-faqs.md).
+Free can read files, make documents, review a Word file, connect your accounts to read from them, make images with your own key, and run up to three scheduled jobs. Buy **Pro** for deeper research with checked quotes, several reviewers, design tools, movies, unlimited jobs, actions that write to your accounts, or optional Python analysis. Buy **Manage** for the manager tools, or **Team** for shared folders. Your AI service may cost extra. [Compare plans](plans-and-data.md) or [find your kind of work](audience-faqs.md).
 
 To test the value, attach two reports. Ask for a one-page brief that names disagreements and quotes the passages behind each claim. Check those passages yourself. If Free does all you need, keep Free.
 
@@ -32,9 +32,10 @@ Screenshots show an English desktop build captured in December 2026. Labels and 
 | --- | --- |
 | See what Free, Pro, and Team include | [Free, Pro, and Team](plans-and-data.md) |
 | Buy, enter a license key, renew, or cancel | [License keys and billing](license-and-billing.md) |
-| Use connections, deep research, several reviewers, design, images, movies, and Python | [Pro tools](pro-features.md) |
-| Connect mail, calendar, Drive, and other services (Pro) | [Accounts and connections](connections.md) |
-| Run a recurring request (Pro) | [Scheduled jobs](scheduled-jobs.md) |
+| Use deep research, several reviewers, design, movies, and Python | [Pro tools](pro-features.md) |
+| Have several AI models research a question and challenge each other | [Deep research](deep-research.md) |
+| Connect mail, calendar, Drive, and other services | [Accounts and connections](connections.md) |
+| Run a recurring request (three in Free) | [Scheduled jobs](scheduled-jobs.md) |
 | Use manager start, Year Notes, the team journal, and shared folders | [Team tools](team-features.md) |
 
 ## Keep it running and safe

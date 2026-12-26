@@ -35,6 +35,6 @@ test('the guide is offered to the agent and tells it not to invent places', () =
   const guide = whereThingsAreGuide();
   assert.match(guide, /Never invent a menu item or setting/);
   assert.match(guide, /"Save error report"/);
-  assert.match(guide, /Scheduled jobs \(Pro\)/);
+  assert.match(guide, /Scheduled jobs \(three in every plan, more with Pro\)/);
   assert.ok(guide.length < 12000, `guide is ${guide.length} characters; keep it small enough to load on demand`);
 });
