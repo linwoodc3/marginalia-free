@@ -144,6 +144,7 @@ import { readDriveSummarySources } from './services/summarySources';
 import { listCorpusFiles, runSummarizeCorpus } from './skills/summarizeCorpus';
 import { REPORT_QUALITY_GUIDANCE, SKILL_AUTHORING_GUIDANCE, PLUGIN_COACH_GUIDANCE, SKILL_COACH_GUIDANCE, preferredFormatGuidance, visibleWorkProductRequest, wantsPluginCoach, wantsSkillCoach, type WorkTask, type WorkFormat, COACH_DONE_MARKER } from './services/workProducts';
 import { SO_WHAT_GUIDANCE } from './services/soWhatCoach';
+import { NECESSARY_NINE_GUIDANCE } from './services/necessaryNine';
 import { isMovieHtml } from './services/moviePreview';
 import { extractMovieFences } from './services/movieFences';
 import { teamLicenseGuidance } from './services/teamLicenseGuidance';
@@ -2052,6 +2053,7 @@ export class MarginaliaView extends ItemView {
       this.workSourcesGuidance(connectorNames),
       inline('assistant-pages', ASSISTANT_GUIDANCE),
       inline('so-what', SO_WHAT_GUIDANCE),
+      NECESSARY_NINE_GUIDANCE,
       SOURCE_INTEGRITY_GUIDANCE,
       REPORT_QUALITY_GUIDANCE,
       SKILL_AUTHORING_GUIDANCE,
