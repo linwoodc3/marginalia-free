@@ -167,12 +167,16 @@ export function describeDeterministicAnalysis(pluginDir: string): DeterministicA
     'print(json.dumps({"pythonVersion": sys.version.split()[0], "packages": versions}, sort_keys=True))',
   ].join('\n');
 
-  const probe = spawnSync(pythonPath, ['-c', script], {
+  // A Python installed a moment ago starts slowly (cold disk cache; on Windows the antivirus scans each file on
+  // first use), so a short timeout reported a working install as missing. Allow 30 s, and try once more.
+  const runProbe = () => spawnSync(pythonPath, ['-c', script], {
     encoding: 'utf8',
     windowsHide: true,
-    timeout: 8000,
+    timeout: 30000,
     env: isolatedPythonEnv(),
   });
+  let probe = runProbe();
+  if (probe.error || probe.status !== 0) probe = runProbe();
   if (probe.error || probe.status !== 0) {
     return { ...base, runtimeAvailable: false, pythonInstalled: true, pythonVersion: null, packages: emptyPackages() };
   }

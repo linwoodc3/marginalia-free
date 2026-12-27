@@ -64,8 +64,21 @@ export function renderSourceBasis(parent: HTMLElement, records: SourceResult[], 
       if (record.rationale) item.createEl('p', { text: t("Reason: {0}", record.rationale) });
       if (record.assumptions?.length) item.createEl('p', { text: t("Assumptions: {0}", record.assumptions.join('; ')) });
       if (record.sensitivity) item.createEl('p', { text: t("If the assumption changes: {0}", record.sensitivity) });
-      item.createEl('p', { text: t("Claim support (agent assessment): {0}", (record.support_status ?? 'unverified').replace(/_/g, ' ')) });
+      item.createEl('p', { cls: `marginalia-claim-support is-${record.support_status ?? 'unverified'}`, text: claimSupportText(record.support_status, record.basis) });
     }
+  }
+}
+
+/** What the claim's support status means, in a sentence a reader can act on. The status is the agent's reading, never certification. */
+export function claimSupportText(status: string | undefined, basis?: string): string {
+  const own = basis === 'model_knowledge' || basis === 'general_knowledge' || basis === 'assumption';
+  if (own) return t('Not checked against a source: this is background knowledge or an assumption, so treat it as unconfirmed.');
+  switch (status) {
+    case 'directly_supported': return t('Supported: the agent read the source and says it states this directly. The agent’s reading, not a certification.');
+    case 'supported_by_inference': return t('Supported by inference: the agent says this follows from the source but the source does not state it. The agent’s reading, not a certification.');
+    case 'contested': return t('Contested: the agent found sources that disagree about this.');
+    case 'unsupported': return t('Not supported: the agent says the source does not back this claim up.');
+    default: return t('Not rated: the agent did not say whether the source backs this claim. The source and quote above were checked, but whether they support the claim is for you to judge.');
   }
 }
 

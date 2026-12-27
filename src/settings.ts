@@ -67,6 +67,7 @@ import { loadCatalogInputs } from './services/catalogLoader';
 import { renderConnectionBadge, vaultLogoFiles } from './ui/connectionBadge';
 import { CONNECTOR_ORIGIN_GITHUB, CONNECTOR_ORIGIN_SETTINGS, connectorHeaders, describeConnectorStatus, plainConnectorError, CONNECTOR_SIGN_IN_RETURN_ADDRESS, type ConnectorCheckView, type NameValue, connectorNameFrom, connectorServerConfig, connectorTransport, adoptConnectorForSignIn, discoverAgentCapabilitiesForSettings, discoverAllAgentCapabilities, emptyConnector, gmailConnector, isGmailConnector, ownConnectorNeedsSignIn, type ConnectorConfig } from './services/connectors';
 import { MARKETPLACE_CONNECTORS, MARKETPLACES } from './services/connectorCatalog';
+import { JOB_STARTERS } from './services/jobStarters';
 import { googleClientPage, refreshConnectorSignIn, signInConnector, SignInAppProblem } from './services/connectorSignIn';
 import { MAIL_PRESETS, testMailAccount, type MailAccount } from './agent/mailImap';
 import type { ResearchKeys } from './agent/scholarlySearch';
@@ -96,8 +97,8 @@ import { MANAGEMENT_LEVEL_PLAIN } from './services/roleProfile';
 import { normalizeTeamConfig } from './services/teamJournal';
 import { normalizePerformanceGoals } from './services/performanceGoals';
 import { ensureTeamProfile } from './services/teamStore';
-import { hasProFeature, isPersonalEdition, licenseStatus, proFeatureHint } from './license/gate';
-import { REMIND_DAYS } from './license/license';
+import { hasProFeature, isFreeEdition, isPersonalEdition, licenseStatus, proFeatureHint } from './license/gate';
+import { REMIND_DAYS, planName } from './license/license';
 
 import { t as i18nT, tn as i18nTn } from './i18n/t';
 import { openFileInWorkArea } from './ui/previewPlacement';
@@ -1606,7 +1607,7 @@ export class MarginaliaSettingTab extends PluginSettingTab {
     const status = licenseStatus();
     const endingSoon = status.state === 'valid' && (status.daysLeft ?? Infinity) <= REMIND_DAYS;
     const tone = status.state === 'valid' && !endingSoon ? 'ok' : status.state === 'none' ? 'neutral' : 'warn';
-    setStatus(status.state === 'valid' || status.state === 'grace' ? (status.claims?.tier === 'team' ? i18nT('Team') : status.claims?.tier === 'manage' ? i18nT('Manage') : i18nT('Pro')) : i18nT('Free'), tone);
+    setStatus(status.state === 'valid' || status.state === 'grace' ? i18nT(planName(status.claims?.tier)) : i18nT('Free'), tone);
     containerEl.createEl('p', { cls: 'setting-item-description', text: i18nT(status.message) });
     const comparison = containerEl.createEl('details', { cls: 'marginalia-plan-comparison' });
     comparison.createEl('summary', { text: i18nT('Compare Free, Pro, Manage and Team') });
@@ -1635,6 +1636,15 @@ export class MarginaliaSettingTab extends PluginSettingTab {
       for (const value of [free, pro, manage, team]) row.createEl('td', { text: i18nT(value) });
     }
     comparison.createEl('p', { cls: 'setting-item-description', text: i18nT('The Python tools and optional R stack are separate downloads. Your AI provider may charge separately.') });
+    if (isFreeEdition() && status.claims && (status.state === 'valid' || status.state === 'grace')) {
+      // The key is good, but Free does not carry the paid features: say where the paid files come from.
+      new Setting(containerEl)
+        .setName(i18nT('Get the files for your plan'))
+        .setDesc(i18nT('Your key is good, but this is the Free download. The Pro, Manage and Team files are a separate download: use the link in the email with your key, or the install page. Install them over this one; your settings and chats stay.'))
+        .addButton((button) => button.setButtonText(i18nT('Open the install page')).setCta().onClick(() => {
+          void shell.openExternal('https://marginalia-plugin.com/install');
+        }));
+    }
     new Setting(containerEl)
       .setName(i18nT('Plans and payment'))
       .setDesc(i18nT('Compare every edition and see how Pro, Manage and Team payment works on the Marginalia page.'))
@@ -1662,8 +1672,16 @@ export class MarginaliaSettingTab extends PluginSettingTab {
         }
         await this.plugin.saveSettings();
         new Notice(i18nT(result.message));
+        // Read the key back the way the next start will, so a key that did not reach the disk is said out loud now.
+        const onDisk = await this.plugin.licenseKeyOnDisk().catch(() => null);
+        if (!onDisk || onDisk.key.replace(/\s+/g, '') !== this.plugin.settings.licenseKey.replace(/\s+/g, '')) {
+          new Notice(i18nT('The key works now, but it was not saved on this computer, so it would be gone after a restart. Close Marginalia Settings, open them again and paste the key once more. If it happens again, tell support.'), 15000);
+        }
         this.display();
       }));
+    if (this.plugin.licenseKeyUnreadable()) {
+      containerEl.createEl('p', { cls: 'setting-item-description mod-warning', text: i18nT('A license key is saved, but this computer cannot open it. It was saved on another computer or account, or the system keychain refused. Paste the key again to turn paid features back on.') });
+    }
     if (this.plugin.settings.licenseKey) {
       new Setting(containerEl)
         .setName(i18nT('Remove the key'))
@@ -2335,6 +2353,48 @@ export class MarginaliaSettingTab extends PluginSettingTab {
       );
   }
 
+  /** "Start with your job": what works now for a kind of professional, with one-click adds where they exist. */
+  private renderJobStarters(containerEl: HTMLElement): void {
+    new Setting(containerEl).setName(i18nT('Start with your job')).setHeading().setClass('marginalia-settings-subheading');
+    containerEl.createEl('p', { cls: 'setting-item-description', text: i18nT('Choose what you do to see what Marginalia can already do for you, what one click adds, and what is not connected.') });
+    const panel = createDiv({ cls: 'setting-item-description marginalia-job-starter' });
+    const show = (id: string) => {
+      panel.empty();
+      const job = JOB_STARTERS.find((j) => j.id === id);
+      if (!job) return;
+      panel.createEl('strong', { text: i18nT('Works now, with no setup') });
+      const works = panel.createEl('ul');
+      for (const line of job.builtIn) works.createEl('li', { text: i18nT(line) });
+      panel.createEl('strong', { text: i18nT('One step more') });
+      const adds = panel.createEl('ul');
+      for (const add of job.adds) {
+        const li = adds.createEl('li');
+        li.createSpan({ text: `${i18nT(add.text)} ` });
+        if (add.action === 'add-pubmed') {
+          const entry = MARKETPLACE_CONNECTORS.find((c) => c.name === 'PubMed');
+          const done = Boolean(entry && this.plugin.settings.connectors.find((item) => item.url === entry.url));
+          const btn = li.createEl('button', { text: done ? i18nT('Added') : i18nT('Add PubMed') });
+          btn.disabled = done;
+          btn.onclick = async () => {
+            if (!entry) return;
+            btn.disabled = true;
+            this.plugin.settings.connectors.push({ ...emptyConnector(), name: 'pubmed', url: entry.url, headers: [] });
+            await this.plugin.saveSettings();
+            new Notice(i18nT('{0} added. Choose Check connectors to test it.', entry.name), 8000);
+            this.display();
+          };
+        } else if (add.action === 'courtlistener-token') {
+          li.createEl('button', { text: i18nT('Get a CourtListener token') }).onclick = () => { void shell.openExternal('https://www.courtlistener.com/help/api/rest/'); };
+        }
+      }
+      panel.createEl('strong', { text: i18nT('Not connected') });
+      panel.createEl('p', { text: i18nT(job.notConnected) });
+    };
+    new Setting(containerEl).setName(i18nT('What do you do?'))
+      .addDropdown((d) => { d.addOption('', i18nT('Choose…')); for (const job of JOB_STARTERS) d.addOption(job.id, i18nT(job.name)); d.onChange(show); });
+    containerEl.appendChild(panel);
+  }
+
   private renderConnectors(containerEl: HTMLElement, setStatus: (text: string) => void): void {
     containerEl.createEl('p', {
       text: i18nT('Includes connectors set up for OpenCode and those inside installed plugins. Turn one off to leave it out of new conversations, or add your own below. Check connectors shows whether each one works and what it offers.'),
@@ -2348,6 +2408,7 @@ export class MarginaliaSettingTab extends PluginSettingTab {
     containerEl.createEl('p', { cls: 'setting-item-description', text: i18nT('Add a connector from the Claude marketplace or the ChatGPT plugins page. Open a marketplace, copy the address of the connector’s server, and use + Online connector below. The ones listed here are ready to add.') });
     const marketRow = new Setting(containerEl).setName(i18nT('Browse the marketplaces'));
     for (const market of MARKETPLACES) marketRow.addButton((b) => b.setButtonText(i18nT(market.name)).onClick(() => void shell.openExternal(market.url)));
+    this.renderJobStarters(containerEl);
     for (const entry of MARKETPLACE_CONNECTORS) {
       const present = () => this.plugin.settings.connectors.find((item) => item.url === entry.url);
       const row = new Setting(containerEl).setName(i18nT(entry.name)).setDesc(i18nT(entry.note));
@@ -2950,11 +3011,11 @@ export class MarginaliaSettingTab extends PluginSettingTab {
     // Web search
     new Setting(containerEl).setName(i18nT('Web search')).setHeading().setClass('marginalia-settings-subheading');
     containerEl.createEl('p', { cls: 'setting-item-description', text: i18nT('Gives every chat a web_search tool, whatever model you use. Reading a page (web_fetch) needs no service. Claude Code and Codex chats can also use their own web search.') });
-    const web = () => (this.plugin.settings.webSearch ??= { provider: 'off' });
+    const web = () => (this.plugin.settings.webSearch ??= { provider: 'duckduckgo' });
     const provider = web().provider;
     new Setting(containerEl).setName(i18nT('Search service'))
-      .addDropdown((d) => d.addOptions({ off: i18nT('Off'), searxng: WEB_SEARCH_PROVIDERS.searxng.name, brave: WEB_SEARCH_PROVIDERS.brave.name, tavily: WEB_SEARCH_PROVIDERS.tavily.name }).setValue(provider).onChange(async (v) => {
-        web().provider = (['searxng', 'brave', 'tavily'].includes(v) ? v : 'off') as WebSearchProvider;
+      .addDropdown((d) => d.addOptions({ off: i18nT('Off'), duckduckgo: WEB_SEARCH_PROVIDERS.duckduckgo.name, searxng: WEB_SEARCH_PROVIDERS.searxng.name, brave: WEB_SEARCH_PROVIDERS.brave.name, tavily: WEB_SEARCH_PROVIDERS.tavily.name }).setValue(provider).onChange(async (v) => {
+        web().provider = (['duckduckgo', 'searxng', 'brave', 'tavily'].includes(v) ? v : 'off') as WebSearchProvider;
         await this.plugin.saveSettings();
         this.display();
       }));
@@ -3523,10 +3584,31 @@ export class MarginaliaSettingTab extends PluginSettingTab {
           status.setText(i18nT('Starting the Python install…'));
           try {
             await installAnalysisRuntime(this.pluginDirPath(), (line) => status.setText(i18nT(line)));
-            status.setText(i18nT('Python is installed. Choose Check setup to confirm.'));
+            // Confirm Marginalia can find and run what the installer registered, instead of reporting success unchecked.
+            const found = describeDeterministicAnalysis(this.pluginDirPath());
+            if (!found.runtimeAvailable) throw new Error(found.manifestError ?? `Marginalia could not run the Python at ${found.pythonPath}.`);
+            status.setText(i18nT(r('pythonFound', `${found.pythonPath}${found.pythonVersion ? ` (${found.pythonVersion})` : ''}`)));
             new Notice(i18nT('Marginalia Python is installed.'));
           } catch (err) {
             status.setText(i18nT('The Python install did not finish: {0}', (err as Error).message));
+          } finally { button.setDisabled(false); }
+        }));
+    }
+    if (hasProFeature('python_full') && analysisRuntimeInstallerIncluded()) {
+      new Setting(body)
+        .setName(i18nT('Install R (optional)'))
+        .setDesc(i18nT('For R code: ggplot2, dplyr, readr and more. About 1 GB, a few minutes, and an internet connection. Pro, Manage and Team.'))
+        .addButton((button) => button.setButtonText(i18nT('Install R')).onClick(async () => {
+          button.setDisabled(true);
+          status.setText(i18nT('Starting the R install…'));
+          try {
+            await installAnalysisRuntime(this.pluginDirPath(), (line) => status.setText(i18nT(line)), { r: true });
+            const found = describeDeterministicAnalysis(this.pluginDirPath());
+            if (!found.rAvailable) throw new Error(found.manifestError ?? `Marginalia could not run the R at ${found.rPath}.`);
+            status.setText(i18nT("R is installed: {0}", found.rPath));
+            new Notice(i18nT('Marginalia R is installed.'));
+          } catch (err) {
+            status.setText(i18nT('The R install did not finish: {0}', (err as Error).message));
           } finally { button.setDisabled(false); }
         }));
     }

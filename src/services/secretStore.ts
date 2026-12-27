@@ -129,6 +129,8 @@ export class SealedKeep {
     entry.set(key, sealed);
   }
   get(container: object, key: string): string | undefined { return this.map.get(container)?.get(key); }
+  /** Is a top-level setting held sealed because this computer could not open it? */
+  has(key: string): boolean { return this.map.get(ROOT)?.has(key) ?? false; }
   forget(container: object, key: string): void { this.map.get(container)?.delete(key); }
 }
 
@@ -165,7 +167,14 @@ export function sealSecrets<T>(data: T, cipher: SecretCipher | null, keep: Seale
     if (!value) { const held = keep.get(holder, key); if (held) setAt(copy, at, held); return; }
     keep.forget(holder, key);
     if (!cipher || isSealed(value)) return;
-    setAt(copy, at, SEALED_PREFIX + cipher.encrypt(value));
+    // Seal only what this computer can open again right now. A store that encrypts but cannot decrypt would
+    // otherwise turn a good key into an empty one at the next load; saved unsealed, it survives.
+    let sealed: string;
+    try {
+      sealed = cipher.encrypt(value);
+      if (cipher.decrypt(sealed) !== value) return;
+    } catch { return; }
+    setAt(copy, at, SEALED_PREFIX + sealed);
   });
   return copy;
 }

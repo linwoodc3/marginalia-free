@@ -89,7 +89,7 @@ exit /b %errorlevel%
     },
     {
         'name': 'setup-marginalia<<hex:2e707331>>',
-        'sha256': 'f910f1271c001eef750f61b3efdf43603363c3a24c2de6035149ef71755457a8',
+        'sha256': '35d2e1b5b27822f33a4f11c1a3f9b6a9c0c1356db12d15d26089e0c177cacb13',
         'text': r'''<#
 .SYNOPSIS
   Sets up Marginalia in an Obsidian vault on Windows from the downloaded release ZIP.
@@ -260,6 +260,31 @@ function Ask-YesNo([string]$Question, [bool]$Default = $true) {
         if ($answer -eq '') { return $Default }
         if ($answer -in @('y', 'yes')) { return $true }
         if ($answer -in @('n', 'no')) { return $false }
+    }
+}
+
+# One question for the data-analysis programs: 1 Python, 2 R, 3 both, 4 neither. Returns 'python', 'r', 'both' or 'none'.
+# The switches (-NoPython, -NoR, -WithR) and -Yes skip the question; -Yes keeps the earlier default, Python only.
+function Ask-RuntimeChoice([bool]$PythonFixed, [bool]$RFixed) {
+    if ($PythonFixed -or $RFixed -or $NoPython -or $NoR -or $WithR -or $Yes) {
+        $py = $PythonFixed -or (-not $NoPython)
+        $r = $RFixed -or ($WithR -and -not $NoR)
+        if ($py -and $r) { return 'both' } elseif ($py) { return 'python' } elseif ($r) { return 'r' } else { return 'none' }
+    }
+    Write-Host ''
+    Write-Host '    Data analysis (charts, spreadsheets, statistics). Which would you like?'
+    Write-Host '      1  Python  (about 500 MB)  recommended'
+    Write-Host '      2  R       (about 600 MB)'
+    Write-Host '      3  Both'
+    Write-Host '      4  Neither (you can run setup again later)'
+    while ($true) {
+        $answer = (Read-Host '    Choose 1, 2, 3 or 4 [1]').Trim().ToLowerInvariant()
+        switch ($answer) {
+            { $_ -in @('', '1', 'python', 'p') } { return 'python' }
+            { $_ -in @('2', 'r') } { return 'r' }
+            { $_ -in @('3', 'both', 'b') } { return 'both' }
+            { $_ -in @('4', 'none', 'neither', 'n') } { return 'none' }
+        }
     }
 }
 
@@ -1266,8 +1291,9 @@ try {
     $runtimesScript = Join-Path $pluginFolder 'skills\marginalia-obsidian-sync\scripts\runtimes.mjs'
     $pythonGiven = if ($PythonPath) { Clean-PathInput $PythonPath } else { $null }
     $rGiven = if ($RPath) { Clean-PathInput $RPath } else { $null }
-    $wantPython = [bool]$pythonGiven -or ((-not $NoPython) -and (Ask-YesNo 'Set up Python for data analysis (charts, spreadsheets, statistics)?' $true))
-    $wantR = [bool]$rGiven -or ((-not $NoR) -and ($WithR -or (Ask-YesNo 'Set up R as well, for R code (ggplot2, dplyr, readr)?' $false)))
+    $choice = Ask-RuntimeChoice ([bool]$pythonGiven) ([bool]$rGiven)
+    $wantPython = $choice -in @('python', 'both')
+    $wantR = $choice -in @('r', 'both')
     if (($wantPython -or $wantR) -and -not (Test-Path -LiteralPath $runtimesScript)) { throw 'This Marginalia release has no runtime installer (runtimes.mjs). Use a Pro or Team release.' }
     if ($wantPython -and -not $pythonGiven) { $pythonGiven = Select-RuntimeSource 'Python' '^Python 3' { Find-InstalledPython } }
     if ($wantR -and -not $rGiven) { $rGiven = Select-RuntimeSource 'R' '^R( for Windows)?[ -]?\d' { Find-InstalledR } }

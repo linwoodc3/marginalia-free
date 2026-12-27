@@ -98,14 +98,18 @@ socat -V >/dev/null
 # Python and R are downloaded from exact, checksum-locked package lists and registered in
 # analysis-runtime.yaml (runtimes.mjs, shipped in the release). MARGINALIA_PYTHON and
 # MARGINALIA_R (yes/no) answer without asking.
-ask() { # question, default (y or n)
-  local answer
-  if [ -t 0 ]; then printf '\n%s [%s] ' "$1" "$([ "$2" = y ] && echo Y/n || echo y/N)"; read -r answer; else answer=''; fi
-  answer="${answer:-$2}"; [[ "$answer" =~ ^[Yy]([Ee][Ss])?$ ]]
-}
 want=()
-case "${MARGINALIA_PYTHON:-}" in yes) want+=(--python) ;; no) ;; *) ask 'Install Python for data analysis (charts, spreadsheets, statistics)? Downloads about 500 MB.' y && want+=(--python) ;; esac
-case "${MARGINALIA_R:-}" in yes) want+=(--r) ;; no) ;; *) ask 'Install R as well, for R code (tidyverse, arrow, data.table, haven)? Downloads about 600 MB.' n && want+=(--r) ;; esac
+# One question: 1 Python, 2 R, 3 both, 4 neither. MARGINALIA_PYTHON / MARGINALIA_R (yes or no) skip it.
+if [ -n "${MARGINALIA_PYTHON:-}" ] || [ -n "${MARGINALIA_R:-}" ] || [ ! -t 0 ]; then
+  [ "${MARGINALIA_PYTHON:-yes}" = yes ] && want+=(--python)
+  [ "${MARGINALIA_R:-no}" = yes ] && want+=(--r)
+else
+  printf '\nData analysis (charts, spreadsheets, statistics). Which would you like?\n  1  Python (about 500 MB), recommended\n  2  R (about 600 MB)\n  3  Both\n  4  Neither (run this installer again later to add them)\n'
+  while true; do
+    printf 'Choose 1, 2, 3 or 4 [1]: '; read -r choice
+    case "${choice:-1}" in 1) want+=(--python); break ;; 2) want+=(--r); break ;; 3) want+=(--python --r); break ;; 4) break ;; esac
+  done
+fi
 if [ "${#want[@]}" -gt 0 ]; then
   say 'Installing Python and R for data analysis'
   node "$plugin/skills/marginalia-obsidian-sync/scripts/runtimes.mjs" --plugin "$plugin" "${want[@]}" \
@@ -155,4 +159,8 @@ with open(file, 'w') as f: json.dump(data, f)
 PY
 uri="$(python3 -c 'import sys,urllib.parse;print("obsidian://open?path="+urllib.parse.quote(sys.argv[1]))' "$vault")"
 obsidian "$uri" >/dev/null 2>&1 &
-say 'Installed. In Obsidian, allow community plugins if asked, then open Marginalia and connect your AI account or model.'
+say 'Installed. Next, in Obsidian:'
+printf '  1. If Obsidian asks "Do you trust the author of this vault?", choose "Trust author and enable plugins".\n'
+printf '     If it does not ask: Settings > Community plugins > Turn on community plugins, then switch on Marginalia.\n'
+printf '  2. Open Marginalia from the left ribbon and connect your AI account or model when it asks.\n'
+printf '  Python and R, if you chose them, are already set up. Marginalia > Settings > Document and data tools shows their status.\n'

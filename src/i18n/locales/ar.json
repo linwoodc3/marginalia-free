@@ -629,6 +629,7 @@
  "Choose which external tools every model in this investigation may use to search and retrieve sources. Source snapshots may be sent to these connectors. Your choice is saved with this investigation. Direct browsing and further delegation remain disabled.": "اختر الأدوات الخارجية التي يمكن لكل نموذج في هذا التحقيق استخدامها للبحث عن المصادر وجلبها. قد تُرسل لقطات المصادر إلى هذه الموصلات. يُحفظ اختيارك مع هذا التحقيق. يظل التصفح المباشر والتفويض الإضافي معطّلين.",
  "Choose who may receive this file.": "اختر من يمكنه تلقي هذا الملف.",
  "Choose Word, Excel, CSV, PowerPoint, PDF, note, text or interactive report": "اختر Word أو Excel أو CSV أو PowerPoint أو PDF أو ملاحظة أو نصًا أو تقريرًا تفاعليًا",
+ "Choose…": "اختر…",
  "Chose {0} because the content is {1}. Switch any time; content stays the same.": "اختير {0} لأن المحتوى {1}. يمكنك التبديل في أي وقت؛ ويبقى المحتوى كما هو.",
  "Churn has been improving steadily across the business.": "يتحسن فقدان العملاء باطراد في أنحاء الشركة.",
  "Churn improved 4% this quarter, though the figure excludes two enterprise cancellations.": "تحسّن فقدان العملاء بنسبة 4% هذا الربع، مع أن الرقم يستبعد إلغاءين لعملاء مؤسسيين.",

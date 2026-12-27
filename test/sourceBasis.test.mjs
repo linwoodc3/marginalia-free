@@ -49,7 +49,16 @@ test('Show basis groups four categories, stays collapsed, escapes source content
  },{records,theme});
  assert(result.collapsed&&result.visible);assert.equal(result.overflow,false);assert.equal(result.count,1);assert.equal(result.unsafe,0);assert.equal(result.sources,1);assert.equal(result.guides,1);assert.equal(result.hasGuide,true);
  assert.deepEqual(result.headings,['Evidence','Inference from evidence','Model knowledge (parametric knowledge)','Assumptions']);
- assert.match(result.content,/Claim support \(agent assessment\): unverified/);assert.match(result.content,/could reverse/);
+ assert.match(result.content,/Not rated: the agent did not say whether the source backs this claim/);assert.match(result.content,/Not checked against a source: this is background knowledge or an assumption/);assert.match(result.content,/could reverse/);
  }assert.deepEqual(errors,[]);
  }finally{await browser.close();}
+});
+
+test('each support status says in plain words what it means, and "unverified" never reads like a failed check',()=>{
+ assert.match(api.claimSupportText('directly_supported','evidence'),/^Supported: the agent read the source/);
+ assert.match(api.claimSupportText('supported_by_inference','evidence'),/follows from the source but the source does not state it/);
+ assert.match(api.claimSupportText('contested','evidence'),/sources that disagree/);
+ assert.match(api.claimSupportText('unsupported','evidence'),/does not back this claim up/);
+ for(const status of [undefined,'unverified'])assert.match(api.claimSupportText(status,'evidence'),/Not rated.*for you to judge/);
+ for(const basis of ['model_knowledge','general_knowledge','assumption'])assert.match(api.claimSupportText('directly_supported',basis),/Not checked against a source/);
 });

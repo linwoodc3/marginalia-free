@@ -203,21 +203,29 @@ async function installPlugin(o: Options, temp: string) {
   info('Marked Marginalia as enabled in this vault.');
 }
 
-function ask(question: string, yes: boolean): boolean {
-  if (!process.stdin.isTTY) return yes;
-  const answer = (prompt(`      ${question} [${yes ? 'Y/n' : 'y/N'}]`) ?? '').trim();
-  return answer ? /^y(es)?$/i.test(answer) : yes;
+/** One question: 1 Python, 2 R, 3 both, 4 neither. The --python/--no-python/--with-r/--no-r flags, or no terminal, skip it. */
+function chooseRuntimes(o: Pick<Options, 'python' | 'r'>, input: () => string | null = () => prompt('      Choose 1, 2, 3 or 4 [1]'), tty = process.stdin.isTTY): { python: boolean; r: boolean } {
+  if (o.python !== undefined || o.r !== undefined || !tty) return { python: o.python ?? true, r: o.r ?? false };
+  console.log('\n      Data analysis (charts, spreadsheets, statistics). Which would you like?');
+  console.log('        1  Python (about 500 MB), recommended\n        2  R (about 600 MB)\n        3  Both\n        4  Neither (run this installer again later to add them)');
+  for (;;) {
+    const answer = (input() ?? '1').trim().toLowerCase();
+    if (['', '1', 'python', 'p'].includes(answer)) return { python: true, r: false };
+    if (['2', 'r'].includes(answer)) return { python: false, r: true };
+    if (['3', 'both', 'b'].includes(answer)) return { python: true, r: true };
+    if (['4', 'none', 'neither', 'n'].includes(answer)) return { python: false, r: false };
+  }
 }
 
 async function installRuntimes(o: Options) {
   step(5, 'Python and R for data analysis');
-  const python = o.python ?? ask('Install Python for data analysis (charts, spreadsheets, statistics)? Downloads about 500 MB.', true);
-  const r = o.r ?? ask('Install R as well, for R code (tidyverse, arrow, data.table, haven)? Downloads about 600 MB.', false);
+  const { python, r } = chooseRuntimes(o);
   if (!python && !r) { info('Skipped. To add them later, run this installer again.'); return; }
   const plugin = path.join(o.vault, '.obsidian', 'plugins', 'marginalia');
   const script = path.join(plugin, 'skills', 'marginalia-obsidian-sync', 'scripts', 'runtimes.mjs');
-  if (!o.dryRun && !existsSync(script)) throw new Error('This Marginalia release has no runtime installer (runtimes.mjs).');
-  const args = [script, '--plugin', plugin, ...(python ? ['--python'] : []), ...(r ? ['--r'] : []), ...(o.dryRun ? ['--dry-run'] : [])];
+  if (o.dryRun) { info(`Would install ${[python && 'Python', r && 'R'].filter(Boolean).join(' and ')} with the release's runtime installer.`); return; }
+  if (!existsSync(script)) throw new Error('This Marginalia release has no runtime installer (runtimes.mjs).');
+  const args = [script, '--plugin', plugin, ...(python ? ['--python'] : []), ...(r ? ['--r'] : []), ];
   const result = run(process.execPath, args, { env: { ...process.env, BUN_BE_BUN: '1' }, inherit: true });
   if (result.code !== 0) throw new Error('Installing Python or R stopped (see the message above). Marginalia is installed; run this installer again to retry.');
 }

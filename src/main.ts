@@ -3,7 +3,7 @@ import * as tls from 'tls';
 import os from 'os';
 import { sweepNotice, sweepScratch, type SweepResult } from './services/scratchSweep';
 import { detectSystemCertificates, detectSystemProxy, networkEnvironment, networkNotice, networkSettings, snapshotNetworkEnv, splitPems, NETWORK_ENV, type CertificateDetection, type NetworkConfig, type ProxyDetection } from './agent/network';
-import { webSearchConfigFor, WEB_CONFIG_ENV, BROWSER_CONFIG_ENV } from './agent/webTools';
+import { webSearchConfigFor, WEB_CONFIG_ENV, BROWSER_CONFIG_ENV, USER_AGENT_ENV } from './agent/webTools';
 import { SignedInBrowserGateway } from './services/signedInBrowser';
 import { DEFAULT_CHAT_PLACEMENT, keepChatGroupClear, moveChatToMainArea, newWorkAreaLeaf, openChatLeaf } from './ui/previewPlacement';
 import { unpackSelfContained } from './selfContained';
@@ -1579,6 +1579,8 @@ export default class MarginaliaPlugin extends Plugin {
   }
 
   publishWebSearchConfig(): void {
+    // Page reading and search carry this computer's own browser identity (Obsidian's), not an unnamed program's.
+    if (typeof navigator !== 'undefined' && navigator.userAgent) process.env[USER_AGENT_ENV] = navigator.userAgent;
     const adapter = this.app.vault.adapter;
     if (!(adapter instanceof FileSystemAdapter)) return;
     const file = path.join(adapter.getBasePath(), this.manifest.dir ?? '.obsidian/plugins/marginalia', 'web-search.json');
@@ -1618,22 +1620,38 @@ export default class MarginaliaPlugin extends Plugin {
   }
 
   async saveSettings(): Promise<void> {
+    // Whatever happens while the tool servers are told about the new settings, the settings themselves
+    // are written: a step that throws must never leave a license key or a sign-in only in memory.
+    const failures: unknown[] = [];
+    const attempt = (step: () => unknown) => { try { void step(); } catch (error) { failures.push(error); } };
     // Nothing in Settings can loosen the organization policy: re-apply it before anything is used or saved.
-    this.applyAdminPolicy(false);
+    attempt(() => this.applyAdminPolicy(false));
     // OpenCode, provider or model changed: check the connection again, in the background.
-    const inputs = this.connectionInputs();
-    if (inputs !== this.connectionInputsKey) { this.connectionInputsKey = inputs; this.scheduleConnectionCheck('settings'); }
-    this.publishTeamConfig();
-    this.publishImageConfig();
-    this.publishTranscriptionConfig();
-    this.publishPrivateToolConfigs();
-    this.publishWebSearchConfig();
-    this.publishBrowserConfig();
-    void this.publishNetworkConfig();
-    this.publishSharedConfig();
-    this.publishReadGrants();
+    attempt(() => {
+      const inputs = this.connectionInputs();
+      if (inputs !== this.connectionInputsKey) { this.connectionInputsKey = inputs; this.scheduleConnectionCheck('settings'); }
+    });
+    attempt(() => this.publishTeamConfig());
+    attempt(() => this.publishImageConfig());
+    attempt(() => this.publishTranscriptionConfig());
+    attempt(() => this.publishPrivateToolConfigs());
+    attempt(() => this.publishWebSearchConfig());
+    attempt(() => this.publishBrowserConfig());
+    attempt(() => this.publishNetworkConfig().catch((error) => console.error('Marginalia: network settings were not applied', error)));
+    attempt(() => this.publishSharedConfig());
+    attempt(() => this.publishReadGrants());
     const analytics = this.settings.analytics;
-    if (analytics) saveDeviceValue(this.app, USAGE_COUNTS_KEY, analytics.buckets);
+    attempt(() => { if (analytics) saveDeviceValue(this.app, USAGE_COUNTS_KEY, analytics.buckets); });
     await this.saveData(analytics ? { ...this.settings, analytics: { ...analytics, buckets: [] } } : this.settings);
+    for (const error of failures) console.error('Marginalia: a setting could not be applied, but your settings were saved', error);
   }
+
+  /** The license key as the saved file gives it back: what a reload would see. */
+  async licenseKeyOnDisk(): Promise<{ key: string; unreadable: boolean }> {
+    const saved = (await this.loadData()) as { licenseKey?: string } | null;
+    return { key: (saved?.licenseKey ?? '').trim(), unreadable: this.sealedKeep.has('licenseKey') };
+  }
+
+  /** True when a license key is saved but this computer cannot open it (sealed elsewhere or the keychain refused). */
+  licenseKeyUnreadable(): boolean { return !this.settings.licenseKey && this.sealedKeep.has('licenseKey'); }
 }

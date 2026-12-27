@@ -1,4 +1,5 @@
-import { hasProFeature, proFeatureHint } from './license/gate';
+import { keepOneTooltip } from './services/singleTooltip';
+import { hasProFeature, isPersonalEdition, licenseStatus, proFeatureHint } from './license/gate';
 import { FREE_SCHEDULED_JOBS } from './license/license';
 import { activePolicy, managedWritingGuidance } from './services/adminPolicy';
 import { newChatLeaf, openFileInWorkArea, previewLeaf } from './ui/previewPlacement';
@@ -1488,6 +1489,8 @@ export class MarginaliaView extends ItemView {
     // One chat pane: other conversations live in this same group with their tab hidden (styles.css),
     // and the conversation list switches between them in place.
     this.tabHeader()?.addClass('marginalia-chat-tab');
+    // One tooltip per button (Obsidian's, with the pointer), never that plus the browser's delayed box.
+    this.stopOneTooltip?.(); this.stopOneTooltip = keepOneTooltip(this.containerEl);
     await this.agentSessionStore.initialize();
     this.modelRegistry.update(this.plugin.settings);
 
@@ -1686,7 +1689,10 @@ export class MarginaliaView extends ItemView {
     this.printSystemNote(i18nT("Role set to {0}. {1} Change it any time: ⚙ → Your role.", label, when));
   }
 
+  private stopOneTooltip?: () => void;
+
   async onClose(): Promise<void> {
+    this.stopOneTooltip?.();
     if (lastActiveChat === this.leaf) lastActiveChat = null;
     if (this.resumeTimer !== null) { window.clearTimeout(this.resumeTimer); this.resumeTimer = null; }
     if (this.retireTimer !== null) { window.clearTimeout(this.retireTimer); this.retireTimer = null; }
@@ -2229,7 +2235,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
       setIcon(summary.createSpan({ cls: 'marginalia-history-folder-icon' }), 'folder');
       summary.createSpan({ cls: 'marginalia-history-folder-name', text: i18nT(name) });
       if (ordered.length) summary.createSpan({ cls: 'marginalia-history-folder-count', text: i18nT(String(ordered.length)) });
-      const projectMore = summary.createEl('button', { cls: 'marginalia-history-folder-more', attr: { type: 'button', 'aria-label': i18nT('Project options'), title: i18nT('Project options') } });
+      const projectMore = summary.createEl('button', { cls: 'marginalia-history-folder-more', attr: { type: 'button', 'aria-label': i18nT('Project options') } });
       setIcon(projectMore, 'ellipsis');
       const showProjectMenu = (evt: MouseEvent) => {
         evt.preventDefault();
@@ -2293,7 +2299,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
         note.createSpan({ cls: 'marginalia-history-row-project is-stale', text: i18nT(project), attr: { title: historyMenuCopy(locale, 'This project was renamed or removed') } });
       }
     }
-    const projectMenu = row.createEl('button', { cls: 'marginalia-history-row-archive', attr: { type: 'button', 'aria-label': historyMenuCopy(locale, 'Chat options'), title: historyMenuCopy(locale, 'Chat options') } });
+    const projectMenu = row.createEl('button', { cls: 'marginalia-history-row-archive', attr: { type: 'button', 'aria-label': historyMenuCopy(locale, 'Chat options') } });
     setIcon(projectMenu, 'ellipsis');
     projectMenu.onclick = evt => {
       evt.stopPropagation();
@@ -3069,7 +3075,6 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
       const btn = rail.createEl('button', { cls: `marginalia-history-icon-btn ${extraCls}`.trim() });
       setIcon(btn, icon);
       btn.setAttr('aria-label', i18nT(label));
-      btn.setAttr('title', i18nT(label));
       btn.onclick = onClick;
     };
     railButton('panel-left-open', i18nT('Show conversations'), () => this.setHistorySidebarCollapsed(false));
@@ -3089,14 +3094,12 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     const collapseBtn = top.createEl('button', { cls: 'marginalia-history-icon-btn' });
     setIcon(collapseBtn, 'panel-left-close');
     collapseBtn.setAttr('aria-label', chatChromeCopy(locale, 'Hide conversations'));
-    collapseBtn.setAttr('title', chatChromeCopy(locale, 'Hide conversations'));
     collapseBtn.setAttr('data-marginalia-chrome-title', 'Hide conversations');
     collapseBtn.onclick = () => this.setHistorySidebarCollapsed(true);
     top.createDiv({ cls: 'marginalia-history-title' });
     const searchBtn = top.createEl('button', { cls: 'marginalia-history-icon-btn' });
     setIcon(searchBtn, 'search');
     searchBtn.setAttr('aria-label', i18nT('Search conversations'));
-    searchBtn.setAttr('title', i18nT('Search conversations'));
     searchBtn.onclick = () => this.openHistorySearch();
 
     const newBtn = this.historyPanelEl.createEl('button', { cls: 'marginalia-history-new' });
@@ -3127,7 +3130,6 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     setIcon(exportBtn.createSpan(), 'download');
     exportBtn.createSpan({ text: t('Export all'), attr: { 'data-marginalia-core-text': 'Export all' } });
     exportBtn.setAttr('aria-label', chatChromeCopy(locale, 'Save every conversation in this vault as Word (.docx)'));
-    exportBtn.setAttr('title', chatChromeCopy(locale, 'Save every conversation in this vault as Word (.docx)'));
     exportBtn.setAttr('data-marginalia-chrome-title', 'Save every conversation in this vault as Word (.docx)');
     exportBtn.onclick = () => void this.exportHistory();
   }
@@ -3227,7 +3229,6 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     const helpBtn = actionsRow.createEl('button', { cls: 'marginalia-chat-header-icon-btn' });
     setIcon(helpBtn, 'circle-help');
     helpBtn.setAttr('aria-label', i18nT('Open the full help guide'));
-    helpBtn.setAttr('title', i18nT('Open the full help guide'));
     helpBtn.onclick = () => void this.openHelp();
 
     this.importFileInputEl = actionsRow.createEl('input', { attr: { type: 'file', accept: '.zip' } });
@@ -3248,12 +3249,11 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
       const menu = new Menu();
       const record = this.currentSessionRecord();
       if (record) { this.addChatProjectMenu(menu, moreBtn, record); this.addDeleteChatItem(menu, record); menu.addSeparator(); }
-      // Only when this conversation has worked in the agent forum.
-      menu.addItem((item) => item.setTitle(i18nT('Show research forum')).setIcon('messages-square').onClick(() => void this.showConversationForum('preview', RESEARCH_PARENT_TOPIC)));
+      // One agent forum: this conversation's topics together with every research investigation. Always offered.
+      menu.addItem((item) => item.setTitle(headerMenuCopy(menuLocale(), 'Show agent forum')).setIcon('messages-square').onClick(() => void this.showConversationForum('preview', RESEARCH_PARENT_TOPIC)));
       if (this.forumAvailable) {
-        menu.addItem((item) => item.setTitle(headerMenuCopy(menuLocale(), 'Show agent forum')).setIcon('messages-square').onClick(() => void this.showConversationForum('preview')));
         const browser = findDbBrowser();
-        if (browser) menu.addItem((item) => item.setTitle(headerMenuCopy(menuLocale(), 'Open forum in DB Browser for SQLite')).setIcon('database').onClick(() => void this.showConversationForum('dbBrowser')));
+        if (browser) menu.addItem((item) => item.setTitle(headerMenuCopy(menuLocale(), 'Open forum in DB Browser for SQLite')).setIcon('database').onClick(() => void this.showConversationForum('dbBrowser', RESEARCH_PARENT_TOPIC)));
         menu.addItem((item) => item.setTitle(headerMenuCopy(menuLocale(), 'Manage forum topics…')).setIcon('shield').onClick(() => void this.manageForumTopics(evt)));
         menu.addSeparator();
       }
@@ -3261,6 +3261,8 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
       menu.addItem((item) => item.setTitle(headerMenuCopy(menuLocale(), 'Introduction')).setIcon('circle-help').onClick(() => this.openOnboardingModal()));
       menu.addSeparator();
       menu.addItem((item) => item.setTitle(headerMenuCopy(menuLocale(), 'Marginalia settings')).setIcon('settings').onClick(() => this.openPluginSettings()));
+      // Without a paid key, the plans are one click away from here, not only from Settings.
+      if (!isPersonalEdition() && licenseStatus().state !== 'valid' && licenseStatus().state !== 'grace') menu.addItem((item) => item.setTitle(i18nT('See Pro, Manage and Team plans')).setIcon('sparkles').onClick(() => { void shell.openExternal('https://marginalia-plugin.com/pricing'); }));
       menu.addItem((item) => item.setTitle(headerMenuCopy(menuLocale(), 'Save error report')).setIcon('bug').onClick(() => void this.saveErrorReport()));
       menu.showAtMouseEvent(evt);
     };
@@ -3268,6 +3270,13 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
 
     // A direct expand control; expanded mode exposes the labeled return action.
     this.expandToggle = addExpandToggle(actionsRow, this.containerEl, 'chat', moreBtn);
+
+    // Settings are visited often enough to deserve a button, not only a menu item. Added last; the others keep their size and order.
+    const settingsBtn = actionsRow.createEl('button', { cls: 'marginalia-chat-header-icon-btn' });
+    setIcon(settingsBtn, 'settings');
+    settingsBtn.setAttr('aria-label', headerMenuCopy(menuLocale(), 'Marginalia settings'));
+    settingsBtn.setAttr('data-marginalia-header-title', 'Marginalia settings');
+    settingsBtn.onclick = () => this.openPluginSettings();
   }
 
   /** A new conversation's runtime session, started ahead of the first message (see warmUp). */
@@ -7253,12 +7262,10 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
   private addCopyButton(container: HTMLElement, getText: () => string, label: string): void {
     const btn = container.createEl('button', { cls: 'marginalia-chat-copy-btn' });
     btn.setAttr('aria-label', label === 'Copy response' ? i18nT('Copy formatted content') : i18nT(label));
-    btn.setAttr('title', label === 'Copy response' ? i18nT('Copy formatted content') : i18nT(label));
     setIcon(btn, 'copy');
     if (label === 'Copy response') {
       const save = container.createEl('button', { cls: 'marginalia-chat-copy-btn' });
       save.setAttr('aria-label', i18nT('Save response as…'));
-      save.setAttr('title', i18nT('Save response as…'));
       setIcon(save, 'download');
       save.onclick = event => { event.stopPropagation(); this.showMarkdownSaveMenu(getText(), i18nT('Response'), event); };
     }
@@ -7565,7 +7572,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     if (!id && !topic) { new Notice(i18nT('Start or open a conversation first.')); return; }
     try {
       const slice = await sliceForum(this.forumFile(), { conversation: id ? forumConversationKey(id) : undefined, topic });
-      if (!slice.topics.length) { new Notice(topic ? i18nT('No research has been filed in the forum yet. Start one from Agentic research.') : i18nT("This conversation hasn't used the agent forum yet.")); return; }
+      if (!slice.topics.length) { new Notice(i18nT('The agent forum is empty. Topics appear here when agents discuss a question in a conversation, or when you run Agentic research (command palette: "Agentic research").'), 9000); return; }
       const summary = `${slice.postCount} post${slice.postCount === 1 ? '' : 's'} in ${slice.topics.length} topic${slice.topics.length === 1 ? '' : 's'}, ${slice.openItems} open`;
       const pluginDir = path.join(this.vaultBasePath(), this.plugin.manifest.dir ?? path.join('.obsidian', 'plugins', 'marginalia'));
       const browser = where === 'dbBrowser' ? findDbBrowser() : null;

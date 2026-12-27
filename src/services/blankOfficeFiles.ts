@@ -141,7 +141,16 @@ export async function createBlankOfficeFile(plugin: MarginaliaPlugin, kind: Offi
   const app = plugin.app;
   const vault = vaultBase(plugin);
   await ensureFolder(app, folder);
-  const target = availableName(p => !!app.vault.getAbstractFileByPath(p), folder, OFFICE_KINDS[kind].untitled, kind);
+  const target = availableName(p => !!app.vault.getAbstractFileByPath(p) || pendingNames.has(p), folder, OFFICE_KINDS[kind].untitled, kind);
+  // The file is built asynchronously; hold the name so a second click made meanwhile takes the next one.
+  pendingNames.add(target);
+  try { return await buildBlankOfficeFile(plugin, kind, vault, target); } finally { pendingNames.delete(target); }
+}
+
+const pendingNames = new Set<string>();
+
+async function buildBlankOfficeFile(plugin: MarginaliaPlugin, kind: OfficeKind, vault: string, target: string): Promise<TFile> {
+  const app = plugin.app;
   // A blank Word file goes through the editable draft path, so the Word editor can change it straight away.
   if (kind === 'docx') return createWordDraft(plugin, vault, target);
   const scratch = scratchMkdtemp(vault, plugin.settings.vaultOnlyTempFiles, 'marginalia-new-file-', os.tmpdir());

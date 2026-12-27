@@ -112,3 +112,27 @@ test('guard: every credential-looking setting field is in SECRET_PATHS', async (
   }
   assert.deepEqual(missing, []);
 });
+
+test('a store that encrypts but cannot decrypt never turns a good license key into an empty one', () => {
+  const broken = s.osCipher({ isEncryptionAvailable: () => true, encryptString: (p) => Buffer.from(p), decryptString: () => { throw new Error('refused'); } }, 'win32');
+  const keep = new s.SealedKeep();
+  const saved = s.sealSecrets({ licenseKey: 'MARGINALIA-1.a.b', claudeApiKey: 'sk-claude' }, broken, keep);
+  assert.equal(saved.licenseKey, 'MARGINALIA-1.a.b', 'kept readable rather than sealed where it could not be opened again');
+  const reloaded = JSON.parse(JSON.stringify(saved));
+  s.openSecrets(reloaded, broken, keep);
+  assert.equal(reloaded.licenseKey, 'MARGINALIA-1.a.b');
+});
+
+test('a sealed license key this computer cannot open is reported, kept, and restored by pasting it again', () => {
+  const keep = new s.SealedKeep();
+  const refused = `${s.SEALED_PREFIX}${fakeStorage().encryptString('BAD key').toString('base64')}`;
+  const data = { licenseKey: refused };
+  const report = s.openSecrets(data, s.osCipher(fakeStorage(), 'win32'), keep);
+  assert.equal(data.licenseKey, '');
+  assert.equal(report.unreadable, 1);
+  assert.equal(keep.has('licenseKey'), true);
+  assert.equal(s.sealSecrets(data, s.osCipher(fakeStorage(), 'win32'), keep).licenseKey, refused, 'saving does not erase it');
+  data.licenseKey = 'MARGINALIA-1.new.key';
+  s.sealSecrets(data, s.osCipher(fakeStorage(), 'win32'), keep);
+  assert.equal(keep.has('licenseKey'), false, 'a freshly pasted key replaces the unreadable one');
+});

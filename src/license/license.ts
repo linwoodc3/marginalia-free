@@ -117,6 +117,11 @@ export interface CheckOptions {
 }
 
 /** Checks a pasted key offline. Never throws. */
+/** The plan's name as people see it: Team, Manage or Pro. */
+export function planName(tier: LicenseTier | undefined): string {
+  return tier === 'team' ? t('Team') : tier === 'manage' ? t('Manage') : t('Pro');
+}
+
 export function checkLicense(text: string | undefined, options: CheckOptions): LicenseStatus {
   const key = (text ?? '').replace(/\s+/g, '');
   if (!key) return NO_LICENSE;
@@ -149,7 +154,7 @@ export function checkLicense(text: string | undefined, options: CheckOptions): L
   const day = Math.max(clockDay, seenDay);
   const daysLeft = dayNumber(claims.expires) - day;
   const who = claims.licensee.trim() || 'you';
-  const name = claims.tier === 'team' ? t('Team') : claims.tier === 'manage' ? t('Manage') : t('Pro');
+  const name = planName(claims.tier);
   if (day < dayNumber(claims.issued) - 1) return invalid(t('This license key starts on a later date. Check your computer’s date.'));
   const grace = claims.plan === 'monthly' ? MONTHLY_GRACE_DAYS : GRACE_DAYS;
   if (daysLeft >= 0) {

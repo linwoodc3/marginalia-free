@@ -430,7 +430,7 @@ function probePythonRuntime(pythonPath: string): PythonRuntime | null {
   const result = spawnSync(pythonPath, ['-c', probeScript], {
     encoding: 'utf8',
     windowsHide: true,
-    timeout: 8000,
+    timeout: 30000,
     // Both PATH and Path — see gitAware.ts's runGit for why.
     env: isolatedPythonEnv(),
     shell: requiresShellToSpawn(pythonPath),
