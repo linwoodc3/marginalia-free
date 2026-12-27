@@ -22,6 +22,23 @@ Released 2026-12. Requires Obsidian 1.8.7 or later on desktop.
 - Pro, Manage and Team install Marginalia’s Python from **Settings → Install Marginalia Python**, so the data tools work without a manual setup.
 
 
+# Marginalia 0.3.23 (Free)
+
+Released 2026-12. Requires Obsidian 1.8.7 or later on desktop.
+
+### New
+- **Skills follow your plan.** Free loads its 58 built-in skills. A paid plan adds more, and a skill your plan does not include says so instead of failing.
+- **Marketplace connectors.** Settings → Connectors opens the Claude marketplace and the ChatGPT plugins page and adds PubMed (no sign-in) and Google Drive in one click.
+- **More is free.** Connected accounts that read (mail, calendars, cloud files, work apps, and MCP connectors you add), image generation with your own key, and up to three scheduled jobs work in Free.
+- **The Necessary Nine.** The nine questions Marginalia asks of its own work, and of you, are in the chat's guidance and in the user guide.
+- **One agent forum.** More → Show agent forum is always there and opens the forum for the current research topic.
+- **Upgrade notes.** The first time you reach a paid feature, one short note says what the plan adds. It does not nag, and Settings → License lets you clear what it remembers. Nothing about this is sent anywhere.
+
+### Fixed
+- The Settings gear sits before the More button, and each button shows one hover label instead of two.
+- Creating two blank Word or Excel files quickly no longer picks the same name for both.
+
+
 # Marginalia 0.3.22 (Free)
 
 Released 2026-12. Requires Obsidian 1.8.7 or later on desktop.

@@ -31,7 +31,8 @@ import { randomUUID } from 'crypto';
 import { cleanScheduledJobs, isJobDue, jobsAllowedToRun, jobNeedsRenewal, parseJobTime, type JobFrequency, type ScheduledJob } from './services/scheduledJobs';
 import { systemJobFilePresent } from './services/systemScheduledJobs';
 import { shell } from 'electron';
-import { FileSystemAdapter, Notice, Plugin, TFile, TFolder, View, WorkspaceLeaf, addIcon, getLanguage, requestUrl } from 'obsidian';
+import { FileSystemAdapter, Notice, Platform, Plugin, TFile, TFolder, View, WorkspaceLeaf, addIcon, apiVersion, getLanguage, requestUrl } from 'obsidian';
+import { browserUserAgent } from './services/browserIdentity';
 import { MARGINALIA_ICON, MARGINALIA_ICON_SVG } from './ui/brandMark';
 import { reapLeftoverServers, setServerRegistryFile } from './agent/serverRegistry';
 import { adoptConnectorForSignIn, plainConnectorError, setBuiltInPluginFolders, setBundledPluginRoots, setGitHubTokenRefresher, setHostedTokenRefresher } from './services/connectors';
@@ -1581,7 +1582,8 @@ export default class MarginaliaPlugin extends Plugin {
 
   publishWebSearchConfig(): void {
     // Page reading and search carry this computer's own browser identity (Obsidian's), not an unnamed program's.
-    if (typeof navigator !== 'undefined' && navigator.userAgent) process.env[USER_AGENT_ENV] = navigator.userAgent;
+    const agent = browserUserAgent({ isMacOS: Platform.isMacOS, isWin: Platform.isWin, obsidianVersion: apiVersion, chromeVersion: process.versions.chrome, electronVersion: process.versions.electron });
+    if (agent) process.env[USER_AGENT_ENV] = agent;
     const adapter = this.app.vault.adapter;
     if (!(adapter instanceof FileSystemAdapter)) return;
     const file = path.join(adapter.getBasePath(), this.manifest.dir ?? '.obsidian/plugins/marginalia', 'web-search.json');
