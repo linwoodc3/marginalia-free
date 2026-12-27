@@ -1,4 +1,5 @@
 import { hasProFeature, proFeatureHint } from './license/gate';
+import { offerUpgrade } from './ui/upgradeOfferModal';
 import { fileURLToPath } from 'url';
 import { connectableReviewWorkbenchHtml } from './services/reviewWorkbenchHtml';
 import { wireReviewWorkbench } from './services/reviewWorkbenchHost';
@@ -1523,7 +1524,7 @@ export class MarginaliaPreviewView extends ItemView {
         wireInPageAnchors(iframe.contentDocument);
         const generation = this.reviewGeneration;
         // The review workbench (several reviewers, merging, ledgers) is a Pro feature in the free edition.
-        if (!hasProFeature('doc_review_multi')) void this.reviewPending.then(() => { if (iframe.contentWindow && '__reviewWorkbench' in iframe.contentWindow) new Notice(proFeatureHint('doc_review_multi'), 10000); });
+        if (!hasProFeature('doc_review_multi')) void this.reviewPending.then(() => { if (iframe.contentWindow && '__reviewWorkbench' in iframe.contentWindow) { if (this.plugin) offerUpgrade(this.plugin, 'doc_review_multi'); else new Notice(proFeatureHint('doc_review_multi'), 10000); } });
         else void this.reviewPending.then(() => iframe.contentDocument ? wireReviewWorkbench(iframe.contentDocument, this.app, reportPath) : null).then(cleanup => { if (generation !== this.reviewGeneration) void cleanup?.(); else this.reviewCleanup = cleanup; }).catch(error => new Notice(i18nT("Could not connect the review workbench: {0}", (error as Error).message), 8000));
         wireMailLinks(iframe.contentDocument, (d) => this.openMailDraft(d));
         // A knowledge-work page's own rows and drafts: Done, Move date, Hand off, Add to my list, Copy. Written by Marginalia, not an agent.

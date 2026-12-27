@@ -65,6 +65,13 @@ For a more controlled document workflow, tell Marginalia the file format and whe
 | **Inference from evidence** | The answer draws a conclusion from cited material. | Check the reasoning and consider another explanation. |
 | **Source log** as the source | A log entry was found; the underlying article may not have been opened. | Open the original article before relying on its facts. |
 
+**When Show basis appears.** It appears under a reply only when the AI recorded a basis check for that reply. The AI does that for consequential work: factual conclusions, reports, documents and anything that cites sources. A short chat answer, a quick edit or a question back to you usually has no record, so nothing appears. That is normal and does not mean the answer was checked or unchecked.
+
+- **To get it:** ask, for example, "Check the basis for your last answer and show it." The AI records each claim with its source and exact quote, and the expander appears under its reply.
+- **Per reply:** each reply has its own list. An earlier reply's list stays with that reply, including when you reopen the conversation.
+- **Not recorded here:** research investigations keep their own record in the agent forum, not in Show basis.
+- **Rating wording:** **Not rated** means the AI recorded a claim but did not say how well the source supports it.
+
 For example, a recorded claim that a source log contains a heading about Singapore's economy shows that the heading exists. It does not establish the economy claim or verify the articles listed in the log.
 
 **Check citations** lists cited files and web addresses. **Not opened in this conversation** means no tool recorded opening or returning that address in this chat; it does not mean the page is false. If **31 of 48 need attention**, work depending on those citations is unfinished.

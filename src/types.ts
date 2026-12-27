@@ -473,6 +473,8 @@ export interface MarginaliaSettings {
   appliedShippedMarketplaces: string[];
   /** Local, opt-in aggregate usage counts for adoption/readiness signals. */
   analytics: MarginaliaAnalyticsSettings;
+  /** Which paid features were needed and when a plan offer was last shown. Local only; see services/upgradeOffer.ts. */
+  upgradePrompts?: import('./services/upgradeOffer').UpgradePromptState;
   /** Undefined until the user opens the GitHub settings section — treated as {host: 'github.com', token: ''}. */
   /** Older single connection; moved into githubConnections on load. */
   githubConnection?: GitHubConnectionConfig;

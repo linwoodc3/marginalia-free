@@ -49,6 +49,7 @@ import { ResearchView, VIEW_TYPE_MARGINALIA_RESEARCH } from './research/research
 import { FREE_RESEARCH_LIMIT_REASON } from './research/engine';
 import { checkPaidUpdate, checksPaidUpdates } from './services/paidUpdates';
 import { ErrorLog } from './services/errorLog';
+import { offerUpgrade } from './ui/upgradeOfferModal';
 import { DEFAULT_SETTINGS, applyReadingFontClass, type MarginaliaSettings, type AnalyticsDayBucket } from './types';
 import { interfaceLanguage, migrateLanguageSettings, normalizeLanguageSettings } from './services/language';
 import { relabel, setUiLanguage, t as i18nT, translateShown } from './i18n/t';
@@ -90,7 +91,7 @@ import { MAIL_CONFIG_ENV } from './agent/mailImap';
 import { MICROSOFT_CONFIG_ENV } from './agent/microsoftGraph';
 import { microsoftToolConfig } from './services/accountConnect';
 import { RESEARCH_KEYS_ENV } from './agent/scholarlySearch';
-import { applyLicense, hasProFeature, proFeatureHint } from './license/gate';
+import { applyLicense, hasProFeature } from './license/gate';
 import { tourInstructions, writeTourSamples } from './agent/tour';
 import { activePolicy, applyPolicy, loadPolicy, organizationPolicyFor, MANAGED_WORD_TEMPLATE_ENV, MARKETPLACES_BLOCKED, setActivePolicy, type PolicyEffect, type PolicyLoad } from './services/adminPolicy';
 import type { LicenseStatus } from './license/license';
@@ -734,7 +735,7 @@ export default class MarginaliaPlugin extends Plugin {
     this.addCommand({
       id: 'open-private-year-notes', name: i18nT('Open private Year Notes'),
       callback: () => {
-        if (!hasProFeature('year_notes')) { new Notice(proFeatureHint('year_notes'), 10000); return; }
+        if (!hasProFeature('year_notes')) { offerUpgrade(this, 'year_notes'); return; }
         try {
           const modal = new YearNotesPrivateModal(this.app, this.manifest.id);
           this.register(() => modal.close());
@@ -1063,7 +1064,7 @@ export default class MarginaliaPlugin extends Plugin {
       const t = service.forum.thread(id);
       this.researchLastThread = id;
       const outcome = t.outcome.toLowerCase().replace(/_/g, ' ');
-      if (t.status === 'paused' && t.stopReason === FREE_RESEARCH_LIMIT_REASON) { new Notice(i18nT('Research paused after one round and the start of the second. {0}', proFeatureHint('research_deep')), 15000); continue; }
+      if (t.status === 'paused' && t.stopReason === FREE_RESEARCH_LIMIT_REASON) { new Notice(i18nT('Research paused after one round and the start of the second.'), 8000); offerUpgrade(this, 'research_deep'); continue; }
       new Notice(i18nT("Research {0}: {1} ({2}). Click \"Research\" in the status bar to read it.", t.status === 'failed' ? i18nT("stopped with a problem") : 'finished', t.question.slice(0, 60), outcome), 10000);
     }
     const el = this.researchStatusEl;
@@ -1151,7 +1152,7 @@ export default class MarginaliaPlugin extends Plugin {
   }
 
   openManagerStart(): void {
-    if (!hasProFeature('manager_tools')) { new Notice(proFeatureHint('manager_tools'), 10000); return; }
+    if (!hasProFeature('manager_tools')) { offerUpgrade(this, 'manager_tools'); return; }
     const modal = new ManagerStartModal(this.app, {
       pinned: !!this.settings.managerShortcutPinned,
       onPinChange: async (pinned: boolean) => {
@@ -1185,13 +1186,13 @@ export default class MarginaliaPlugin extends Plugin {
   }
 
   openPeopleRecord(person?: string, captureOnly = false): void {
-    if (!hasProFeature('year_notes')) { new Notice(proFeatureHint('year_notes'), 10000); return; }
+    if (!hasProFeature('year_notes')) { offerUpgrade(this, 'year_notes'); return; }
     const modal = new YearNotesModal(this.app, this.manifest.id, {subject: person, captureOnly, teamConfig: this.settings.team, onPersonSaved: (name: string) => {void this.addPersonToTeam(name).catch(error => new Notice(i18nT((error as Error).message)));}, onLookback: (subject?: string) => {void this.startManagerTask('lookback', subject).catch(error => new Notice(i18nT((error as Error).message)));}});
     this.register(() => modal.close()); modal.open();
   }
 
   private async startManagerTask(intent: ManagerIntent | 'lookback', person?: string): Promise<void> {
-    if (!hasProFeature('manager_tools')) { new Notice(proFeatureHint('manager_tools'), 10000); return; }
+    if (!hasProFeature('manager_tools')) { offerUpgrade(this, 'manager_tools'); return; }
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const request = intent === 'lookback' ? buildManagerLookbackRequest({today, person}) : buildManagerRequest(intent, {today, person});
@@ -1338,7 +1339,7 @@ export default class MarginaliaPlugin extends Plugin {
     // Shared drives send no change events; check the open file every minute (this also renews its lease).
     this.registerInterval(window.setInterval(() => refresh(true), 60_000));
     this.app.workspace.onLayoutReady(() => refresh(true));
-    this.addCommand({ id: 'shared-files', name: i18nT('Shared files: check the shared folder'), callback: () => { if (!hasProFeature('shared_folders')) { new Notice(proFeatureHint('shared_folders'), 10000); return; } controller.openAll(); } });
+    this.addCommand({ id: 'shared-files', name: i18nT('Shared files: check the shared folder'), callback: () => { if (!hasProFeature('shared_folders')) { offerUpgrade(this, 'shared_folders'); return; } controller.openAll(); } });
     for (const [id, name, action] of [['shared-publish', i18nT('Shared files: publish this file'), 'publish'], ['shared-get', i18nT('Shared files: get the latest shared version'), 'get'], ['shared-merge', i18nT('Shared files: merge the shared changes into this file'), 'merge'], ['shared-keep-both', i18nT('Shared files: keep both versions of this file'), 'keepBoth']] as const) {
       this.addCommand({
         id, name,

@@ -3204,7 +3204,6 @@
  "Research is running in the background. Click \"Research\" in the status bar to watch it.": "調査はバックグラウンドで実行中です。様子を見るにはステータスバーの「調査」をクリックしてください。",
  "Research model": "調査用モデル",
  "Research model name": "調査用モデル名",
- "Research paused after one round and the start of the second. {0}": "1 ラウンドと 2 ラウンド目の開始の後、調査を一時停止しました。{0}",
  "Research question": "調査の問い",
  "Research records": "調査記録",
  "Research runtime": "調査用ランタイム",

@@ -1651,6 +1651,14 @@ export class MarginaliaSettingTab extends PluginSettingTab {
       .addButton((button) => button.setButtonText(i18nT('View plans')).onClick(() => {
         void shell.openExternal('https://marginalia-plugin.com/pricing');
       }));
+    new Setting(containerEl)
+      .setName(i18nT('Paid features you tried'))
+      .setDesc(i18nT('Marginalia counts, on this computer only, which paid features you tried, to suggest the right plan. It keeps feature names and counts, never your files or conversations, and sends nothing to the maker of Marginalia.'))
+      .addButton((button) => button.setButtonText(i18nT('Clear')).onClick(async () => {
+        this.plugin.settings.upgradePrompts = undefined;
+        await this.plugin.saveSettings();
+        new Notice(i18nT('Cleared. Marginalia no longer remembers which paid features you tried.'));
+      }));
     let draft = '';
     new Setting(containerEl)
       .setName(i18nT('License key'))

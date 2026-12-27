@@ -39,7 +39,7 @@ Launch prices stay the same for as long as you stay subscribed. Sales tax may be
 | Create Word, Excel, PowerPoint, PDF, notes, and HTML pages | ✓ | ✓ | ✓ | ✓ |
 | Review a Word file with one reviewer, tracked changes kept | ✓ | ✓ | ✓ | ✓ |
 | Skills, plugin marketplaces, translation and terminology tools | ✓ | ✓ | ✓ | ✓ |
-| Built-in skills: 58 in Free, 59 more with Pro, 16 manager skills with Manage and Team (a locked skill is not loaded; Marginalia says which plan adds it) | 58 | 117 | 133 | 133 |
+| Built-in skills: 58 in Free, 57 more with Pro, 18 manager skills with Manage and Team (a locked skill is not loaded; Marginalia says which plan adds it) | 58 | 115 | 133 | 133 |
 | Research search (OpenAlex, Crossref, PubMed, arXiv, Federal Register) | ✓ | ✓ | ✓ | ✓ |
 | Transcribe recordings with a speech-to-text model you choose | ✓ | ✓ | ✓ | ✓ |
 | GitHub connection | ✓ | ✓ | ✓ | ✓ |

@@ -6,7 +6,7 @@
 Free names come from the Free skill library, Pro names from the Pro library. A skill in the
 Pro library but not the Free one needs a Pro key. Of those, MANAGER skills (the ones built on
 the Year Notes and team journal tools, plus the leader and team planning skills) need a
-Manage or Team key. Run it when the suite is rebuilt, then commit the result.
+Manage or Team key. The list is explicit (MANAGER below); a new skill that uses the manager tools stops the script until it is placed. Run it when the suite is rebuilt, then commit the result.
 """
 import glob, json, os, re, sys
 
@@ -21,14 +21,25 @@ def skills(edition):
 free, pro = skills('free'), skills('pro')
 if not free or not pro:
     sys.exit('Both the free and pro skill libraries are needed under ' + lib)
-# Personal career records are for everyone with Pro; they only touch the manager tools optionally.
-PERSONAL = {'brag-sheet', 'find-vignettes'}
-LEADER = {'lead-managers', 'team-goals', 'team-health'}
-manager = set(LEADER)
+# Rule (decided 2026-12-26): a skill only a manager needs belongs to Manage and Team. A skill an
+# individual contributor also uses, even when its result goes to a manager, stays in Pro.
+MANAGER = {
+    # a manager's own work with people and team records
+    'coach-person', 'performance-input', 'team-journal', 'team-goals', 'team-health', 'review-team',
+    'production-tracker', 'report-up',
+    # leaders of managers and of organizations
+    'lead-managers', 'org-brief', 'org-sensemaking', 'review-portfolio',
+    # Year Notes, which runs on the manager tools
+    'year-notes', 'year-notes-award', 'year-notes-drafts', 'year-notes-evidence', 'year-notes-prep', 'year-notes-pulse',
+}
+# Pro skills that only touch the Year Notes or team journal tools as an option.
+OPTIONAL_TOOL_USE = {'brag-sheet', 'find-vignettes', 'one-on-one-prep'}
+manager = set(MANAGER)
+# A new skill built on the manager tools must be placed on purpose, not by accident.
 for name in set(pro) - set(free):
     text = open(pro[name], encoding='utf-8').read()
-    if name not in PERSONAL and re.search(r'year_notes|team_journal', text):
-        manager.add(name)
+    if name not in manager and name not in OPTIONAL_TOOL_USE and re.search(r'`year_notes`|`team_journal`|marginalia_year_notes', text):
+        sys.exit(f'{name} uses the manager tools: add it to MANAGER or OPTIONAL_TOOL_USE in {os.path.basename(__file__)}.')
 manager &= set(pro) - set(free)
 paid = sorted(set(pro) - set(free) - manager)
 out = {'version': 1, 'pro': paid, 'manager': sorted(manager)}
