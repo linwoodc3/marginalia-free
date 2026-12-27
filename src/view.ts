@@ -3273,8 +3273,9 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     // A direct expand control; expanded mode exposes the labeled return action.
     this.expandToggle = addExpandToggle(actionsRow, this.containerEl, 'chat', moreBtn);
 
-    // Settings are visited often enough to deserve a button, not only a menu item. Added last; the others keep their size and order.
+    // Settings are visited often enough to deserve a button, not only a menu item. It sits just before "...", and the others keep their size and order.
     const settingsBtn = actionsRow.createEl('button', { cls: 'marginalia-chat-header-icon-btn' });
+    actionsRow.insertBefore(settingsBtn, moreBtn);
     setIcon(settingsBtn, 'settings');
     settingsBtn.setAttr('aria-label', headerMenuCopy(menuLocale(), 'Marginalia settings'));
     settingsBtn.setAttr('data-marginalia-header-title', 'Marginalia settings');
