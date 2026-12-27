@@ -3981,7 +3981,7 @@
  "The model took too long to answer the check. It may still work in chat: slow \"thinking\" models often do. ",
  "The model’s service is failing on the provider’s side. Your setup and Marginalia are fine. Try again in a few minutes, ",
  "The movie asked for something it is not allowed to do, so nothing happened. ({0})",
- "The Necessary Nine. Marginalia helps users produce reliable work while preserving human judgment and accountability. These are the nine questions a person should be able to ask of any substantive research, analysis or decision-support work. Build the answers into your work without waiting to be asked:",
+ "The Necessary Nine. Eight questions for AI. One for yourself. Marginalia helps users produce reliable work while preserving human judgment and accountability. For any substantive research, analysis or decision-support task, build the answer to each question into your work without waiting to be asked:",
  "The note changed after the Word copy was made. No edits were brought back.",
  "The note changed while Word was open. Review the note before bringing edits back.",
  "The note changed while you were reviewing. Open the Word review again.",

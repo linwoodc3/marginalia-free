@@ -52,6 +52,24 @@ The **Save** icon at the top of chat can save a conversation as Word or text, a 
 
 For a more controlled document workflow, tell Marginalia the file format and where to save it. **Settings → Marginalia → How I work → Preferred file format** sets a default; you can override it in a request.
 
+## The Necessary Nine
+
+Eight questions for AI. One for yourself. Marginalia builds the answers to these into its work on research, analysis and decisions, and you can ask any of them at any time.
+
+| # | Ask | What it means |
+| --- | --- | --- |
+| 1 | What do you need from me to do this well? | Clarify the task, intended audience and desired outcome. |
+| 2 | What assumptions are you making? | Expose decisions AI made without your guidance. |
+| 3 | How do you know that? Show me the evidence. | Examine the original sources and whether they support the claim. |
+| 4 | How can I independently check your work? | Verify statements, reproduce calculations and inspect the results. |
+| 5 | Is that a fact or your interpretation? | Distinguish evidence from conclusions. |
+| 6 | What evidence or alternative explanation challenges your conclusion? | Consider credible competing explanations. |
+| 7 | What don't we know, and does it matter? | Identify consequential information gaps. |
+| 8 | What would change your conclusion? | Establish what new evidence would justify revising the assessment. |
+| 9 | Am I comfortable putting my name on this? | Confirm the work meets your needs and accept responsibility for it. |
+
+Simple requests do not get this treatment. For consequential work Marginalia ends with a short "Before you put your name on this" note. It never says the work is approved, because that call is yours.
+
 ## Ask it to show its basis
 
 **Before sharing consequential work, check the basis and citations.** Ask for the source passage behind each important claim and for missing evidence.
