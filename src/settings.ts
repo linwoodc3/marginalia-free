@@ -10,6 +10,7 @@ import { probeProviderModels } from './services/providerModelProbe';
 import { renderLinkSettings } from './ui/linkSettings';
 import { listSubscriptionModels } from './agent/subscriptionModels';
 import { detectSubscriptionRuntime, subscriptionSignedIn } from './agent/subscriptionRuntime';
+import { NoteMoveModal, UndoMoveModal } from './noteMoveModal';
 import { App, PluginSettingTab, Setting, Notice, Modal, FileSystemAdapter, TFile, TFolder, ToggleComponent, getLanguage, type ButtonComponent } from 'obsidian';
 import { HOW_THEY_FIT, PLAIN_TERMS, WHERE_TO_START } from './services/plainTerms';
 import { MARGINALIA_FOLDERS, ensureVaultFolder } from './services/vaultLayout';
@@ -322,6 +323,11 @@ export class MarginaliaSettingTab extends PluginSettingTab {
         this.plugin.settings.chatPlacement = v === 'sidebar' ? 'sidebar' : 'full';
         await this.plugin.saveSettings();
       }));
+
+    const moveNotes = this.section(containerEl, 'move-notes', i18nT('Bring your notes into Obsidian'), i18nT('Pick where your notes are now, or choose your own vault to tidy it. Nothing changes until you say so, and a checked backup is made first.'));
+    new Setting(moveNotes.body).setName(i18nT('Bring my notes into Obsidian')).addButton((b) => b.setButtonText(i18nT('Bring my notes into Obsidian')).onClick(() => new NoteMoveModal(this.app, this.plugin).open()));
+    new Setting(moveNotes.body).setName(i18nT('Organize my notes and folders')).addButton((b) => b.setButtonText(i18nT('Organize my notes and folders')).onClick(() => new NoteMoveModal(this.app, this.plugin, 'obsidian').open()));
+    new Setting(moveNotes.body).setName(i18nT('Undo a Marginalia move')).addButton((b) => b.setButtonText(i18nT('Undo a Marginalia move')).onClick(() => new UndoMoveModal(this.app).open()));
 
     const howIWork = this.section(containerEl, 'how-i-work', t('How I work'), settingsSectionCopy(locale, 'howIWork'));
     howIWork.setStatus(this.plugin.habits.enabled ? i18nT('Learning') : i18nT('Off'));

@@ -10,6 +10,7 @@ import { viewMenuCopy, type ViewMenuText } from './services/viewMenuCopy';
 import { findLocalServers, quickConnect } from './services/quickConnect';
 import { whereThingsAreGuide } from './services/whereThingsAre';
 import { headerMenuCopy } from './services/headerMenuCopy';
+import { NoteMoveModal, UndoMoveModal } from './noteMoveModal';
 import { historyMenuCopy } from './services/historyMenuCopy';
 import { composerStripCopy, type ComposerStripText } from './services/composerStripCopy';
 import { chatChromeCopy } from './services/chatChromeCopy';
@@ -3259,6 +3260,10 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
         menu.addItem((item) => item.setTitle(headerMenuCopy(menuLocale(), 'Manage forum topics…')).setIcon('shield').onClick(() => void this.manageForumTopics(evt)));
         menu.addSeparator();
       }
+      menu.addItem((item) => item.setTitle(i18nT('Bring my notes into Obsidian')).setIcon('import').onClick(() => new NoteMoveModal(this.app, this.plugin).open()));
+      menu.addItem((item) => item.setTitle(i18nT('Organize my notes and folders')).setIcon('folder-tree').onClick(() => new NoteMoveModal(this.app, this.plugin, 'obsidian').open()));
+      menu.addItem((item) => item.setTitle(i18nT('Undo a Marginalia move')).setIcon('undo-2').onClick(() => new UndoMoveModal(this.app).open()));
+      menu.addSeparator();
       menu.addItem((item) => item.setTitle(i18nT('Compare models…')).setIcon('columns-3').onClick(() => void this.openModelComparison()));
       menu.addItem((item) => item.setTitle(headerMenuCopy(menuLocale(), 'Introduction')).setIcon('circle-help').onClick(() => this.openOnboardingModal()));
       menu.addSeparator();

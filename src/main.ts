@@ -93,6 +93,7 @@ import { MICROSOFT_CONFIG_ENV } from './agent/microsoftGraph';
 import { microsoftToolConfig } from './services/accountConnect';
 import { RESEARCH_KEYS_ENV } from './agent/scholarlySearch';
 import { applyLicense, hasProFeature } from './license/gate';
+import { NoteMoveModal, UndoMoveModal } from './noteMoveModal';
 import { tourInstructions, writeTourSamples } from './agent/tour';
 import { activePolicy, applyPolicy, loadPolicy, organizationPolicyFor, MANAGED_WORD_TEMPLATE_ENV, MARKETPLACES_BLOCKED, setActivePolicy, type PolicyEffect, type PolicyLoad } from './services/adminPolicy';
 import type { LicenseStatus } from './license/license';
@@ -713,6 +714,19 @@ export default class MarginaliaPlugin extends Plugin {
       this.app.workspace.onLayoutReady(() => { window.setTimeout(() => { void this.checkForPaidUpdate(false); }, 20_000); });
       this.registerInterval(window.setInterval(() => { void this.checkForPaidUpdate(false); }, 6 * 3_600_000));
     }
+
+    this.addCommand({
+      id: 'bring-notes-into-obsidian', name: i18nT('Bring my notes into Obsidian'),
+      callback: () => { new NoteMoveModal(this.app, this).open(); },
+    });
+    this.addCommand({
+      id: 'organize-my-vault', name: i18nT('Organize my notes and folders'),
+      callback: () => { new NoteMoveModal(this.app, this, 'obsidian').open(); },
+    });
+    this.addCommand({
+      id: 'undo-note-move', name: i18nT('Undo a Marginalia move'),
+      callback: () => { new UndoMoveModal(this.app).open(); },
+    });
 
     this.addCommand({
       id: 'compare-models', name: i18nT('Compare models on one task'),
