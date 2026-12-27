@@ -33,7 +33,7 @@ The provider may log, store, or review what you send, as its terms allow. Margin
 | Transcription, if you turn it on | The recording, to the speech-to-text service you chose. With a Whisper server on your computer, it stays on your computer. |
 | Downloading Claude Code, Codex, or OpenCode | The Free plugin opens that program maker's page; installation happens outside Marginalia |
 | Plugin marketplaces | Downloads from the marketplace you added |
-| The maker of Marginalia | **Nothing.** No usage data, files, prompts, or license checks |
+| The maker of Marginalia | **Nothing from the plugin.** No usage data, files, prompts, or license checks. One exception is on the website: if you paste your license key on the paid download page to get an installer, the key goes to a download service that checks its signature and keeps no record of it. |
 
 ## What can go wrong
 

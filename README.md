@@ -17,15 +17,17 @@ The name comes from the notes a careful reader leaves in the margin. That is how
 
 ## Install and start with Free
 
+**Website:** [marginalia-plugin.com](https://marginalia-plugin.com) has the install guide, plans and prices, the help pages, and the [privacy](https://marginalia-plugin.com/privacy) and [terms](https://marginalia-plugin.com/terms) pages.
+
 [Choose your install path](https://marginalia-plugin.com/install): add Marginalia to an existing Obsidian vault, or set up a new workspace.
 
 **Already use Obsidian:** Add Marginalia from **Community plugins** once listed, or use the matching prebuilt ZIP. You do not need npm or Python for basic chat and documents. If you choose Claude Code, Codex or OpenCode, the Free plugin opens its official download page for you to install it.
 
-**Starting without Obsidian:** Install [Obsidian desktop](https://obsidian.md/download) first, then use the plugin path above. Pro and Team come with installers for Mac, Windows and Linux that set up Obsidian, a vault, Marginalia and OpenCode in one step. [See the first-chat guide](docs/user/getting-started.md).
+**Starting without Obsidian:** Install [Obsidian desktop](https://obsidian.md/download) first, then use the plugin path above. Pro, Manage and Team come with installers for Mac, Windows and Linux that set up Obsidian, a vault, Marginalia and OpenCode in one step. [See the first-chat guide](docs/user/getting-started.md).
 
 ## Free and Pro
 
-Marginalia Free is open source (Apache-2.0). Pro and Team use separate paid files and a license key checked offline on your computer. A key alone does not add paid features to the Free download. Your files and settings remain when you switch editions.
+Marginalia Free is open source (Apache-2.0). Pro, Manage and Team use separate paid files and a license key checked offline on your computer. A key alone does not add paid features to the Free download. Your files and settings remain when you switch editions.
 
 | Feature | Free | Pro | Team |
 |---|:-:|:-:|:-:|
@@ -51,14 +53,14 @@ Marginalia Free is open source (Apache-2.0). Pro and Team use separate paid file
 | Organization policy for IT: required Word template and writing guide | | ✓ | ✓ |
 | Year Notes, manager tools, team journal and shared folders | | | ✓ |
 
-**Get Pro or Team:** see plans and prices at [marginalia-plugin.com/pricing](https://marginalia-plugin.com/pricing). After payment you receive a license key and the Pro or Team files for your computer.
+**Get Pro, Manage or Team:** see plans and prices at [marginalia-plugin.com/pricing](https://marginalia-plugin.com/pricing). Manage is for one person who manages a team alone: it adds Year Notes, manager tools and the team journal, and shared folders stay in Team. After payment you receive a license key by email. Paste it at [marginalia-plugin.com/install](https://marginalia-plugin.com/install) to download the files for your computer.
 
 ## Privacy and security
 
 - **Your vault remains on your computer.** Material used for a request can go to the AI service you choose; connected services process the data used through their connections.
-- **Usage counts are optional.** Review their settings before sharing them.
+- **Usage counts stay on your computer.** They are on by default, are counts and categories (not the text of your requests or files), are kept for 90 days, and are never sent anywhere. Turn them off under Settings → Marginalia → Usage counts. They leave your computer only if you export them or email them yourself.
 - **You stay in control.** **Read only**, **Ask me first**, **Vault only**, and **Full access** set the reach of file and tool actions. Changes outside your vault require approval; you can also hide specific files and folders.
-- **Keys and sign-ins are handled locally.** Marginalia uses the operating system's credential store when available; its running tools receive the credentials they need. See [credential storage and its limits](docs/CREDENTIAL_STORAGE.md).
+- **Keys and sign-ins are handled locally.** Marginalia uses the operating system's credential store when available; its running tools receive the credentials they need. See [credential storage and its limits](docs/CREDENTIAL_STORAGE.md). The full privacy policy is at [marginalia-plugin.com/privacy](https://marginalia-plugin.com/privacy).
 - **Runtime downloads are chosen by you.** Marginalia links to the official download pages for Claude Code, Codex and OpenCode. Obsidian handles Marginalia updates; marketplace plugin updates follow the settings you choose.
 
 Report a security problem privately through GitHub's **Security → Report a vulnerability** on this repository, not in a public issue.
@@ -86,12 +88,14 @@ npm run build
   - **AI model services** you set up: for example api.anthropic.com, api.openai.com or generativelanguage.googleapis.com, or the address of your own endpoint or a model on your computer.
   - **Plugin browser**, when you open it: raw.githubusercontent.com for the Obsidian community plugin list and the Build with Claude list.
   - **Plugin marketplaces** you add with /plugin marketplace add: the address you give, and codeload.github.com to download a plugin you install from GitHub. Automatic updates are off unless you turn them on.
-  - **Web search and web pages**, when the agent uses them, through the engine you chose.
+  - **Web search and web pages**, when the agent uses them, through the engine you chose. Pages are requested with the browser identity Obsidian itself uses on your computer.
   - **This computer only:** Marginalia's own tools talk to each other on 127.0.0.1.
   It sends no telemetry and no analytics.
+- **Paid plans:** Pro, Manage and Team are sold at [marginalia-plugin.com](https://marginalia-plugin.com/pricing) with Stripe Checkout, which holds the payment details; Marginalia never sees them. The license key arrives by email and is checked offline in the plugin, with no account and no license server. To download the paid files, you paste the key at [marginalia-plugin.com/install](https://marginalia-plugin.com/install): that website page sends the key to a small download service on Amazon Web Services, which checks its signature and returns a ten-minute download link. It keeps no record of the key. The Free plugin does not send your key anywhere. The paid files are closed source; Free is open source.
 - **Files outside your vault:** Marginalia reads or writes outside your vault only in folders you approve in Settings. If you choose OpenCode, Codex or Claude Code as the engine, Marginalia starts that program, which keeps its own settings and sign-in in your home folder.
 - **Bundled files:** Obsidian installs only main.js, manifest.json and styles.css. On first start, and after each update, Marginalia writes the other files it ships with (document tools, its tool servers, the PDF and SQLite engines, fonts and the skill library) from main.js into its own plugin folder. They are built from the source in this repository by the release workflow. It downloads no code and never installs or updates itself.
-- **Passwords, keys and sign-ins** you enter are stored in Marginalia's settings on your computer. Agents cannot read them, and they never appear in prompts or tool results.
+- **Passwords, keys and sign-ins** you enter are saved on your computer, locked with the operating system's credential store (macOS Keychain, Windows Data Protection, Linux Secret Service) before they reach the plugin's settings file. Without a store (Linux with no keyring) they stay unlocked, and Settings says so. Agents cannot read them, and they never appear in prompts or tool results.
 - **Other programs:** Built-in chat and document tools work inside Obsidian with an AI service you connect. OpenCode, Codex and Claude Code are optional engines. Settings links to their official download pages; the plugin never downloads or installs them itself.
 - **Desktop only.** Marginalia needs Obsidian desktop.
+- **Privacy policy and help:** [marginalia-plugin.com/privacy](https://marginalia-plugin.com/privacy) and [marginalia-plugin.com/help](https://marginalia-plugin.com/help).
 - **License:** Apache-2.0 (see LICENSE). Third-party notices are in NOTICE.
