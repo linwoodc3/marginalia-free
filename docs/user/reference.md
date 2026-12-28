@@ -29,7 +29,7 @@ Open Obsidian's gear icon, then **Marginalia**, or use the top-right **… → M
 | Section | Use it for |
 | --- | --- |
 | **Language** | Interface, reply, and new-document language preferences |
-| **Chat runtime** | Claude Code, Codex, OpenCode, or built-in engine; download links, sign-in, model check, and test |
+| **Chat runtime** | Claude Code, Codex, Gemini CLI, OpenCode, or built-in engine; download links, sign-in, model check, and test |
 | **API providers** | Add an AI service or a model on this computer |
 | **Network and web search** | Proxy, certificates, private network access, and search service |
 | **Agent team** | Optional helper agents and model assignments |

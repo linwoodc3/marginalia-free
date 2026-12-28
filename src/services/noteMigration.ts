@@ -453,10 +453,10 @@ export async function readDocx(files: SourceFile[], convert: DocxConverter, opts
 
 export type { LayoutStyle };
 
-export interface Rule { kind: 'contains' | 'tag' | 'title' | 'path'; text: string; folder: string }
+export interface Rule { kind: 'contains' | 'tag' | 'title' | 'path' | 'ext'; text: string; folder: string }
 
 /**
- * Lines like "invoice -> Finance", "tag:work -> Projects/Work", "title:Meeting -> Meetings",
+ * Lines like "ext:csv -> Data" (files that are not notes), "invoice -> Finance", "tag:work -> Projects/Work", "title:Meeting -> Meetings",
  * "path:Recipes -> Kitchen". An arrow can be "->", "→" or "=>". Lines that do not parse come back in `errors`.
  */
 export function parseRules(text: string): { rules: Rule[]; errors: string[] } {
@@ -469,7 +469,7 @@ export function parseRules(text: string): { rules: Rule[]; errors: string[] } {
     if (!m || !m[1].trim()) { errors.push(`Line ${i + 1}: write it as "words -> Folder".`); continue; }
     const left = m[1].trim();
     const folder = safeRelPath(m[2].trim()).split('/').map((s) => safeSegment(s)).join('/');
-    const kind = /^(tag|title|path):/i.exec(left);
+    const kind = /^(tag|title|path|ext):/i.exec(left);
     const needle = (kind ? left.slice(kind[0].length) : left).trim();
     if (!needle || !folder) { errors.push(i18nT("Line {0}: it needs words before the arrow and a folder after it.", i + 1)); continue; }
     rules.push({ kind: (kind ? kind[1].toLowerCase() : 'contains') as Rule['kind'], text: needle, folder });
@@ -484,6 +484,8 @@ export interface PlanOptions {
   /** Overrides for where a top-level group goes. Key is the group as shown in the preview. */
   groupFolders: Record<string, string>;
   rules: Rule[];
+  /** Layout "ai": the folder a model chose for each note id (the vault path, when organizing notes already in the vault). */
+  aiAssignments?: Record<string, string>;
   /** Groups, or single note ids, the person turned off. */
   excludedGroups: string[];
   excludedIds: string[];
@@ -529,6 +531,50 @@ const PARA = [
   { folder: '3 Resources', words: ['recipe', 'reference', 'research', 'how to', 'howto', 'guide', 'reading', 'book', 'article', 'tutorial', 'learning', 'ideas'] },
 ];
 
+
+interface Bucket { folder: string; words: string[] }
+const ZETTEL: Bucket[] = [
+  { folder: '3 Maps', words: ['map of content', 'moc', 'index', 'overview', 'hub'] },
+  { folder: '1 Literature', words: ['book', 'article', 'paper', 'source', 'reading', 'highlights', 'podcast', 'video', 'lecture', 'quote'] },
+  { folder: '0 Fleeting', words: ['fleeting', 'quick', 'random', 'thought', 'scratch', 'brainstorm'] },
+  { folder: '2 Permanent', words: ['concept', 'principle', 'idea', 'theory', 'insight', 'definition'] },
+];
+const JOHNNY: Bucket[] = [
+  { folder: '90-99 Archive', words: ['archive', 'archived', 'old', 'completed', 'finished'] },
+  { folder: '10-19 Admin', words: ['finance', 'tax', 'taxes', 'insurance', 'legal', 'contract', 'invoice', 'budget', 'receipt'] },
+  { folder: '20-29 Work', words: ['project', 'client', 'meeting', 'proposal', 'roadmap', 'sprint', 'work'] },
+  { folder: '30-39 Learning', words: ['book', 'course', 'research', 'reading', 'tutorial', 'study', 'lecture', 'learning'] },
+  { folder: '40-49 Personal', words: ['health', 'family', 'home', 'travel', 'recipe', 'fitness', 'journal'] },
+];
+const GTD: Bucket[] = [
+  { folder: '7 Done', words: ['done', 'completed', 'archive', 'archived'] },
+  { folder: '4 Waiting for', words: ['waiting', 'follow up', 'follow-up', 'pending', 'delegated'] },
+  { folder: '5 Someday', words: ['someday', 'maybe', 'wishlist', 'idea', 'ideas'] },
+  { folder: '3 Projects', words: ['project', 'plan', 'launch', 'proposal', 'roadmap', 'milestone'] },
+  { folder: '2 Next actions', words: ['todo', 'next', 'action', 'call', 'email', 'buy', 'schedule'] },
+  { folder: '6 Reference', words: ['reference', 'manual', 'how to', 'howto', 'guide', 'recipe', 'notes', 'research'] },
+];
+const HYBRID: Bucket[] = [
+  { folder: '07 Templates', words: ['template'] },
+  { folder: '06 Maps of Content', words: ['map of content', 'moc', 'index', 'overview', 'hub'] },
+  { folder: '04 Archives', words: ['archive', 'archived', 'old', 'done', 'completed', 'finished', 'past'] },
+  { folder: '01 Projects', words: ['project', 'plan', 'launch', 'sprint', 'proposal', 'roadmap', 'milestone', 'deadline', 'client'] },
+  { folder: '02 Areas', words: ['health', 'finance', 'budget', 'home', 'career', 'family', 'fitness', 'taxes', 'insurance', 'meeting', 'work'] },
+  { folder: '03 Resources', words: ['recipe', 'reference', 'research', 'how to', 'howto', 'guide', 'reading', 'book', 'article', 'tutorial', 'learning'] },
+];
+HYBRID.unshift({ folder: '05 Daily Notes', words: ['daily note', 'journal'] });
+
+/** The first bucket with a word in the title, folder or tags. What matches nothing waits in the Inbox. */
+function byKeywords(item: ImportItem, buckets: Bucket[], first?: { folder: string; why: string }): Placement {
+  if (first) return { group: first.folder, folder: first.folder, reason: first.why };
+  const near = `${item.title} ${item.folders.join(' ')} ${item.tags.join(' ')}`.toLowerCase();
+  for (const bucket of buckets) {
+    const word = bucket.words.find((w) => new RegExp(`(^|[^\\p{L}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`, 'u').test(near));
+    if (word) return { group: bucket.folder, folder: bucket.folder, reason: i18nT("Mentions \"{0}\"", word) };
+  }
+  return { group: FOLDER_NAMES.inbox, folder: FOLDER_NAMES.inbox, reason: i18nT('Could not tell; wait here for a look') };
+}
+
 const joinPath = (...parts: string[]) => parts.filter(Boolean).join('/');
 const cleanFolderPath = (p: string) => safeRelPath(p).split('/').filter(Boolean).map((s) => safeSegment(s)).join('/');
 
@@ -552,10 +598,18 @@ function place(item: ImportItem, opts: PlanOptions): Placement {
     const hit = rule.kind === 'tag' ? item.tags.some((t) => tagName(t).toLowerCase() === tagName(needle).toLowerCase())
       : rule.kind === 'title' ? item.title.toLowerCase().includes(needle)
         : rule.kind === 'path' ? item.folders.join('/').toLowerCase().includes(needle)
-          : hay.includes(needle);
+          : rule.kind === 'ext' ? false
+            : hay.includes(needle);
     if (hit) return { group: rule.folder, folder: rule.folder, reason: i18nT("Your rule: {0}\"{1}\"", rule.kind === 'contains' ? '' : rule.kind + ' ', rule.text) };
   }
   switch (opts.style) {
+    case 'ai': {
+      const chosen = opts.aiAssignments?.[item.id];
+      if (!chosen) return { group: FOLDER_NAMES.unsorted, folder: FOLDER_NAMES.unsorted, reason: i18nT('The AI has not sorted this one yet') };
+      const parts = chosen.split('/').map((x) => safeSegment(x)).filter(Boolean);
+      if (!parts.length || chosen === FOLDER_NAMES.unsorted) return { group: FOLDER_NAMES.unsorted, folder: FOLDER_NAMES.unsorted, reason: i18nT('The AI could not place this one') };
+      return { group: parts[0], folder: parts.join('/'), reason: i18nT('Chosen by the AI') };
+    }
     case 'keep': {
       const folders = item.folders.map((f) => safeSegment(f));
       return { group: folders[0] ?? FOLDER_NAMES.topLevel, folder: folders.join('/'), reason: i18nT('Same folder as before') };
@@ -572,13 +626,14 @@ function place(item: ImportItem, opts: PlanOptions): Placement {
       if (/^\d{4}-\d{2}-\d{2}\b/.test(item.title)) return { group: FOLDER_NAMES.journal, folder: FOLDER_NAMES.journal, reason: i18nT('Title starts with a date') };
       return { group: FOLDER_NAMES.notes, folder: FOLDER_NAMES.notes, reason: i18nT('Everything else') };
     }
-    case 'para': {
-      const near = `${item.title} ${item.folders.join(' ')} ${item.tags.join(' ')}`.toLowerCase();
-      for (const bucket of PARA) {
-        const word = bucket.words.find((w) => new RegExp(`(^|[^\\p{L}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`, 'u').test(near));
-        if (word) return { group: bucket.folder, folder: bucket.folder, reason: i18nT("Mentions \"{0}\"", word) };
-      }
-      return { group: FOLDER_NAMES.inbox, folder: FOLDER_NAMES.inbox, reason: i18nT('Could not tell; wait here for a look') };
+    case 'para': return byKeywords(item, PARA);
+    case 'zettelkasten': return byKeywords(item, ZETTEL);
+    case 'johnny-decimal': return byKeywords(item, JOHNNY);
+    case 'gtd': return byKeywords(item, GTD);
+    case 'hybrid': return byKeywords(item, HYBRID, /^\d{4}-\d{2}-\d{2}\b/.test(item.title) ? { folder: '05 Daily Notes', why: i18nT('Title starts with a date') } : undefined);
+    case 'moc': {
+      const folders = item.folders.map((f) => safeSegment(f));
+      return { group: folders[0] ?? FOLDER_NAMES.topLevel, folder: folders.join('/'), reason: i18nT('Same folder as before') };
     }
   }
 }
@@ -762,6 +817,14 @@ export function buildPlan(read: ReadResult, opts: PlanOptions): Plan {
   };
 }
 
+/** Pictures taken out of notes that share a name with an earlier one; the plan keeps each name once. */
+export function countSameNamePictures(read: ReadResult): number {
+  const seen = new Set<string>();
+  let same = 0;
+  for (const a of read.attachments) { if (a.sourcePath) continue; if (seen.has(a.name)) same++; else seen.add(a.name); }
+  return same;
+}
+
 function decodeSafe(s: string): string { try { return decodeURIComponent(s); } catch { return s; } }
 
 // ---------- organizing notes already in the vault ----------
@@ -814,6 +877,76 @@ export function planVaultMoves(notes: VaultNote[], opts: PlanOptions & { skipFol
     moves.push({ from: note.path, to, reason: placement.reason, group: placement.group });
   }
   return { moves, alreadyFit: already, skipped, total, groups: [...groups.entries()].map(([group, g]) => ({ group, ...g })).sort((a, b) => b.count - a.count || a.group.localeCompare(b.group)) };
+}
+
+
+// ---------- files that are not notes ----------
+
+export interface VaultFile { path: string; name: string; ext: string; size: number; created?: number; updated?: number }
+
+const FILE_TYPES: Array<{ folder: string; label: string; exts: string[] }> = [
+  { folder: 'Documents', label: 'Documents', exts: ['pdf', 'doc', 'docx', 'rtf', 'odt', 'txt', 'ppt', 'pptx', 'odp', 'pages', 'key'] },
+  { folder: 'Spreadsheets and data', label: 'Spreadsheets and data', exts: ['xls', 'xlsx', 'xlsm', 'csv', 'tsv', 'ods', 'numbers', 'json', 'parquet', 'sqlite', 'db', 'xml', 'yaml', 'yml'] },
+  { folder: 'Images', label: 'Images', exts: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'heic', 'bmp', 'tif', 'tiff'] },
+  { folder: 'Audio and video', label: 'Audio and video', exts: ['mp3', 'm4a', 'wav', 'ogg', 'flac', 'mp4', 'mov', 'mkv', 'webm', 'm4v'] },
+];
+/** What Obsidian itself uses, and what holds code or a plugin's data: never moved. */
+const FILE_NEVER_EXT = new Set(['md', 'canvas', 'base', 'css', 'js', 'ts', 'cjs', 'mjs', 'html', 'htm', 'py', 'r', 'sh', 'bat', 'exe', 'dll', 'app', 'lock']);
+
+/**
+ * Plans where files that are not notes go. A file moves only when a rule names it ("ext:csv -> Data",
+ * or words in its name or path) or when "sort by type" is on. Files in dot folders, in the attachments
+ * folder, and files Obsidian or code depends on are left alone. Nothing is written.
+ */
+export function planFileMoves(files: VaultFile[], opts: { rules: Rule[]; root: string; skipFolders: string[]; onlyFolder?: string; existingPaths: Set<string>; excludedGroups: string[]; groupFolders: Record<string, string>; sortByType: boolean }): VaultPlan {
+  const root = cleanFolderPath(opts.root);
+  const skip = opts.skipFolders.map((x) => x.replace(/\/+$/, '').toLowerCase()).filter(Boolean);
+  const only = (opts.onlyFolder ?? '').replace(/\/+$/, '').toLowerCase();
+  const taken = new Set([...opts.existingPaths]);
+  const excluded = new Set(opts.excludedGroups);
+  const moves: VaultMove[] = [];
+  const skipped: VaultPlan['skipped'] = [];
+  const groups = new Map<string, { folder: string; count: number; examples: string[] }>();
+  let already = 0, total = 0;
+  for (const f of files) {
+    const lower = f.path.toLowerCase();
+    if (VAULT_NEVER.test(f.path) || FILE_NEVER_EXT.has(f.ext.toLowerCase())) continue;
+    if (only && !(lower === only || lower.startsWith(`${only}/`))) continue;
+    if (skip.some((x) => lower === x || lower.startsWith(`${x}/`))) continue;
+    total++;
+    const ext = f.ext.toLowerCase();
+    const folders = dirOf(f.path);
+    let group = '', dest = '', reason = '';
+    for (const rule of opts.rules) {
+      const needle = rule.text.toLowerCase();
+      const hit = rule.kind === 'ext' ? ext === needle.replace(/^\./, '')
+        : rule.kind === 'title' ? f.name.toLowerCase().includes(needle)
+          : rule.kind === 'path' ? folders.toLowerCase().includes(needle)
+            : rule.kind === 'contains' ? lower.includes(needle) : false;
+      if (hit) { group = rule.folder; dest = rule.folder; reason = i18nT('Your rule: {0}"{1}"', rule.kind === 'contains' ? '' : rule.kind + ' ', rule.text); break; }
+    }
+    if (!group && opts.sortByType) {
+      const type = FILE_TYPES.find((x) => x.exts.includes(ext));
+      const folder = type ? type.folder : FOLDER_NAMES.otherFiles;
+      dest = `Files/${folder}`; group = dest; reason = type ? i18nT('A {0} file', ext.toUpperCase()) : i18nT('A type with no folder of its own');
+    }
+    if (!group || excluded.has(group)) continue;
+    dest = opts.groupFolders[group] !== undefined ? cleanFolderPath(opts.groupFolders[group]) : dest;
+    const to = joinPath(joinPath(root, dest), f.name);
+    const g = groups.get(group) ?? { folder: joinPath(root, dest), count: 0, examples: [] };
+    g.count++; if (g.examples.length < 3) g.examples.push(f.name);
+    groups.set(group, g);
+    if (to.toLowerCase() === lower) { already++; continue; }
+    if (taken.has(to.toLowerCase())) { skipped.push({ path: f.path, why: i18nT('A file with this name is already in the destination folder. It was left where it is.') }); continue; }
+    taken.add(to.toLowerCase());
+    moves.push({ from: f.path, to, reason, group });
+  }
+  return { moves, alreadyFit: already, skipped, total, groups: [...groups.entries()].map(([group, g]) => ({ group, ...g })).sort((a, b) => b.count - a.count || a.group.localeCompare(b.group)) };
+}
+
+/** One plan from two: the notes' and the other files'. */
+export function mergeVaultPlans(a: VaultPlan, b: VaultPlan): VaultPlan {
+  return { moves: [...a.moves, ...b.moves], alreadyFit: a.alreadyFit + b.alreadyFit, skipped: [...a.skipped, ...b.skipped], total: a.total + b.total, groups: [...a.groups, ...b.groups].sort((x, y) => y.count - x.count || x.group.localeCompare(y.group)) };
 }
 
 // ---------- showing the plan ----------

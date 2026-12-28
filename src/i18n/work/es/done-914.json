@@ -1,0 +1,18 @@
+{
+ "A file for Obsidian Bases that lists them by folder, date and type. Turn on Bases under Core plugins to open it.": "Un archivo para Obsidian Bases que las enumera por carpeta, fecha y tipo. Active Bases en Complementos principales para abrirlo.",
+ "Add a Base and Graph map to a folder": "Añadir una Base y un mapa de Graph a una carpeta",
+ "Add a map note to each folder": "Añadir una nota de mapa a cada carpeta",
+ "Add a table of the organized notes": "Añadir una tabla de las notas organizadas",
+ "Added {0} files for {1}: a table for Bases and a map note in each folder. Nothing that was there changed. \"Undo a Marginalia move\" removes them.": "Se añadieron {0} archivos para {1}: una tabla para Bases y una nota de mapa en cada carpeta. No cambió nada de lo que ya había. «Deshacer un traslado de Marginalia» los elimina.",
+ "By folder": "Por carpeta",
+ "Choose a folder to map, or the whole vault": "Elija una carpeta para mapear, o toda la bóveda",
+ "Each box is a folder. A bigger box holds more notes.": "Cada recuadro es una carpeta. Un recuadro mayor contiene más notas.",
+ "Each one links to its notes and subfolders, so Graph view draws your folder tree.": "Cada una enlaza a sus notas y subcarpetas, así la vista de grafo dibuja su árbol de carpetas.",
+ "Folder map: {0}": "Mapa de carpetas: {0}",
+ "How your folders look": "Cómo se ven sus carpetas",
+ "Now": "Ahora",
+ "Organized notes": "Notas organizadas",
+ "Other folders": "Otras carpetas",
+ "Planned": "Previsto",
+ "You changed it after it was added, so it was kept.": "Lo cambió después de añadirlo, así que se conservó."
+}

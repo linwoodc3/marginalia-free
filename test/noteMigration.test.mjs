@@ -391,3 +391,50 @@ test('Google Keep rich text keeps its bold, italics and lists', async () => {
   const read = await m.readKeep([file('Takeout/Keep/a.json', JSON.stringify({ title: 'Rich', textContent: 'Heading Bold', textContentHtml: '<p>Heading</p><p><b>Bold</b> and <i>italic</i></p>', createdTimestampUsec: 1_700_000_000_000_000 }))]);
   assert.match(read.items[0].body, /\*\*Bold\*\* and \*italic\*/);
 });
+
+const vf = (p, size = 10) => ({ path: p, name: p.split('/').pop(), ext: (p.split('.').pop() ?? ''), size });
+const fileOpts = (over = {}) => ({ rules: [], root: '', skipFolders: [], existingPaths: new Set(), excludedGroups: [], groupFolders: {}, sortByType: false, ...over });
+
+test('files that are not notes stay put unless a rule or "sort by type" names them', () => {
+  const files = [vf('Inbox/a.pdf'), vf('Inbox/data.csv'), vf('Inbox/pic.png')];
+  assert.equal(m.planFileMoves(files, fileOpts()).moves.length, 0);
+  const ruled = m.planFileMoves(files, fileOpts({ rules: m.parseRules('ext:csv -> Data').rules }));
+  assert.deepEqual(ruled.moves.map((x) => [x.from, x.to]), [['Inbox/data.csv', 'Data/data.csv']]);
+  const typed = m.planFileMoves(files, fileOpts({ sortByType: true }));
+  assert.deepEqual(typed.moves.map((x) => x.to).sort(), ['Files/Documents/a.pdf', 'Files/Images/pic.png', 'Files/Spreadsheets and data/data.csv']);
+});
+
+test('files never move out of dot folders, and notes, canvases, Bases and code are never treated as files', () => {
+  const files = [vf('.obsidian/x.json'), vf('Work/n.md'), vf('Work/b.base'), vf('Work/c.canvas'), vf('Work/s.js'), vf('Work/keep.pdf')];
+  const plan = m.planFileMoves(files, fileOpts({ sortByType: true }));
+  assert.deepEqual(plan.moves.map((x) => x.from), ['Work/keep.pdf']);
+});
+
+test('a file is left alone when its destination name is taken, a skipped folder is not touched, and a turned-off group is dropped', () => {
+  const files = [vf('A/r.pdf'), vf('Attachments/z.pdf'), vf('B/q.xlsx')];
+  const plan = m.planFileMoves(files, fileOpts({ sortByType: true, skipFolders: ['Attachments'], existingPaths: new Set(['files/documents/r.pdf']), excludedGroups: ['Files/Spreadsheets and data'] }));
+  assert.equal(plan.moves.length, 0);
+  assert.equal(plan.skipped.length, 1);
+});
+
+test('a plan can be merged from notes and files, and a folder override moves a type group', () => {
+  const a = { moves: [{ from: 'x.md', to: 'N/x.md', reason: 'r', group: 'N' }], alreadyFit: 1, skipped: [], total: 2, groups: [] };
+  const b = m.planFileMoves([vf('t.pdf')], fileOpts({ sortByType: true, groupFolders: { 'Files/Documents': 'Papers' } }));
+  const merged = m.mergeVaultPlans(a, b);
+  assert.deepEqual(merged.moves.map((x) => x.to), ['N/x.md', 'Papers/t.pdf']);
+  assert.equal(merged.total, 3);
+});
+
+test('the named methods sort by keywords and send what they cannot place to the inbox', () => {
+  const note = (path, tags = []) => ({ path, basename: path.split('/').pop().replace(/\.md$/, ''), tags, size: 10, created: 1_700_000_000_000, updated: 1_700_000_000_000 });
+  const plan = (style, paths) => m.planVaultMoves(paths.map((p) => note(p)), { ...baseOpts({ style }), skipFolders: [] });
+  const dest = (style, p) => plan(style, [p]).moves[0]?.to;
+  assert.equal(dest('gtd', 'Inbox stuff/Call the dentist.md'), '2 Next actions/Call the dentist.md');
+  assert.equal(dest('gtd', 'x/Waiting on legal.md'), '4 Waiting for/Waiting on legal.md');
+  assert.equal(dest('zettelkasten', 'x/Book highlights.md'), '1 Literature/Book highlights.md');
+  assert.equal(dest('zettelkasten', 'x/Something unrelated.md'), '0 Inbox/Something unrelated.md');
+  assert.equal(dest('johnny-decimal', 'x/Tax receipts.md'), '10-19 Admin/Tax receipts.md');
+  assert.equal(dest('hybrid', 'x/2026-12-28.md'), '05 Daily Notes/2026-12-28.md');
+  assert.equal(dest('hybrid', 'x/Project roadmap.md'), '01 Projects/Project roadmap.md');
+  assert.equal(plan('moc', ['A/b.md']).moves.length, 0, 'Maps of Content leaves notes where they are');
+});

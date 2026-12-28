@@ -21,6 +21,8 @@ function skipFile(rel) {
   return /^src\/i18n\//.test(rel)
     || /^src\/services\/[A-Za-z]+Copy\.ts$/.test(rel)
     || /\.generated\./.test(rel)
+    // The browser identity the web tools send: protocol text, never shown and never translated.
+    || /^src\/services\/browserIdentity\.ts$/.test(rel)
     || /^src\/movie\/generated\//.test(rel);
 }
 
@@ -33,7 +35,7 @@ function agentOnlyFile(rel) {
   if (/^src\/agent\/viz\//.test(rel)) return false;
   if (/^src\/agent\/(reportPages|forumReport|forumBrowser|failureClassifier|connectionCheck)\.ts$/.test(rel)) return false;
   if (/^src\/(research|skills)\/\w*Modal\.ts$/.test(rel)) return false;
-  return /^src\/(agent|research|skills|movie|docTools)\//.test(rel) || /^src\/services\/whereThingsAre\.ts$/.test(rel);
+  return /^src\/(agent|research|skills|movie|docTools)\//.test(rel) || /^src\/services\/(whereThingsAre|necessaryNine)\.ts$/.test(rel);
 }
 module.exports.agentOnlyFile = agentOnlyFile;
 

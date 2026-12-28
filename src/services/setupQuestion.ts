@@ -109,7 +109,7 @@ export function renderSetupQuestion(container: HTMLElement, hooks: SetupHooks): 
           try {
             let found = (await hooks.statuses()).find((s) => s.kind === info.kind);
             if (!found?.installed) {
-              await installRuntime(info.kind, (line) => status.setText(`${t('installingEngine', info.name)} ${line}`));
+              await installRuntime(choice === 'claude' ? 'claude' : 'codex', (line) => status.setText(`${t('installingEngine', info.name)} ${line}`));
               found = (await hooks.statuses()).find((s) => s.kind === info.kind);
             }
             if (!found?.installed || !found.executablePath) throw new Error(`${info.name} was not found after installation.`);

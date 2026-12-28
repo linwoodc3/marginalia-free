@@ -1,0 +1,6 @@
+{
+ "{0} is reading your message… {1}. The first message is the slowest.": "{0}이(가) 메시지를 읽는 중… {1}. 첫 메시지가 가장 오래 걸려요.",
+ "{0} is still reading your message… {1}. Long messages take several minutes on this computer.": "{0}이(가) 아직 메시지를 읽는 중… {1}. 긴 메시지는 이 컴퓨터에서 몇 분 걸려요.",
+ "Loading {0} into memory… {1}": "{0}을(를) 메모리에 불러오는 중… {1}",
+ "Waiting for {0}… {1}": "{0}의 응답을 기다리는 중… {1}"
+}

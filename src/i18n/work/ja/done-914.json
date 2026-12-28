@@ -1,0 +1,18 @@
+{
+ "A file for Obsidian Bases that lists them by folder, date and type. Turn on Bases under Core plugins to open it.": "フォルダ、日付、種類ごとに一覧にする Obsidian Bases 用のファイルです。開くには、コアプラグインで Bases をオンにしてください。",
+ "Add a Base and Graph map to a folder": "フォルダに Base とグラフ用のマップを追加",
+ "Add a map note to each folder": "各フォルダにマップノートを追加",
+ "Add a table of the organized notes": "整理したノートの表を追加",
+ "Added {0} files for {1}: a table for Bases and a map note in each folder. Nothing that was there changed. \"Undo a Marginalia move\" removes them.": "{1} 用に {0} 個のファイルを追加しました。Bases 用の表と、各フォルダのマップノートです。もとからあったものは変更していません。「Marginalia の移動を元に戻す」で削除できます。",
+ "By folder": "フォルダ別",
+ "Choose a folder to map, or the whole vault": "マップを作るフォルダ、または保管庫全体を選んでください",
+ "Each box is a folder. A bigger box holds more notes.": "1 つの四角が 1 つのフォルダです。四角が大きいほどノートが多くなります。",
+ "Each one links to its notes and subfolders, so Graph view draws your folder tree.": "それぞれがノートとサブフォルダへリンクするため、グラフビューにフォルダの階層が描かれます。",
+ "Folder map: {0}": "フォルダマップ: {0}",
+ "How your folders look": "フォルダの見え方",
+ "Now": "現在",
+ "Organized notes": "整理したノート",
+ "Other folders": "その他のフォルダ",
+ "Planned": "予定",
+ "You changed it after it was added, so it was kept.": "追加後に変更されていたため、そのまま残しました。"
+}

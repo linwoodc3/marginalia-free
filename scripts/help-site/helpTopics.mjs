@@ -11,6 +11,7 @@ export const HELP_GROUPS = [
 export const HELP_TOPICS = [
   { slug: 'getting-started', group: 'start', title: 'Install and first chat', editions: ['free', 'pro', 'team'], summary: 'Install the plugin, connect an AI service, and get your first reply in about ten minutes.' },
   { slug: 'ai-setup', group: 'start', title: 'Choose and connect your AI', editions: ['free', 'pro', 'team'], summary: 'Claude or ChatGPT subscriptions, API keys, a free key, or a model on your computer.' },
+  { slug: 'pairing-and-your-notes', group: 'start', title: 'Working with AI and your notes', editions: ['free', 'pro', 'team'], summary: 'How people and AI pair in learning and work, how Marginalia fits your Obsidian vault, and how it helps you reorganize existing notes.' },
   { slug: 'workflows', group: 'start', title: 'Ways to work', editions: ['free', 'pro', 'team'], summary: 'Step-by-step examples with public sources for analysts, lawyers, academics, journalists, businesses, and council staff.' },
   { slug: 'chat-and-files', group: 'start', title: 'Chat, files, and results', editions: ['free', 'pro', 'team'], summary: 'Give Marginalia material, make documents, review Word files, and save your work.' },
   { slug: 'credit-and-citation', group: 'start', title: 'Credit and citation', editions: ['free', 'pro', 'team'], summary: 'Explain how you used Marginalia and AI, and cite sources in work you share.' },

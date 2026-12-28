@@ -9,9 +9,27 @@ function record(value: unknown): Record<string, unknown> {
 }
 
 /** Read the signed-in CLI's catalog without starting a conversation or sending inference. */
-export async function listSubscriptionModels(kind: 'claude' | 'codex', override = '', auth: { apiKey?: string; pluginDir?: string } = {}): Promise<SubscriptionModel[]> {
+export async function listSubscriptionModels(kind: 'claude' | 'codex' | 'gemini', override = '', auth: { apiKey?: string; pluginDir?: string } = {}): Promise<SubscriptionModel[]> {
   // Stable Claude CLI aliases; account access is checked by the CLI when used.
   if (kind === 'claude') return [{id:'opus',label:'Opus'}, {id:'sonnet',label:'Sonnet'}, {id:'haiku',label:'Haiku'}];
+  if (kind === 'gemini') {
+    const status = await detectSubscriptionRuntime(kind, override);
+    if (!status.installed || !status.executablePath) throw Error(status.error || 'Gemini CLI was not found.');
+    return new Promise((resolve, reject) => {
+      const child = spawn(status.executablePath!, ['--list-models'], { env: subscriptionEnvironment(kind), windowsHide: true, stdio: 'pipe' });
+      let output = '';
+      const collect = (chunk: Buffer) => { output = (output + chunk.toString()).slice(-100_000); };
+      child.stdout.on('data', collect); child.stderr.on('data', collect);
+      const timer = setTimeout(() => { void killGracefully(child); reject(Error('Gemini CLI did not list models. Sign in with Google, then refresh models.')); }, 15_000);
+      child.once('error', error => { clearTimeout(timer); reject(error); });
+      child.once('close', code => {
+        clearTimeout(timer);
+        if (code !== 0) { reject(Error(output.trim().slice(-500) || 'Gemini CLI could not list models. Sign in with Google first.')); return; }
+        const ids = [...new Set((output.match(/\bgemini-[a-z0-9][a-z0-9._-]*/gi) || []))];
+        resolve(ids.map(id => ({ id, label: id })));
+      });
+    });
+  }
   const status = await detectSubscriptionRuntime(kind, override);
   if (!status.installed || !status.executablePath) throw Error(status.error || 'Codex was not found. Check its program location in Settings.');
   const apiKey = auth.apiKey?.trim();

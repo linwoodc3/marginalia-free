@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Writes src/services/skillTiers.json: which bundled skills need a paid key.
 
   python3 scripts/build-skill-tiers.py [--safe-library DIR]

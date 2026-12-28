@@ -1,3 +1,4 @@
+import { t } from '../i18n/t';
 /**
  * One tooltip per button. Obsidian shows an element's aria-label at once, in its own style with a pointer.
  * The browser shows an element's title after a delay, as a plain box. A button that carries both shows two
@@ -19,7 +20,7 @@ export function useOneTooltip(el: TooltipElement): boolean {
   const title = el.getAttribute('title');
   if (title === null) return false;
   const label = el.getAttribute('aria-label');
-  if (!label?.trim() && title.trim()) el.setAttribute('aria-label', title);
+  if (!label?.trim() && title.trim()) el.setAttribute('aria-label', t(title));
   el.removeAttribute('title');
   return true;
 }

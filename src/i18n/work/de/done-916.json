@@ -1,0 +1,5 @@
+{
+ "Also sort other files by type": "Auch andere Dateien nach Typ sortieren",
+ "PDFs, spreadsheets, images and other files that are not notes go into Files folders by type. Your own rules can name them too, like: ext:csv -> Data.": "PDFs, Tabellen, Bilder und andere Dateien, die keine Notizen sind, kommen nach Typ in Ordner unter „Files“. Eigene Regeln können sie ebenfalls benennen, zum Beispiel: ext:csv -> Data.",
+ "{0} of these are files that are not notes.": "{0} davon sind Dateien, die keine Notizen sind."
+}

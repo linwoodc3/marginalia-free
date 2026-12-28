@@ -25,10 +25,13 @@ Connections also lists skills whose main job is to provide access to an outside 
 | Gmail, Google Calendar, Google Drive | **Google** |
 | Outlook, Microsoft Calendar, OneDrive, and supported work services | **Microsoft**; choose work/school or personal sign-in |
 | Notion, Jira, Dropbox, Linear, and other listed work apps | The named service under **Connect your accounts** |
+| PubMed, OpenAlex, Consensus, CourtListener, Descrybe, USAFacts, or NYC Council Legistar | **Research, legal and civic connectors** under **Connect your accounts**. Choose **Add**, follow the setup guide, then **Check connectors**. |
 | A mail provider with IMAP access | **Other email** and an app password or bridge password |
 | A service without a direct choice | **Connectors from the marketplaces** or **Add connector** |
 
 IMAP is a mail-reading connection, and an app password is a separate password issued by the mail provider. MCP is the connector protocol used by some outside tools. You do not need to configure MCP to use a built-in account button.
+
+Marginalia already searches PubMed, OpenAlex, Crossref and arXiv without an extra connector. It also searches Federal Register documents and, after you add a free token under **Research sources**, CourtListener opinions. The optional MCP presets offer more of each service's tools. A Claude or ChatGPT listing does not install into Marginalia; these buttons save the published MCP address directly in Marginalia. The NYC Council preset runs a local BetaNYC server and needs Node.js 22.13 or newer plus a free Legistar token. It covers NYC only; other councils need a server for their jurisdiction or a custom connector. No key is required for local models themselves.
 
 Your organization may need to approve a sign-in. Some builds require the person distributing Marginalia to register a Google or Microsoft sign-in app before those buttons work. See [Account registration and permissions](../ACCOUNT_CONNECTION_SETUP.md) for the exact setup, scopes, and developer registration steps. Do not send a client secret or account password in chat.
 

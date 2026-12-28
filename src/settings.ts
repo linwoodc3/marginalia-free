@@ -1,4 +1,4 @@
-import { engineDownloadUrl, renderEnginePanel } from './services/engineUpgrade';
+import { engineDownloadUrl, openSignInTerminal, renderEnginePanel } from './services/engineUpgrade';
 import { forgetSignedInSite, normalizeSite, openSignInWindow } from './services/signedInBrowser';
 import { browserSignIn } from './services/engineSignIn';
 import { installRuntime } from './services/runtimeInstall';
@@ -50,6 +50,7 @@ import { GitHubSignInError, MARGINALIA_GITHUB_CLIENT_ID, checkOrgAccess, effecti
 import { obsidianHttp } from './services/obsidianHttp';
 import { secretStorageStatus } from './services/secretStore';
 import { connectDirect, connectGoogle, connectMicrosoft, DIRECT_SERVICES, disconnectGoogle, findDirectConnector, googleAppFor, googleConnected, microsoftItRequest } from './services/accountConnect';
+import { CONNECTOR_STARTERS, addStarterConnector, findStarterConnector } from './services/connectorStarters';
 import { builtInSignInApps } from './services/signInApps';
 import { activePolicy, describePolicy, proOnlyPolicyParts } from './services/adminPolicy';
 import { ConnectorInspectorModal } from './ui/connectorInspector';
@@ -300,7 +301,7 @@ export class MarginaliaSettingTab extends PluginSettingTab {
 
     const connected = this.plugin.settings.providers.filter((p) => p.models.length > 0).length;
     const models = this.section(containerEl, 'models', t('API providers'), settingsSectionCopy(locale, 'models'), !this.plugin.settings.agentRuntime.selectedRuntime || this.plugin.settings.agentRuntime.selectedRuntime === 'opencode' || this.plugin.settings.agentRuntime.selectedRuntime === 'builtin');
-    models.setStatus(connected ? `${connected} connected` : t('Not connected'), connected ? 'ok' : this.plugin.settings.agentRuntime.selectedRuntime === 'claude' || this.plugin.settings.agentRuntime.selectedRuntime === 'codex' ? undefined : 'warn');
+    models.setStatus(connected ? `${connected} connected` : t('Not connected'), connected ? 'ok' : ['claude', 'codex', 'gemini'].includes(this.plugin.settings.agentRuntime.selectedRuntime || '') ? undefined : 'warn');
     this.renderProviders(models.body);
     const network = this.section(containerEl, 'network', i18nT('Network and web search'), i18nT('Proxy, your organization’s certificates, internal servers, and the web search service. For every edition.'));
     this.renderNetworkAndWebSearch(network.body, (text, tone) => network.setStatus(text, tone));
@@ -2626,7 +2627,7 @@ export class MarginaliaSettingTab extends PluginSettingTab {
     this.mountBrowser(containerEl, 'reaching', () => undefined);
 
     for (const connector of this.plugin.settings.connectors) {
-      const box = containerEl.createDiv({ cls: `marginalia-provider-box${isGmailConnector(connector) || connectorNameFrom(connector.name) === 'gmail' ? ' marginalia-gmail-connector' : ''}` });
+      const box = containerEl.createDiv({ cls: `marginalia-provider-box${isGmailConnector(connector) || connectorNameFrom(connector.name) === 'gmail' ? ' marginalia-gmail-connector' : ''}`, attr: { 'data-connector-name': connector.name } });
       const save = async () => {
         await this.plugin.saveSettings();
         void refresh();
@@ -2843,6 +2844,28 @@ export class MarginaliaSettingTab extends PluginSettingTab {
           return `${service.name} connected. New conversations can use it.`;
         })));
       }
+    }
+    const starters = containerEl.createEl('details', { cls: 'marginalia-connection-group' });
+    starters.open = true;
+    starters.createEl('summary', { text: i18nT('Research, legal and civic connectors ({0})', CONNECTOR_STARTERS.length) });
+    starters.createEl('p', { cls: 'setting-item-description', text: i18nT('These presets add the maker’s MCP address or local command to Marginalia. They work with any chat engine you use here, including local models. Check connectors to test one and sign in when needed. Review each maker’s access and terms before connecting work data.') });
+    for (const starter of CONNECTOR_STARTERS) {
+      const saved = findStarterConnector(settings.connectors, starter);
+      const row = new Setting(starters).setName(i18nT(starter.name)).setDesc(i18nT(`${starter.description} ${starter.setup}`));
+      row.addButton((b) => b.setButtonText(i18nT('Setup guide')).onClick(() => { void shell.openExternal(starter.guide); }));
+      if (starter.requiresAccount && saved && !saved.signIn?.accessToken) row.addButton((b) => b.setButtonText(i18nT('Sign in')).onClick(() => void attempt(b, starter.name, async () => {
+        await signInConnector(saved, open, obsidianHttp);
+        return `${starter.name} signed in. Choose Check connectors to verify its tools.`;
+      })));
+      row.addButton((b) => b.setButtonText(saved ? i18nT('Edit') : i18nT('Add')).onClick(async () => {
+        if (activePolicy()?.connectors === 'none') { new Notice(i18nT('Your organization turned off connectors in Marginalia. Ask your IT team if you need one.'), 10000); return; }
+        const connector = addStarterConnector(settings.connectors, starter);
+        settings.disabledConnectorNames = settings.disabledConnectorNames.filter((name) => name !== connectorNameFrom(connector.name));
+        await this.plugin.saveSettings();
+        this.display();
+        this.containerEl.querySelector<HTMLElement>(`.marginalia-provider-box[data-connector-name="${connector.name}"]`)?.scrollIntoView({ block: 'center' });
+        new Notice(starter.keyName ? i18nT('Add your {0} value below, then choose Check connectors.', starter.keyName) : i18nT('Added. Choose Check connectors to test it and sign in if needed.'), 10000);
+      }));
     }
   }
 
@@ -3218,8 +3241,8 @@ export class MarginaliaSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName(t('Chat runtime'))
       .setDesc(t('Changing runtimes starts a new chat. Earlier conversations stay in History.'))
-      .addDropdown(d => d.addOptions({ builtin: i18nT('Marginalia — built in, nothing to install'), opencode: i18nT('OpenCode — API providers'), claude: i18nT('Claude Code — CLI sign-in'), codex: i18nT('Codex — CLI sign-in') }).setValue(selected).onChange(async value => {
-        try { await this.plugin.changeChatRuntime(value as 'opencode' | 'claude' | 'codex' | 'builtin'); this.display(); }
+      .addDropdown(d => d.addOptions({ builtin: i18nT('Marginalia — built in, nothing to install'), opencode: i18nT('OpenCode — API providers'), claude: i18nT('Claude Code — CLI sign-in'), codex: i18nT('Codex — CLI sign-in'), gemini: i18nT('Gemini CLI — Google sign-in') }).setValue(selected).onChange(async value => {
+        try { await this.plugin.changeChatRuntime(value as 'opencode' | 'claude' | 'codex' | 'gemini' | 'builtin'); this.display(); }
         catch (error) { d.setValue(this.plugin.settings.agentRuntime.selectedRuntime || 'opencode'); new Notice(i18nT((error as Error).message)); }
       }));
     if (selected === 'builtin') {
@@ -3232,6 +3255,7 @@ export class MarginaliaSettingTab extends PluginSettingTab {
       onStatus(true);
       return;
     }
+    if (selected === 'gemini') { this.renderGeminiRuntime(containerEl, onStatus); return; }
     if (selected !== 'opencode') {
       this.renderSubscriptionRuntime(containerEl, selected, onStatus);
       return;
@@ -3510,6 +3534,34 @@ export class MarginaliaSettingTab extends PluginSettingTab {
     void check();
   }
 
+  private renderGeminiRuntime(containerEl: HTMLElement, onStatus: (ready: boolean) => void): void {
+    const runtime = this.plugin.settings.agentRuntime;
+    const status = containerEl.createDiv({ cls: 'setting-item-description', text: i18nT('Checking Gemini CLI…') });
+    containerEl.createEl('p', { cls: 'setting-item-description', text: i18nT('Gemini CLI uses its own Google sign-in. Chat messages go to Google’s Gemini service. File and connector actions use Marginalia’s approval cards and access settings.') });
+    new Setting(containerEl).setName(i18nT('Download Gemini CLI')).addButton(button => button.setButtonText(i18nT('Open official download')).onClick(() => void shell.openExternal('https://geminicli.com/docs/get-started/installation/')));
+    let executable = '';
+    const check = async () => {
+      const found = await detectSubscriptionRuntime('gemini', runtime.geminiPathOverride || '');
+      executable = found.installed ? found.executablePath || '' : '';
+      onStatus(Boolean(executable));
+      status.setText(executable ? i18nT('Gemini CLI found at {0}. Sign in with Google, then test the connection.', executable) : found.error || i18nT('Gemini CLI was not found. Install it, or enter its program location below.'));
+    };
+    new Setting(containerEl).setName(i18nT('Sign in with Google')).setDesc(i18nT('Opens Gemini CLI in a terminal. Complete sign-in there; Marginalia never asks for your password.')).addButton(button => button.setButtonText(i18nT('Sign in')).onClick(async () => {
+      if (!executable) await check();
+      if (!executable) return;
+      if (!openSignInTerminal(executable, [])) new Notice(i18nT('Open a terminal and run gemini to sign in with Google.'));
+    }));
+    new Setting(containerEl).setName(i18nT('Program location')).setDesc(i18nT('Leave blank to detect gemini on your PATH.')).addText(input => input.setValue(runtime.geminiPathOverride || '').onChange(async value => {
+      runtime.geminiPathOverride = value.trim(); await this.plugin.saveSettings(); await check();
+    }));
+    new Setting(containerEl).setName(i18nT('Model')).setDesc(i18nT('Leave blank for Gemini CLI’s default. You can also change the model in the chat menu.')).addText(input => input.setValue(runtime.geminiModel || '').onChange(async value => {
+      runtime.geminiModel = value.trim(); await this.plugin.saveSettings();
+    }));
+    new Setting(containerEl).setName(i18nT('Check program')).addButton(button => button.setButtonText(i18nT('Check again')).onClick(() => void check()));
+    new Setting(containerEl).setName(i18nT('Test chat and tools')).setDesc(i18nT('Sends a short request through Gemini CLI and checks Marginalia’s analysis tools.')).addButton(button => button.setButtonText(i18nT('Test connection')).onClick(() => this.plugin.scheduleConnectionCheck('manual')));
+    void check();
+  }
+
   private renderProviders(containerEl: HTMLElement): void {
     const locale = interfaceLanguage(normalizeLanguageSettings(this.plugin.settings.language), getLanguage());
     const p = (key: ProviderSetupKey, value = '') => providerSetupCopy(locale, key, value);
@@ -3600,7 +3652,7 @@ export class MarginaliaSettingTab extends PluginSettingTab {
             await installAnalysisRuntime(this.pluginDirPath(), (line) => status.setText(i18nT(line)));
             // Confirm Marginalia can find and run what the installer registered, instead of reporting success unchecked.
             const found = describeDeterministicAnalysis(this.pluginDirPath());
-            if (!found.runtimeAvailable) throw new Error(found.manifestError ?? `Marginalia could not run the Python at ${found.pythonPath}.`);
+            if (!found.runtimeAvailable) throw new Error(found.manifestError ?? i18nT("Marginalia could not run the Python at {0}.", found.pythonPath));
             status.setText(i18nT(r('pythonFound', `${found.pythonPath}${found.pythonVersion ? ` (${found.pythonVersion})` : ''}`)));
             new Notice(i18nT('Marginalia Python is installed.'));
           } catch (err) {
@@ -3618,7 +3670,7 @@ export class MarginaliaSettingTab extends PluginSettingTab {
           try {
             await installAnalysisRuntime(this.pluginDirPath(), (line) => status.setText(i18nT(line)), { r: true });
             const found = describeDeterministicAnalysis(this.pluginDirPath());
-            if (!found.rAvailable) throw new Error(found.manifestError ?? `Marginalia could not run the R at ${found.rPath}.`);
+            if (!found.rAvailable) throw new Error(found.manifestError ?? i18nT("Marginalia could not run the R at {0}.", found.rPath));
             status.setText(i18nT("R is installed: {0}", found.rPath));
             new Notice(i18nT('Marginalia R is installed.'));
           } catch (err) {

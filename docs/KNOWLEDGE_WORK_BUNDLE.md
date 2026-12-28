@@ -3,15 +3,17 @@
 > File names are written with [.] in place of the dot so this file travels unchanged; type a plain dot.
 
 Marginalia ships the suite as an ordinary `knowledge-work-suite/` folder beside
-`main.js`. It contains the seven plugins, their references, saved source pages
+`main.js`. It contains the ten plugins, their references, saved source pages
 and portable SQLite helpers. Marginalia discovers the skills from its registry.
 The build refreshes this generated folder from `../knowledge-work-plugin-suite/`;
 edit that maintained source, rather than the generated copy.
 
 Release packaging and the Obsidian sync helper carry the folder with Marginalia.
-The folder can be removed from a distribution without changing Marginalia's
-code. A standalone build keeps an already bundled copy when no sibling source
-exists; a checkout without either can still build Marginalia alone.
+A standalone build keeps an already bundled copy when no sibling source exists.
+The build stops if neither copy is available. The bundled skills work without
+`~/.claude`, `~/.codex`, or a separate suite plugin installation. A chosen
+agent runtime may have its own sign-in or executable requirements, but those
+do not supply the knowledge-work methods.
 
 ## Move together
 

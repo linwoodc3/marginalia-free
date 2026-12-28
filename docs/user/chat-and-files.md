@@ -52,23 +52,38 @@ The **Save** icon at the top of chat can save a conversation as Word or text, a 
 
 For a more controlled document workflow, tell Marginalia the file format and where to save it. **Settings → Marginalia → How I work → Preferred file format** sets a default; you can override it in a request.
 
-## The Necessary Nine
+## Work mode and Learning mode
 
-Eight questions for AI. One for yourself. Marginalia builds the answers to these into its work on research, analysis and decisions, and you can ask any of them at any time.
+Pick the mode with the small **Work** or **Learn** chip beside the model name under the message box. Choose the other mode from its menu, or choose **How this mode works** to see a picture of each mode, with a tab to flip between the two. The choice stays with the conversation.
 
-| # | Ask | What it means |
+| | Work mode | Learning mode |
 | --- | --- | --- |
-| 1 | What do you need from me to do this well? | Clarify the task, intended audience and desired outcome. |
-| 2 | What assumptions are you making? | Expose decisions AI made without your guidance. |
-| 3 | How do you know that? Show me the evidence. | Examine the original sources and whether they support the claim. |
-| 4 | How can I independently check your work? | Verify statements, reproduce calculations and inspect the results. |
-| 5 | Is that a fact or your interpretation? | Distinguish evidence from conclusions. |
-| 6 | What evidence or alternative explanation challenges your conclusion? | Consider credible competing explanations. |
-| 7 | What don't we know, and does it matter? | Identify consequential information gaps. |
-| 8 | What would change your conclusion? | Establish what new evidence would justify revising the assessment. |
-| 9 | Am I comfortable putting my name on this? | Confirm the work meets your needs and accept responsibility for it. |
+| Goal | Finish the task well | Build your own ability to do it |
+| Marginalia | Finds the evidence and drafts, then shows its basis | Asks, hints and gives feedback on your attempts |
+| You | Check the evidence and own the decision | Do the key thinking first |
+| A finished answer | Given | Held back; Marginalia warns you before giving one |
 
-Simple requests do not get this treatment. For consequential work Marginalia ends with a short "Before you put your name on this" note. It never says the work is approved, because that call is yours.
+If you ask for a finished answer in Learning mode, Marginalia warns you first. Switching to Work mode also tells you what practice you may skip.
+
+### The Necessary Nine
+
+The nine guiding questions change with the mode. Marginalia uses them proportionately; simple requests do not trigger a nine-question interview.
+
+| # | Work mode | Learning mode |
+| --- | --- | --- |
+| 1 | What do you need from me to do this well? | What do I need to understand to accomplish this myself? |
+| 2 | What assumptions are you making? | What assumptions am I making? |
+| 3 | How do you know that? Show me the evidence. | How can I discover or establish that myself? |
+| 4 | How can I independently check your work? | Can I find and interpret the supporting evidence? |
+| 5 | Is that a fact or your interpretation? | Can I distinguish facts from interpretations? |
+| 6 | What evidence or alternative explanation challenges your conclusion? | Can I challenge my own understanding? |
+| 7 | What don't we know, and does it matter? | What don't I understand yet? |
+| 8 | What would change your conclusion? | Can I apply what I've learned to an unfamiliar problem? |
+| 9 | Am I comfortable putting my name on this? | Can I explain, recall and apply this without AI? |
+
+In Work mode, you check the evidence and own the final decision. In Learning mode, you do the key thinking and use the AI to practice, test, and improve it.
+
+For consequential work in Work mode, Marginalia ends with a short "Before you put your name on this" note. It never says the work is approved, because that call is yours.
 
 ## Ask it to show its basis
 

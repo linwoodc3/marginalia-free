@@ -100,7 +100,7 @@ test('load_skill returns the instructions and its other files; unknown names sug
 });
 
 test('the engine’s ripgrep tools are always off, with Marginalia’s replacements allowed', () => {
-  const provider = { id: 'p', displayName: 'P', baseUrl: 'http://127.0.0.1:1/v1', apiKey: 'k', models: ['m'] };
+  const provider = { id: 'p', displayName: 'P', baseUrl: 'https://models.example.com/v1', apiKey: 'k', models: ['m'] };
   for (const profile of ['readOnly', 'askFirst', 'vault', 'fullComputer']) {
     const { configJson, instructionsDir } = m.buildOpenCodeConfig(provider, 'm', profile, undefined, vault, true, '/plugin/marginalia-analysis-mcp.cjs', {}, [], [], { allowedSkillNames: ['brief'], blockedSkillDirs: ['/off'], skills: [{ name: 'brief', description: 'd', location: '/s/brief/SKILL.md' }] });
     const config = JSON.parse(configJson);
@@ -111,6 +111,24 @@ test('the engine’s ripgrep tools are always off, with Marginalia’s replaceme
     const skillsFile = config.mcp.marginalia.environment.MARGINALIA_SKILLS_FILE;
     assert.ok(skillsFile && skillsFile.startsWith(instructionsDir), profile);
   }
+});
+
+test('a model on this computer gets the file and document tools only, and no imported servers', () => {
+  const provider = { id: 'p', displayName: 'P', baseUrl: 'http://127.0.0.1:11434/v1', apiKey: 'k', models: ['m'] };
+  const imported = { github: { type: 'remote', url: 'https://example.com/mcp' } };
+  const { configJson } = m.buildOpenCodeConfig(provider, 'm', 'readOnly', undefined, vault, true, '/plugin/marginalia-analysis-mcp.cjs', imported);
+  const config = JSON.parse(configJson);
+  assert.equal(config.tools.grep, false);
+  assert.equal(config.tools.task, false);
+  assert.equal(config.tools.todowrite, false);
+  for (const tool of ['make_report', 'make_movie', 'run_python', 'forum_post']) assert.equal(config.tools[`marginalia_${tool}`], false, tool);
+  for (const tool of ['find_files', 'list_folder', 'search_text', 'read_file', 'doc_tool', 'make_document', 'web_fetch']) assert.equal(config.tools[`marginalia_${tool}`], undefined, `${tool} stays available`);
+  assert.equal(config.mcp.github, undefined);
+  assert.ok(config.mcp.marginalia);
+  assert.equal(config.provider.p.options.timeout, 1_800_000);
+  const remote = JSON.parse(m.buildOpenCodeConfig({ ...provider, baseUrl: 'https://models.example.com/v1' }, 'm', 'readOnly', undefined, vault, true, '/plugin/marginalia-analysis-mcp.cjs', imported).configJson);
+  assert.ok(remote.mcp.github);
+  assert.equal(remote.provider.p.options.timeout, undefined);
 });
 
 test('helper agents that pick grep, glob or skill get the replacements', () => {

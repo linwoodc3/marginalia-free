@@ -2,11 +2,13 @@
 
 **In short:** Free covers chat, files, documents, research, one-reviewer Word review, connected accounts that read (mail, calendars, cloud files, and work apps), image generation with your own key, and up to three scheduled jobs. Pro adds deeper research with checked quotes, several reviewers, design styles, movies, Python analysis, actions that write to your accounts, and unlimited scheduled jobs. Manage adds the manager tools for one person who manages a team: Year Notes, the manager start page, and a team journal. Team adds shared folders for a group and covers 5 people. No plan includes an AI service; you connect your own.
 
+## More capacity for knowledge work
+
+Marginalia helps people research, analyze, write, and review, including when they lack dedicated support. Built-in methods and tools help them work through large collections of notes, documents, and data, test claims, and make briefs, charts, and drafts they can inspect before using. Free lets you start; Pro makes deeper and repeatable work more convenient, while Team adds shared review. [See examples](workflows.md).
+
 ## Why pay for Marginalia?
 
-You pay for convenience: an AI tool built for knowledge work in the files, services, and routines you already use. I have put a lot of time into making research, documents, reviews, and repeat tasks work together. Pro and Team pay for the extra tools below and help fund their maintenance.
-
-Marginalia can notice preferences such as file formats and preview choices, then suggest changes for you to accept or reject. You can save current priorities for email catch-up and goals for work that calls for them. These controls are available in Free too; a paid plan adds the Pro, Manage, and Team features below. Review or turn off learning under **Settings → Marginalia → How I work**.
+Paid plans make it easier to carry a substantial task from source material to a result you can inspect. Pro adds deeper research, data analysis, several reviewers, and scheduled work in one workspace; Team adds shared work. Free remains useful on its own.
 
 A Claude or ChatGPT subscription pays Anthropic or OpenAI for the AI used through Claude Code or Codex. A Marginalia plan is a separate payment and includes no AI service.
 

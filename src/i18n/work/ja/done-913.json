@@ -1,0 +1,15 @@
+{
+ "Choose the shared folder first.": "まず共有フォルダを選んでください。",
+ "Give the whole path, starting from the top (such as /Volumes/Team/project or \\\\server\\team\\project), or use Browse.": "先頭からのフルパスを入力してください（例：/Volumes/Team/project や \\\\server\\team\\project）。または「参照」を使ってください。",
+ "Marginalia could not run the Python at {0}.": "Marginalia は {0} の Python を実行できませんでした。",
+ "Marginalia could not run the R at {0}.": "Marginalia は {0} の R を実行できませんでした。",
+ "That folder cannot be found. If it is on a network drive, check that you are connected to the network or VPN and that the drive is connected (on Windows, open it once in File Explorer), then check again.": "そのフォルダが見つかりません。ネットワークドライブにある場合は、ネットワークや VPN に接続していること、ドライブが接続されていることを確認し（Windows では一度エクスプローラーで開いてください）、もう一度確認してください。",
+ "That is a file, not a folder. Choose the folder that holds the shared files.": "これはファイルで、フォルダではありません。共有ファイルが入っているフォルダを選んでください。",
+ "That is a network address, not a folder on this computer. Connect to the share first (on a Mac: Finder, Go, Connect to Server; on Linux: your file manager or mount), then Browse to its folder, for example /Volumes/Team or /mnt/team.": "これはネットワークアドレスで、このコンピューター上のフォルダではありません。先に共有に接続し（Mac：Finder、移動、サーバへ接続。Linux：ファイルマネージャまたはマウント）、そのあと「参照」でそのフォルダ（例：/Volumes/Team や /mnt/team）を選んでください。",
+ "That is a web-style address. Use the Windows form instead: \\\\server\\share\\folder, or a mapped drive such as Z:\\team.": "これはウェブ形式のアドレスです。代わりに Windows の形式を使ってください：\\\\server\\share\\folder、または Z:\\team のような割り当て済みドライブ。",
+ "The folder is there, but this computer cannot read what is inside it. Ask whoever runs the drive for access.": "フォルダはありますが、このコンピューターでは中身を読み取れません。ドライブの管理者にアクセスを依頼してください。",
+ "This computer is not allowed to open that folder. Ask whoever runs the drive to give you access, then check again.": "このコンピューターにはそのフォルダを開く権限がありません。ドライブの管理者にアクセスを依頼してから、もう一度確認してください。",
+ "This looks like a Windows path, but this computer is not running Windows. Browse to the shared folder on this computer.": "Windows のパスのようですが、このコンピューターは Windows ではありません。「参照」でこのコンピューター上の共有フォルダを選んでください。",
+ "Works. You can read this folder and save files in it.": "問題ありません。このフォルダを読み取り、ファイルを保存できます。",
+ "You can read this folder but not change it. That is fine for reading shared files; to publish files here, ask for write access.": "このフォルダは読み取れますが、変更はできません。共有ファイルを読むだけなら問題ありません。ここにファイルを公開するには、書き込み権限を依頼してください。"
+}

@@ -16,7 +16,7 @@ class UpgradeModal extends Modal {
     this.modalEl.addClass('marginalia-upgrade-modal');
     this.titleEl.setText(t("{0} would unlock this", this.plan));
     const body = this.contentEl;
-    body.createEl('p', { text: this.hint });
+    body.createEl('p', { text: t(this.hint) });
     if (this.tried >= 2) body.createEl('p', { text: t("You have reached {0} paid features on this computer. {1} covers all of them.", this.tried, this.plan) });
     body.createEl('p', { cls: 'setting-item-description', text: t('To suggest the right plan, Marginalia counts, on this computer only, which paid features you tried. It stores feature names and counts, never your files or conversations, and sends nothing to the maker of Marginalia. You can clear it in Settings → License.') });
     new Setting(body).setName(t("Don't show this window again")).addToggle((toggle) => toggle.onChange((value) => { this.muteIt = value; }));
@@ -50,5 +50,5 @@ export function offerUpgrade(plugin: MarginaliaPlugin, feature: ProFeature): voi
     return;
   }
   save(state);
-  new Notice(hint, 10000);
+  new Notice(t(hint), 10000);
 }

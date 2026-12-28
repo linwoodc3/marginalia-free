@@ -16,10 +16,12 @@ test.after(() => rm(dir, { recursive: true, force: true }));
 
 const status = (kind, installed, signedIn = false) => ({ kind, installed, executablePath: installed ? `/bin/${kind}` : null, signedIn });
 
-test('Claude Code and Codex are ready only when signed in; OpenCode when installed', () => {
+test('account CLIs are ready only when signed in; OpenCode when installed', () => {
   assert.equal(isReady(status('claude', true, false)), false);
   assert.equal(isReady(status('claude', true, true)), true);
   assert.equal(isReady(status('codex', false, true)), false);
+  assert.equal(isReady(status('gemini', true, false)), false);
+  assert.equal(isReady(status('gemini', true, true)), true);
   assert.equal(isReady(status('opencode', true)), true);
 });
 
@@ -38,14 +40,15 @@ test('Remind me later waits a week', () => {
 });
 
 test('every engine links to its official page; sign-in uses the vendor\'s own command', () => {
-  assert.deepEqual(FULL_ENGINES.map((e) => e.kind), ['claude', 'codex', 'opencode']);
+  assert.deepEqual(FULL_ENGINES.map((e) => e.kind), ['claude', 'codex', 'gemini', 'opencode']);
   // Desktop-app pages: no terminal needed to install.
-  assert.deepEqual(FULL_ENGINES.map((e) => e.url), ['https://claude.com/download', 'https://learn.chatgpt.com/codex/app', 'https://opencode.ai/docs/#desktop']);
+  assert.deepEqual(FULL_ENGINES.map((e) => e.url), ['https://claude.com/download', 'https://learn.chatgpt.com/codex/app', 'https://geminicli.com/docs/get-started/installation/', 'https://opencode.ai/docs/#desktop']);
   assert.equal(engineDownloadUrl('claude', 'linux'), 'https://code.claude.com/docs/en/overview');
   assert.equal(engineDownloadUrl('codex', 'linux'), 'https://github.com/openai/codex#quickstart');
   assert.equal(engineDownloadUrl('codex', 'win32'), 'https://github.com/openai/codex#quickstart');
   assert.equal(engineDownloadUrl('codex', 'darwin'), 'https://learn.chatgpt.com/codex/app');
   assert.deepEqual(FULL_ENGINES.find((e) => e.kind === 'claude').signInArgs, ['auth', 'login']);
   assert.deepEqual(FULL_ENGINES.find((e) => e.kind === 'codex').signInArgs, ['login']);
+  assert.deepEqual(FULL_ENGINES.find((e) => e.kind === 'gemini').signInArgs, []);
   if (process.platform !== 'win32') assert.equal(signInCommand("/Users/a b/it's/claude", ['auth', 'login']), "'/Users/a b/it'\\''s/claude' auth login");
 });

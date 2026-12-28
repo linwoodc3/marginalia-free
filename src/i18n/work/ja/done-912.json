@@ -1,0 +1,6 @@
+{
+ "{0} is reading your message… {1}. The first message is the slowest.": "{0} がメッセージを読んでいます… {1}。最初のメッセージがいちばん時間がかかります。",
+ "{0} is still reading your message… {1}. Long messages take several minutes on this computer.": "{0} がまだメッセージを読んでいます… {1}。長いメッセージは、このコンピューターでは数分かかります。",
+ "Loading {0} into memory… {1}": "{0} をメモリに読み込んでいます… {1}",
+ "Waiting for {0}… {1}": "{0} の応答を待っています… {1}"
+}

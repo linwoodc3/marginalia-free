@@ -410,15 +410,21 @@ export function detectSource(paths: string[]): string | null {
 
 /** Folder and file names Marginalia creates. Fixed English on purpose: a vault's folder names must not change with the interface language. */
 export const FOLDER_NAMES = {
-  untitled: 'Untitled', evernote: 'Evernote', keepNote: 'Keep note', topLevel: '(top level)', unsorted: 'Unsorted', undated: 'Undated',
+  untitled: 'Untitled', evernote: 'Evernote', keepNote: 'Keep note', topLevel: '(top level)', unsorted: 'Unsorted', undated: 'Undated', otherFiles: 'Other files',
   journal: 'Journal', notes: 'Notes', inbox: '0 Inbox', attachments: 'Attachments', templates: 'Templates', reports: 'Marginalia move reports', imported: 'Imported',
 } as const;
 
-export type LayoutStyle = 'keep' | 'by-tag' | 'by-date' | 'para' | 'simple';
+export type LayoutStyle = 'keep' | 'by-tag' | 'by-date' | 'para' | 'zettelkasten' | 'moc' | 'johnny-decimal' | 'gtd' | 'hybrid' | 'simple' | 'ai';
 export const LAYOUT_STYLES: Array<{ id: LayoutStyle; name: string; blurb: string }> = [
   { id: 'keep', name: 'Keep my folders', blurb: 'Same folders and notebooks as before.' },
   { id: 'simple', name: 'Simple', blurb: 'One Notes folder, plus Journal for dated entries.' },
   { id: 'by-tag', name: 'By topic (tag)', blurb: "A folder for each note's first tag; untagged notes wait in Unsorted." },
   { id: 'by-date', name: 'By year and month', blurb: 'Folders like 2024/05, from when each note was written.' },
   { id: 'para', name: 'Projects, Areas, Resources, Archive', blurb: 'Rough sorting by keywords in the title, folder and tags. What it cannot place waits in Inbox.' },
+  { id: 'zettelkasten', name: 'Zettelkasten', blurb: 'Fleeting, Literature, Permanent and Maps, sorted by keywords in the title, folder and tags. What it cannot place waits in 0 Inbox.' },
+  { id: 'moc', name: 'Maps of Content', blurb: 'Leaves every note where it is and adds a map note to each folder that links to its notes.' },
+  { id: 'johnny-decimal', name: 'Johnny.Decimal areas', blurb: 'Numbered areas such as 10-19 and 20-29, sorted by keywords. You add the numbered categories inside each area.' },
+  { id: 'gtd', name: 'Getting Things Done', blurb: 'Inbox, Next actions, Projects, Waiting for, Someday and Reference, sorted by keywords.' },
+  { id: 'hybrid', name: 'Hybrid: PARA with maps and daily notes', blurb: 'Inbox, Projects, Areas, Resources, Archives, Daily Notes and Maps of Content, numbered 00 to 07.' },
+  { id: 'ai', name: 'Let an AI sort them', blurb: 'An AI model, even one on your own computer, suggests folders and files each note. You see the result before anything moves.' },
 ];

@@ -28,7 +28,7 @@ export type SubscriptionRuntimeId = 'claude' | 'codex';
 export interface SubscriptionOptions { path: string; model: string; effort: string; /** Optional; blank uses the program's own sign-in. */ apiKey?: string }
 
 /** Use the vendor's own sign-in. Never copy credentials or send Marginalia API keys. */
-export function subscriptionEnvironment(kind: SubscriptionRuntimeId): NodeJS.ProcessEnv {
+export function subscriptionEnvironment(kind: SubscriptionRuntimeId | 'gemini'): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env, PATH: augmentedPath() };
   for (const key of Object.keys(env)) {
     if (/^(ANTHROPIC_|OPENAI_|CODEX_API_KEY$|CLAUDE_CODE_OAUTH_TOKEN$|CLAUDE_CODE_USE_|MARGINALIA_OC_KEY_)/.test(key)) delete env[key];
@@ -39,7 +39,7 @@ export function subscriptionEnvironment(kind: SubscriptionRuntimeId): NodeJS.Pro
   return env;
 }
 
-export async function detectSubscriptionRuntime(kind: SubscriptionRuntimeId, override = ''): Promise<RuntimeStatus> {
+export async function detectSubscriptionRuntime(kind: SubscriptionRuntimeId | 'gemini', override = ''): Promise<RuntimeStatus> {
   const candidates = override.trim() ? [override.trim().replace(/^(['"])(.*)\1$/, '$2')] : augmentedPath().split(path.delimiter).map(dir => path.join(dir, process.platform === 'win32' ? `${kind}.exe` : kind));
   // npm's Codex: the native program inside the package. Needed on Windows (npm adds only codex[.]cmd)
   // and wherever npm's Node script can't run (no node, or one too old for it).
@@ -53,7 +53,7 @@ export async function detectSubscriptionRuntime(kind: SubscriptionRuntimeId, ove
     } catch { /* VS Code is optional. */ }
   }
   // The vendor's desktop app (no terminal needed): Claude's app keeps Claude Code, the ChatGPT/Codex app ships codex.
-  if (!override.trim()) candidates.push(...desktopAppCandidates(kind));
+  if (!override.trim() && kind !== 'gemini') candidates.push(...desktopAppCandidates(kind));
   let firstTooOld: RuntimeStatus | undefined;
   for (const candidate of candidates) {
     if (!existsSync(candidate)) continue;
@@ -88,6 +88,13 @@ export async function subscriptionSignedIn(kind: SubscriptionRuntimeId, executab
   return new Promise(resolve => execFile(executablePath, args, {
     timeout: 10000, env: subscriptionEnvironment(kind), windowsHide: true,
   }, (error, stdout, stderr) => resolve(!error && (kind === 'codex' ? codexStatusSignedIn(`${stdout}\n${stderr}`) : claudeStatusSignedIn(stdout)))));
+}
+
+/** Model listing is Gemini CLI's non-interactive sign-in check; it sends no prompt. */
+export async function geminiSignedIn(executablePath: string): Promise<boolean> {
+  return new Promise(resolve => execFile(executablePath, ['--list-models'], {
+    timeout: 12_000, env: subscriptionEnvironment('gemini'), windowsHide: true,
+  }, (error, stdout) => resolve(!error && /\bgemini-[a-z0-9]/i.test(stdout))));
 }
 
 /** `codex login status` (0.155) prints "Logged in using ChatGPT" on stderr, not stdout: read both. */

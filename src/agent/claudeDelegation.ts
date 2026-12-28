@@ -41,7 +41,7 @@ export function claudeDelegation(config: AgentSessionConfig, rules: Record<strin
         await runtime.start({ ...config, marginaliaSessionId: session, resumeRuntimeSessionId: undefined, provider: agent.provider, model: agent.model,
           externalMcpServers: ordinary ? config.externalMcpServers : selectAgentServers(agent.tools, config.externalMcpServers || {}), agentTeam: undefined,
           toolPermissions: inherited, stepLimit: agent.steps, executionMode: 'perTurn',
-          systemPromptAppend: `${config.systemPromptAppend || ''}\n\n${agentPrompt(agent)}\nDo not delegate further. Use only your selected tools. Stop after ${agent.steps} steps; report unfinished work and access needed.`,
+          systemPromptAppend: `${config.systemPromptAppend || ''}\n\n${agentPrompt(agent, config.operatingMode)}\nDo not delegate further. Use only your selected tools. Stop after ${agent.steps} steps; report unfinished work and access needed.`,
         }, forward);
         if (closed) throw new Error('The conversation was stopped.');
         await runtime.send(session, input.prompt);

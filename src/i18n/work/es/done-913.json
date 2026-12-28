@@ -1,0 +1,15 @@
+{
+ "Choose the shared folder first.": "Elige primero la carpeta compartida.",
+ "Give the whole path, starting from the top (such as /Volumes/Team/project or \\\\server\\team\\project), or use Browse.": "Escribe la ruta completa, empezando desde arriba (por ejemplo /Volumes/Team/project o \\\\server\\team\\project), o usa Examinar.",
+ "Marginalia could not run the Python at {0}.": "Marginalia no pudo ejecutar el Python de {0}.",
+ "Marginalia could not run the R at {0}.": "Marginalia no pudo ejecutar el R de {0}.",
+ "That folder cannot be found. If it is on a network drive, check that you are connected to the network or VPN and that the drive is connected (on Windows, open it once in File Explorer), then check again.": "No se encuentra esa carpeta. Si está en una unidad de red, comprueba que estás conectado a la red o a la VPN y que la unidad está conectada (en Windows, ábrela una vez en el Explorador de archivos) y vuelve a comprobar.",
+ "That is a file, not a folder. Choose the folder that holds the shared files.": "Eso es un archivo, no una carpeta. Elige la carpeta que contiene los archivos compartidos.",
+ "That is a network address, not a folder on this computer. Connect to the share first (on a Mac: Finder, Go, Connect to Server; on Linux: your file manager or mount), then Browse to its folder, for example /Volumes/Team or /mnt/team.": "Eso es una dirección de red, no una carpeta de este equipo. Conéctate primero al recurso compartido (en Mac: Finder, Ir, Conectarse al servidor; en Linux: tu gestor de archivos o montaje) y luego usa Examinar para ir a su carpeta, por ejemplo /Volumes/Team o /mnt/team.",
+ "That is a web-style address. Use the Windows form instead: \\\\server\\share\\folder, or a mapped drive such as Z:\\team.": "Eso es una dirección con formato web. Usa en su lugar la forma de Windows: \\\\server\\share\\folder, o una unidad asignada como Z:\\team.",
+ "The folder is there, but this computer cannot read what is inside it. Ask whoever runs the drive for access.": "La carpeta existe, pero este equipo no puede leer lo que hay dentro. Pide acceso a quien administra la unidad.",
+ "This computer is not allowed to open that folder. Ask whoever runs the drive to give you access, then check again.": "Este equipo no tiene permiso para abrir esa carpeta. Pide acceso a quien administra la unidad y vuelve a comprobar.",
+ "This looks like a Windows path, but this computer is not running Windows. Browse to the shared folder on this computer.": "Parece una ruta de Windows, pero este equipo no ejecuta Windows. Usa Examinar para ir a la carpeta compartida de este equipo.",
+ "Works. You can read this folder and save files in it.": "Funciona. Puedes leer esta carpeta y guardar archivos en ella.",
+ "You can read this folder but not change it. That is fine for reading shared files; to publish files here, ask for write access.": "Puedes leer esta carpeta, pero no cambiarla. Basta para leer archivos compartidos; para publicar archivos aquí, pide acceso de escritura."
+}

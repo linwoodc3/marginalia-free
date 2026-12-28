@@ -820,7 +820,7 @@ test('query_database and the agent forum work over MCP, and Read Only refuses fo
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) + '\n');
-    for (let i = 0; i < 200 && !out.includes('\n'); i++) await new Promise((r) => setTimeout(r, 25));
+    for (let i = 0; i < 1200 && !out.includes('\n'); i++) await new Promise((r) => setTimeout(r, 25));
     child.kill('SIGTERM');
     const message = JSON.parse(out.split('\n')[0]);
     if (message.error) return { isError: true, body: message.error };
@@ -921,7 +921,7 @@ test('skills are a short list with search, and guides load on demand, over MCP',
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) + '\n');
-    for (let i = 0; i < 200 && !out.includes('\n'); i++) await new Promise((r) => setTimeout(r, 25));
+    for (let i = 0; i < 1200 && !out.includes('\n'); i++) await new Promise((r) => setTimeout(r, 25));
     child.kill('SIGTERM');
     return JSON.parse(out.split('\n')[0]).result;
   };

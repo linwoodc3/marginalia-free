@@ -1,0 +1,5 @@
+{
+ "Also sort other files by type": "也依類型整理其他檔案",
+ "PDFs, spreadsheets, images and other files that are not notes go into Files folders by type. Your own rules can name them too, like: ext:csv -> Data.": "PDF、試算表、圖片等非筆記的檔案，會依類型放進 Files 資料夾。您自己的規則也可以指定它們，例如：ext:csv -> Data。",
+ "{0} of these are files that are not notes.": "其中 {0} 個是非筆記的檔案。"
+}

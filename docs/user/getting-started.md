@@ -31,7 +31,7 @@ Click the **m** icon in Obsidian's left ribbon, or open the command palette (**C
 
 ## 3. Connect an AI service
 
-On first open, follow the setup question. Choose the option that matches what you have: a Claude subscription, a ChatGPT subscription, an AI API key, an organization setup, a free option, or a model on this computer. A subscription and an API key are different ways to pay for AI; choose the one you actually use. If a separate program is needed, click **Download Claude Code**, **Download Codex**, or **Download OpenCode**. The Free plugin opens that program's official download page; install it there, return to Marginalia, and click **Check again**. The built-in engine needs no separate program.
+On first open, follow the setup question. Choose the option that matches what you have: a Claude subscription, a ChatGPT subscription, an AI API key, an organization setup, a free option, or a model on this computer. A subscription and an API key are different ways to pay for AI; choose the one you actually use. Gemini CLI is also available under **Settings → Marginalia → Chat runtime** if you use a Google account. If a separate program is needed, use its **Download** link, install it from the official site, return to Marginalia, and click **Check again**. The built-in engine needs no separate program.
 
 ![The first-run AI choices](images/first-run.png)
 

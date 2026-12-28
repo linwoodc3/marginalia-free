@@ -90,11 +90,12 @@ test('shared conversation bundles preserve project identity', async () => {
   const zip = await exportSessionBundle({
     marginaliaSessionId: 'session-a', runtimeId: 'opencode', runtimeSessionId: null,
     providerId: 'provider', modelId: 'model', permissionProfile: 'vault', vaultPath: bundleDir,
-    activeSkillNames: [], project: 'Quarterly report', transcript: [],
+    activeSkillNames: [], project: 'Quarterly report', operatingMode: 'learning', transcript: [],
     createdAt: '2026-10-29T00:00:00.000Z', updatedAt: '2026-10-29T00:00:00.000Z',
   }, outDir, 'project-chat', bundleDir, false);
   const imported = await importSessionBundle(zip, bundleDir, false);
   assert.equal(imported.project, 'Quarterly report');
+  assert.equal(imported.operatingMode, 'learning');
 });
 
 const moveMethod = cls.members.find(member => member.name?.getText(parsed) === 'moveChatToProject');

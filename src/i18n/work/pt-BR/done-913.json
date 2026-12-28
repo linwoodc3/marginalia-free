@@ -1,0 +1,15 @@
+{
+ "Choose the shared folder first.": "Escolha primeiro a pasta compartilhada.",
+ "Give the whole path, starting from the top (such as /Volumes/Team/project or \\\\server\\team\\project), or use Browse.": "Informe o caminho completo, a partir do topo (como /Volumes/Team/project ou \\\\server\\team\\project), ou use Procurar.",
+ "Marginalia could not run the Python at {0}.": "O Marginalia não conseguiu executar o Python em {0}.",
+ "Marginalia could not run the R at {0}.": "O Marginalia não conseguiu executar o R em {0}.",
+ "That folder cannot be found. If it is on a network drive, check that you are connected to the network or VPN and that the drive is connected (on Windows, open it once in File Explorer), then check again.": "Não foi possível encontrar essa pasta. Se ela estiver em uma unidade de rede, verifique se você está conectado à rede ou à VPN e se a unidade está conectada (no Windows, abra-a uma vez no Explorador de Arquivos) e verifique de novo.",
+ "That is a file, not a folder. Choose the folder that holds the shared files.": "Isso é um arquivo, não uma pasta. Escolha a pasta que contém os arquivos compartilhados.",
+ "That is a network address, not a folder on this computer. Connect to the share first (on a Mac: Finder, Go, Connect to Server; on Linux: your file manager or mount), then Browse to its folder, for example /Volumes/Team or /mnt/team.": "Isso é um endereço de rede, não uma pasta deste computador. Conecte-se primeiro ao compartilhamento (no Mac: Finder, Ir, Conectar ao Servidor; no Linux: seu gerenciador de arquivos ou montagem) e depois use Procurar para chegar à pasta, por exemplo /Volumes/Team ou /mnt/team.",
+ "That is a web-style address. Use the Windows form instead: \\\\server\\share\\folder, or a mapped drive such as Z:\\team.": "Isso é um endereço no estilo da web. Use a forma do Windows: \\\\server\\share\\folder, ou uma unidade mapeada como Z:\\team.",
+ "The folder is there, but this computer cannot read what is inside it. Ask whoever runs the drive for access.": "A pasta existe, mas este computador não consegue ler o que há dentro. Peça acesso a quem administra a unidade.",
+ "This computer is not allowed to open that folder. Ask whoever runs the drive to give you access, then check again.": "Este computador não tem permissão para abrir essa pasta. Peça acesso a quem administra a unidade e verifique de novo.",
+ "This looks like a Windows path, but this computer is not running Windows. Browse to the shared folder on this computer.": "Isto parece um caminho do Windows, mas este computador não roda Windows. Use Procurar para chegar à pasta compartilhada neste computador.",
+ "Works. You can read this folder and save files in it.": "Funciona. Você pode ler esta pasta e salvar arquivos nela.",
+ "You can read this folder but not change it. That is fine for reading shared files; to publish files here, ask for write access.": "Você pode ler esta pasta, mas não alterá-la. Isso basta para ler arquivos compartilhados; para publicar arquivos aqui, peça acesso de gravação."
+}

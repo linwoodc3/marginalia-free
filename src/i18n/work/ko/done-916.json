@@ -1,0 +1,5 @@
+{
+ "Also sort other files by type": "노트가 아닌 다른 파일도 유형별로 정렬",
+ "PDFs, spreadsheets, images and other files that are not notes go into Files folders by type. Your own rules can name them too, like: ext:csv -> Data.": "PDF, 스프레드시트, 이미지 등 노트가 아닌 파일은 유형별로 Files 폴더에 들어갑니다. 직접 만든 규칙으로도 지정할 수 있습니다. 예: ext:csv -> Data",
+ "{0} of these are files that are not notes.": "이 중 {0}개는 노트가 아닌 파일입니다."
+}

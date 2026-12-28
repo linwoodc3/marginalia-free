@@ -100,14 +100,14 @@ node /path/to/marginalia-obsidian-sync/scripts/sync.mjs \
   --source '/path/to/marginalia' --vault '/path/to/vault'
 ```
 
-One developer run syncs everything, in this order:
+One developer run syncs the Marginalia bundle in this order:
 
-1. **Knowledge-work suite**: runs `../sync_knowledge_work[.]sh` (checksums,
-   validation, a verified release, every target including Marginalia's
-   bundled copy). Edit methods only in `knowledge-work-plugin-suite/`. The
-   build never overwrites a release-stamped bundle. A plugin whose
-   `knowledge-work-suite` is a link (to `~/.claude/knowledge-work-suite`)
-   follows the new release at once; the run reports which release it uses.
+1. **Knowledge-work suite**: the build uses Marginalia's bundled copy, or
+   refreshes it from the maintained `knowledge-work-plugin-suite/` source when
+   available. Edit methods in that source and run its suite validation before
+   release. The sync requires a real `knowledge-work-suite/` directory inside
+   Marginalia and refuses a destination link outside the plugin. It does not
+   install skills into Claude or Codex.
 2. **Build** (`npm run build`) and the runtime files below.
 3. **Skills**: the plugin's `skills/` from the checkout. Skills the sync
    shipped before but no longer does, and files removed from a shipped
@@ -127,7 +127,8 @@ One developer run syncs everything, in this order:
 
 Useful options:
 
-- `--no-suite`, `--no-toolkit`, `--no-prune-skills`: skip that step.
+- `--no-suite`: skip suite copying for a developer-only sync; release updates
+  always require it. `--no-toolkit` and `--no-prune-skills` skip those steps.
 
 - `--dry-run`: inspect the planned sync without building or writing.
   Requires an existing build. If build artifacts are missing, build first

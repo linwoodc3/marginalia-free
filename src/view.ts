@@ -1,6 +1,8 @@
 import { keepOneTooltip } from './services/singleTooltip';
 import { hasProFeature, isPersonalEdition, licenseStatus, proFeatureHint } from './license/gate';
 import { FREE_SCHEDULED_JOBS } from './license/license';
+import { formatElapsed } from './services/modelWaitStatus';
+import { isLocalBaseURL, resolveProviderTransport } from './agent/openCodeBridge';
 import { activePolicy, managedWritingGuidance } from './services/adminPolicy';
 import { newChatLeaf, openFileInWorkArea, previewLeaf } from './ui/previewPlacement';
 import { renderEnginePanel } from './services/engineUpgrade';
@@ -11,6 +13,7 @@ import { findLocalServers, quickConnect } from './services/quickConnect';
 import { whereThingsAreGuide } from './services/whereThingsAre';
 import { headerMenuCopy } from './services/headerMenuCopy';
 import { NoteMoveModal, UndoMoveModal } from './noteMoveModal';
+import { OperatingModeExplainer } from './ui/operatingModeExplainer';
 import { historyMenuCopy } from './services/historyMenuCopy';
 import { composerStripCopy, type ComposerStripText } from './services/composerStripCopy';
 import { chatChromeCopy } from './services/chatChromeCopy';
@@ -84,7 +87,8 @@ import { preferredOutsideDestination, saveOutsideDestination, type OutsideDestin
 import { recordConversationGrant, recordShortConversationGrant } from './agent/readGrants';
 import { addSeenUrls, auditCitedRefs, extractCitedRefs, readSeenUrls, realUrlsFromTool, seenUrlsFile, SOURCE_INTEGRITY_GUIDANCE, type CitedRef } from './agent/sourceCheck';
 import { KEEP_ORIGINALS_GUIDANCE } from './agent/keepOriginals';
-import { generateId, PERMISSION_ICON, PERMISSION_LABEL, PERMISSION_PROFILE_ORDER, PERMISSION_TOOLBAR_CHOICES, type AgentSessionRecord, type AgentTranscriptEntry, type KnowledgeMoveId, type ProficiencyLevel } from './types';
+import { generateId, PERMISSION_ICON, PERMISSION_LABEL, PERMISSION_PROFILE_ORDER, PERMISSION_TOOLBAR_CHOICES, type AgentSessionRecord, type AgentTranscriptEntry, type KnowledgeMoveId, type OperatingMode, type ProficiencyLevel } from './types';
+import { asksToSkipLearning, operatingModeGuidance } from './services/operatingMode';
 import { VIEW_TYPE_MARGINALIA_PREVIEW, MarginaliaPreviewView, type PreviewContent, type Finding, type FindingTestType, type FindingStatus, type ReviewSuggestion } from './previewView';
 import { readDocxPreview, runDocToolsForPlugin } from './services/docxToolsRunner';
 import { isPathInside } from './services/pathIdentity';
@@ -145,7 +149,7 @@ import { readDriveSummarySources } from './services/summarySources';
 import { listCorpusFiles, runSummarizeCorpus } from './skills/summarizeCorpus';
 import { REPORT_QUALITY_GUIDANCE, SKILL_AUTHORING_GUIDANCE, PLUGIN_COACH_GUIDANCE, SKILL_COACH_GUIDANCE, preferredFormatGuidance, visibleWorkProductRequest, wantsPluginCoach, wantsSkillCoach, type WorkTask, type WorkFormat, COACH_DONE_MARKER } from './services/workProducts';
 import { SO_WHAT_GUIDANCE } from './services/soWhatCoach';
-import { NECESSARY_NINE_GUIDANCE } from './services/necessaryNine';
+import { DEVELOPING_DIRECT_ANSWER_OVERRIDE, LEARNING_OFF_THIS_TURN, LEAN_CORE_RULES, SMALL_LOCAL_MODEL_LINE, necessaryNineGuidance } from './services/necessaryNine';
 import { isMovieHtml } from './services/moviePreview';
 import { extractMovieFences } from './services/movieFences';
 import { teamLicenseGuidance } from './services/teamLicenseGuidance';
@@ -227,25 +231,12 @@ const newAgentSessionId = (): string => `agent-${Date.now()}-${Math.random().toS
 // in ~/Downloads/index-v13.html's "13 moves" framework: Scaffold (teach),
 // Pair (work alongside as a peer), Selective/Optional (stay out of the way,
 // speed over explanation) — not invented from scratch.
-const PROFICIENCY_LABEL: Record<ProficiencyLevel, string> = {
-  developing: 'Teach me',
-  capable: 'Standard',
-  expert: 'Terse',
-};
-const PROFICIENCY_ORDER: ProficiencyLevel[] = ['developing', 'capable', 'expert'];
-
-const PROFICIENCY_SET_NOTE: Record<ProficiencyLevel, string> = {
-  developing: 'Mode set to Teach me — Marginalia will explain the reasoning, not just the answer.',
-  capable: 'Mode set to Standard — Marginalia will work like a peer and include brief reasons.',
-  expert: 'Mode set to Terse — Marginalia will give the answer and its basis, with minimal explanation.',
-};
+/** What the connected-sources guide needs from the turn being set up. */
+interface GuideExtras { connectorNames?: string[]; capabilitySummary?: string; installedCapabilitySummary?: string }
 
 const DEVELOPING_DIRECT_ANSWER_WARNING =
-  'Teach me mode is for building your reasoning. Getting only the answer skips that goal.';
+  'Learning mode helps you practice thinking this through. Getting the answer now skips that practice and can make it harder to do on your own next time.';
 
-const DEVELOPING_DIRECT_ANSWER_OVERRIDE =
-  'The user intentionally confirmed they want to skip the Teach me learning goal for this one turn. ' +
-  'Give the direct answer they asked for, without the usual step-by-step teaching.';
 
 const ATTACHMENT_HANDLING_GUIDANCE =
   'Attachment handling for this turn:\n' +
@@ -260,20 +251,6 @@ const ATTACHMENT_HANDLING_GUIDANCE =
  * text (a different register than PROFICIENCY_TOOLTIP's UI copy above),
  * so it stays directive rather than plain-conversational.
  */
-const PROFICIENCY_GUIDANCE: Record<ProficiencyLevel, string> = {
-  developing:
-    'The user has marked this session as one they are still developing skill in. Teach as you go: explain your ' +
-    'reasoning, not just your conclusions — why something is an issue, what it rests on, what to watch for next ' +
-    'time. Do not just hand back a terse answer. If the user asks you to just give the answer, warn that this ' +
-    'skips the learning goal and ask them to confirm before you provide it.',
-  capable:
-    'The user has marked this session as one they are capable in. Give a working-peer level of detail: the ' +
-    'finding or action and a brief reason. No teaching preamble, no over-explaining fundamentals.',
-  expert:
-    'The user has marked this session as one they are expert in. Be terse: the finding or action and its basis, ' +
-    'nothing else. Skip hedging, skip explaining fundamentals, skip restating what they already know.',
-};
-
 interface KnowledgeMove {
   id: KnowledgeMoveId;
   label: string;
@@ -1074,16 +1051,16 @@ class DirectAnswerGateModal extends Modal {
   }
 
   onOpen(): void {
-    this.titleEl.setText(i18nT('Skip Teach me for this answer?'));
+    this.titleEl.setText(i18nT('Get the answer now?'));
     this.contentEl.createEl('p', { text: i18nT(DEVELOPING_DIRECT_ANSWER_WARNING) });
     this.contentEl.createEl('p', {
-      text: i18nT('Continue only if you intentionally want the answer without the reasoning practice.'),
+      text: i18nT('You can still choose the answer. If you want to learn it, try a hint or show Marginalia your attempt first.'),
     });
 
     const actions = this.contentEl.createDiv({ cls: 'modal-button-container' });
-    const cancelBtn = actions.createEl('button', { text: i18nT('Keep teaching') });
+    const cancelBtn = actions.createEl('button', { text: i18nT('Keep learning'), cls: 'mod-cta' });
     cancelBtn.onclick = () => this.finish(false);
-    const continueBtn = actions.createEl('button', { text: i18nT('Continue anyway'), cls: 'mod-cta' });
+    const continueBtn = actions.createEl('button', { text: i18nT('Give me the answer') });
     continueBtn.onclick = () => this.finish(true);
   }
 
@@ -1091,6 +1068,25 @@ class DirectAnswerGateModal extends Modal {
     if (!this.resolved) this.finish(false);
   }
 
+  private finish(confirmed: boolean): void {
+    if (this.resolved) return;
+    this.resolved = true;
+    this.onResolve(confirmed);
+    this.close();
+  }
+}
+
+class LeaveLearningModal extends Modal {
+  private resolved = false;
+  constructor(app: App, private onResolve: (confirmed: boolean) => void) { super(app); }
+  onOpen(): void {
+    this.titleEl.setText(i18nT('Switch to Work mode?'));
+    this.contentEl.createEl('p', { text: i18nT('Work mode can do the task for you. That saves time, but it may skip the practice and discovery that help you grow. Your learning conversation will stay here if you switch back.') });
+    const actions = this.contentEl.createDiv({ cls: 'modal-button-container' });
+    actions.createEl('button', { text: i18nT('Stay in Learning'), cls: 'mod-cta' }).onclick = () => this.finish(false);
+    actions.createEl('button', { text: i18nT('Switch to Work') }).onclick = () => this.finish(true);
+  }
+  onClose(): void { if (!this.resolved) this.finish(false); }
   private finish(confirmed: boolean): void {
     if (this.resolved) return;
     this.resolved = true;
@@ -1210,6 +1206,10 @@ export class MarginaliaView extends ItemView {
   private permissionBatchEl: HTMLElement | null = null;
   private permissionProfile: PermissionProfile;
   private proficiencyLevel: ProficiencyLevel;
+  private operatingMode: OperatingMode;
+  private modeChipEl: HTMLButtonElement | null = null;
+  private modeChangePromise: Promise<void> | null = null;
+  private modeReconnectFailed = false;
   private historyRuntime: string | null = null;
   private knowledgeMoveId: KnowledgeMoveId;
   private busy = false;
@@ -1313,7 +1313,9 @@ export class MarginaliaView extends ItemView {
     this.modelRegistry = new ModelRegistry(plugin.settings);
     this.agentSessionStore = new SessionStore(plugin);
     this.permissionProfile = plugin.settings.agentPermissionProfile;
-    this.proficiencyLevel = plugin.settings.proficiencyLevel;
+    // The explain-level dial is retired: every conversation is Standard. The saved value is ignored.
+    this.proficiencyLevel = 'capable';
+    this.operatingMode = plugin.settings.operatingMode === 'learning' ? 'learning' : 'work';
     // No picker anymore: new conversations auto-detect the kind of help.
     // Resumed ones keep whatever they were started with.
     this.knowledgeMoveId = 'auto';
@@ -1805,6 +1807,8 @@ export class MarginaliaView extends ItemView {
 
   private async registerStoredSession(record: AgentSessionRecord, vaultPath: string): Promise<boolean> {
     this.historyRuntime = record.runtimeId;
+    this.operatingMode = record.operatingMode === 'learning' ? 'learning' : 'work';
+    this.refreshOperatingMode();
     if (record.runtimeId !== this.plugin.agentRuntime.id) {
       this.agentSessionId = null;
       this.printSystemNote(i18nT("This conversation belongs to {0}. Select that runtime in Settings to continue it, or start a new chat.", record.runtimeId));
@@ -1844,6 +1848,7 @@ export class MarginaliaView extends ItemView {
     await this.plugin.agentRuntime.start(
       {
         marginaliaSessionId: record.marginaliaSessionId,
+        operatingMode: this.operatingMode,
         provider: resolved.provider,
         model: resolved.model,
         permissionProfile: record.permissionProfile,
@@ -1860,7 +1865,7 @@ export class MarginaliaView extends ItemView {
         skillPaths: skills.map((skill) => path.dirname(skill.path)),
         skillAccess: { allowedSkillNames, blockedSkillDirs, skills: skills.map((skill) => ({ name: skill.name, description: skill.description, location: skill.path })) },
         resumeRuntimeSessionId: record.runtimeSessionId ?? undefined,
-        guides: this.sessionGuides(analysisRuntime),
+        guides: this.sessionGuides(analysisRuntime, { capabilitySummary, installedCapabilitySummary: agentCapabilitySummary(agentCapabilities, skills.map((skill) => skill.name)), connectorNames: Object.keys(agentCapabilities.mcpServers) }),
         systemPromptAppend: this.buildSystemPromptAppend(
           capabilitySummary,
           skills,
@@ -1868,6 +1873,7 @@ export class MarginaliaView extends ItemView {
           analysisRuntime,
           agentCapabilitySummary(agentCapabilities, skills.map((skill) => skill.name)),
           Object.keys(agentCapabilities.mcpServers),
+          isLocalBaseURL(resolveProviderTransport(resolved.provider).baseURL),
         ) + memory.context,
         vaultOnlyTempFiles: this.plugin.settings.vaultOnlyTempFiles,
         keepOriginals: this.plugin.settings.keepOriginals !== false,
@@ -1876,6 +1882,7 @@ export class MarginaliaView extends ItemView {
       (event) => this.onAgentEvent(event),
     );
     this.setAnalyticsSession(resolved, agentCapabilities);
+    this.modeReconnectFailed = false;
     return true;
   }
 
@@ -1995,12 +2002,18 @@ export class MarginaliaView extends ItemView {
    * characters of a typical session's instructions (measured 2026-10-17),
    * too much for custom providers with small context windows.
    */
-  private topicGuides(analysisRuntime: DeterministicAnalysisDescriptor): TopicGuide[] {
+  private topicGuides(analysisRuntime: DeterministicAnalysisDescriptor, extras: GuideExtras = {}): TopicGuide[] {
     return [
       { name: 'where-things-are', when: 'when the person asks where something is in Marginalia or Obsidian, how to change a setting or open a menu, before you tell them to click anything in Marginalia, and when they ask about plans (Free, Pro, Manage, Team), licenses, or whether a feature is available, including before drafting a scheduled job, image, movie, connector or other paid feature.', text: whereThingsAreGuide() },
-      { name: 'previews', when: 'before making a requested preview page, or any report someone else will receive (morning roll-up, weekly roll-up or report up, organization brief), which always gets its page. Otherwise chat is the default; rows, dates, status and answer length do not require an artifact.', text: ARTIFACT_GUIDANCE },
+      { name: 'previews', when: 'before making a requested preview page, or any report someone else will receive (morning roll-up, weekly roll-up or report up, organization brief), which always gets its page. Otherwise chat is the default; rows, dates, status and answer length do not require an artifact.', text: [ARTIFACT_GUIDANCE, HTML_PREVIEW_GUIDANCE, REPORT_QUALITY_GUIDANCE].join('\n\n') },
       { name: 'documents', when: 'before reading or writing Word, PDF, PowerPoint or Excel files, or when the read tool cannot open a file.', text: docToolsGuidance(this.docToolsScriptPath(), analysisNodeExecutable(this.pluginDirPath())) },
       ...(analysisRuntime.runtimeAvailable ? [{ name: 'analysis', when: 'before analyzing data, computing statistics, charting from data or running Python.', text: deterministicAnalysisGuidance(analysisRuntime) }] : []),
+      { name: 'email-catch-up', when: 'when the person asks to catch up on email, triage an inbox, or draft replies.', text: EMAIL_CATCH_UP_GUIDANCE },
+      { name: 'connected-sources', when: 'before using email, calendar, contacts, cloud files, web search, a connector or an installed plugin, and when asked what you can reach.', text: [this.workSourcesGuidance(extras.connectorNames ?? []), extras.capabilitySummary ?? '', extras.installedCapabilitySummary ?? ''].filter(Boolean).join('\n\n') },
+      { name: 'helpers', when: 'before splitting work across helper agents, or for a multi-step task that needs a checklist.', text: [buildSubagentGuidance(this.permissionProfile), TODO_LIST_GUIDANCE].join('\n\n') },
+      { name: 'skill-authoring', when: 'when the person asks to create, edit or improve a skill or plugin.', text: SKILL_AUTHORING_GUIDANCE },
+      { name: 'files-and-search', when: 'when a search finds nothing, before saving, renaming or moving files, and in a vault that is a git repository.', text: [SEARCH_RECOVERY_GUIDANCE, this.plugin.settings.keepOriginals !== false ? KEEP_ORIGINALS_GUIDANCE : '', this.plugin.settings.organizeFiles !== false ? ORGANIZE_GUIDANCE : '', this.vaultIsGitRepo ? GIT_AWARE_GUIDANCE : ''].filter(Boolean).join('\n\n') },
+      { name: 'graphs', when: 'before drawing a network or graph, or when asked for Obsidian\'s graph.', text: OBSIDIAN_GRAPH_GUIDANCE },
       { name: 'forum', when: 'before any job with helper agents (research, a debate, checking claims, looking for something new) or any use of the marginalia_forum tools: posting, source checks, and the discovery rounds.', text: FORUM_GUIDANCE },
       { name: 'team-notes', when: 'when a manager mentions something a team member did, or asks about one-on-ones, coaching or their team.', text: teamGuidance(localIsoDate(), periodOf(localIsoDate(), 'year', normalizeTeamConfig(this.plugin.settings.team).fiscalYearStart)) },
       { name: 'assistant-pages', when: 'when the user acts for someone else (an executive assistant or chief of staff) or asks for a day-ahead brief, stakeholder card or scheduling queue.', text: ASSISTANT_GUIDANCE },
@@ -2010,8 +2023,8 @@ export class MarginaliaView extends ItemView {
   }
 
   /** The guides this session loads on demand: none without the tool server, so nothing is lost. */
-  private sessionGuides(analysisRuntime: DeterministicAnalysisDescriptor): TopicGuide[] {
-    return this.analysisMcpServerPath(analysisRuntime) ? this.topicGuides(analysisRuntime) : [];
+  private sessionGuides(analysisRuntime: DeterministicAnalysisDescriptor, extras: GuideExtras = {}): TopicGuide[] {
+    return this.analysisMcpServerPath(analysisRuntime) ? this.topicGuides(analysisRuntime, extras) : [];
   }
 
   /** Which tools answer each suite capability in this conversation (agent/workCapabilities.ts). */
@@ -2035,18 +2048,53 @@ export class MarginaliaView extends ItemView {
     analysisRuntime: DeterministicAnalysisDescriptor = this.describeAnalysisRuntime(),
     installedCapabilitySummary = '',
     connectorNames: string[] = [],
+    /** A model on this computer's CPU reads about 35 tokens a second, so it gets the person's own context and the guide index, not every rule. */
+    compact = false,
   ): string {
     const onDemand = new Set(this.sessionGuides(analysisRuntime).map((g) => g.name));
+    // With the tool server, Marginalia's own know-how loads from guides when a task needs it. What stays is
+    // the person's own context, the mode, the Necessary Nine, and the few rules a tool cannot enforce.
+    if (onDemand.size) {
+      return [
+        resumingFromIso ? buildRegroundingGuidance(resumingFromIso) : '',
+        roleGuidance(this.plugin.roleProfile),
+        identityGuidance(this.plugin.ownerIdentity),
+        this.aboutMeContext,
+        this.projectContext,
+        performanceGoalsGuidance(this.plugin.performanceGoals),
+        buildKnowledgeMoveGuidance(this.knowledgeMoveId, this.proficiencyLevel, { findingsInline: !onDemand.has('findings') }),
+        operatingModeGuidance(this.operatingMode),
+        necessaryNineGuidance(this.operatingMode),
+        LEAN_CORE_RULES,
+        managedWritingGuidance(activePolicy()),
+        preferredFormatGuidance(this.plugin.settings.preferredWorkFormat),
+        languageGuidance(normalizeLanguageSettings(this.plugin.settings.language), getLanguage()),
+        preferenceGuidance(this.plugin.habits),
+        skillIndexForPrompt(skills, this.permissionProfile, { loadTool: true }),
+        compact ? SMALL_LOCAL_MODEL_LINE : '',
+      ].filter(Boolean).join('\n\n');
+    }
+    if (compact) {
+      return [
+        resumingFromIso ? buildRegroundingGuidance(resumingFromIso) : '',
+        this.aboutMeContext,
+        this.projectContext,
+        languageGuidance(normalizeLanguageSettings(this.plugin.settings.language), getLanguage()),
+        necessaryNineGuidance(this.operatingMode),
+        operatingModeGuidance(this.operatingMode),
+        SMALL_LOCAL_MODEL_LINE,
+      ].filter(Boolean).join('\n\n');
+    }
     const inline = (name: string, text: string) => (onDemand.has(name) ? '' : text);
     return [
       resumingFromIso ? buildRegroundingGuidance(resumingFromIso) : '',
-      PROFICIENCY_GUIDANCE[this.proficiencyLevel],
       roleGuidance(this.plugin.roleProfile),
       identityGuidance(this.plugin.ownerIdentity),
       this.aboutMeContext,
       this.projectContext,
       performanceGoalsGuidance(this.plugin.performanceGoals),
       buildKnowledgeMoveGuidance(this.knowledgeMoveId, this.proficiencyLevel, { findingsInline: !onDemand.has('findings') }),
+      operatingModeGuidance(this.operatingMode),
       HTML_PREVIEW_GUIDANCE,
       SEARCH_RECOVERY_GUIDANCE,
       inline('previews', ARTIFACT_GUIDANCE),
@@ -2054,7 +2102,7 @@ export class MarginaliaView extends ItemView {
       this.workSourcesGuidance(connectorNames),
       inline('assistant-pages', ASSISTANT_GUIDANCE),
       inline('so-what', SO_WHAT_GUIDANCE),
-      NECESSARY_NINE_GUIDANCE,
+      necessaryNineGuidance(this.operatingMode),
       SOURCE_INTEGRITY_GUIDANCE,
       REPORT_QUALITY_GUIDANCE,
       SKILL_AUTHORING_GUIDANCE,
@@ -2958,6 +3006,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
         activeSkillNames: [],
         project: imported.project,
         knowledgeMoveId: imported.knowledgeMoveId,
+        operatingMode: imported.operatingMode === 'learning' ? 'learning' : 'work',
         transcript: imported.transcript,
         createdAt: imported.createdAt,
         updatedAt: new Date().toISOString(),
@@ -3003,6 +3052,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     this.accessBlockExplained = false;
     this.guidedTask = null;
     this.historyRuntime = null;
+    this.modeReconnectFailed = false;
     this.cancelPendingRetry();
     // New chat in the middle of a reply: stop that turn the way Stop does,
     // or the pane stays "working" with nothing running. Queued messages
@@ -3031,6 +3081,8 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     this.renderAttachmentTray();
     this.collapseHistorySidebarIfOverlay();
     this.setKnowledgeMoveSilently('auto');
+    this.operatingMode = this.plugin.settings.operatingMode === 'learning' ? 'learning' : 'work';
+    this.refreshOperatingMode();
     // The saved default (set from the toolbar or Settings) — a brand-new
     // conversation picks up whatever is currently configured there, not
     // whatever this pane happened to start with.
@@ -3312,6 +3364,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     const { vaultPath, capabilitySummary, agentCapabilities, skills, allowedSkillNames, blockedSkillDirs, analysisRuntime } = parts;
     return {
         marginaliaSessionId,
+        operatingMode: this.operatingMode,
         provider: resolved.provider,
         model: resolved.model,
         permissionProfile: this.permissionProfile,
@@ -3327,7 +3380,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
         openCodePlugins: agentCapabilities.plugins,
         skillPaths: skills.map((skill) => path.dirname(skill.path)),
         skillAccess: { allowedSkillNames, blockedSkillDirs, skills: skills.map((skill) => ({ name: skill.name, description: skill.description, location: skill.path })) },
-        guides: this.sessionGuides(analysisRuntime),
+        guides: this.sessionGuides(analysisRuntime, { capabilitySummary, installedCapabilitySummary: agentCapabilitySummary(agentCapabilities, skills.map((skill) => skill.name)), connectorNames: Object.keys(agentCapabilities.mcpServers) }),
         systemPromptAppend: this.buildSystemPromptAppend(
           capabilitySummary,
           skills,
@@ -3335,6 +3388,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
           analysisRuntime,
           agentCapabilitySummary(agentCapabilities, skills.map((skill) => skill.name)),
           Object.keys(agentCapabilities.mcpServers),
+          isLocalBaseURL(resolveProviderTransport(resolved.provider).baseURL),
         ),
         vaultOnlyTempFiles: this.plugin.settings.vaultOnlyTempFiles,
         keepOriginals: this.plugin.settings.keepOriginals !== false,
@@ -3442,7 +3496,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
       statuses: () => this.plugin.engineStatuses(),
       openUrl: (url: string) => { void shell?.openExternal(url); },
       openApp: (appPath: string) => { void (shell as unknown as { openPath?(p: string): Promise<string> } | undefined)?.openPath?.(appPath); },
-      use: async (kind: 'claude' | 'codex' | 'opencode') => {
+      use: async (kind: 'claude' | 'codex' | 'gemini' | 'opencode') => {
         try { await this.plugin.changeChatRuntime(kind); after?.(); }
         catch (error) { new Notice(i18nT((error as Error).message)); }
       },
@@ -3473,7 +3527,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
   /** Claude Code and Codex pick models from their own sign-in; OpenCode and built in use the connected AI service. */
   private usesCliSignIn(): boolean {
     const id = this.plugin.agentRuntime.id;
-    return id === 'claude' || id === 'codex';
+    return id === 'claude' || id === 'codex' || id === 'gemini';
   }
 
   private engineBannerEl?: HTMLElement;
@@ -3519,6 +3573,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     }));
     this.attachTrayEl = root.createDiv({ cls: 'marginalia-chat-attachment-tray' });
     this.renderAttachmentTray();
+
 
     this.inputRowEl = root.createDiv({ cls: 'marginalia-chat-input-row' });
 
@@ -3783,15 +3838,6 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
         .onClick(() => (this.coach === 'plugin' ? this.setCoach(null) : this.startCoach('plugin'))));
     });
     this.addSubmenu(menu, anchor, i18nT('Chat preferences…'), 'sliders-horizontal', (choices) => {
-      // How much to explain: applies when a new conversation starts.
-      for (const level of PROFICIENCY_ORDER) {
-        choices.addItem((item) => item
-          .setTitle(i18nT("Explain: {0}", PROFICIENCY_LABEL[level]))
-          .setIcon('graduation-cap')
-          .setChecked(level === this.proficiencyLevel)
-          .onClick(() => void this.setProficiencyLevel(level)));
-      }
-      choices.addSeparator();
       const role = this.plugin.roleProfile;
       choices.addItem((item) => item
         .setTitle(role ? i18nT("Your role: {0}", roleLabel(role)) : i18nT('Your role: not set'))
@@ -4784,6 +4830,27 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
       void this.applyModelPickerSelection();
     };
     this.modelSelect.onchange = () => void this.applyModelPickerSelection();
+    this.renderModeChip(row);
+  }
+
+  /** One quiet chip beside the model picker. Work is the plain default; Learning takes the accent, because it is the mode that changes what the AI does. */
+  private renderModeChip(row: HTMLElement): void {
+    const chip = row.createEl('button', { cls: 'marginalia-mode-chip', attr: { type: 'button', 'aria-haspopup': 'menu' } });
+    this.modeChipEl = chip;
+    chip.onclick = (event) => {
+      if (this.busy) return;
+      const menu = new Menu();
+      for (const [mode, icon, label, description] of [
+        ['work', 'briefcase', i18nT('Work mode'), i18nT('Get it done')],
+        ['learning', 'graduation-cap', i18nT('Learning mode'), i18nT('Build my ability')],
+      ] as const) {
+        menu.addItem((item) => item.setTitle(label + ' · ' + description).setIcon(icon).setChecked(this.operatingMode === mode).onClick(() => void this.chooseOperatingMode(mode)));
+      }
+      menu.addSeparator();
+      menu.addItem((item) => item.setTitle(i18nT('How this mode works')).setIcon('info').onClick(() => new OperatingModeExplainer(this.app, this.operatingMode).open()));
+      menu.showAtMouseEvent(event);
+    };
+    this.refreshOperatingMode();
   }
 
   private modelPickerRequest = 0;
@@ -4801,9 +4868,9 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
       this.providerSelect.hidden = true;
       this.modelSelect.disabled = false;
       this.modelSelect.title = i18nT('Loading subscription models…');
-      const kind = this.plugin.agentRuntime.id as 'claude' | 'codex';
+      const kind = this.plugin.agentRuntime.id as 'claude' | 'codex' | 'gemini';
       const settings = this.plugin.settings.agentRuntime;
-      void listSubscriptionModels(kind, kind === 'claude' ? settings.claudePathOverride : settings.codexPathOverride, { apiKey: kind === 'claude' ? settings.claudeApiKey : settings.codexApiKey, pluginDir: this.pluginDirPath() }).then(models => {
+      void listSubscriptionModels(kind, kind === 'claude' ? settings.claudePathOverride : kind === 'codex' ? settings.codexPathOverride : settings.geminiPathOverride, { apiKey: kind === 'claude' ? settings.claudeApiKey : kind === 'codex' ? settings.codexApiKey : undefined, pluginDir: this.pluginDirPath() }).then(models => {
         if (request !== this.modelPickerRequest || this.plugin.agentRuntime.id !== kind) return;
         const selected = this.modelRegistry.primary()?.model || 'default';
         this.modelSelect.empty();
@@ -4811,7 +4878,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
         for (const model of models) this.modelSelect.createEl('option', {text:i18nT(model.label), value:model.id});
         if (selected !== 'default' && !models.some(m => m.id === selected)) this.modelSelect.createEl('option', {text:i18nT(selected), value:selected});
         this.modelSelect.value = selected;
-        this.modelSelect.title = kind === 'claude' ? i18nT('Claude model aliases. Access depends on your plan.') : i18nT('Models advertised by your ChatGPT-signed-in Codex CLI.');
+        this.modelSelect.title = kind === 'claude' ? i18nT('Claude model aliases. Access depends on your plan.') : kind === 'codex' ? i18nT('Models advertised by your ChatGPT-signed-in Codex CLI.') : i18nT('Models advertised by your signed-in Gemini CLI.');
       }).catch(error => {
         if (request !== this.modelPickerRequest) return;
         this.modelSelect.title = i18nT("{0} You can also enter a model in Marginalia Settings.", (error as Error).message);
@@ -4850,12 +4917,12 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
 
   private async applyModelPickerSelection(): Promise<void> {
     if (this.usesCliSignIn()) {
-      const kind = this.plugin.agentRuntime.id as 'claude' | 'codex';
+      const kind = this.plugin.agentRuntime.id as 'claude' | 'codex' | 'gemini';
       const modelId = this.modelSelect.value;
       if (!modelId) return;
       try {
         if (this.agentSessionId && this.plugin.agentRuntime.setModel) await this.plugin.agentRuntime.setModel(this.agentSessionId, {provider:this.providerSelect.value, modelId});
-        this.plugin.settings.agentRuntime[kind === 'claude' ? 'claudeModel' : 'codexModel'] = modelId === 'default' ? '' : modelId;
+        this.plugin.settings.agentRuntime[kind === 'claude' ? 'claudeModel' : kind === 'codex' ? 'codexModel' : 'geminiModel'] = modelId === 'default' ? '' : modelId;
         await this.plugin.saveSettings();
         this.modelRegistry.update(this.plugin.settings);
         this.refreshStatus();
@@ -4961,6 +5028,8 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
   }
 
   private async submitInput(): Promise<void> {
+    if (this.modeChangePromise) await this.modeChangePromise;
+    if (this.modeReconnectFailed) { new Notice(i18nT('Reopen this conversation to finish the mode change, or start a new chat.')); return; }
     if (this.historyRuntime && this.historyRuntime !== this.plugin.agentRuntime.id) {
       new Notice(i18nT("This saved conversation uses {0}. Select that runtime in Settings, or start a new chat.", this.historyRuntime));
       return;
@@ -5044,20 +5113,62 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
   }
 
   private shouldGateDirectAnswerRequest(text: string): boolean {
-    if (this.proficiencyLevel !== 'developing' || !text.trim()) return false;
-    const normalized = text.toLowerCase().replace(/\s+/g, ' ').trim();
-    return [
-      /\bjust (give|tell|show) me (the )?answer\b/,
-      /\b(give|tell|show) me (the )?answer\b/,
-      /\banswer only\b/,
-      /\bonly (give|tell|show) me (the )?answer\b/,
-      /\bno explanation(s)?\b/,
-      /\bwithout explanation(s)?\b/,
-      /\bskip (the )?(reasoning|explanation|steps?)\b/,
-      /\bdon't explain\b/,
-      /\bdo not explain\b/,
-      /\bjust answer\b/,
-    ].some((pattern) => pattern.test(normalized));
+    return this.operatingMode === 'learning' && asksToSkipLearning(text);
+  }
+
+  private refreshOperatingMode(): void {
+    const chip = this.modeChipEl;
+    if (!chip) return;
+    const learning = this.operatingMode === 'learning';
+    chip.empty();
+    setIcon(chip.createSpan({ cls: 'marginalia-mode-chip-icon' }), learning ? 'graduation-cap' : 'briefcase');
+    chip.createSpan({ text: learning ? i18nT('Learn') : i18nT('Work') });
+    setIcon(chip.createSpan({ cls: 'marginalia-mode-chip-caret' }), 'chevron-down');
+    chip.toggleClass('is-learning', learning);
+    chip.setAttr('aria-label', (learning ? i18nT('Learning mode') : i18nT('Work mode')) + ': ' + i18nT('Change mode'));
+    chip.setAttr('title', learning ? i18nT('Learning mode') + ' · ' + i18nT('Build my ability') : i18nT('Work mode') + ' · ' + i18nT('Get it done'));
+    chip.disabled = this.busy;
+  }
+
+  private async chooseOperatingMode(mode: OperatingMode): Promise<void> {
+    if (mode === this.operatingMode || this.busy || this.modeChangePromise) return;
+    if (this.operatingMode === 'learning' && mode === 'work') {
+      const confirmed = await new Promise<boolean>((resolve) => new LeaveLearningModal(this.app, resolve).open());
+      if (!confirmed) return;
+    }
+    if (this.busy || this.modeChangePromise) return;
+    const change = this.applyOperatingMode(mode);
+    this.modeChangePromise = change;
+    try { await change; }
+    finally { if (this.modeChangePromise === change) this.modeChangePromise = null; }
+  }
+
+  private async applyOperatingMode(mode: OperatingMode): Promise<void> {
+    this.operatingMode = mode;
+    this.refreshOperatingMode();
+    this.discardWarmStart();
+    this.plugin.settings.operatingMode = mode;
+    const record = this.currentSessionRecord();
+    if (record) {
+      record.operatingMode = mode;
+      await this.agentSessionStore.upsert(record);
+    }
+    await this.plugin.saveSettings();
+    if (record && this.agentSessionId === record.marginaliaSessionId) {
+      try {
+        await this.plugin.agentRuntime.dispose(record.marginaliaSessionId);
+        this.agentSessionId = null;
+        const connected = await this.registerStoredSession(record, this.vaultBasePath());
+        if (!connected) {
+          this.modeReconnectFailed = true;
+          new Notice(i18nT('Mode saved. Reopen this conversation after reconnecting your chat runtime.'));
+        }
+      } catch (error) {
+        this.agentSessionId = null;
+        this.modeReconnectFailed = true;
+        new Notice(i18nT('Mode saved, but this conversation could not reconnect: {0}', (error as Error).message), 10000);
+      }
+    }
   }
 
   private confirmDevelopingDirectAnswer(): Promise<boolean> {
@@ -5133,18 +5244,6 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     this.refreshAccessLabel();
   }
 
-  private async setProficiencyLevel(level: ProficiencyLevel): Promise<void> {
-    if (this.proficiencyLevel === level) return;
-    if (this.agentSessionId) {
-      new Notice(i18nT('Start a new conversation first. This only applies to a fresh conversation.'));
-      return;
-    }
-    this.proficiencyLevel = level;
-    this.plugin.settings.proficiencyLevel = level;
-    await this.plugin.saveSettings();
-    this.printSystemNote(PROFICIENCY_SET_NOTE[level]);
-  }
-
   private setKnowledgeMoveSilently(id: KnowledgeMoveId): void {
     this.knowledgeMoveId = KNOWLEDGE_MOVE_BY_ID.has(id) ? id : 'auto';
   }
@@ -5152,6 +5251,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
   private setBusy(busy: boolean): void {
     if (this.busy && !busy) void this.announceLearned();
     this.busy = busy;
+    this.refreshOperatingMode();
     this.scheduleHistoryRefresh();
     // Finished out of sight: close once the last saves have landed.
     if (this.retireTimer !== null) { window.clearTimeout(this.retireTimer); this.retireTimer = null; }
@@ -5692,9 +5792,9 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     };
   }
 
-  private subscriptionRuntimeKind(): 'claude' | 'codex' | undefined {
+  private subscriptionRuntimeKind(): 'claude' | 'codex' | 'gemini' | undefined {
     const selected = this.plugin.settings.agentRuntime.selectedRuntime;
-    return selected === 'claude' || selected === 'codex' ? selected : undefined;
+    return selected === 'claude' || selected === 'codex' || selected === 'gemini' ? selected : undefined;
   }
 
   /**
@@ -5703,10 +5803,10 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
    * where Marginalia's engine looks for it (a Snap/Flatpak Obsidian on Linux
    * can have a different home folder than the person's own terminal).
    */
-  private async openEngineSignIn(kind: 'claude' | 'codex'): Promise<void> {
-    const name = kind === 'codex' ? i18nT('Codex') : i18nT('Claude Code');
+  private async openEngineSignIn(kind: 'claude' | 'codex' | 'gemini'): Promise<void> {
+    const name = kind === 'codex' ? i18nT('Codex') : kind === 'gemini' ? i18nT('Gemini CLI') : i18nT('Claude Code');
     const runtime = this.plugin.settings.agentRuntime;
-    const found = await detectSubscriptionRuntime(kind, (kind === 'claude' ? runtime.claudePathOverride : runtime.codexPathOverride) || '');
+    const found = await detectSubscriptionRuntime(kind, (kind === 'claude' ? runtime.claudePathOverride : kind === 'codex' ? runtime.codexPathOverride : runtime.geminiPathOverride) || '');
     if (!found.installed || !found.executablePath) {
       this.printSystemNote(i18nT("Marginalia can't find {0}. Set its full path in Settings → Marginalia → Chat runtime, then try again.", name));
       return;
@@ -5714,6 +5814,11 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
     const box = this.outputEl.createDiv({ cls: 'marginalia-chat-system-note is-status' });
     box.setAttr('role', 'status');
     const status = box.createDiv();
+    if (kind === 'gemini') {
+      const { openSignInTerminal } = await import('./services/engineUpgrade');
+      status.setText(openSignInTerminal(found.executablePath, []) ? i18nT('Complete Google sign-in in the Gemini CLI terminal, then click Retry.') : i18nT('Open a terminal, run gemini, complete Google sign-in, then click Retry.'));
+      return;
+    }
     const ok = await browserSignIn(kind, found.executablePath, { status, openUrl: (url) => { void shell.openExternal(url); } });
     if (ok) status.setText(i18nT("{0} signed in. Click Retry.", accountName(kind)));
   }
@@ -8231,6 +8336,7 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
           activeSkillNames: skills.map((s) => s.name),
           project: this.activeProject(),
           knowledgeMoveId: this.knowledgeMoveId,
+          operatingMode: this.operatingMode,
           transcript: [],
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
@@ -8277,16 +8383,16 @@ ${this.sessionGuides(analysisRuntime).map((g) => `- ${g.name}: ${g.when}`).join(
       // Refresh them for each turn, including after a correction or reset.
       await this.refreshAboutMeContext();
       const currentLearning = this.plugin.habits.enabled
-        ? `Current learning for this turn (supersedes earlier session context if changed):
+        ? `Current saved work preferences for this turn (supersedes earlier session context if changed):
 ${[this.aboutMeContext, preferenceGuidance(this.plugin.habits)].filter(Boolean).join('\n\n') || i18nT('No saved facts or preferences.')}
 
 ${LEARNING_NUDGE}`
-        : i18nT('Learning is off for this turn. Ignore earlier learned facts and preferences in this session.');
+        : LEARNING_OFF_THIS_TURN;
       await this.plugin.agentRuntime.send(
         sessionId,
         this.coach
-          ? `${this.coach === 'plugin' ? `${PLUGIN_COACH_GUIDANCE}\n\n${this.pluginInventory()}` : SKILL_COACH_GUIDANCE}\n\n${[languageGuidance(normalizeLanguageSettings(this.plugin.settings.language), getLanguage()), currentLearning, buildRuntimePrompt(prompt, attachments, directAnswerOverride, planMode), taskInstructions ? `${TASK_INSTRUCTIONS_HEADING}\n\n${taskInstructions}` : ''].filter(Boolean).join('\n\n')}`
-          : [languageGuidance(normalizeLanguageSettings(this.plugin.settings.language), getLanguage()), currentLearning, openDocumentContext, buildRuntimePrompt(prompt, attachments, directAnswerOverride, planMode), taskInstructions ? `${TASK_INSTRUCTIONS_HEADING}\n\n${taskInstructions}` : '', draftVisualContext].filter(Boolean).join("\n\n"),
+          ? `${this.coach === 'plugin' ? `${PLUGIN_COACH_GUIDANCE}\n\n${this.pluginInventory()}` : SKILL_COACH_GUIDANCE}\n\n${[languageGuidance(normalizeLanguageSettings(this.plugin.settings.language), getLanguage()), currentLearning, buildRuntimePrompt(prompt, attachments, directAnswerOverride, planMode), taskInstructions ? `${TASK_INSTRUCTIONS_HEADING}\n\n${taskInstructions}` : '', necessaryNineGuidance(this.operatingMode), operatingModeGuidance(this.operatingMode, directAnswerOverride)].filter(Boolean).join('\n\n')}`
+          : [languageGuidance(normalizeLanguageSettings(this.plugin.settings.language), getLanguage()), currentLearning, openDocumentContext, buildRuntimePrompt(prompt, attachments, directAnswerOverride, planMode), taskInstructions ? `${TASK_INSTRUCTIONS_HEADING}\n\n${taskInstructions}` : '', draftVisualContext, necessaryNineGuidance(this.operatingMode), operatingModeGuidance(this.operatingMode, directAnswerOverride)].filter(Boolean).join("\n\n"),
         attachments.map((a) => a.absolutePath),
         guidedTaskPermission(this.permissionProfile, this.guidedTask?.requiresReview === true, planMode),
       );
@@ -8739,6 +8845,16 @@ ${LEARNING_NUDGE}`
           ? i18nT('This conversation had grown too long for the model, so it was condensed and continued. Earlier details are now summarized; ask if you need something exact from before.')
           : i18nT('This conversation was condensed to keep it going. Earlier details are now summarized; ask if you need something exact from before.'));
         break;
+      }
+      case 'waitingStatus': {
+        const time = formatElapsed(event.elapsedSeconds);
+        const label = event.phase === 'loading' ? i18nT("Loading {0} into memory… {1}", event.model, time)
+          : event.phase === 'reading' ? (event.elapsedSeconds >= 300
+            ? i18nT("{0} is still reading your message… {1}. Long messages take several minutes on this computer.", event.model, time)
+            : i18nT("{0} is reading your message… {1}. The first message is the slowest.", event.model, time))
+          : i18nT("Waiting for {0}… {1}", event.model, time);
+        this.showWorkingIndicator(this.ensureAssistantBubble(), label, 'loader');
+        return;
       }
       case 'providerRetrying': {
         const bubble = this.ensureAssistantBubble();
@@ -9560,7 +9676,7 @@ interface ErrorNoteActions {
   compact?: boolean;
   investigate?: { failure: Failure; raw: string };
   /** The engine's own sign-in is missing: offer to open it. */
-  signIn?: 'claude' | 'codex';
+  signIn?: 'claude' | 'codex' | 'gemini';
 }
 
 /** "Reveal in Finder" is macOS-specific wording — say what the user's own OS actually calls it. */

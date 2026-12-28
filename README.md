@@ -4,6 +4,8 @@
 
 **AI for work in Obsidian.** Bring your files and the AI you choose to research, analyze, write, and review. Check sources and proposed changes before you share the result. You make the final call.
 
+**Marginalia is about pairing people with AI.** It is built for the way humans and AI now learn and work together: you frame the question, the AI does the heavy reading and drafting, you check the basis, and you decide. It works inside the Obsidian vault you already have, and it can help you organize existing notes: it proposes a folder plan, explains it, and shows the result before anything moves. [How the pairing works](docs/user/pairing-and-your-notes.md).
+
 The name comes from the notes a careful reader leaves in the margin. That is how it works: one partner beside the document you are already working on, suggesting changes. You decide.
 
 ## What you can do

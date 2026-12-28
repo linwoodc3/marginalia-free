@@ -16,13 +16,13 @@ test('report tool advertises the exact accepted change classifications',()=>{
  assert.deepEqual(report.inputSchema.properties.data.properties.change.enum,CHANGE_TYPES);
  assert.match(report.description,/no material change/);
 });
-test('research lists Claude Code and Codex beside every configured OpenCode model',()=>{
+test('research lists Claude Code, Codex and Gemini CLI beside every configured OpenCode model',()=>{
  const settings={providers:[{id:'api',displayName:'OpenCode models',models:['gpt-4.1','claude-sonnet','gemini-2.5']}],agentRuntime:{selectedRuntime:'opencode',claudeModel:'sonnet',codexModel:'gpt-6'}};
- const providers=researchProviders(settings);assert.deepEqual(providers.map(p=>p.id),['api','marginalia-claude-cli','marginalia-codex-cli']);
+ const providers=researchProviders(settings);assert.deepEqual(providers.map(p=>p.id),['api','marginalia-claude-cli','marginalia-codex-cli','marginalia-gemini-cli']);
  assert.deepEqual(providers[0].models,['gpt-4.1','claude-sonnet','gemini-2.5']);
  assert.equal(researchLineage('marginalia-claude-cli','default'),'claude');assert.equal(researchLineage('marginalia-codex-cli','default'),'gpt');
  assert.equal(researchLineage('api','claude-sonnet'),'claude');
- assert.deepEqual(providers.map(p=>taskRuntime(p,settings).id),['opencode','claude','codex']);
+ assert.deepEqual(providers.map(p=>taskRuntime(p,settings).id),['opencode','claude','codex','gemini']);
 });
 async function fixture(fn){const dir=await mkdtemp(path.join(tmpdir(),'marginalia-research-'));let forum=await openForum(path.join(dir,'research.sqlite'),wasm);try{await fn({dir,forum,reopen:async()=>{forum.close();forum=await openForum(path.join(dir,'research.sqlite'),wasm);return forum;}});}finally{forum.close();await rm(dir,{recursive:true,force:true});}}
 function thread(forum,overrides={}){const t=forum.create('project','Does the corpus reveal a relationship?',families,{...DEFAULT_LIMITS,...overrides});forum.update(t.id,{status:'running'});return t;}
@@ -149,7 +149,7 @@ test('independent incorrect and indeterminate verdicts cannot become supported f
  }
 }));
 test('oversized assigned reports are fully reconstructible by phase-filtered paginated expansion',()=>fixture(async({forum})=>{
- const t=thread(forum,{contextChars:6500,outputChars:50000}),s=source(forum,t),a=toolTask(forum,t),e=evidence(a.tools,s),c=claim(a.tools,e);const r=report(a.tools,[c.id,e.id],'Long finding '+ 'measurement limits '.repeat(1700));finish(forum,a);forum.seal(t.id,'research',0);const v=toolTask(forum,t,'claude','challenge',1,r.id);assert.equal(buildContext(forum,v.a).truncated,true);
+ const t=thread(forum,{contextChars:9000,outputChars:50000}),s=source(forum,t),a=toolTask(forum,t),e=evidence(a.tools,s),c=claim(a.tools,e);const r=report(a.tools,[c.id,e.id],'Long finding '+ 'measurement limits '.repeat(1700));finish(forum,a);forum.seal(t.id,'research',0);const v=toolTask(forum,t,'claude','challenge',1,r.id);assert.equal(buildContext(forum,v.a).truncated,true);
  let text='',offset=0;while(true){const page=v.tools.call('inspect_record',{id:r.id,offset,chars:1000});text+=page.content;offset+=page.content.length;if(!page.truncated)break;}const rebuilt=JSON.parse(text);assert.equal(rebuilt.text,r.text);assert.deepEqual(rebuilt.refs,r.refs);assert.equal(v.tools.call('search_forum',{id:c.id,chars:4000}).records[0].id,c.id);
  const b=toolTask(forum,t,'claude','research',0);const be=evidence(b.tools,s),bc=claim(b.tools,be,'Private initial peer finding');const hidden=toolTask(forum,t,'gpt','research',0,'different task');assert.throws(()=>hidden.tools.call('inspect_record',{id:bc.id}),/not visible/);
 }));

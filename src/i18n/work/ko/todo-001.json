@@ -1,3 +1,15 @@
 [
- "Marginalia keeps up to {0} scheduled jobs running in every plan. Turn one off to turn this one on, or add a Pro key to run more. {1}"
+ "Choose the shared folder first.",
+ "Give the whole path, starting from the top (such as /Volumes/Team/project or \\\\server\\team\\project), or use Browse.",
+ "Marginalia could not run the Python at {0}.",
+ "Marginalia could not run the R at {0}.",
+ "That folder cannot be found. If it is on a network drive, check that you are connected to the network or VPN and that the drive is connected (on Windows, open it once in File Explorer), then check again.",
+ "That is a file, not a folder. Choose the folder that holds the shared files.",
+ "That is a network address, not a folder on this computer. Connect to the share first (on a Mac: Finder, Go, Connect to Server; on Linux: your file manager or mount), then Browse to its folder, for example /Volumes/Team or /mnt/team.",
+ "That is a web-style address. Use the Windows form instead: \\\\server\\share\\folder, or a mapped drive such as Z:\\team.",
+ "The folder is there, but this computer cannot read what is inside it. Ask whoever runs the drive for access.",
+ "This computer is not allowed to open that folder. Ask whoever runs the drive to give you access, then check again.",
+ "This looks like a Windows path, but this computer is not running Windows. Browse to the shared folder on this computer.",
+ "Works. You can read this folder and save files in it.",
+ "You can read this folder but not change it. That is fine for reading shared files; to publish files here, ask for write access."
 ]

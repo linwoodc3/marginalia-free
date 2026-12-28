@@ -18,8 +18,8 @@ import { t } from '../i18n/t';
  * back when the policy allows them again. Every field is optional; a missing field leaves that
  * choice to the person.
  */
-export type EngineId = 'builtin' | 'opencode' | 'claude' | 'codex';
-export const ENGINE_IDS: EngineId[] = ['builtin', 'opencode', 'claude', 'codex'];
+export type EngineId = 'builtin' | 'opencode' | 'claude' | 'codex' | 'gemini';
+export const ENGINE_IDS: EngineId[] = ['builtin', 'opencode', 'claude', 'codex', 'gemini'];
 
 export interface AdminPolicy {
   /** Shown in Settings: "Managed by Contoso". */
@@ -231,7 +231,7 @@ export function applyPolicy(settings: MarginaliaSettings, policy: AdminPolicy | 
 export function describePolicy(policy: AdminPolicy): string[] {
   const lines: string[] = [];
   const LABEL: Record<PermissionProfile, string> = { readOnly: t('Read only'), askFirst: t('Ask me first'), vault: t('Vault only'), fullComputer: t('Full access') };
-  const ENGINE: Record<EngineId, string> = { builtin: 'built in', opencode: 'OpenCode', claude: t('Claude Code'), codex: t('Codex') };
+  const ENGINE: Record<EngineId, string> = { builtin: 'built in', opencode: 'OpenCode', claude: t('Claude Code'), codex: t('Codex'), gemini: t('Gemini CLI') };
   if (policy.maxAccessLevel) lines.push(t("Widest access level: {0}.", LABEL[policy.maxAccessLevel]));
   if (policy.allowedEngines) lines.push(t("Chat engines: {0}.", policy.allowedEngines.map((e) => ENGINE[e]).join(', ')));
   if (policy.allowedProviderHosts) lines.push(policy.allowedProviderHosts.length ? t("AI services: {0}.", policy.allowedProviderHosts.join(', ')) : t('AI services: none by address (only the allowed chat engines).'));

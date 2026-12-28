@@ -14,6 +14,9 @@ const runtime=['main.js','styles.css','doc-tools.cjs','marginalia-analysis-mcp.c
 async function fixture(name,version='0.3.0'){
  const source=path.join(root,name);await mkdir(source,{recursive:true});
  for(const file of runtime){await mkdir(path.dirname(path.join(source,file)),{recursive:true});await writeFile(path.join(source,file),'new '+file);}
+ await mkdir(path.join(source,'knowledge-work-suite/knowledge-work/skills/kw'),{recursive:true});
+ await writeFile(path.join(source,'knowledge-work-suite/registry.json'),JSON.stringify({plugins:[{id:'knowledge-work',path:'knowledge-work'}]}));
+ await writeFile(path.join(source,'knowledge-work-suite/knowledge-work/skills/kw/SKILL.md'),'bundled KW');
  await writeFile(path.join(source,'manifest.json'),JSON.stringify({id:'marginalia',version}));return source;
 }
 async function vault(name,version='0.2.0'){
@@ -116,16 +119,22 @@ test('a release that installs Python from lock lists (no bundled .marginalia-pyt
  await assert.rejects(stageReleaseZip(bad,root),/lacks Python/);
 });
 test.after(()=>rm(root,{recursive:true,force:true}));
-test('an optional folder the person linked elsewhere (knowledge-work-suite) is kept as a link and skipped; required folders still may not be links',async()=>{
+test('a linked knowledge-work suite is refused before update; required folders still may not be links',async()=>{
  const source=await fixture('linked-suite-release');await mkdir(path.join(source,'knowledge-work-suite'),{recursive:true});await writeFile(path.join(source,'knowledge-work-suite/manifest.json'),'bundled suite');
  const {dir,plugin}=await vault('linked-suite-vault');const own=path.join(root,'my-suite');await mkdir(own,{recursive:true});await writeFile(path.join(own,'manifest.json'),'my suite');
  await symlink(own,path.join(plugin,'knowledge-work-suite'));
- const result=run(source,dir);assert.equal(result.status,0,result.stderr);
- assert.match(result.stdout,/Kept your link knowledge-work-suite/);
- assert.equal(await readFile(path.join(plugin,'main.js'),'utf8'),'new main.js');
+ const result=run(source,dir);assert.notEqual(result.status,0);assert.match(result.stderr,/must travel inside Marginalia/);
+ assert.equal(await readFile(path.join(plugin,'main.js'),'utf8'),'old main');
  assert.equal(await readFile(path.join(own,'manifest.json'),'utf8'),'my suite','the linked folder is not written through');
  const {dir:dir2,plugin:plugin2}=await vault('linked-fonts-vault');const fonts=path.join(root,'my-fonts');await mkdir(fonts,{recursive:true});await symlink(fonts,path.join(plugin2,'fonts'));
  const refused=run(source,dir2);assert.notEqual(refused.status,0);assert.match(refused.stderr,/Managed destination directory is a symlink/);
+});
+
+test('a release without bundled KW is refused before replacing the installed plugin',async()=>{
+ const source=await fixture('missing-suite-release');await rm(path.join(source,'knowledge-work-suite'),{recursive:true,force:true});
+ const {dir,plugin}=await vault('missing-suite-vault');
+ const result=run(source,dir);assert.notEqual(result.status,0);assert.match(result.stderr,/missing knowledge-work-suite\/registry.json/);
+ assert.equal(await readFile(path.join(plugin,'main.js'),'utf8'),'old main');
 });
 
 test('toolkit files sync and verify; node_modules is never touched; a dependency change says to run npm ci', async () => {
@@ -182,7 +191,7 @@ test('skills the sync shipped before but no longer does are retired to a backup;
   assert.deepEqual(JSON.parse(await readFile(path.join(plugin, 'skills/.marginalia-managed.json'), 'utf8')).skills, ['editorial-output-system', 'video-creation']);
 });
 
-test('a knowledge-work suite link is reported with its release, never written through', async () => {
+test('a knowledge-work suite link is rejected without touching its target', async () => {
   const source = await fixture('suite-release');
   await mkdir(path.join(source, 'knowledge-work-suite'), { recursive: true });
   await writeFile(path.join(source, 'knowledge-work-suite/registry.json'), '{"from":"release"}');
@@ -193,9 +202,10 @@ test('a knowledge-work suite link is reported with its release, never written th
   const { dir, plugin } = await vault('suite-vault');
   await symlink(shared, path.join(plugin, 'knowledge-work-suite'));
   const result = run(source, dir);
-  assert.equal(result.status, 0, result.stderr);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /must travel inside Marginalia/);
+  assert.equal(await readFile(path.join(plugin, 'main.js'), 'utf8'), 'old main');
   assert.equal(await readFile(path.join(shared, 'registry.json'), 'utf8'), '{"from":"shared"}');
-  assert.match(result.stdout, /Knowledge-work suite: linked to .*release 1\.9\.1-dev-test/);
 });
 
 test('four-part revisions install and cannot silently downgrade', async () => {

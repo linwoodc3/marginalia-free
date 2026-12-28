@@ -11,7 +11,7 @@ import { selectResearchServers } from '../research/team';
 import os from 'os';
 import path from 'path';
 import { pathToFileURL } from 'url';
-import type { AgentApiType, ProviderConfig } from '../types';
+import type { AgentApiType, OperatingMode, ProviderConfig } from '../types';
 import type { PermissionProfile } from './types';
 import { scratchMkdtemp } from './vaultTemp';
 import { buildOpenCodeDenyGlobs, openCodeShellGuardSource } from './destructiveGuard';
@@ -20,6 +20,18 @@ import { openCodeOrganizeSource } from './organizeFiles';
 import { protectedPathsFor } from './protectedPaths';
 import { openCodeProtectedFilesSource } from './protectedFilesPlugin';
 import { analysisNodeExecutable, describeDeterministicAnalysis, localAnalysisPythonPath, readAnalysisRuntimeManifest } from './analysisRuntimeDescriptor';
+
+/**
+ * OpenCode aborts a model request after 5 minutes by default. A model on this computer's CPU
+ * (Ollama, LM Studio) can need longer to read a large first prompt, so give local addresses 30 minutes.
+ */
+export function isLocalBaseURL(baseURL: string | undefined): boolean {
+  return !!baseURL && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(baseURL);
+}
+
+function localTimeout(baseURL: string | undefined): { timeout?: number } {
+  return isLocalBaseURL(baseURL) ? { timeout: 1_800_000 } : {};
+}
 
 /** Env var name OpenCode's config resolves via `{env:VAR}` — never written into the config JSON as a literal. */
 export function envVarNameFor(providerId: string): string {
@@ -59,7 +71,7 @@ const GOOGLE_OPENAI_COMPAT = /^(https:\/\/generativelanguage\.googleapis\.com\/v
  * signatures" echoed back, and the openai-compatible SDK drops them. So a
  * Google compat base URL is routed to the native @ai-sdk/google package.
  */
-function resolveProviderTransport(provider: ProviderConfig): { npm: string; baseURL: string } {
+export function resolveProviderTransport(provider: ProviderConfig): { npm: string; baseURL: string } {
   const baseURL = provider.baseUrl.trim().replace(/\/+$/, '');
   const googleCompat = baseURL.match(GOOGLE_OPENAI_COMPAT);
   if (googleCompat) return { npm: '@ai-sdk/google', baseURL: googleCompat[1] };
@@ -110,6 +122,7 @@ export function buildOpenCodeConfig(
   stepLimit?: number,
   privatePaths: string[] = [],
   connectedReadTools: Record<string, string[]> = {},
+  operatingMode: OperatingMode = 'work',
 ): { configJson: string; envVarName: string; instructionsDir: string | null } {
   // A local connector runs as another process with filesystem access outside our file guards.
   if (privatePaths.length) externalMcpServers = Object.fromEntries(Object.entries(externalMcpServers).filter(([, source]) => source.type !== 'local'));
@@ -127,6 +140,7 @@ export function buildOpenCodeConfig(
         options: {
           baseURL: transport.baseURL,
           apiKey: `{env:${envVarName}}`,
+          ...localTimeout(transport.baseURL),
         },
         models,
       },
@@ -134,7 +148,8 @@ export function buildOpenCodeConfig(
     ...(Object.keys(externalMcpServers).length > 0 || analysisMcpServerPath
       ? {
           mcp: {
-            ...externalMcpServers,
+            // A model on this computer reads every tool definition at CPU speed, so it gets Marginalia's own tools only.
+            ...(isLocalBaseURL(transport.baseURL) ? {} : externalMcpServers),
             ...(analysisMcpServerPath
               ? {
                   marginalia: {
@@ -212,7 +227,7 @@ export function buildOpenCodeConfig(
     // OpenCode's grep, glob and skill tools run ripgrep and download it from
     // GitHub when it isn't installed (fails without internet). Marginalia's
     // tool server offers find_files, search_text and load_skill instead.
-    tools: { ...RIPGREP_TOOLS_OFF },
+    tools: { ...RIPGREP_TOOLS_OFF, ...(isLocalBaseURL(transport.baseURL) ? LOCAL_MODEL_TOOLS_OFF : {}) },
     // Confirmed real field (opencode.ai/docs/config's "Small model" section):
     // used for lightweight background tasks (session title generation being
     // the one that actually matters here) — "by default, OpenCode tries to
@@ -252,12 +267,12 @@ export function buildOpenCodeConfig(
       if (agent.tools.some(t => t.startsWith('marginalia_')) && !analysisMcpServerPath) throw new Error(`The analysis tools selected for ${agent.name} are unavailable in this session.`);
       const p = agent.provider;
       const transport = resolveProviderTransport(p);
-      providers[p.id] = { npm: transport.npm, name: p.displayName || p.id, options: { baseURL: transport.baseURL, apiKey: `{env:${envVarNameFor(p.id)}}` }, models: Object.fromEntries(p.models.map(id => [id, modelMetadataForConfig(id)])) };
+      providers[p.id] = { npm: transport.npm, name: p.displayName || p.id, options: { baseURL: transport.baseURL, apiKey: `{env:${envVarNameFor(p.id)}}`, ...localTimeout(transport.baseURL) }, models: Object.fromEntries(p.models.map(id => [id, modelMetadataForConfig(id)])) };
       const permission = agentToolPermissions(agent, permissionConfigFor(profile, vaultPath, skillAccess));
       agents[agentRuntimeName(agent)] = {
         mode: 'subagent', description: `${agent.name}: ${agent.instructions}`,
         model: `${p.id}/${agent.model}`, steps: agent.steps,
-        prompt: agentPrompt(agent),
+        prompt: agentPrompt(agent, operatingMode),
         permission,
       };
       taskRules[agentRuntimeName(agent)] = agentTeam.decision === 'ask' ? 'ask' : 'allow';
@@ -410,6 +425,21 @@ export interface OpenCodeSkillAccess {
   /** The skills that are on, for Marginalia's load_skill tool. */
   skills?: Array<{ name: string; description: string; location: string }>;
 }
+
+/**
+ * Tools a model on this computer does not get: every definition is read again on each turn at CPU speed.
+ * It keeps the file, document and web tools (find_files, list_folder, search_text, read_file, doc_tool,
+ * make_document, web_fetch) and load_guide. The person can still use the others with a remote model.
+ */
+const LOCAL_MODEL_TOOLS_OFF: Record<string, false> = Object.fromEntries([
+  'task', 'todowrite',
+  ...['schedule_draft', 'year_notes', 'make_movie', 'image_info', 'scholar_search', 'scholar_lookup', 'legal_search', 'web_archive',
+    'paper_download', 'make_evidence_explorer', 'about_me_read', 'about_me_save', 'about_me_forget', 'update_my_list', 'check_capabilities',
+    'analysis_runtime_info', 'analyze_data', 'run_python', 'run_r', 'query_database', 'check_sources', 'chart_patterns', 'forum_read',
+    'forum_post', 'forum_check_source', 'forum_update', 'forum_view', 'forum_verify', 'work_habits', 'chat_day', 'team_journal',
+    'make_report', 'describe_data', 'docx_revisions', 'extract_images', 'chart_data', 'pdf_tables', 'pdf_pages', 'pdf_review', 'html_page',
+  ].map((name) => `marginalia_${name}`),
+].map((name) => [name, false] as const));
 
 /** OpenCode tools that need ripgrep. Always off; see buildOpenCodeConfig. */
 export const RIPGREP_TOOLS_OFF = { grep: false, glob: false, skill: false } as const;

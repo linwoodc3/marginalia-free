@@ -1,0 +1,18 @@
+{
+ "A file for Obsidian Bases that lists them by folder, date and type. Turn on Bases under Core plugins to open it.": "Eine Datei für Obsidian Bases, die sie nach Ordner, Datum und Typ auflistet. Aktivieren Sie Bases unter Core-Plugins, um sie zu öffnen.",
+ "Add a Base and Graph map to a folder": "Eine Base und eine Graph-Karte zu einem Ordner hinzufügen",
+ "Add a map note to each folder": "Jedem Ordner eine Kartennotiz hinzufügen",
+ "Add a table of the organized notes": "Eine Tabelle der geordneten Notizen hinzufügen",
+ "Added {0} files for {1}: a table for Bases and a map note in each folder. Nothing that was there changed. \"Undo a Marginalia move\" removes them.": "{0} Dateien für {1} hinzugefügt: eine Tabelle für Bases und in jedem Ordner eine Kartennotiz. Vorhandenes wurde nicht verändert. „Marginalia-Verschiebung rückgängig machen“ entfernt sie.",
+ "By folder": "Nach Ordner",
+ "Choose a folder to map, or the whole vault": "Wählen Sie einen Ordner für die Karte oder den ganzen Tresor",
+ "Each box is a folder. A bigger box holds more notes.": "Jedes Feld ist ein Ordner. Ein größeres Feld enthält mehr Notizen.",
+ "Each one links to its notes and subfolders, so Graph view draws your folder tree.": "Jede verlinkt auf ihre Notizen und Unterordner, sodass die Graphansicht Ihren Ordnerbaum zeichnet.",
+ "Folder map: {0}": "Ordnerkarte: {0}",
+ "How your folders look": "So sehen Ihre Ordner aus",
+ "Now": "Jetzt",
+ "Organized notes": "Geordnete Notizen",
+ "Other folders": "Weitere Ordner",
+ "Planned": "Geplant",
+ "You changed it after it was added, so it was kept.": "Sie haben sie nach dem Hinzufügen geändert, daher wurde sie behalten."
+}

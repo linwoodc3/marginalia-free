@@ -1,23 +1,46 @@
-import { App, Modal, Notice, Setting, TFile, TFolder, getAllTags, normalizePath } from 'obsidian';
+import { App, Modal, Notice, Setting, SuggestModal, TFile, TFolder, getAllTags, normalizePath } from 'obsidian';
 import { mkdtemp, rm, writeFile } from 'fs/promises';
 import os from 'os';
 import path from 'path';
 import type MarginaliaPlugin from './main';
+import { ProviderClient } from './services/providerClient';
+import { effectiveProviderApiType } from './providerPresets';
+import type { ProviderConfig } from './types';
 import { t, tn } from './i18n/t';
 import {
-  buildPlan, parseRules, planVaultMoves, previewSamples, readDocx, readEnex, readHtmlExport, readKeep, readMarkdownExport,
-  type LayoutStyle, type Plan, type PlanOptions, type ReadResult, type SourceFile, type VaultNote, type VaultPlan,
+  buildPlan, countSameNamePictures, mergeVaultPlans, parseRules, planFileMoves, planVaultMoves, previewSamples, readDocx, readEnex, readHtmlExport, readKeep, readMarkdownExport,
+  type LayoutStyle, type Plan, type VaultFile, type PlanOptions, type ReadResult, type SourceFile, type VaultNote, type VaultPlan,
 } from './services/noteMigration';
 import { gatherSourceFiles, type PickedFile } from './services/noteMigrationFiles';
 import { FOLDER_NAMES, IMPORTER_STEP, LAYOUT_STYLES, MIGRATION_SOURCES, SOURCE_GROUP_LABEL, SOURCE_GROUP_ORDER, STEPS_CHECKED_ON, detectSource, migrationSource, searchSources, type MigrationSource } from './services/noteMigrationCopy';
 import {
-  BACKUP_ROOT, STAGING_ROOT, listLogs, newMigrationId, organizeVault, placeImport, reportMarkdown, stageImport, startImport, undoRun,
-  type MigrationLog, type VaultIO,
+  BACKUP_ROOT, STAGING_ROOT, addMapRun, listLogs, writeMapFiles, newMigrationId, organizeVault, placeImport, reportMarkdown, stageImport, startImport, undoRun, verifyImport, verifyOrganize,
+  type CountCheck, type MigrationLog, type VaultIO,
 } from './services/noteMigrationRun';
 import { readDocxPreview } from './services/docxToolsRunner';
 import { graphStats } from './services/noteMigrationGraph';
+import { buildFolderTree, folderBaseContent, folderMapNotes, treemapTiles, type MapFile, type TreeNode } from './services/folderMap';
+import { aiSort, isLocalEndpoint, snippetOf, type AiNote, type Complete } from './services/noteMigrationAi';
 import { SOURCE_LOGOS } from './ui/noteSourceLogos';
 import { openFileInWorkArea } from './ui/previewPlacement';
+
+
+/** The layout's name and one-line explanation in the interface language. */
+function layoutText(id: LayoutStyle): { name: string; blurb: string } {
+  switch (id) {
+    case 'keep': return { name: t('Keep my folders'), blurb: t('Same folders and notebooks as before.') };
+    case 'simple': return { name: t('Simple'), blurb: t('One Notes folder, plus Journal for dated entries.') };
+    case 'by-tag': return { name: t('By topic (tag)'), blurb: t("A folder for each note's first tag; untagged notes wait in Unsorted.") };
+    case 'by-date': return { name: t('By year and month'), blurb: t('Folders like 2024/05, from when each note was written.') };
+    case 'para': return { name: t('Projects, Areas, Resources, Archive'), blurb: t('Rough sorting by keywords in the title, folder and tags. What it cannot place waits in Inbox.') };
+    case 'zettelkasten': return { name: t('Zettelkasten'), blurb: t('Fleeting, Literature, Permanent and Maps, sorted by keywords in the title, folder and tags. What it cannot place waits in 0 Inbox.') };
+    case 'moc': return { name: t('Maps of Content'), blurb: t('Leaves every note where it is and adds a map note to each folder that links to its notes.') };
+    case 'johnny-decimal': return { name: t('Johnny.Decimal areas'), blurb: t('Numbered areas such as 10-19 and 20-29, sorted by keywords. You add the numbered categories inside each area.') };
+    case 'gtd': return { name: t('Getting Things Done'), blurb: t('Inbox, Next actions, Projects, Waiting for, Someday and Reference, sorted by keywords.') };
+    case 'hybrid': return { name: t('Hybrid: PARA with maps and daily notes'), blurb: t('Inbox, Projects, Areas, Resources, Archives, Daily Notes and Maps of Content, numbered 00 to 07.') };
+    case 'ai': return { name: t('Let an AI sort them'), blurb: t('An AI model, even one on your own computer, suggests folders and files each note. You see the result before anything moves.') };
+  }
+}
 
 /** The vault as noteMigrationRun.ts sees it. Renames go through Obsidian so links are updated; trashing follows the person's own trash setting. */
 export function obsidianVaultIO(app: App): VaultIO {
@@ -79,6 +102,8 @@ export class NoteMoveModal extends Modal {
   private files: SourceFile[] = [];
   private read: ReadResult | null = null;
   private vaultNotes: VaultNote[] = [];
+  private vaultFiles: VaultFile[] = [];
+  private sortFiles = false;
   private folderScope = '';
   private style: LayoutStyle = 'keep';
   private root = '';
@@ -93,6 +118,13 @@ export class NoteMoveModal extends Modal {
   private plan: Plan | null = null;
   private vaultPlan: VaultPlan | null = null;
   private log: MigrationLog | null = null;
+  private aiAssignments: Record<string, string> = {};
+  private aiInstruction = '';
+  private aiFoldersText = '';
+  private aiModelKey = '';
+  private aiAbort: AbortController | null = null;
+  private aiNote = '';
+  private before = { notes: 0, unresolved: 0 };
   private abort = false;
   private busy = false;
   private body!: HTMLElement;
@@ -108,7 +140,7 @@ export class NoteMoveModal extends Modal {
     const preset = this.presetSource ? migrationSource(this.presetSource) : undefined;
     if (preset) this.stepsScreen(preset); else this.sourceScreen('');
   }
-  onClose(): void { this.abort = true; this.contentEl.empty(); }
+  onClose(): void { this.abort = true; this.aiAbort?.abort(); this.contentEl.empty(); }
 
   /** The five stages, as shown in the bar at the top. */
   private static readonly STAGES = ['Source', 'Your notes', 'Design', 'Review', 'Done'];
@@ -325,6 +357,10 @@ export class NoteMoveModal extends Modal {
       return { path: f.path, basename: f.basename, created: f.stat.ctime, updated: f.stat.mtime, tags, size: f.stat.size };
     });
     if (this.folderScope) this.vaultNotes = this.vaultNotes.filter((n) => n.path === this.folderScope || n.path.startsWith(`${this.folderScope}/`));
+    this.vaultFiles = this.app.vault.getFiles()
+      .filter((f: TFile) => f.extension !== 'md' && !f.path.startsWith(STAGING_ROOT) && !f.path.startsWith(BACKUP_ROOT))
+      .map((f: TFile) => ({ path: f.path, name: f.name, ext: f.extension, size: f.stat.size, created: f.stat.ctime, updated: f.stat.mtime }));
+    if (this.folderScope) this.vaultFiles = this.vaultFiles.filter((n) => n.path.startsWith(`${this.folderScope}/`));
     if (!this.vaultNotes.length) { el.createEl('p', { text: t('No notes were found there.') }); this.nav(el, () => this.stepsScreen(this.source!)); return; }
     this.style = 'keep';
     this.designScreen();
@@ -353,7 +389,7 @@ export class NoteMoveModal extends Modal {
       if (f.extension === 'md') existingBasenames.add(f.basename.toLowerCase());
     }
     return {
-      style: this.style, root: this.root, groupFolders: this.groupFolders, rules: parseRules(this.rulesText).rules,
+      style: this.style, root: this.root, groupFolders: this.groupFolders, rules: parseRules(this.rulesText).rules, aiAssignments: this.aiAssignments,
       excludedGroups: [...this.excludedGroups], excludedIds: [], attachmentsFolder: this.vaultAttachmentFolder(), existingPaths, existingBasenames, existingFileNames,
       sourceName: this.source!.name, today: new Date().toISOString().slice(0, 10), addProperties: this.addProperties,
       addBase: this.addBase, addIndexNotes: this.addIndexNotes, runId: this.runId,
@@ -366,17 +402,31 @@ export class NoteMoveModal extends Modal {
     const el = this.screen(importing ? t('Design how your notes will be organized') : t('Choose how your notes should be organized'), t('Nothing has been added or moved yet. Change anything below and the preview updates.'), 2);
     el.createEl('h4', { text: t('Layout') });
     const layouts = el.createDiv({ cls: 'marginalia-move-layouts', attr: { role: 'radiogroup', 'aria-label': t('Layout') } });
+    // Three choices up front; the named methods sit behind one disclosure so the screen stays quiet.
+    const upFront: LayoutStyle[] = ['keep', 'simple', 'ai'];
+    const more = el.createEl('details', { cls: 'marginalia-move-more' });
+    more.createEl('summary', { text: t('More ways to organize') });
+    const moreLayouts = more.createDiv({ cls: 'marginalia-move-layouts', attr: { role: 'radiogroup', 'aria-label': t('More ways to organize') } });
+    if (!upFront.includes(this.style)) more.open = true;
     for (const layout of LAYOUT_STYLES) {
-      const card = layouts.createEl('button', { cls: 'marginalia-move-layout', attr: { type: 'button', role: 'radio', 'aria-checked': String(layout.id === this.style) } });
+      const card = (upFront.includes(layout.id) ? layouts : moreLayouts).createEl('button', { cls: 'marginalia-move-layout', attr: { type: 'button', role: 'radio', 'aria-checked': String(layout.id === this.style) } });
       if (layout.id === this.style) card.addClass('is-selected');
-      card.createDiv({ cls: 'marginalia-move-layout-name', text: t(layout.name) });
-      card.createDiv({ cls: 'marginalia-move-layout-blurb', text: t(layout.blurb) });
-      card.addEventListener('click', () => { if (this.style === layout.id) return; this.style = layout.id; this.groupFolders = {}; this.excludedGroups.clear(); this.designScreen(); });
+      card.createDiv({ cls: 'marginalia-move-layout-name', text: t(layoutText(layout.id).name) });
+      card.createDiv({ cls: 'marginalia-move-layout-blurb', text: t(layoutText(layout.id).blurb) });
+      card.addEventListener('click', () => { if (this.style === layout.id) return; this.style = layout.id; if (layout.id === 'moc') this.addIndexNotes = true; this.groupFolders = {}; this.excludedGroups.clear(); this.designScreen(); });
     }
+    // Move the disclosure after the three up-front cards.
+    layouts.after(more);
+    const aiHost = this.style === 'ai' ? el.createDiv({ cls: 'marginalia-move-ai' }) : null;
     el.createEl('h4', { text: t('Options') });
     const settings = el.createDiv({ cls: 'marginalia-move-options' });
     new Setting(settings).setName(t('Put everything inside this folder')).setDesc(t('Leave empty to use the top of your vault.')).addText((tx) => tx.setPlaceholder(importing ? t(FOLDER_NAMES.imported) : '').setValue(this.root).onChange((v) => { this.root = v.trim(); this.refreshPreview(preview); }));
     if (importing) new Setting(settings).setName(t('Add properties to each note')).setDesc(t('Dates, tags and where it came from, at the top of each note.')).addToggle((tg) => tg.setValue(this.addProperties).onChange((v) => { this.addProperties = v; this.refreshPreview(preview); }));
+    if (!importing) {
+      new Setting(settings).setName(t('Also sort other files by type')).setDesc(t('PDFs, spreadsheets, images and other files that are not notes go into Files folders by type. Your own rules can name them too, like: ext:csv -> Data.')).addToggle((tg) => tg.setValue(this.sortFiles).onChange((v) => { this.sortFiles = v; this.refreshPreview(preview); }));
+      new Setting(settings).setName(t('Add a table of the organized notes')).setDesc(t('A file for Obsidian Bases that lists them by folder, date and type. Turn on Bases under Core plugins to open it.')).addToggle((tg) => tg.setValue(this.addBase).onChange((v) => { this.addBase = v; }));
+      new Setting(settings).setName(t('Add a map note to each folder')).setDesc(t('Each one links to its notes and subfolders, so Graph view draws your folder tree.')).addToggle((tg) => tg.setValue(this.addIndexNotes).onChange((v) => { this.addIndexNotes = v; }));
+    }
     if (importing) {
       new Setting(settings).setName(t('Add a table of the imported notes')).setDesc(t('A file for Obsidian Bases that lists them by date, tag and folder. Turn on Bases under Core plugins to open it.')).addToggle((tg) => tg.setValue(this.addBase).onChange((v) => { this.addBase = v; this.refreshPreview(preview); }));
       new Setting(settings).setName(t('Add an index note to each folder')).setDesc(t('Each one links to every note in its folder, so Graph view shows clusters instead of loose dots.')).addToggle((tg) => tg.setValue(this.addIndexNotes).onChange((v) => { this.addIndexNotes = v; this.refreshPreview(preview); }));
@@ -386,8 +436,98 @@ export class NoteMoveModal extends Modal {
     const errors = el.createEl('p', { cls: 'marginalia-move-fine marginalia-move-errors' });
     rules.addTextArea((ta) => { ta.setValue(this.rulesText).onChange((v) => { this.rulesText = v; errors.setText(t(parseRules(v).errors.join(' '))); this.refreshPreview(preview); }); ta.inputEl.rows = 3; });
     const preview = el.createDiv({ cls: 'marginalia-move-preview' });
+    if (aiHost) this.aiPanel(aiHost, preview);
     this.refreshPreview(preview);
     this.nav(el, () => this.stepsScreen(source), { label: t('Next: review and back up'), run: () => this.confirmScreen(), disabled: false });
+  }
+
+  // ---- AI sorting ----
+  /** Every model on an API service the person has connected, with the one in use first. */
+  private aiModels(): Array<{ key: string; label: string; provider: ProviderConfig; model: string; local: boolean }> {
+    const out: Array<{ key: string; label: string; provider: ProviderConfig; model: string; local: boolean }> = [];
+    const { providers, primaryProviderId, primaryModel } = this.plugin.settings;
+    for (const provider of providers) {
+      if (provider.runtime || !provider.baseUrl) continue;
+      const local = isLocalEndpoint(provider.baseUrl);
+      for (const model of provider.models) out.push({ key: `${provider.id}::${model}`, label: `${provider.displayName || provider.id}: ${model}${local ? ' ' + t('(on this computer)') : ''}`, provider, model, local });
+    }
+    const first = `${primaryProviderId}::${primaryModel}`;
+    return out.sort((a, b) => Number(b.key === first) - Number(a.key === first));
+  }
+
+  private aiNotes(): Promise<AiNote[]> {
+    if (this.mode === 'import') return Promise.resolve(this.read!.items.map((i) => ({ id: i.id, title: i.title, folders: i.folders, tags: i.tags, snippet: snippetOf(i.body) })));
+    return Promise.all(this.vaultNotes.map(async (n) => {
+      const file = this.app.vault.getAbstractFileByPath(n.path);
+      const body = file instanceof TFile ? (await this.app.vault.cachedRead(file)).slice(0, 1500) : '';
+      return { id: n.path, title: n.basename, folders: n.path.split('/').slice(0, -1), tags: n.tags, snippet: snippetOf(body) };
+    }));
+  }
+
+  private aiPanel(host: HTMLElement, preview: HTMLElement): void {
+    host.empty();
+    host.createEl('h4', { text: t('AI sorting') });
+    const models = this.aiModels();
+    if (!models.length) {
+      host.createEl('p', { text: t('Connect an AI model first. A model running on your own computer, such as one in Ollama or LM Studio, works well. Then come back here.') });
+      return;
+    }
+    if (!models.some((m) => m.key === this.aiModelKey)) this.aiModelKey = models[0].key;
+    const chosen = () => models.find((m) => m.key === this.aiModelKey)!;
+    const privacy = host.createEl('p', { cls: 'marginalia-move-fine' });
+    const showPrivacy = () => privacy.setText(chosen().local
+      ? t('This model runs on this computer, so your notes stay here.')
+      : t('This model is online. For each note, its title, folder, tags and first few lines are sent to {0}. Nothing else is.', chosen().provider.displayName || chosen().provider.id));
+    new Setting(host).setName(t('Model')).addDropdown((d) => {
+      for (const m of models) d.addOption(m.key, m.label);
+      d.setValue(this.aiModelKey).onChange((v) => { this.aiModelKey = v; showPrivacy(); });
+    });
+    showPrivacy();
+    new Setting(host).setName(t('What you want')).setDesc(t('Optional, in your own words. For example: keep work and personal apart.')).addText((tx) => tx.setValue(this.aiInstruction).onChange((v) => { this.aiInstruction = v; }));
+    new Setting(host).setName(t('Folders to use')).setDesc(t('Optional. Names separated by commas. Leave empty and the AI suggests them.')).addText((tx) => tx.setValue(this.aiFoldersText).onChange((v) => { this.aiFoldersText = v; }));
+    const status = host.createEl('p', { cls: 'marginalia-move-fine', text: t(this.aiNote) });
+    const row = host.createDiv({ cls: 'marginalia-move-nav' });
+    const go = row.createEl('button', { cls: 'mod-cta', text: Object.keys(this.aiAssignments).length ? t('Sort again') : t('Sort with AI') });
+    const stop = row.createEl('button', { text: t('Stop') });
+    stop.hide();
+    stop.addEventListener('click', () => this.aiAbort?.abort());
+    go.addEventListener('click', () => {
+      void (async () => {
+        const m = chosen();
+        const notes = await this.aiNotes();
+        if (!notes.length) return;
+        const folders = this.aiFoldersText.split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
+        this.aiAbort = new AbortController();
+        go.disabled = true; stop.show();
+        const client = new ProviderClient();
+        const complete: Complete = (prompt, signal) => {
+          const timed = signal ? AbortSignal.any([signal, AbortSignal.timeout(240_000)]) : AbortSignal.timeout(240_000);
+          return effectiveProviderApiType(m.provider) === 'openai-completions'
+            ? client.chat({ provider: m.provider, model: m.model, messages: [{ role: 'user', content: prompt }], signal: timed })
+            : client.conversationHandoff(m.provider, m.model, prompt, timed);
+        };
+        try {
+          const result = await aiSort(notes, {
+            complete, instruction: this.aiInstruction, folders: folders.length ? folders : undefined, signal: this.aiAbort.signal,
+            onProgress: (done, total, what) => status.setText(what === 'folders' ? t('Choosing folders…') : t('Sorting… {0} of {1} groups of notes', done, total)),
+          });
+          this.aiAssignments = result.assignments;
+          const sorted = Object.keys(result.assignments).length;
+          this.aiNote = result.stopped ? t('Stopped. {0} of {1} notes were sorted; the rest wait in "Unsorted".', sorted, notes.length)
+            : result.failed ? t('Done, but the model did not answer well for {0} notes. They wait in "Unsorted". A larger model, or fewer folders, may do better.', result.failed)
+            : t('Done. {0} notes sorted into {1} folders. Rename or turn off any folder below.', sorted - result.unsorted, result.folders.length);
+        } catch (error) {
+          this.aiNote = error instanceof Error && error.message === 'NO_FOLDERS'
+            ? t('The model did not suggest folders. Type the folders you want in the box above, then try again.')
+            : t('The model could not be reached: {0}', error instanceof Error ? error.message : String(error));
+        } finally {
+          this.aiAbort = null;
+          this.groupFolders = {}; this.excludedGroups.clear();
+          if (this.contentEl.isConnected) this.aiPanel(host, preview);
+          if (preview.isConnected) this.refreshPreview(preview);
+        }
+      })();
+    });
   }
 
   private refreshPreview(host: HTMLElement): void {
@@ -395,7 +535,12 @@ export class NoteMoveModal extends Modal {
     const opts = this.options();
     const importing = this.mode === 'import';
     if (importing) { this.plan = buildPlan(this.read!, opts); this.vaultPlan = null; }
-    else { this.vaultPlan = planVaultMoves(this.vaultNotes, { ...opts, skipFolders: [FOLDER_NAMES.templates], onlyFolder: this.folderScope }); this.plan = null; }
+    else {
+      const notesPlan = planVaultMoves(this.vaultNotes, { ...opts, skipFolders: [FOLDER_NAMES.templates], onlyFolder: this.folderScope });
+      const filesPlan = planFileMoves(this.vaultFiles, { rules: opts.rules, root: opts.root, skipFolders: [FOLDER_NAMES.templates, opts.attachmentsFolder], onlyFolder: this.folderScope, existingPaths: new Set([...opts.existingPaths, ...notesPlan.moves.map((m) => m.to.toLowerCase())]), excludedGroups: opts.excludedGroups, groupFolders: opts.groupFolders, sortByType: this.sortFiles });
+      this.vaultPlan = mergeVaultPlans(notesPlan, filesPlan);
+      this.plan = null;
+    }
     const groups = (importing ? this.plan!.groups : this.vaultPlan!.groups);
     if (importing) {
       const p = this.plan!;
@@ -414,6 +559,8 @@ export class NoteMoveModal extends Modal {
       stat(v.moves.length, 'would move');
       stat(v.alreadyFit, 'already fit');
       host.createEl('p', { cls: 'marginalia-move-summary', text: t('{0} of {1} notes would move. {2} already fit.', v.moves.length, v.total, v.alreadyFit) });
+      const otherFiles = v.moves.filter((m) => !m.to.toLowerCase().endsWith('.md')).length;
+      if (otherFiles) host.createEl('p', { cls: 'marginalia-move-fine', text: t('{0} of these are files that are not notes.', otherFiles) });
       if (v.skipped.length) host.createEl('p', { cls: 'marginalia-move-fine', text: t('{0} would be left where they are because a note with that name is already in the destination.', v.skipped.length) });
     }
     if (importing) {
@@ -423,6 +570,7 @@ export class NoteMoveModal extends Modal {
       host.createEl('p', { cls: 'marginalia-move-fine', text: t('In Graph view, {0} of {1} notes will be connected to another note. {2} will start as loose dots.', g.connected, g.notes, g.orphans.length) });
       if (!this.addProperties) host.createEl('p', { cls: 'marginalia-move-fine', text: t('Properties are off, so Bases cannot sort or filter these notes by date or tag.') });
     }
+    if (groups.length) this.renderFolderMaps(host, importing);
     host.createEl('h4', { text: t('Folders') });
     const table = host.createDiv({ cls: 'marginalia-move-groups' });
     for (const g of groups.slice(0, 60)) {
@@ -481,6 +629,7 @@ export class NoteMoveModal extends Modal {
     el.createEl('button', { text: t('Stop') }).addEventListener('click', () => { this.abort = true; });
     const hooks = { aborted: () => this.abort, onProgress: (d: number, total: number, label: string) => { progress.value = total ? Math.round((d / total) * 100) : 0; what.setText(label === 'backup' ? t('Backing up… {0} of {1}', d, total) : t(label)); } };
     const id = this.runId || newMigrationId(this.source!.name);
+    this.before = { notes: this.countVaultNotes(), unresolved: this.countUnresolved() };
     try {
       if (importing) {
         const original = this.files.map((f) => ({ path: f.path, size: f.size, read: f.read }));
@@ -493,12 +642,103 @@ export class NoteMoveModal extends Modal {
         const r = await organizeVault(this.io, { id, source: this.source!.name, plan: this.vaultPlan!, ownCopyConfirmed: this.ownCopy }, hooks);
         if (!r.ok) { this.fail(r.reason); return; }
         this.log = r.log;
+        await this.addOrganizeExtras(this.log);
         this.busy = false;
         await this.doneScreen();
       }
     } catch (error) {
       this.fail(t('Something went wrong: {0}. Anything already done is listed in the log, and you can undo it.', error instanceof Error ? error.message : String(error)));
     }
+  }
+
+  /** Base and map files for the folders notes were moved into. Nothing existing is changed. */
+  private async addOrganizeExtras(log: MigrationLog): Promise<void> {
+    if (!this.addBase && !this.addIndexNotes) return;
+    try {
+      const tops = this.topFolders(log.moves.map((m) => m.to.includes('/') ? m.to.slice(0, m.to.lastIndexOf('/')) : ''));
+      if (!tops.length) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const paths = this.app.vault.getFiles().map((f) => f.path);
+      const files: MapFile[] = [];
+      if (this.addIndexNotes) for (const top of tops) files.push(...folderMapNotes(paths, { root: top, rootLabel: top, today }));
+      if (this.addBase) files.push({ path: `${this.root ? `${this.root.replace(/\/+$/, '')}/` : ''}${t('Organized notes')} ${today}.base`, content: folderBaseContent({ title: t('Organized notes'), folders: tops }), kind: 'base' });
+      await writeMapFiles(this.io, log, files);
+    } catch { /* the move itself is done and logged; the extras are optional */ }
+  }
+
+  /** The outermost folders in a list, so a Base or map does not repeat folders nested inside another. */
+  private topFolders(folders: string[]): string[] {
+    const set = [...new Set(folders.filter(Boolean))].sort((a, b) => a.length - b.length);
+    return set.filter((f, i) => !set.slice(0, i).some((o) => f === o || f.startsWith(`${o}/`)));
+  }
+
+  /** The folders as boxes sized by how many notes each holds: now, and as planned. */
+  private renderFolderMaps(host: HTMLElement, importing: boolean): void {
+    const after = new Map<string, number>();
+    const dir = (p: string) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '');
+    let before: Map<string, number> | null = null;
+    if (importing) for (const n of this.plan!.notes) after.set(n.folder, (after.get(n.folder) ?? 0) + 1);
+    else {
+      before = new Map();
+      const moved = new Map(this.vaultPlan!.moves.map((m) => [m.from, m.to]));
+      for (const n of this.vaultNotes) {
+        before.set(dir(n.path), (before.get(dir(n.path)) ?? 0) + 1);
+        const d = dir(moved.get(n.path) ?? n.path);
+        after.set(d, (after.get(d) ?? 0) + 1);
+      }
+    }
+    host.createEl('h4', { text: t('How your folders look') });
+    host.createEl('p', { cls: 'marginalia-move-fine', text: t('Each box is a folder. A bigger box holds more notes.') });
+    const grid = host.createDiv({ cls: 'marginalia-treemap-grid' });
+    const draw = (label: string, counts: Map<string, number>) => {
+      const cell = grid.createDiv({ cls: 'marginalia-treemap-cell' });
+      cell.createDiv({ cls: 'marginalia-move-fine', text: t(label) });
+      this.drawTreemap(cell, buildFolderTree(counts, t('Vault')), label);
+    };
+    if (before) draw(t('Now'), before);
+    draw(before ? t('After') : t('Planned'), after);
+  }
+
+  private drawTreemap(host: HTMLElement, tree: TreeNode, label: string): void {
+    const W = 420, H = 240;
+    const svg = host.createSvg('svg', { cls: 'marginalia-treemap', attr: { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': t('Folder map: {0}', label) } });
+    for (const tile of treemapTiles(tree, W, H)) {
+      if (tile.w < 2 || tile.h < 2) continue;
+      const g = svg.createSvg('g');
+      g.createSvg('title').textContent = `${tile.name}: ${tile.count}`;
+      g.createSvg('rect', { cls: `marginalia-treemap-tile marginalia-treemap-d${Math.min(tile.depth, 2)} marginalia-treemap-c${tile.top % 8}`, attr: { x: tile.x, y: tile.y, width: tile.w, height: tile.h, rx: 3 } });
+      const room = Math.floor((tile.w - 8) / 6.2);
+      if (room >= 4 && tile.h >= 16) {
+        const name = tile.name.length > room ? `${tile.name.slice(0, Math.max(1, room - 1))}…` : tile.name;
+        g.createSvg('text', { cls: 'marginalia-treemap-label', attr: { x: tile.x + 5, y: tile.y + 13 } }).textContent = `${name} · ${tile.count}`;
+      }
+    }
+  }
+
+  private countVaultNotes(): number {
+    return this.app.vault.getMarkdownFiles().filter((f: TFile) => !f.path.startsWith(STAGING_ROOT) && !f.path.startsWith(BACKUP_ROOT)).length;
+  }
+  private countUnresolved(): number {
+    let n = 0;
+    for (const links of Object.values(this.app.metadataCache.unresolvedLinks)) for (const c of Object.values(links)) n += c;
+    return n;
+  }
+
+  /** Counts the export, the plan and the vault against each other. A failure here is reported, never thrown. */
+  private async countCheck(): Promise<CountCheck | null> {
+    try {
+      const log = this.log!;
+      if (log.kind === 'import' && this.plan && this.read) {
+        const known = new Set<string>();
+        for (const f of this.app.vault.getFiles()) { known.add(f.name.toLowerCase()); if (f.extension === 'md') known.add(f.basename.toLowerCase()); }
+        return await verifyImport(this.io, log, this.plan, { items: this.read.items.length, attachments: this.read.attachments.length, sameNamePictures: countSameNamePictures(this.read) }, known);
+      }
+      if (log.kind === 'organize' && this.vaultPlan) {
+        await new Promise((r) => window.setTimeout(r, 1500)); // Obsidian re-reads links after a move
+        return await verifyOrganize(this.io, log, { planned: this.vaultPlan.moves.length, notesBefore: this.before.notes, notesAfter: this.countVaultNotes(), unresolvedBefore: this.before.unresolved, unresolvedAfter: this.countUnresolved() });
+      }
+    } catch { /* the check could not run; the report says nothing rather than something wrong */ }
+    return null;
   }
 
   private fail(reason: string): void {
@@ -552,8 +792,9 @@ export class NoteMoveModal extends Modal {
     const log = this.log!;
     const today = new Date().toISOString().slice(0, 10);
     let reportPath = '';
+    const check = await this.countCheck();
     try {
-      const md = reportMarkdown({ log, sourceName: this.source!.name, plan: this.plan ?? undefined, vaultPlan: this.vaultPlan ?? undefined, warnings: this.plan?.warnings ?? [], today });
+      const md = reportMarkdown({ log, sourceName: this.source!.name, plan: this.plan ?? undefined, vaultPlan: this.vaultPlan ?? undefined, warnings: this.plan?.warnings ?? [], today, check: check ?? undefined });
       await this.io.mkdirp(FOLDER_NAMES.reports);
       reportPath = `${FOLDER_NAMES.reports}/${today} ${this.source!.name.replace(/[\\/:*?"<>|#^[\]]/g, ' ')}.md`;
       let n = 2; const base = reportPath.slice(0, -3);
@@ -563,6 +804,20 @@ export class NoteMoveModal extends Modal {
     const el = this.screen('Done', undefined, 4);
     el.createEl('p', { text: log.kind === 'organize' ? t('{0} notes were moved.', log.moves.length) : t('{0} files are in place.', log.moves.length) });
     if (log.notPlaced.length) el.createEl('p', { text: t('{0} were left where they were. The report lists them.', log.notPlaced.length) });
+    if (check) {
+      el.createEl('h4', { text: check.ok ? t('Count check: every count matches') : t('Count check: something does not match') });
+      const table = el.createEl('table', { cls: 'marginalia-move-check' });
+      const head = table.createEl('tr');
+      for (const h of [t('Check'), t('Expected'), t('Found')]) head.createEl('th', { text: t(h) });
+      for (const r of check.rows) {
+        const tr = table.createEl('tr', { cls: r.ok ? '' : 'is-off' });
+        tr.createEl('td', { text: t(r.label) });
+        tr.createEl('td', { text: t(String(r.expected)) });
+        tr.createEl('td', { text: `${r.found} ${r.ok ? '✓' : '✗'}` });
+      }
+      for (const p of check.problems.slice(0, 5)) el.createEl('p', { cls: 'marginalia-move-fine', text: t(p) });
+      if (check.problems.length > 5) el.createEl('p', { cls: 'marginalia-move-fine', text: t('More are listed in the report.') });
+    }
     if (reportPath) el.createEl('p', { cls: 'marginalia-move-fine', text: t('A report is saved as "{0}".', reportPath) });
     const row = el.createDiv({ cls: 'marginalia-move-nav' });
     row.createEl('button', { text: t('Undo this') }).addEventListener('click', () => { void this.undo(); });
@@ -594,3 +849,33 @@ export class UndoMoveModal extends Modal {
 }
 
 export const MOVE_SOURCE_COUNT = MIGRATION_SOURCES.length;
+
+
+/** Pick a folder, then add a Base and map notes for it. Nothing that is already there is changed or moved. */
+export class MapFolderModal extends SuggestModal<string> {
+  constructor(app: App, private readonly onDone?: () => void) {
+    super(app);
+    this.setPlaceholder(t('Choose a folder to map, or the whole vault'));
+  }
+  getSuggestions(query: string): string[] {
+    const q = query.toLowerCase();
+    const folders = this.app.vault.getAllLoadedFiles().filter((f): f is TFolder => f instanceof TFolder && !f.isRoot() && !f.path.split('/').some((s) => s.startsWith('.')) && !f.path.startsWith(STAGING_ROOT)).map((f) => f.path).sort();
+    return ['', ...folders].filter((f) => f.toLowerCase().includes(q) || (!f && t('Whole vault').toLowerCase().includes(q)));
+  }
+  renderSuggestion(folder: string, el: HTMLElement): void { el.setText(folder || t('Whole vault')); }
+  onChooseSuggestion(folder: string): void {
+    void (async () => {
+      const io = obsidianVaultIO(this.app);
+      const today = new Date().toISOString().slice(0, 10);
+      const label = folder ? folder.slice(folder.lastIndexOf('/') + 1) : t('Vault');
+      const paths = this.app.vault.getFiles().filter((f) => !f.path.startsWith(STAGING_ROOT)).map((f) => f.path);
+      const files: MapFile[] = [
+        ...folderMapNotes(paths, { root: folder, rootLabel: label, today }),
+        { path: `${folder ? `${folder}/` : ''}${label} table.base`, content: folderBaseContent({ title: label, folders: folder ? [folder] : [] }), kind: 'base' },
+      ];
+      const log = await addMapRun(io, { id: newMigrationId(`map ${label}`), source: label, files });
+      new Notice(t('Added {0} files for {1}: a table for Bases and a map note in each folder. Nothing that was there changed. "Undo a Marginalia move" removes them.', log.created.length, label), 12000);
+      this.onDone?.();
+    })().catch((error) => new Notice(t('Something went wrong: {0}. Anything already done is listed in the log, and you can undo it.', error instanceof Error ? error.message : String(error))));
+  }
+}

@@ -3,8 +3,8 @@ import type { WatermarkStyle } from './providerWatermark';
 import { catalogEntry, lettermarkSvg } from './providerCatalog';
 import { t } from '../i18n/t';
 /**
- * Marginalia's selected m and margin stroke. The stroke follows Obsidian's
- * accent color in the ribbon, tabs and new-chat watermark.
+ * Marginalia's mark: a plain lowercase m, set in Geist ExtraBold. It takes the
+ * theme's text color in the ribbon, tabs and new-chat watermark.
  */
 
 export const MARGINALIA_ICON = 'marginalia-m';
@@ -12,12 +12,10 @@ export const MARGINALIA_ICON = 'marginalia-m';
 /** Marginalia Sans, bundled in styles.css as a variable font, so bold works offline. */
 const M_FONT = "marginalia-sans, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif";
 
-const MARK_PATH = 'M5 81V47C5 29 15 18 28 18C39 18 46 23 50 32C55 23 62 18 72 18C84 18 88 29 88 47V81H72V47C72 39 69 34 63 34C56 34 52 40 52 49V81H37V47C37 39 34 34 28 34C21 34 19 40 19 49V81Z';
+const MARK_PATH = 'M16.23 74V27.73H29.52L29.99 38.71L28.82 38.09Q29.73 34.44 31.66 31.9Q33.6 29.37 36.33 28.03Q39.07 26.7 42.3 26.7Q48.03 26.7 51.53 30.07Q55.03 33.44 56.05 39.08L54.39 39.2Q55.22 35.11 57.17 32.33Q59.12 29.56 61.95 28.13Q64.77 26.7 68.21 26.7Q72.9 26.7 76.39 28.69Q79.88 30.67 81.85 34.58Q83.81 38.48 83.81 44.26V74H69.01V48.49Q69.01 43.33 67.6 40.78Q66.19 38.22 62.91 38.22Q60.83 38.22 59.43 39.43Q58.02 40.63 57.28 42.96Q56.54 45.29 56.54 48.6V74H43.4V48.6Q43.4 43.45 42.08 40.84Q40.75 38.22 37.4 38.22Q35.32 38.22 33.92 39.43Q32.52 40.63 31.77 42.97Q31.02 45.31 31.02 48.6V74Z';
 
 /** Body for Obsidian's addIcon (100 × 100); currentColor supports light and dark themes. */
-export const MARGINALIA_ICON_SVG =
-  `<g transform="translate(7.5 8) scale(.85)"><path d="${MARK_PATH}" style="fill: currentColor; stroke: none"/>` +
-  '<rect x="91" y="19" width="9" height="62" rx="4.5" style="fill: var(--interactive-accent, #e0573f); stroke: none"/></g>';
+export const MARGINALIA_ICON_SVG = `<path d="${MARK_PATH}" style="fill: currentColor; stroke: none"/>`;
 
 /** The provider's mark (bundled art, or a plain lettermark) with its wordmark underneath, as one SVG. */
 export function providerLockupSvg(style: string): string | null {
@@ -34,7 +32,7 @@ export function providerLockupSvg(style: string): string | null {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 108">${nested}<text x="50" y="102" text-anchor="middle" font-size="${size.toFixed(1)}" font-weight="700" fill="currentColor" style="font-family: ${M_FONT.replace(/"/g, '&quot;')}">${text}</text></svg>`;
 }
 
-/** Bundled, offline watermark. Ink follows the theme; the margin stroke follows its accent. */
+/** Bundled, offline watermark. Ink follows the theme. */
 export function renderBrandMark(parent: HTMLElement, style: WatermarkStyle = 'marginalia'): HTMLElement {
   parent.querySelector('.marginalia-chat-empty-watermark')?.remove();
   const wrap = parent.createDiv({ cls: 'marginalia-chat-empty-watermark', attr: { 'aria-hidden': 'true' } });
@@ -56,8 +54,6 @@ export function renderBrandMark(parent: HTMLElement, style: WatermarkStyle = 'ma
     return wrap;
   }
   const svg = wrap.createSvg('svg', { attr: { viewBox: '0 0 100 100' } });
-  const group = svg.createSvg('g', { attr: { transform: 'translate(7.5 8) scale(.85)' } });
-  group.createSvg('path', { attr: { d: MARK_PATH, fill: 'currentColor' } });
-  group.createSvg('rect', { cls: 'marginalia-brand-mark-accent', attr: { x: 91, y: 19, width: 9, height: 62, rx: 4.5 } });
+  svg.createSvg('path', { attr: { d: MARK_PATH, fill: 'currentColor' } });
   return wrap;
 }

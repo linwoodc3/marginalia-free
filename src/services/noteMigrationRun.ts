@@ -2,6 +2,7 @@ import JSZip from 'jszip';
 import { graphStats } from './noteMigrationGraph';
 import { safeRelPath, safeSegment, type Plan, type SourceFile, type VaultPlan } from './noteMigration';
 
+import type { MapFile } from './folderMap';
 import { t as i18nT } from '../i18n/t';
 /**
  * The part of moving notes that writes. It only runs a plan the person has seen, and it follows
@@ -256,6 +257,35 @@ export async function organizeVault(io: VaultIO, args: { id: string; source: str
   return { ok: true, log };
 }
 
+
+// ---------- Base and map files ----------
+
+/**
+ * Writes Base and map files next to existing notes. Never overwrites: a name that is taken gets a number.
+ * Each file is logged, so "Undo a Marginalia move" removes it again (only if it was not edited).
+ */
+export async function writeMapFiles(io: VaultIO, log: MigrationLog, files: MapFile[]): Promise<number> {
+  let written = 0;
+  for (const f of files) {
+    const target = await freeName(io, f.path);
+    await io.mkdirp(parentOf(target));
+    const bytes = new TextEncoder().encode(f.content);
+    await io.writeBinary(target, bytes);
+    const st = await io.stat(target);
+    if (st && st.size === bytes.length) { log.created.push({ path: target, size: st.size }); written++; }
+  }
+  await saveLog(io, log);
+  return written;
+}
+
+/** A run that only adds Base and map files. No original is touched, so there is nothing to back up. */
+export async function addMapRun(io: VaultIO, args: { id: string; source: string; files: MapFile[] }): Promise<MigrationLog> {
+  const log: MigrationLog = { version: 1, id: args.id, kind: 'organize', source: args.source, startedAt: new Date().toISOString(), status: 'moved', backup: null, created: [], moves: [], notPlaced: [] };
+  await saveLog(io, log);
+  await writeMapFiles(io, log, args.files);
+  return log;
+}
+
 // ---------- undo ----------
 
 /**
@@ -274,6 +304,14 @@ export async function undoRun(io: VaultIO, log: MigrationLog, hooks: RunHooks = 
       await io.mkdirp(parentOf(m.from));
       await io.rename(m.to, m.from);
       restored++;
+    }
+    // Base and map files this run added: removed unless they were edited since.
+    for (const c of log.created) {
+      if (!(await io.exists(c.path))) continue;
+      const st = await io.stat(c.path);
+      if (st && st.size !== c.size) { skipped.push({ path: c.path, why: i18nT('You changed it after it was added, so it was kept.') }); continue; }
+      await io.trash(c.path);
+      trashed++;
     }
   } else {
     const placed = new Map(log.moves.map((m) => [m.from, m]));
@@ -296,7 +334,7 @@ export async function undoRun(io: VaultIO, log: MigrationLog, hooks: RunHooks = 
 
 // ---------- the report ----------
 
-export function reportMarkdown(args: { log: MigrationLog; sourceName: string; plan?: Plan; vaultPlan?: VaultPlan; warnings: string[]; today: string }): string {
+export function reportMarkdown(args: { log: MigrationLog; sourceName: string; plan?: Plan; vaultPlan?: VaultPlan; warnings: string[]; today: string; check?: CountCheck }): string {
   const { log, plan, vaultPlan } = args;
   const lines: string[] = ['---', `date: ${args.today}`, `source: "${args.sourceName.replace(/"/g, "'")}"`, `run: ${log.id}`, '---', '', `# Moving notes: ${args.sourceName}, ${args.today}`, ''];
   if (log.kind === 'import' && plan) {
@@ -306,6 +344,7 @@ export function reportMarkdown(args: { log: MigrationLog; sourceName: string; pl
   } else if (vaultPlan) {
     lines.push(`**${log.moves.length} notes moved.** ${vaultPlan.alreadyFit} already fit the layout.`, '');
   }
+  if (args.check) lines.push(...countCheckMarkdown(args.check));
   lines.push('## Backup', '', log.backup?.kind === 'own-copy' ? i18nT('You confirmed you made your own copy.') : i18nT("A checked copy of {0} files is in the hidden folder `{1}`.", log.backup?.entries ?? 0, log.backup?.path ?? ''), '');
   if (args.warnings.length) lines.push('## What did not carry over, or needs a look', '', ...args.warnings.map((w) => `- ${w}`), '');
   if (log.notPlaced.length) lines.push('## Left where they were', '', ...log.notPlaced.map((n) => `- ${n.path}: ${n.why}`), '');
@@ -316,4 +355,85 @@ export function reportMarkdown(args: { log: MigrationLog; sourceName: string; pl
 
 export function sourceFileFromBytes(path: string, bytes: Uint8Array, mtime?: number): SourceFile {
   return { path, size: bytes.length, mtime, read: async () => bytes };
+}
+
+// ---------- the count check ----------
+
+export interface CheckRow { label: string; expected: number; found: number; ok: boolean; note?: string }
+export interface CountCheck { ok: boolean; rows: CheckRow[]; problems: string[] }
+
+const row = (label: string, expected: number, found: number, note?: string): CheckRow => ({ label, expected, found, ok: expected === found, note });
+
+/** Names a [[link]] can point to: the title, the file name with its extension, and without any folder. */
+function linkKeys(target: string): string[] {
+  const name = target.split('#')[0].split('|')[0].trim().replace(/\\/g, '/').split('/').pop() ?? '';
+  const lower = name.toLowerCase();
+  return lower ? [lower, lower.replace(/\.md$/, '')] : [];
+}
+const WIKILINK = /!?\[\[([^\]\n]+)\]\]/g;
+
+/**
+ * After an import is placed: counts what the export held, what was planned, and what is now in the
+ * vault, and reads the placed notes back to see whether the [[links]] the importer wrote point at
+ * something that exists. `knownNames` are other file names already in the vault (lower case) that a link may use.
+ */
+export async function verifyImport(io: VaultIO, log: MigrationLog, plan: Plan, read: { items: number; attachments: number; sameNamePictures: number }, knownNames: Set<string> = new Set()): Promise<CountCheck> {
+  const rows: CheckRow[] = [];
+  const problems: string[] = [];
+  const moved = new Map(log.moves.map((m) => [m.to, m]));
+  // 1. nothing was lost between the export and the plan
+  rows.push(row(i18nT('Notes: export, then plan'), read.items, plan.notes.length + plan.excluded, plan.excluded ? i18nT('{0} you left out are counted.', plan.excluded) : undefined));
+  rows.push(row(i18nT('Attachments: export, then plan'), read.attachments, plan.attachments.length + read.sameNamePictures, read.sameNamePictures ? i18nT('{0} copies of the same picture are kept once.', read.sameNamePictures) : undefined));
+  // 2. nothing was lost between the plan and the vault
+  const present = async (path: string) => { const st = await io.stat(path); const m = moved.get(path); return !!st && (!m || m.size === undefined || m.size === st.size); };
+  let notesFound = 0, attsFound = 0, extrasFound = 0;
+  for (const n of plan.notes) if (await present(n.path)) notesFound++; else problems.push(i18nT('Missing or changed: {0}', n.path));
+  for (const a of plan.attachments) if (await present(a.path)) attsFound++; else problems.push(i18nT('Missing or changed: {0}', a.path));
+  for (const e of plan.extras) if (await present(e.path)) extrasFound++; else problems.push(i18nT('Missing or changed: {0}', e.path));
+  rows.push(row(i18nT('Notes: plan, then vault'), plan.notes.length, notesFound));
+  rows.push(row(i18nT('Attachments: plan, then vault'), plan.attachments.length, attsFound));
+  if (plan.extras.length) rows.push(row(i18nT('Index and table files: plan, then vault'), plan.extras.length, extrasFound));
+  // 3. links written by the importer still point at something
+  const targets = new Set<string>(knownNames);
+  for (const n of [...plan.notes, ...plan.extras]) for (const k of linkKeys(n.fileName)) targets.add(k);
+  for (const a of plan.attachments) for (const k of linkKeys(a.name)) targets.add(k);
+  let links = 0, broken = 0;
+  for (const n of plan.notes) {
+    if (!(await io.stat(n.path))) continue;
+    const text = new TextDecoder().decode(await io.readBinary(n.path));
+    for (const m of text.matchAll(WIKILINK)) {
+      links++;
+      if (!linkKeys(m[1]).some((k) => targets.has(k))) { broken++; if (problems.length < 50) problems.push(i18nT('A link to "{0}" in "{1}" points at nothing.', m[1], n.title)); }
+    }
+  }
+  rows.push({ label: i18nT('Links that point at nothing'), expected: 0, found: broken, ok: broken === 0, note: i18nT('{0} links were checked. Links to files that were not in the export are expected here and listed in the warnings.', links) });
+  if (log.notPlaced.length) problems.push(i18nT('{0} files were not placed. The report lists them.', log.notPlaced.length));
+  return { ok: rows.every((r) => r.ok) && !log.notPlaced.length, rows, problems };
+}
+
+/** After notes already in the vault were moved: every move landed, no note was lost, and no link broke. */
+export async function verifyOrganize(io: VaultIO, log: MigrationLog, args: { planned: number; notesBefore: number; notesAfter: number; unresolvedBefore?: number; unresolvedAfter?: number }): Promise<CountCheck> {
+  const rows: CheckRow[] = [];
+  const problems: string[] = [];
+  let landed = 0;
+  for (const m of log.moves) {
+    const there = await io.exists(m.to);
+    const gone = !(await io.exists(m.from));
+    if (there && gone) landed++; else problems.push(i18nT('Not where expected: {0}', m.to));
+  }
+  rows.push(row(i18nT('Notes: planned, then moved'), args.planned, log.moves.length, log.notPlaced.length ? i18nT('{0} were left where they were.', log.notPlaced.length) : undefined));
+  rows.push(row(i18nT('Moved notes found in their new folder'), log.moves.length, landed));
+  rows.push(row(i18nT('Notes in the vault: before, then after'), args.notesBefore, args.notesAfter));
+  if (args.unresolvedBefore !== undefined && args.unresolvedAfter !== undefined) {
+    rows.push({ label: i18nT('Links that point at nothing: before, then after'), expected: args.unresolvedBefore, found: args.unresolvedAfter, ok: args.unresolvedAfter <= args.unresolvedBefore, note: i18nT('Obsidian can take a moment to re-read links. If this shows more after, check again in a minute.') });
+  }
+  return { ok: rows.every((r) => r.ok), rows, problems };
+}
+
+export function countCheckMarkdown(check: CountCheck): string[] {
+  const lines = ['## Count check', '', check.ok ? i18nT('Every count matches.') : i18nT('Some counts do not match. Look at the rows marked below.'), '', '| Check | Expected | Found | |', '| --- | ---: | ---: | --- |'];
+  for (const r of check.rows) lines.push(`| ${r.label.replace(/\|/g, '/')} | ${r.expected} | ${r.found} | ${r.ok ? 'matches' : 'differs'}${r.note ? `. ${r.note.replace(/\|/g, '/')}` : ''} |`);
+  if (check.problems.length) lines.push('', ...check.problems.slice(0, 50).map((p) => `- ${p}`), ...(check.problems.length > 50 ? [i18nT('…and {0} more.', check.problems.length - 50)] : []));
+  lines.push('');
+  return lines;
 }

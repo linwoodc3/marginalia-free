@@ -1,0 +1,6 @@
+{
+ "{0} is reading your message… {1}. The first message is the slowest.": "{0} lit votre message… {1}. Le premier message est le plus lent.",
+ "{0} is still reading your message… {1}. Long messages take several minutes on this computer.": "{0} lit encore votre message… {1}. Les longs messages prennent plusieurs minutes sur cet ordinateur.",
+ "Loading {0} into memory… {1}": "Chargement de {0} en mémoire… {1}",
+ "Waiting for {0}… {1}": "En attente de {0}… {1}"
+}

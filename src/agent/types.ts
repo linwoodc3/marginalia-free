@@ -1,4 +1,4 @@
-import type { AgentSessionRecord, PermissionProfile, ProviderConfig } from '../types';
+import type { AgentSessionRecord, OperatingMode, PermissionProfile, ProviderConfig } from '../types';
 
 export type { AgentSessionRecord, PermissionProfile };
 
@@ -41,6 +41,7 @@ export interface ModelCapabilities {
 export interface TopicGuide { name: string; when: string; text: string }
 
 export interface AgentSessionConfig {
+  operatingMode?: OperatingMode;
   agentTeam?: import('./team').AgentTeam;
   /** Exact inherited restrictions for a host-dispatched specialist. */
   toolPermissions?: Record<string, unknown>;
@@ -222,6 +223,14 @@ export interface ContextCompacted {
   overflow: boolean;
 }
 
+/** The model has not answered yet: which stage it is in and for how long (modelWaitStatus.ts). */
+export interface WaitingStatus {
+  type: 'waitingStatus';
+  phase: 'loading' | 'reading' | 'waiting';
+  model: string;
+  elapsedSeconds: number;
+}
+
 export type AgentEvent =
   | { type: 'generatedImage'; imageUrl: string }
   | TextDelta
@@ -237,6 +246,7 @@ export type AgentEvent =
   | SessionEnded
   | RuntimeError
   | ProviderRetrying
+  | WaitingStatus
   | ContextCompacted;
 
 export type AgentEventListener = (event: AgentEvent) => void;

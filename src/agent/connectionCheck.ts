@@ -5,6 +5,7 @@ import type { ProviderConfig } from '../types';
 import type { ConnectorStatus } from './openCodeRuntime';
 
 import { t } from '../i18n/t';
+import { isLocalBaseURL, resolveProviderTransport } from './openCodeBridge';
 /**
  * Proves chat will work before anyone types: OpenCode is found, the
  * provider answers Marginalia directly, and (the step the old "Test
@@ -70,6 +71,8 @@ export interface CheckInput {
 
 export const CHECK_PROMPT = 'This is Marginalia checking its connection. Reply with exactly: ok';
 export const ANSWER_TIMEOUT_MS = 120_000;
+/** A model on this computer's CPU can need many minutes to read the first prompt. */
+export const LOCAL_ANSWER_TIMEOUT_MS = 1_200_000;
 
 const plain = (message: string, statusCode?: number) => classifyFailure({ message, statusCode }).message;
 const isTimeout = (message: string) => /signal timed out|timeouterror|aborted due to timeout/i.test(message);
@@ -78,7 +81,8 @@ const isTimeout = (message: string) => /signal timed out|timeouterror|aborted du
  * Runs every step it can and reports each. Stops early only when a later
  * step could not mean anything (no OpenCode, so nothing runs through it).
  */
-export async function runConnectionCheck(runtime: CheckRuntime, input: CheckInput, testProvider: () => Promise<{ ok: boolean; message: string }>, answerTimeoutMs = ANSWER_TIMEOUT_MS): Promise<ConnectionCheckResult> {
+export async function runConnectionCheck(runtime: CheckRuntime, input: CheckInput, testProvider: () => Promise<{ ok: boolean; message: string }>, answerTimeoutOverride?: number): Promise<ConnectionCheckResult> {
+  const answerTimeoutMs = answerTimeoutOverride ?? (isLocalBaseURL(resolveProviderTransport(input.provider).baseURL) ? LOCAL_ANSWER_TIMEOUT_MS : ANSWER_TIMEOUT_MS);
   const steps: CheckStep[] = [];
   const timed = async <T>(fn: () => Promise<T>): Promise<[T, number]> => { const s = Date.now(); const v = await fn(); return [v, Date.now() - s]; };
 

@@ -1,14 +1,15 @@
 # Choose a chat runtime
 
-Settings → Marginalia → Chat runtime offers OpenCode, Claude Code and Codex. OpenCode remains the default. Changing runtime starts a new chat; History keeps earlier conversations. Resume a conversation using the runtime that created it. Vendor session IDs never cross runtimes.
+Settings → Marginalia → Chat runtime offers OpenCode, Claude Code, Codex, Gemini CLI and the built-in engine. Changing runtime starts a new chat; History keeps earlier conversations. Resume a conversation using the runtime that created it. Vendor session IDs never cross runtimes.
 
 | Runtime | Sign-in and models | Features |
 | --- | --- | --- |
 | OpenCode | Configured API providers and models | Existing tools, protections and workflows |
 | Claude Code | Installed Claude Code CLI’s sign-in and supported models | Chat, attachments, shared analysis and document tools, connectors, skills, guides, shell, approval cards, keep originals, protected files, helpers, configured specialists, team workflows, isolated research and connection check |
 | Codex | Installed Codex CLI’s ChatGPT sign-in and supported models | Chat, image attachments, shared analysis and document tools, connectors, skills, guides, shell, approval cards, keep originals, protected files, helpers, configured specialists, team workflows, isolated research and connection check, all through Marginalia’s guarded host tools |
+| Gemini CLI | Installed Gemini CLI’s Google sign-in and supported models | Chat, image attachments, shared analysis and document tools, connectors, approval cards, keep originals, protected files, helpers, configured specialists, research and connection check, through Marginalia’s guarded host tools |
 
-Claude Code and Codex are also available as providers in team and research settings while selected as the chat runtime. Choose one explicitly for those assignments. Existing API assignments keep their configured provider/model and billing. Native Claude helpers use the CLI sign-in. Configured specialists use their chosen runtime and model; an API specialist bills its provider separately. Marginalia runs the vendor program without extracting credentials and removes API-key and endpoint overrides from its child environment.
+Claude Code, Codex and Gemini CLI are also available as providers in team and research settings while selected as the chat runtime. Choose one explicitly for those assignments. Existing API assignments keep their configured provider/model and billing. Native helpers use their CLI sign-in. Configured specialists use their chosen runtime and model; an API specialist bills its provider separately. Marginalia runs the vendor program without extracting credentials.
 
 ## Model, effort and program location
 
@@ -37,6 +38,16 @@ Codex’s own shell and file-editing tools are turned off. Its native command an
 Underneath, Codex’s own sandbox stays read-only: a named filesystem permission profile, strict configuration, no tool-command network access, vault reads and minimum platform/executable access, with Obsidian configuration, runtime files and CLI credentials excluded. An incompatible CLI fails instead of weakening the policy.
 
 Web search uses Codex’s built-in search when the tool policy allows `websearch`, which matches OpenCode’s policy at every access level. That search runs on the vendor’s side, not through the host bridge.
+
+## Gemini CLI protections
+
+Gemini CLI runs as an ACP agent over stdio. Marginalia creates or loads a Gemini session for each turn, streams message and tool updates, and passes approval requests to the chat. The model is selected through the CLI's `--model` flag; leaving it blank uses the CLI default. Marginalia never copies Google's sign-in credentials. It sends prompts and chosen attachments to Gemini's service, so this is a cloud model path rather than a local model path.
+
+A temporary admin-level CLI policy denies Gemini's native tools and allows only the named MCP bridge servers created by Marginalia. The existing host bridge then checks each file, command and connector call against the access level, hidden paths, keep-originals behavior and approval cards. The policy is limited to the child process and removed after the turn. Unsupported ACP client methods fail closed. Gemini CLI's own MCP or extension tools are not granted by this policy.
+
+Gemini CLI can also be assigned in research and as a configured specialist. An ordinary Gemini helper inherits the parent model and access limits, and cannot delegate again. A configured Claude Code or Codex specialist is detected on the default program path; a custom program location for those specialist CLIs is not passed through this adapter yet.
+
+Automated ACP fixture tests cover message exchange, streaming updates and permission replies. A live signed-in Gemini conversation, vendor policy enforcement, and document workflows still need testing before this path can be treated as verified for sensitive work.
 
 ## Verification
 

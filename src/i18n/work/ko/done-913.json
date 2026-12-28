@@ -1,0 +1,15 @@
+{
+ "Choose the shared folder first.": "먼저 공유 폴더를 선택하세요.",
+ "Give the whole path, starting from the top (such as /Volumes/Team/project or \\\\server\\team\\project), or use Browse.": "맨 위부터 전체 경로를 입력하세요(예: /Volumes/Team/project 또는 \\\\server\\team\\project). 또는 찾아보기를 사용하세요.",
+ "Marginalia could not run the Python at {0}.": "Marginalia가 {0}의 Python을 실행하지 못했어요.",
+ "Marginalia could not run the R at {0}.": "Marginalia가 {0}의 R을 실행하지 못했어요.",
+ "That folder cannot be found. If it is on a network drive, check that you are connected to the network or VPN and that the drive is connected (on Windows, open it once in File Explorer), then check again.": "그 폴더를 찾을 수 없어요. 네트워크 드라이브에 있다면 네트워크나 VPN에 연결되어 있고 드라이브가 연결되어 있는지 확인한 다음(Windows에서는 파일 탐색기에서 한 번 열어 보세요) 다시 확인하세요.",
+ "That is a file, not a folder. Choose the folder that holds the shared files.": "이것은 폴더가 아니라 파일이에요. 공유 파일이 들어 있는 폴더를 선택하세요.",
+ "That is a network address, not a folder on this computer. Connect to the share first (on a Mac: Finder, Go, Connect to Server; on Linux: your file manager or mount), then Browse to its folder, for example /Volumes/Team or /mnt/team.": "이것은 이 컴퓨터의 폴더가 아니라 네트워크 주소예요. 먼저 공유에 연결한 다음(Mac: Finder, 이동, 서버에 연결. Linux: 파일 관리자 또는 마운트) 찾아보기로 해당 폴더(예: /Volumes/Team 또는 /mnt/team)를 선택하세요.",
+ "That is a web-style address. Use the Windows form instead: \\\\server\\share\\folder, or a mapped drive such as Z:\\team.": "웹 방식의 주소예요. 대신 Windows 형식을 사용하세요: \\\\server\\share\\folder 또는 Z:\\team 같은 연결된 드라이브.",
+ "The folder is there, but this computer cannot read what is inside it. Ask whoever runs the drive for access.": "폴더는 있지만 이 컴퓨터에서 안의 내용을 읽을 수 없어요. 드라이브 관리자에게 접근 권한을 요청하세요.",
+ "This computer is not allowed to open that folder. Ask whoever runs the drive to give you access, then check again.": "이 컴퓨터는 그 폴더를 열 권한이 없어요. 드라이브 관리자에게 접근 권한을 요청한 다음 다시 확인하세요.",
+ "This looks like a Windows path, but this computer is not running Windows. Browse to the shared folder on this computer.": "Windows 경로처럼 보이지만 이 컴퓨터는 Windows가 아니에요. 찾아보기로 이 컴퓨터의 공유 폴더를 선택하세요.",
+ "Works. You can read this folder and save files in it.": "잘 작동해요. 이 폴더를 읽고 파일을 저장할 수 있어요.",
+ "You can read this folder but not change it. That is fine for reading shared files; to publish files here, ask for write access.": "이 폴더를 읽을 수는 있지만 변경할 수는 없어요. 공유 파일을 읽는 데는 괜찮아요. 여기에 파일을 게시하려면 쓰기 권한을 요청하세요."
+}

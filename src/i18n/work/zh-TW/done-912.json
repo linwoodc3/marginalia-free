@@ -1,0 +1,6 @@
+{
+ "{0} is reading your message… {1}. The first message is the slowest.": "{0} 正在讀取您的訊息… {1}。第一則訊息最慢。",
+ "{0} is still reading your message… {1}. Long messages take several minutes on this computer.": "{0} 仍在讀取您的訊息… {1}。較長的訊息在這台電腦上需要幾分鐘。",
+ "Loading {0} into memory… {1}": "正在將 {0} 載入記憶體… {1}",
+ "Waiting for {0}… {1}": "正在等待 {0}… {1}"
+}

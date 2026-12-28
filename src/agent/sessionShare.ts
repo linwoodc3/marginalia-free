@@ -3,7 +3,7 @@ import os from 'os';
 import path from 'path';
 import JSZip from 'jszip';
 import { cleanupVaultTemp, scratchMkdtemp } from './vaultTemp';
-import type { AgentSessionRecord, KnowledgeMoveId, PermissionProfile } from '../types';
+import type { AgentSessionRecord, KnowledgeMoveId, OperatingMode, PermissionProfile } from '../types';
 
 /**
  * What actually travels in a shared bundle: the transcript text and the
@@ -21,6 +21,7 @@ interface SessionBundleV1 {
   exportedAt: string;
   session: {
     knowledgeMoveId?: KnowledgeMoveId;
+    operatingMode?: OperatingMode;
     project?: string | null;
     permissionProfile: PermissionProfile;
     providerId: string;
@@ -47,6 +48,7 @@ export async function exportSessionBundle(
     exportedAt: new Date().toISOString(),
     session: {
       knowledgeMoveId: record.knowledgeMoveId,
+      operatingMode: record.operatingMode,
       project: record.project,
       permissionProfile: record.permissionProfile,
       providerId: record.providerId,

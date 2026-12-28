@@ -27,9 +27,9 @@ export class ModelRegistry {
   primary(): ResolvedModel | null {
     if (this.override) return this.override;
     const runtime = this.settings.agentRuntime.selectedRuntime;
-    if (runtime === 'claude' || runtime === 'codex') {
-      const model = (runtime === 'claude' ? this.settings.agentRuntime.claudeModel : this.settings.agentRuntime.codexModel)?.trim() || 'default';
-      return { provider: { id: runtime, displayName: runtime === 'claude' ? t('Claude Code') : t('Codex'), baseUrl: '', apiKey: '', models: [model] }, model };
+    if (runtime === 'claude' || runtime === 'codex' || runtime === 'gemini') {
+      const model = (runtime === 'claude' ? this.settings.agentRuntime.claudeModel : runtime === 'codex' ? this.settings.agentRuntime.codexModel : this.settings.agentRuntime.geminiModel)?.trim() || 'default';
+      return { provider: { id: runtime, displayName: runtime === 'claude' ? t('Claude Code') : runtime === 'codex' ? t('Codex') : t('Gemini CLI'), baseUrl: '', apiKey: '', models: [model] }, model };
     }
     const provider = this.settings.providers.find((p) => p.id === this.settings.primaryProviderId);
     if (!provider || !this.settings.primaryModel) return null;

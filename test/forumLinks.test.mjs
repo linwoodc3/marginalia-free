@@ -91,12 +91,18 @@ test('in the preview\'s own frame, links jump, open the browser, or open the vau
 
     await mount(true);
     await frame().locator('a[href^="#post-"]').last().click();
+    // The highlight lasts 1.6 seconds, so look for it right after the click, before anything slow.
+    let highlighted = false;
+    for (let i = 0; i < 60 && !highlighted; i++) {
+      highlighted = await page.evaluate(() => [...document.querySelector('iframe').contentDocument.querySelectorAll('article')].some((a) => a.style.outline));
+      if (!highlighted) await page.waitForTimeout(50);
+    }
+    assert.equal(highlighted, true, 'the post it jumped to is highlighted');
     await page.waitForTimeout(600);
     let now = await state();
     assert.equal(now.url, 'about:srcdoc');
     assert.ok(now.text > 100, 'the page is still there');
     assert.ok(now.y > 0, 'it scrolled to the post');
-    assert.equal(await page.evaluate(() => [...document.querySelector('iframe').contentDocument.querySelectorAll('article')].some((a) => a.style.outline)), true, 'the post it jumped to is highlighted');
     await frame().locator('a[href^="#topic-"]').first().click();
     await frame().locator('a[href^="https://example.org/report"]').click();
     await frame().locator('a[data-vault-path="Notes/source.md"]').click();

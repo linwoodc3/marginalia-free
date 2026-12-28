@@ -6,6 +6,8 @@
 
 **Marginalia is AI for knowledge work.** Bring your files; research, analyze, draft, check claims, and review document changes. Start with Free. You do not need to know the platform it runs on before installing it.
 
+**Marginalia is about pairing people with AI.** It is built for the way humans and AI now learn and work together: you frame the question, the AI does the heavy reading and drafting, you check the basis, and you decide. It works inside the Obsidian vault you already have, and it can help you organize existing notes: it proposes a folder plan, explains it, and shows the result before anything moves. [How the pairing works](pairing-and-your-notes.md).
+
 For quick answers, Claude or ChatGPT Desktop may be enough. Use Marginalia when you need to check sources and review changes before sharing a document. It can use a supported Claude or ChatGPT subscription. [Choose and connect your AI](ai-setup.md) explains how.
 
 Free can read files, make documents, review a Word file, connect your accounts to read from them, make images with your own key, and run up to three scheduled jobs. Buy **Pro** for deeper research with checked quotes, several reviewers, design tools, movies, unlimited jobs, actions that write to your accounts, or optional Python analysis. Buy **Manage** for the manager tools, or **Team** for shared folders. Your AI service may cost extra. [Compare plans](plans-and-data.md) or [find your kind of work](audience-faqs.md).
@@ -24,6 +26,7 @@ Screenshots show an English desktop build captured in December 2026. Labels and 
 | Choose Claude, ChatGPT, a key, free AI, or a local model | [Choose and connect your AI](ai-setup.md) |
 | Ask about notes, keep chats running, compare models, and save work | [Chat, files, and results](chat-and-files.md) |
 | Find a button, setting, or command | [Screen and settings reference](reference.md) |
+| See how people and AI pair, and tidy the notes you already have | [Working with AI and your notes](pairing-and-your-notes.md) |
 | Credit Marginalia and AI in a report, paper, or product | [Credit and citation](credit-and-citation.md) |
 
 ## Plans and paid tools

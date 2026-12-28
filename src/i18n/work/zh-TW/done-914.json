@@ -1,0 +1,18 @@
+{
+ "A file for Obsidian Bases that lists them by folder, date and type. Turn on Bases under Core plugins to open it.": "給 Obsidian Bases 使用的檔案，依資料夾、日期與類型列出。若要開啟，請在核心外掛中啟用 Bases。",
+ "Add a Base and Graph map to a folder": "為資料夾加入 Base 與圖譜地圖",
+ "Add a map note to each folder": "為每個資料夾加入地圖筆記",
+ "Add a table of the organized notes": "加入已整理筆記的表格",
+ "Added {0} files for {1}: a table for Bases and a map note in each folder. Nothing that was there changed. \"Undo a Marginalia move\" removes them.": "已為 {1} 加入 {0} 個檔案：一份 Bases 用的表格，以及每個資料夾的地圖筆記。原有內容都沒有變動。「復原 Marginalia 移動」可將它們移除。",
+ "By folder": "依資料夾",
+ "Choose a folder to map, or the whole vault": "選擇要建立地圖的資料夾，或整個保險庫",
+ "Each box is a folder. A bigger box holds more notes.": "每個方塊代表一個資料夾，方塊越大，筆記越多。",
+ "Each one links to its notes and subfolders, so Graph view draws your folder tree.": "每一份都連結到該資料夾的筆記與子資料夾，因此圖譜檢視會畫出您的資料夾樹。",
+ "Folder map: {0}": "資料夾地圖：{0}",
+ "How your folders look": "您的資料夾看起來的樣子",
+ "Now": "目前",
+ "Organized notes": "已整理的筆記",
+ "Other folders": "其他資料夾",
+ "Planned": "預計",
+ "You changed it after it was added, so it was kept.": "加入後您曾修改過，因此予以保留。"
+}

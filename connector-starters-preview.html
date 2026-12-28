@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Connector choices · Marginalia preview</title>
+  <style>
+    :root { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #22312d; background: #f5f3ed; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: #245f55; }
+    button { font: inherit; }
+    .shell { max-width: 1460px; min-height: 100vh; margin: auto; display: grid; grid-template-columns: 230px minmax(0, 1fr); background: #fffdf8; box-shadow: 0 0 80px #26362e10; }
+    aside { padding: 30px 18px; background: #e9ede6; border-right: 1px solid #cdd7cc; }
+    .brand { display: flex; gap: 11px; align-items: center; padding: 4px 12px 33px; font-size: 19px; font-weight: 760; letter-spacing: -.035em; }
+    .mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: #26584b; color: #fff; font-family: Georgia, serif; font-size: 23px; font-style: italic; }
+    .side-label { padding: 7px 12px 10px; color: #65736a; text-transform: uppercase; letter-spacing: .13em; font-size: 10px; font-weight: 800; }
+    .side-item { padding: 11px 12px; margin: 2px 0; border-radius: 9px; color: #59675f; font-size: 14px; }
+    .side-item.active { background: #d7e6db; color: #1c5142; font-weight: 700; }
+    main { padding: 42px clamp(22px, 4.4vw, 68px) 70px; min-width: 0; }
+    .eyebrow { color: #3d7867; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 10px 0 13px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(35px, 4vw, 56px); font-weight: 500; letter-spacing: -.048em; line-height: 1.08; }
+    .intro { max-width: 750px; margin: 0; color: #58655d; font-size: 16px; line-height: 1.65; }
+    .notice { max-width: 900px; margin: 28px 0 33px; padding: 16px 19px; border-left: 3px solid #7b9d82; border-radius: 0 9px 9px 0; background: #eef3e9; color: #344a3e; font-size: 14px; line-height: 1.55; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; justify-content: space-between; margin: 0 0 17px; }
+    .toolbar h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filters button { border: 1px solid #d5ddd2; background: #fff; color: #56675b; border-radius: 999px; padding: 7px 12px; cursor: pointer; font-size: 12px; font-weight: 650; }
+    .filters button[aria-pressed="true"] { background: #26584b; border-color: #26584b; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .card { min-width: 0; display: flex; flex-direction: column; padding: 20px; border: 1px solid #dce2d8; border-radius: 14px; background: #fff; box-shadow: 0 3px 14px #22312d06; }
+    .card[hidden] { display: none; }
+    .card-head { display: flex; align-items: flex-start; gap: 13px; }
+    .icon { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 11px; background: #e6efe6; color: #316b56; font-family: Georgia, serif; font-size: 19px; font-weight: bold; }
+    .icon.law { background: #ede7de; color: #7c5743; }
+    .icon.gov { background: #e7ebf3; color: #4b618b; }
+    h3 { margin: 1px 0 5px; font-size: 16px; letter-spacing: -.025em; }
+    .desc { margin: 0; color: #5f6b64; font-size: 13px; line-height: 1.5; }
+    .meta { display: flex; gap: 7px; flex-wrap: wrap; margin: 17px 0 0; }
+    .pill { padding: 5px 8px; border-radius: 5px; background: #f1f3ef; color: #5a6960; font-size: 10px; font-weight: 700; letter-spacing: .025em; text-transform: uppercase; }
+    .pill.free { background: #e3efe6; color: #2d7151; }
+    .pill.paid { background: #f7eee0; color: #8b642f; }
+    details { margin-top: auto; padding-top: 16px; }
+    details summary { cursor: pointer; color: #245f55; font-size: 12px; font-weight: 750; list-style-position: inside; }
+    details p { margin: 10px 0 9px; color: #526159; font-size: 12px; line-height: 1.55; }
+    details code { display: block; overflow-wrap: anywhere; padding: 9px 10px; border-radius: 6px; background: #f5f6f3; color: #43564b; font-size: 11px; }
+    details a { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 700; text-underline-offset: 3px; }
+    .bottom { margin-top: 30px; padding: 20px 23px; border: 1px solid #dce2d8; border-radius: 12px; background: #f8f8f3; }
+    .bottom h2 { margin: 0 0 10px; font-size: 16px; }
+    .steps { display: flex; flex-wrap: wrap; gap: 12px; color: #4d5d54; font-size: 13px; line-height: 1.5; }
+    .steps span { flex: 1 1 200px; }
+    .steps strong { color: #245f55; }
+    .foot { margin-top: 22px; color: #7b857d; font-size: 11px; }
+    @media (max-width: 960px) { .shell { grid-template-columns: 1fr; } aside { padding: 13px 18px; display: flex; align-items: center; gap: 16px; border-right: 0; border-bottom: 1px solid #cdd7cc; } .brand { padding: 0; } .side-label, .side-item:not(.active) { display: none; } .side-item.active { margin-left: auto; } main { padding-top: 28px; } }
+    @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } .toolbar { align-items: flex-start; flex-direction: column; } .notice { margin: 23px 0 27px; } }
+    @media (prefers-color-scheme: dark) { :root { color: #e5ece4; background: #18231d; } .shell { background: #202b23; } aside { background: #26352a; border-color: #3d5040; } .brand, h3, .toolbar h2, .bottom h2 { color: #e5ece4; } .side-label, .side-item, .intro, .desc, .foot { color: #b5c1b6; } .side-item.active { background: #365443; color: #e5f2e8; } .notice { background: #304232; color: #d7e6d8; } .card { background: #29382c; border-color: #405243; box-shadow: none; } .icon { background: #395941; color: #c7e5ca; } .icon.law { background: #59473b; color: #ebcbb3; } .icon.gov { background: #3e4b65; color: #d1dcf3; } .pill { background: #394a3c; color: #cad6cc; } .pill.free { background: #31523a; color: #c3e4cb; } .pill.paid { background: #594930; color: #f3d8ab; } .filters button { background: #2b3c30; border-color: #49604b; color: #d2ddd3; } .filters button[aria-pressed="true"] { background: #7ea991; border-color: #7ea991; color: #142a1d; } details summary, details a, a { color: #a7d8b8; } details p, .steps { color: #c0cbc1; } details code, .bottom { background: #253229; color: #d8e4d9; border-color: #405243; } .steps strong { color: #b1dabc; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside aria-label="Settings navigation">
+      <div class="brand"><span class="mark" aria-hidden="true">m</span>Marginalia</div>
+      <div class="side-label">Settings</div>
+      <div class="side-item">General</div>
+      <div class="side-item">AI services</div>
+      <div class="side-item active" aria-current="page">Connectors</div>
+      <div class="side-item">Agent team</div>
+    </aside>
+    <main>
+      <div class="eyebrow">Standalone preview · Connectors</div>
+      <h1>Connect your sources</h1>
+      <p class="intro">Ready-made choices for research, legal work and public records. In Marginalia, each choice adds its maker’s MCP address or local command. The same connection can serve chats that use cloud or local models.</p>
+      <div class="notice"><strong>Already built in:</strong> Marginalia searches PubMed, OpenAlex, Crossref and arXiv without an extra connection. It also searches the Federal Register. A free CourtListener token under <strong>Research sources</strong> adds court opinion search. The choices below offer additional tools.</div>
+      <div class="toolbar"><h2>Research, legal and civic connectors <span id="count">(7)</span></h2><div class="filters" role="group" aria-label="Filter connectors"><button type="button" data-filter="all" aria-pressed="true">All 7</button><button type="button" data-filter="research" aria-pressed="false">Research</button><button type="button" data-filter="legal" aria-pressed="false">Legal</button><button type="button" data-filter="civic" aria-pressed="false">Civic</button></div></div>
+      <div class="grid" id="cards">
+        <article class="card" data-category="research"><div class="card-head"><div class="icon" aria-hidden="true">P</div><div><h3>PubMed and PubMed Central</h3><p class="desc">Search biomedical citations and available full text.</p></div></div><div class="meta"><span class="pill free">No key</span><span class="pill">Online MCP</span></div><details><summary>How to set up</summary><p>No account or key. This adds tools beyond Marginalia’s built-in PubMed search.</p><code>https://pubmed.mcp.claude.com/mcp</code><a href="https://claude.com/marketplace/plugins/pubmed-connector" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></details></article>
+        <article class="card" data-category="research"><div class="card-head"><div class="icon" aria-hidden="true">O</div><div><h3>OpenAlex research graph</h3><p class="desc">Explore papers, authors, institutions and citation links.</p></div></div><div class="meta"><span class="pill">Free account</span><span class="pill">Online MCP</span></div><details><summary>How to set up</summary><p>Create a free OpenAlex account, then sign in through Marginalia. Queries use your OpenAlex account budget.</p><code>https://mcp.openalex.org/mcp</code><a href="https://help.openalex.org/access/connector/" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></details></article>
+        <article class="card" data-category="research"><div class="card-head"><div class="icon" aria-hidden="true">C</div><div><h3>Consensus</h3><p class="desc">Search studies and build evidence collections.</p></div></div><div class="meta"><span class="pill">Sign in</span><span class="pill">Online MCP</span></div><details><summary>How to set up</summary><p>Sign in through Marginalia. A Consensus account may raise service limits.</p><code>https://mcp.consensus.app/mcp</code><a href="https://docs.consensus.app/consensus-mcp" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></details></article>
+        <article class="card" data-category="legal"><div class="card-head"><div class="icon law" aria-hidden="true">§</div><div><h3>CourtListener</h3><p class="desc">Search US court records, dockets and citations.</p></div></div><div class="meta"><span class="pill">Free account</span><span class="pill">Online MCP</span></div><details><summary>How to set up</summary><p>Create a free CourtListener account and sign in through Marginalia. For opinion search alone, Marginalia also accepts a free API token under Research sources.</p><code>https://mcp.courtlistener.com/</code><a href="https://courtlistener.com/help/mcp" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></details></article>
+        <article class="card" data-category="legal"><div class="card-head"><div class="icon law" aria-hidden="true">D</div><div><h3>Descrybe Legal Engine</h3><p class="desc">Search US cases, statutes and regulations; check citations.</p></div></div><div class="meta"><span class="pill paid">Subscription</span><span class="pill">Online MCP</span></div><details><summary>How to set up</summary><p>A Descrybe subscription is required. Sign in through Marginalia after adding the connector.</p><code>https://mcp.descrybe.com/mcp</code><a href="https://descrybe.com/connect" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></details></article>
+        <article class="card" data-category="civic"><div class="card-head"><div class="icon gov" aria-hidden="true">U</div><div><h3>USAFacts government data</h3><p class="desc">Explore US population, spending, housing and economic data with source links.</p></div></div><div class="meta"><span class="pill free">No key</span><span class="pill">Online MCP</span></div><details><summary>How to set up</summary><p>No account or key. This covers government data, not council agendas or bills.</p><code>https://data.mcp.usafacts.org/mcp</code><a href="https://usafacts.org/claude-connector/" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></details></article>
+        <article class="card" data-category="civic"><div class="card-head"><div class="icon gov" aria-hidden="true">NY</div><div><h3>NYC Council (Legistar)</h3><p class="desc">Search NYC bills, meetings, votes and attachments using BetaNYC’s local server.</p></div></div><div class="meta"><span class="pill">Free token</span><span class="pill">Runs on your computer</span></div><details><summary>How to set up</summary><p>Install Node.js 22.13 or newer. Get a free NYC Council Legistar token, add it as <strong>LEGISTAR_TOKEN</strong> in this connector’s settings, then choose Check connectors. This preset covers NYC only.</p><code>npx -y @betanyc/nyc-council-mcp serve</code><a href="https://github.com/BetaNYC/nyc-council-mcp#readme" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></details></article>
+      </div>
+      <section class="bottom" aria-label="Connection steps"><h2>In Marginalia</h2><div class="steps"><span><strong>1.</strong> Choose Add on the connector.</span><span><strong>2.</strong> Sign in or enter a token if needed.</span><span><strong>3.</strong> Choose Check connectors, then try a small request in a new chat.</span></div></section>
+      <p class="foot">This HTML is a visual preview. It does not connect accounts or store keys. The actual buttons are in Marginalia → Settings → Connectors.</p>
+    </main>
+  </div>
+  <script>
+    const filterButtons = [...document.querySelectorAll('[data-filter]')];
+    const cards = [...document.querySelectorAll('.card')];
+    const count = document.getElementById('count');
+    for (const button of filterButtons) button.addEventListener('click', () => {
+      const filter = button.dataset.filter;
+      for (const choice of filterButtons) choice.setAttribute('aria-pressed', String(choice === button));
+      for (const card of cards) card.hidden = filter !== 'all' && card.dataset.category !== filter;
+      count.textContent = `(${cards.filter(card => !card.hidden).length})`;
+    });
+  </script>
+</body>
+</html>

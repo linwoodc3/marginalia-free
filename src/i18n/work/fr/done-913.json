@@ -1,0 +1,15 @@
+{
+ "Choose the shared folder first.": "Choisissez d’abord le dossier partagé.",
+ "Give the whole path, starting from the top (such as /Volumes/Team/project or \\\\server\\team\\project), or use Browse.": "Indiquez le chemin complet, depuis la racine (par exemple /Volumes/Team/project ou \\\\server\\team\\project), ou utilisez Parcourir.",
+ "Marginalia could not run the Python at {0}.": "Marginalia n’a pas pu exécuter le Python situé à {0}.",
+ "Marginalia could not run the R at {0}.": "Marginalia n’a pas pu exécuter le R situé à {0}.",
+ "That folder cannot be found. If it is on a network drive, check that you are connected to the network or VPN and that the drive is connected (on Windows, open it once in File Explorer), then check again.": "Ce dossier est introuvable. S’il se trouve sur un lecteur réseau, vérifiez que vous êtes connecté au réseau ou au VPN et que le lecteur est connecté (sous Windows, ouvrez-le une fois dans l’Explorateur de fichiers), puis vérifiez à nouveau.",
+ "That is a file, not a folder. Choose the folder that holds the shared files.": "C’est un fichier, pas un dossier. Choisissez le dossier qui contient les fichiers partagés.",
+ "That is a network address, not a folder on this computer. Connect to the share first (on a Mac: Finder, Go, Connect to Server; on Linux: your file manager or mount), then Browse to its folder, for example /Volumes/Team or /mnt/team.": "C’est une adresse réseau, pas un dossier de cet ordinateur. Connectez-vous d’abord au partage (sur Mac : Finder, Aller, Se connecter au serveur ; sous Linux : votre gestionnaire de fichiers ou un montage), puis utilisez Parcourir pour aller à son dossier, par exemple /Volumes/Team ou /mnt/team.",
+ "That is a web-style address. Use the Windows form instead: \\\\server\\share\\folder, or a mapped drive such as Z:\\team.": "C’est une adresse de type web. Utilisez plutôt la forme Windows : \\\\server\\share\\folder, ou un lecteur mappé tel que Z:\\team.",
+ "The folder is there, but this computer cannot read what is inside it. Ask whoever runs the drive for access.": "Le dossier existe, mais cet ordinateur ne peut pas lire son contenu. Demandez l’accès à la personne qui gère le lecteur.",
+ "This computer is not allowed to open that folder. Ask whoever runs the drive to give you access, then check again.": "Cet ordinateur n’est pas autorisé à ouvrir ce dossier. Demandez l’accès à la personne qui gère le lecteur, puis vérifiez à nouveau.",
+ "This looks like a Windows path, but this computer is not running Windows. Browse to the shared folder on this computer.": "On dirait un chemin Windows, mais cet ordinateur n’exécute pas Windows. Utilisez Parcourir pour aller au dossier partagé de cet ordinateur.",
+ "Works. You can read this folder and save files in it.": "Ça fonctionne. Vous pouvez lire ce dossier et y enregistrer des fichiers.",
+ "You can read this folder but not change it. That is fine for reading shared files; to publish files here, ask for write access.": "Vous pouvez lire ce dossier mais pas le modifier. C’est suffisant pour lire des fichiers partagés ; pour y publier des fichiers, demandez l’accès en écriture."
+}

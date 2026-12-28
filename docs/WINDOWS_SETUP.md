@@ -10,7 +10,7 @@ You carry three folders from Google Drive (`coding_dir/move_ready/`):
 | Folder | What it is | Ends up at |
 | --- | --- | --- |
 | `marginalia-move-ready-20261006-v2` | Marginalia source (renamed to `.txt`) | built, then `<vault>\.obsidian\plugins\marginalia\` |
-| `knowledge-work-suite-move-ready-20261006-v2` | The 7-plugin suite (renamed to `.txt`) | `<vault>\.obsidian\plugins\marginalia\knowledge-work-suite\` (and optionally `%USERPROFILE%\.claude\knowledge-work-suite\`) |
+| `knowledge-work-suite-move-ready-20261006-v2` | The knowledge-work suite (renamed to `.txt`) | `<vault>\.obsidian\plugins\marginalia\knowledge-work-suite\` |
 | `marginalia-python-runtime-move-ready-20261006-v2` | Instructions and pinned package lists for the Python runtime. **No binaries.** | `C:\ProgramData\Marginalia\runtime\python\` once built |
 
 What you need on the Windows machine before starting:
@@ -250,9 +250,8 @@ Without an npm mirror, run the same `npm pack` on a connected machine
 
 ## 5. Add the knowledge-work suite
 
-Marginalia loads the suite's skills from
-`<plugin folder>\knowledge-work-suite\`. On the Mac this is a symlink.
-On Windows, copy it:
+Marginalia loads the suite's skills from its own
+`<plugin folder>\knowledge-work-suite\` directory. Copy it:
 
 ```powershell
 Copy-Item 'C:\Work\knowledge-work-suite-move-ready-20261006-v2\knowledge-work-suite' `
@@ -263,10 +262,7 @@ python 'C:\Work\marginalia-airgap-install\plugins\marginalia\knowledge-work-suit
 Marginalia reads `knowledge-work-suite\registry.json` and offers each
 listed plugin's `skills\`. Nothing else needs configuring.
 
-If you also use Claude Code on this machine, install the suite there as
-well; see the suite's `MOVING.md` §2. Copy it to
-`%USERPROFILE%\.claude\knowledge-work-suite` and run
-`claude plugin marketplace add` on that path. Its hooks need Node on PATH.
+Marginalia does not need a separate Claude or Codex skill installation.
 
 ---
 

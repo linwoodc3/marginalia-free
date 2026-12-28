@@ -21,12 +21,13 @@ type RunChild = ChildProcessByStdio<null, Readable, Readable>;
 import { augmentedPath, detectOpenCode, forgetRuntimeDetection, requiresShellToSpawn } from './runtimeDetector';
 import { conversationGrantFile, vaultGrantFile } from './readGrants';
 import { SEEN_URLS_ENV, seenUrlsFile } from './sourceCheck';
-import { buildOpenCodeConfig, buildSharedServerConfig, envVarNameFor, openCodeConfigEnv, sharedAgentName } from './openCodeBridge';
+import { buildOpenCodeConfig, buildSharedServerConfig, envVarNameFor, isLocalBaseURL, openCodeConfigEnv, resolveProviderTransport, sharedAgentName } from './openCodeBridge';
 import { AgentTeamForum } from './teamForum';
 import { KEEP_ORIGINALS_ENV } from './keepOriginals';
 import { ORGANIZE_ROOT_ENV } from './organizeFiles';
 import { classifyFailure, shouldGiveUpRetrying } from './failureClassifier';
 import { killGracefully, utf8LineSplitter } from './processUtil';
+import { startWaitTicker } from '../services/modelWaitStatus';
 import { cleanupVaultTemp, openCodeVaultEnvOverrides, scratchMkdtemp } from './vaultTemp';
 import type {
   AgentEvent,
@@ -299,6 +300,8 @@ export function promptNeedsFileOffload(prompt: string, needsShell: boolean): boo
 }
 
 interface LiveSession {
+  /** Reports the wait for a model that has not answered yet; stopped by the first answer. */
+  waitTicker?: { stop(): void };
   fileGuard?: Awaited<ReturnType<typeof createClaudeGuard>>;
   connectorReadTools?: Record<string, string[]>;
   connectorReadSet?: Set<string>;
@@ -480,6 +483,14 @@ export class OpenCodeRuntime implements AgentRuntime {
 
     const status = await this.detect();
     this.mark(live, 'OpenCode found');
+    live.waitTicker?.stop();
+    const transport = resolveProviderTransport(live.config.provider);
+    live.waitTicker = startWaitTicker({
+      model: live.config.model,
+      baseURL: transport.baseURL,
+      local: isLocalBaseURL(transport.baseURL),
+      emit: (status) => live.onEvent({ type: 'waitingStatus', ...status }),
+    });
     if (!status.installed || !status.executablePath) {
       throw new Error('OpenCode is no longer available (it was detected when this session started).');
     }
@@ -510,6 +521,7 @@ export class OpenCodeRuntime implements AgentRuntime {
         live.config.stepLimit,
         live.config.privatePaths ?? [],
         connectedReadTools,
+        live.config.operatingMode,
       );
     let { configJson, envVarName, instructionsDir } = buildConfig();
     const needsApprovals = turnProfile === 'askFirst' || turnProfile === 'vault' || live.config.agentTeam?.decision === 'ask';
@@ -1193,6 +1205,7 @@ export class OpenCodeRuntime implements AgentRuntime {
   private observeTiming(live: LiveSession, event: AgentEvent): void {
     const timing = live.timing;
     if (!timing) return;
+    if (event.type === 'textDelta' || event.type === 'thinkingDelta' || event.type === 'toolStarted' || event.type === 'runtimeError' || event.type === 'sessionEnded') { live.waitTicker?.stop(); live.waitTicker = undefined; }
     if (event.type === 'textDelta' && timing.firstTextMs === null) timing.firstTextMs = Math.round(performance.now() - timing.start);
     if (event.type !== 'sessionEnded') return;
     live.lastTiming = {
@@ -1279,6 +1292,7 @@ export class OpenCodeRuntime implements AgentRuntime {
         live.config.stepLimit,
         live.config.privatePaths ?? [],
         connectedReadTools,
+        live.config.operatingMode,
       );
       configJson = built.configJson;
       envVarName = built.envVarName;

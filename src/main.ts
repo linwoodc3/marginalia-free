@@ -19,7 +19,8 @@ import { buildManagerRequest, buildManagerLookbackRequest, type ManagerIntent } 
 import { YearNotesModal } from './yearNotesView';
 import { YearNotesPrivateModal } from './yearNotesPrivate';
 import { checkSubscriptionConnection } from './agent/subscriptionConnectionCheck';
-import { SubscriptionRuntime, detectSubscriptionRuntime, subscriptionSignedIn } from './agent/subscriptionRuntime';
+import { SubscriptionRuntime, detectSubscriptionRuntime, geminiSignedIn, subscriptionSignedIn } from './agent/subscriptionRuntime';
+import { GeminiRuntime } from './agent/geminiRuntime';
 import { RuntimeRouter } from './agent/runtimeRouter';
 import { syncVaultGrants } from './agent/readGrants';
 import { cleanStandingApprovals } from './agent/permissionText';
@@ -93,7 +94,8 @@ import { MICROSOFT_CONFIG_ENV } from './agent/microsoftGraph';
 import { microsoftToolConfig } from './services/accountConnect';
 import { RESEARCH_KEYS_ENV } from './agent/scholarlySearch';
 import { applyLicense, hasProFeature } from './license/gate';
-import { NoteMoveModal, UndoMoveModal } from './noteMoveModal';
+import { MapFolderModal, NoteMoveModal, UndoMoveModal } from './noteMoveModal';
+import { VaultHealthModal } from './vaultHealthModal';
 import { tourInstructions, writeTourSamples } from './agent/tour';
 import { activePolicy, applyPolicy, loadPolicy, organizationPolicyFor, MANAGED_WORD_TEMPLATE_ENV, MARKETPLACES_BLOCKED, setActivePolicy, type PolicyEffect, type PolicyLoad } from './services/adminPolicy';
 import type { LicenseStatus } from './license/license';
@@ -233,13 +235,13 @@ export default class MarginaliaPlugin extends Plugin {
   /** A quick local check, no model call: a person who never signed in is guided to sign in instead of meeting an error in chat. */
   async refreshSubscriptionSignIn(): Promise<void> {
     const kind = this.agentRuntime.id;
-    if (kind !== 'claude' && kind !== 'codex') return;
-    let signedIn = Boolean((kind === 'claude' ? this.settings.agentRuntime.claudeApiKey : this.settings.agentRuntime.codexApiKey)?.trim());
+    if (kind !== 'claude' && kind !== 'codex' && kind !== 'gemini') return;
+    let signedIn = kind === 'gemini' ? false : Boolean((kind === 'claude' ? this.settings.agentRuntime.claudeApiKey : this.settings.agentRuntime.codexApiKey)?.trim());
     if (!signedIn) {
       try {
         const status = await this.agentRuntime.detect();
         // Not installed is reported by the engine check itself; only a missing sign-in is decided here.
-        signedIn = !status.installed || !status.executablePath ? true : await subscriptionSignedIn(kind, status.executablePath);
+        signedIn = !status.installed || !status.executablePath ? true : kind === 'gemini' ? await geminiSignedIn(status.executablePath) : await subscriptionSignedIn(kind, status.executablePath);
       } catch { signedIn = true; }
     }
     if (this.agentRuntime.id !== kind) return;
@@ -259,8 +261,8 @@ export default class MarginaliaPlugin extends Plugin {
       if (!primary.provider.apiKey?.trim()) return { state: 'not-set-up', message: journeyCopy(locale, 'providerHelp') };
       return this.cliConnectionCheck?.runtime === 'builtin' ? this.cliConnectionCheck : { state: 'checking', message: journeyCopy(locale, 'checkingConnection') };
     }
-    if ((this.agentRuntime.id === 'claude' || this.agentRuntime.id === 'codex') && this.subscriptionSignIn?.runtime === this.agentRuntime.id && !this.subscriptionSignIn.signedIn) {
-      return { state: 'not-set-up', message: i18nT('Connect your {0} account using {1}.', this.agentRuntime.id === 'claude' ? 'Claude' : 'ChatGPT', this.agentRuntime.name) };
+    if ((this.agentRuntime.id === 'claude' || this.agentRuntime.id === 'codex' || this.agentRuntime.id === 'gemini') && this.subscriptionSignIn?.runtime === this.agentRuntime.id && !this.subscriptionSignIn.signedIn) {
+      return { state: 'not-set-up', message: this.agentRuntime.id === 'gemini' ? i18nT('Sign in with Google using Gemini CLI in Settings, then test the connection.') : i18nT('Connect your {0} account using {1}.', this.agentRuntime.id === 'claude' ? 'Claude' : 'ChatGPT', this.agentRuntime.name) };
     }
     if (this.agentRuntime.id !== 'opencode' && this.cliConnectionCheck?.runtime === this.agentRuntime.id) return this.cliConnectionCheck;
     if (this.agentRuntime.id !== 'opencode') return { state: 'ready', message: `${this.agentRuntime.name}: uses its own CLI sign-in. Shared Marginalia tools, guards and approval cards.` };
@@ -277,15 +279,15 @@ export default class MarginaliaPlugin extends Plugin {
   private connectionInputs(): string {
     const runtime = this.settings.agentRuntime;
     const provider = this.settings.providers.find((p) => p.id === this.settings.primaryProviderId);
-    return JSON.stringify([runtime.selectedRuntime, runtime.claudePathOverride, runtime.claudeModel, runtime.claudeEffort, runtime.codexPathOverride, runtime.codexModel, runtime.codexEffort, !!runtime.claudeApiKey?.trim(), runtime.claudeApiKey?.trim().length ?? 0, !!runtime.codexApiKey?.trim(), runtime.codexApiKey?.trim().length ?? 0, runtime.opencodePathOverride, this.settings.primaryProviderId, this.settings.primaryModel, provider?.baseUrl, provider?.apiType, provider?.apiKey ? provider.apiKey.length : 0, provider?.models.includes(this.settings.primaryModel ?? ''), provider?.contextWindows?.[this.settings.primaryModel ?? '']]);
+    return JSON.stringify([runtime.selectedRuntime, runtime.claudePathOverride, runtime.claudeModel, runtime.claudeEffort, runtime.codexPathOverride, runtime.codexModel, runtime.codexEffort, runtime.geminiPathOverride, runtime.geminiModel, !!runtime.claudeApiKey?.trim(), runtime.claudeApiKey?.trim().length ?? 0, !!runtime.codexApiKey?.trim(), runtime.codexApiKey?.trim().length ?? 0, runtime.opencodePathOverride, this.settings.primaryProviderId, this.settings.primaryModel, provider?.baseUrl, provider?.apiType, provider?.apiKey ? provider.apiKey.length : 0, provider?.models.includes(this.settings.primaryModel ?? ''), provider?.contextWindows?.[this.settings.primaryModel ?? '']]);
   }
 
   /** Runs the check soon (debounced), or right away when the person asks. */
   scheduleConnectionCheck(reason: 'startup' | 'settings' | 'manual'): void {
-    if (this.settings.agentRuntime.selectedRuntime === 'claude' || this.settings.agentRuntime.selectedRuntime === 'codex') {
+    if (this.settings.agentRuntime.selectedRuntime === 'claude' || this.settings.agentRuntime.selectedRuntime === 'codex' || this.settings.agentRuntime.selectedRuntime === 'gemini') {
       if (this.connectionCheckTimer !== null) window.clearTimeout(this.connectionCheckTimer);
       this.connectionCheckTimer = null;
-      if (reason === 'manual' && ['claude','codex'].includes(this.agentRuntime.id)) void this.runConnectionCheckNow();
+      if (reason === 'manual' && ['claude','codex','gemini'].includes(this.agentRuntime.id)) void this.runConnectionCheckNow();
       else if (reason !== 'manual') this.cliConnectionCheck = null;
       void this.refreshSubscriptionSignIn();
       this.notifyConnection(); return;
@@ -311,15 +313,15 @@ export default class MarginaliaPlugin extends Plugin {
       this.notifyConnection();
       return;
     }
-    if (this.agentRuntime.id === 'claude' || this.agentRuntime.id === 'codex') {
+    if (this.agentRuntime.id === 'claude' || this.agentRuntime.id === 'codex' || this.agentRuntime.id === 'gemini') {
       const kind = this.agentRuntime.id;
-      const runtime = kind === 'claude' ? this.claudeRuntime : this.codexRuntime;
+      const runtime = kind === 'claude' ? this.claudeRuntime : kind === 'codex' ? this.codexRuntime : this.geminiRuntime;
       if (this.cliConnectionCheck?.state === 'checking') return;
       this.cliConnectionCheck = { runtime: kind, state: 'checking', message: i18nT("Checking {0} chat and Marginalia tools…", runtime.name) };
       this.notifyConnection();
       try {
         const paths = resolveAgentPaths(this.app);
-        const model = (kind === 'claude' ? this.settings.agentRuntime.claudeModel : this.settings.agentRuntime.codexModel)?.trim() || 'default';
+        const model = (kind === 'claude' ? this.settings.agentRuntime.claudeModel : kind === 'codex' ? this.settings.agentRuntime.codexModel : this.settings.agentRuntime.geminiModel)?.trim() || 'default';
         const result = await checkSubscriptionConnection(runtime, {
           marginaliaSessionId: `${kind}-check-${randomUUID()}`, provider: { id: kind, displayName: runtime.name, models: [model], apiKey: '', baseUrl: '' }, model,
           vaultPath: paths.vaultPath, sessionDir: paths.sessionDir, analysisMcpServerPath: paths.analysisMcpServerPath,
@@ -363,9 +365,10 @@ export default class MarginaliaPlugin extends Plugin {
   }
   claudeRuntime = new SubscriptionRuntime('claude', () => ({ path: this.settings.agentRuntime.claudePathOverride || '', model: this.settings.agentRuntime.claudeModel || 'default', effort: this.settings.agentRuntime.claudeEffort || '', apiKey: this.settings.agentRuntime.claudeApiKey || '' }));
   codexRuntime = new SubscriptionRuntime('codex', () => ({ path: this.settings.agentRuntime.codexPathOverride || '', model: this.settings.agentRuntime.codexModel || 'default', effort: this.settings.agentRuntime.codexEffort || '', apiKey: this.settings.agentRuntime.codexApiKey || '' }));
+  geminiRuntime = new GeminiRuntime(() => ({ path: this.settings.agentRuntime.geminiPathOverride || '', model: this.settings.agentRuntime.geminiModel || 'default' }));
   /** Nothing to download: talks to the connected AI service directly (agent/builtinRuntime.ts). */
   builtinRuntime = new BuiltinRuntime();
-  agentRuntime: AgentRuntime = new RuntimeRouter(() => this.settings.agentRuntime.selectedRuntime === 'claude' ? this.claudeRuntime : this.settings.agentRuntime.selectedRuntime === 'codex' ? this.codexRuntime : this.settings.agentRuntime.selectedRuntime === 'builtin' ? this.builtinRuntime : this.openCodeRuntime);
+  agentRuntime: AgentRuntime = new RuntimeRouter(() => this.settings.agentRuntime.selectedRuntime === 'claude' ? this.claudeRuntime : this.settings.agentRuntime.selectedRuntime === 'codex' ? this.codexRuntime : this.settings.agentRuntime.selectedRuntime === 'gemini' ? this.geminiRuntime : this.settings.agentRuntime.selectedRuntime === 'builtin' ? this.builtinRuntime : this.openCodeRuntime);
 
   /**
    * First run only: use the engine this computer already has, so nobody downloads one they
@@ -375,12 +378,18 @@ export default class MarginaliaPlugin extends Plugin {
   private async autoPickRuntime(): Promise<void> {
     const runtime = this.settings.agentRuntime;
     if (this.settings.onboardingCompleted || runtime.runtimeAutoPicked) return;
-    let pick: 'opencode' | 'claude' | 'codex' | 'builtin' = 'builtin';
+    let pick: 'opencode' | 'claude' | 'codex' | 'gemini' | 'builtin' = 'builtin';
     for (const [kind, engine] of [['claude', this.claudeRuntime], ['codex', this.codexRuntime]] as const) {
       try {
         const status = await engine.detect();
         if (status.installed && status.executablePath && await subscriptionSignedIn(kind, status.executablePath)) { pick = kind; break; }
       } catch { /* not usable: try the next */ }
+    }
+    if (pick === 'builtin') {
+      try {
+        const status = await this.geminiRuntime.detect();
+        if (status.installed && status.executablePath && await geminiSignedIn(status.executablePath)) pick = 'gemini';
+      } catch { /* try OpenCode next */ }
     }
     if (pick === 'builtin') {
       try { if ((await this.openCodeRuntime.detect()).installed) pick = 'opencode'; } catch { /* built in is always available */ }
@@ -396,14 +405,14 @@ export default class MarginaliaPlugin extends Plugin {
     const runtime = this.settings.agentRuntime;
     const one = async (kind: FullEngine): Promise<EngineStatus> => {
       try {
-        const found = kind === 'claude' ? await detectSubscriptionRuntime('claude', runtime.claudePathOverride || '') : kind === 'codex' ? await detectSubscriptionRuntime('codex', runtime.codexPathOverride || '') : await detectOpenCode(runtime.opencodePathOverride, { fresh: true });
-        const signedIn = kind !== 'opencode' && found.installed && found.executablePath ? await subscriptionSignedIn(kind, found.executablePath) : false;
+        const found = kind === 'claude' ? await detectSubscriptionRuntime('claude', runtime.claudePathOverride || '') : kind === 'codex' ? await detectSubscriptionRuntime('codex', runtime.codexPathOverride || '') : kind === 'gemini' ? await detectSubscriptionRuntime('gemini', runtime.geminiPathOverride || '') : await detectOpenCode(runtime.opencodePathOverride, { fresh: true });
+        const signedIn = kind !== 'opencode' && found.installed && found.executablePath ? kind === 'gemini' ? await geminiSignedIn(found.executablePath) : await subscriptionSignedIn(kind, found.executablePath) : false;
         return { kind, installed: found.installed, executablePath: found.executablePath, signedIn };
       } catch {
         return { kind, installed: false, executablePath: null, signedIn: false };
       }
     };
-    return Promise.all((['claude', 'codex', 'opencode'] as const).map(one));
+    return Promise.all((['claude', 'codex', 'gemini', 'opencode'] as const).map(one));
   }
 
   /** The chat banner nudges toward a full engine while built-in was picked for the person, not by them. */
@@ -418,7 +427,7 @@ export default class MarginaliaPlugin extends Plugin {
     this.notifyConnection();
   }
 
-  async changeChatRuntime(kind: 'opencode' | 'claude' | 'codex' | 'builtin'): Promise<void> {
+  async changeChatRuntime(kind: 'opencode' | 'claude' | 'codex' | 'gemini' | 'builtin'): Promise<void> {
     if (kind === (this.settings.agentRuntime.selectedRuntime || 'opencode')) {
       if (!this.settings.agentRuntime.runtimeAutoPicked) {
         this.settings.agentRuntime.runtimeAutoPicked = true;
@@ -722,6 +731,14 @@ export default class MarginaliaPlugin extends Plugin {
     this.addCommand({
       id: 'organize-my-vault', name: i18nT('Organize my notes and folders'),
       callback: () => { new NoteMoveModal(this.app, this, 'obsidian').open(); },
+    });
+    this.addCommand({
+      id: 'check-my-vault', name: i18nT('Check my vault'),
+      callback: () => { new VaultHealthModal(this.app, () => new NoteMoveModal(this.app, this, 'obsidian').open(), () => new MapFolderModal(this.app).open()).open(); },
+    });
+    this.addCommand({
+      id: 'map-a-folder', name: i18nT('Add a Base and Graph map to a folder'),
+      callback: () => { new MapFolderModal(this.app).open(); },
     });
     this.addCommand({
       id: 'undo-note-move', name: i18nT('Undo a Marginalia move'),

@@ -194,3 +194,93 @@ test('the report says what moved, what was left, and how to undo', async () => {
   assert.match(md, /Undo a Marginalia move/);
   assert.match(md, /r11/);
 });
+
+// ---------- the count check ----------
+
+test('count check: an import that arrived whole matches at every step', async () => {
+  const io = fakeVault();
+  const files = [sf('Notes/A.md', '# A\nsee [B](B.md) and ![p](pic.png)'), sf('Notes/B.md', '# B\nback to [A](A.md)'), sf('Notes/pic.png', 'PNG')];
+  const read = await m.readMarkdownExport(files, { sourceId: 'markdown-folder', sourceName: 'Test' });
+  const plan = m.buildPlan(read, opts());
+  const started = await m.startImport(io, { id: 'c1', source: 'Test', original: files.map((f) => ({ path: f.path, size: f.size, read: f.read })), ownCopyConfirmed: false });
+  let log = await m.stageImport(io, started.log, plan);
+  log = await m.placeImport(io, log);
+  const check = await m.verifyImport(io, log, plan, { items: read.items.length, attachments: read.attachments.length, sameNamePictures: m.countSameNamePictures(read) });
+  assert.equal(check.ok, true, JSON.stringify(check));
+  assert.ok(check.rows.every((r) => r.ok));
+  assert.match(m.countCheckMarkdown(check).join('\n'), /Every count matches/);
+});
+
+test('count check: a note removed after placing is caught', async () => {
+  const io = fakeVault();
+  const files = [sf('A.md', '# A\nsee [B](B.md)'), sf('B.md', '# B\nhi'), sf('C.md', '# C\nhi')];
+  const read = await m.readMarkdownExport(files, { sourceId: 'markdown-folder', sourceName: 'Test' });
+  const plan = m.buildPlan(read, opts());
+  const started = await m.startImport(io, { id: 'c2', source: 'Test', original: files.map((f) => ({ path: f.path, size: f.size, read: f.read })), ownCopyConfirmed: false });
+  let log = await m.stageImport(io, started.log, plan);
+  log = await m.placeImport(io, log);
+  io.files.delete(plan.notes.find((n) => n.title === 'B').path);
+  const check = await m.verifyImport(io, log, plan, { items: 3, attachments: 0, sameNamePictures: 0 });
+  assert.equal(check.ok, false);
+  assert.equal(check.rows.find((r) => r.label.startsWith('Notes: plan')).found, 2);
+  assert.ok(check.problems.some((p) => /Missing or changed/.test(p)));
+});
+
+test('count check: notes the planner silently dropped are caught against the export', async () => {
+  const io = fakeVault();
+  const files = [sf('A.md', '# A\nx')];
+  const read = await m.readMarkdownExport(files, { sourceId: 'markdown-folder', sourceName: 'Test' });
+  const plan = m.buildPlan(read, opts());
+  const started = await m.startImport(io, { id: 'c3', source: 'Test', original: files.map((f) => ({ path: f.path, size: f.size, read: f.read })), ownCopyConfirmed: false });
+  const log = await m.placeImport(io, await m.stageImport(io, started.log, plan));
+  const check = await m.verifyImport(io, log, plan, { items: 2, attachments: 0, sameNamePictures: 0 });
+  assert.equal(check.rows[0].ok, false);
+  assert.equal(check.ok, false);
+});
+
+test('count check: moving notes in the vault keeps every note and every link', async () => {
+  const io = fakeVault({ 'a.md': 'a', 'b.md': 'b' });
+  const plan = { moves: [{ from: 'a.md', to: 'X/a.md', reason: 'r', group: 'X' }, { from: 'b.md', to: 'X/b.md', reason: 'r', group: 'X' }], alreadyFit: 0, skipped: [], groups: [], total: 2 };
+  const r = await m.organizeVault(io, { id: 'c4', source: 'Vault', plan, ownCopyConfirmed: false });
+  const good = await m.verifyOrganize(io, r.log, { planned: 2, notesBefore: 2, notesAfter: 2, unresolvedBefore: 1, unresolvedAfter: 1 });
+  assert.equal(good.ok, true);
+  const bad = await m.verifyOrganize(io, r.log, { planned: 2, notesBefore: 2, notesAfter: 1, unresolvedBefore: 1, unresolvedAfter: 4 });
+  assert.equal(bad.ok, false);
+  assert.equal(bad.rows.filter((x) => !x.ok).length, 2);
+});
+
+test('count check: a link in a placed note that points at nothing is counted', async () => {
+  const io = fakeVault();
+  const files = [sf('A.md', '# A\nhi'), sf('B.md', '# B\nhi')];
+  const read = await m.readMarkdownExport(files, { sourceId: 'markdown-folder', sourceName: 'Test' });
+  const plan = m.buildPlan(read, opts());
+  const started = await m.startImport(io, { id: 'c5', source: 'Test', original: files.map((f) => ({ path: f.path, size: f.size, read: f.read })), ownCopyConfirmed: false });
+  const log = await m.placeImport(io, await m.stageImport(io, started.log, plan));
+  const a = plan.notes.find((n) => n.title === 'A');
+  io.files.set(a.path, new TextEncoder().encode('see [[B]] and [[Ghost|ghost]] and ![[gone.png]]'));
+  const check = await m.verifyImport(io, log, plan, { items: 2, attachments: 0, sameNamePictures: 0 });
+  const row = check.rows.find((r) => r.label.startsWith('Links'));
+  assert.equal(row.found, 2);
+  assert.ok(check.problems.some((p) => /Ghost/.test(p)));
+});
+
+test('a Base and map run adds files without touching anything, never overwrites, and undo removes only the unedited ones', async () => {
+  const io = fakeVault({ 'Work/a.md': 'note a', 'Work/Work map.md': 'mine' });
+  const files = [
+    { path: 'Work/Work map.md', content: '# new map\n', kind: 'map' },
+    { path: 'Work/Work table.base', content: 'views: []\n', kind: 'base' },
+  ];
+  const log = await m.addMapRun(io, { id: 'map-1', source: 'Work', files });
+  assert.equal(log.backup, null);
+  assert.equal(text(io, 'Work/Work map.md'), 'mine', 'an existing file is never overwritten');
+  assert.equal(text(io, 'Work/a.md'), 'note a');
+  assert.equal(log.created.length, 2);
+  assert.ok(io.files.has('Work/Work map 2.md'));
+  // the person edits one of the added files; undo keeps it
+  io.files.set('Work/Work table.base', new TextEncoder().encode('views: []\n# edited by me\n'));
+  const undone = await m.undoRun(io, log);
+  assert.equal(undone.undone.trashed, 1);
+  assert.equal(undone.undone.skipped.length, 1);
+  assert.equal(text(io, 'Work/Work map.md'), 'mine');
+  assert.ok(!io.files.has('Work/Work map 2.md'));
+});

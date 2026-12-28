@@ -2118,6 +2118,45 @@ summary.marginalia-history-group-label.is-folder:hover {
 
 /* ---- input row ---- */
 
+/* One quiet chip beside the model picker. Learning takes the accent; Work stays plain. */
+.marginalia-mode-chip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border: 0; border-radius: 13px; background: transparent; color: var(--text-muted); font-size: var(--font-ui-smaller); box-shadow: none; cursor: pointer; }
+.marginalia-mode-chip:hover:not(:disabled), .marginalia-mode-chip:focus-visible { background: var(--background-modifier-hover); color: var(--text-normal); }
+.marginalia-mode-chip:focus-visible { outline: 2px solid var(--interactive-accent); }
+.marginalia-mode-chip:disabled { opacity: 0.5; cursor: default; }
+.marginalia-mode-chip.is-learning { background: var(--background-modifier-active-hover); color: var(--interactive-accent); font-weight: 600; }
+.marginalia-mode-chip-icon svg, .marginalia-mode-chip-caret svg { width: 14px; height: 14px; }
+.marginalia-mode-chip-caret { opacity: 0.6; }
+
+.marginalia-mode-explainer-modal { width: min(760px, calc(100vw - 32px)); max-width: 760px; }
+.marginalia-mode-explainer-modal .modal-content { max-height: min(76vh, 850px); overflow-y: auto; }
+.marginalia-mode-explainer-modal .modal-title { color: var(--text-normal); }
+.marginalia-mode-explainer-tabs { display: inline-flex; gap: 2px; margin: 0 0 12px; padding: 3px; border-radius: 999px; background: var(--background-modifier-hover); }
+.marginalia-mode-explainer-tab { padding: 4px 16px; border: 0; border-radius: 999px; background: transparent; box-shadow: none; color: var(--text-muted); font-weight: 600; }
+.marginalia-mode-explainer-tab.is-active { background: var(--background-primary); color: var(--text-normal); }
+.marginalia-mode-explainer-subtitle { margin: 0 0 18px; color: var(--text-muted); font-size: 1.08em; }
+.marginalia-mode-explainer-graphic { padding: 20px; border: 1px solid var(--background-modifier-border); border-radius: 16px; background: var(--background-secondary); text-align: center; }
+.marginalia-mode-explainer-source,
+.marginalia-mode-explainer-result { display: flex; flex-direction: column; gap: 4px; max-width: 75%; margin: auto; padding: 15px; border: 2px solid var(--interactive-accent); border-radius: 14px; background: var(--background-primary); }
+.marginalia-mode-explainer-source strong,
+.marginalia-mode-explainer-result strong { font-size: 1.3em; }
+.marginalia-mode-explainer-source small { color: var(--text-muted); }
+.marginalia-mode-explainer-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; margin: 24px 0 0; }
+.marginalia-mode-explainer-role { padding: 16px; border: 2px solid var(--background-modifier-border); border-radius: 14px; background: var(--background-primary); }
+.marginalia-mode-explainer-role h3 { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 1.2em; }
+.marginalia-mode-explainer-role-icon svg { width: 19px; height: 19px; }
+.marginalia-mode-explainer-role ul { margin: 0; padding: 0; list-style: none; }
+.marginalia-mode-explainer-role li { margin: 4px 0; }
+.marginalia-mode-explainer-exchange { width: fit-content; max-width: 100%; margin: 16px auto; padding: 6px 16px; border-radius: 999px; background: var(--background-modifier-hover); color: var(--text-normal); font-weight: 650; position: relative; }
+.marginalia-mode-explainer-nine-title { margin: 24px 0 10px; }
+.marginalia-mode-explainer-nine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; margin: 0; padding-left: 24px; }
+.marginalia-mode-explainer-nine li { padding-left: 3px; }
+@media (max-width: 560px) {
+  .marginalia-mode-explainer-source, .marginalia-mode-explainer-result { max-width: none; }
+  .marginalia-mode-explainer-roles { gap: 8px; }
+  .marginalia-mode-explainer-role { padding: 12px 7px; }
+  .marginalia-mode-explainer-nine { grid-template-columns: 1fr; }
+}
+
 /* Single bordered wrapper (claudian-style) — the textarea inside is borderless/transparent so there is exactly one visible box, not a box nested in a box. */
 .marginalia-chat-input-row {
   display: flex;
@@ -7326,7 +7365,6 @@ body.theme-dark { --marginalia-chip-bg: #2b2d31; --marginalia-chip-edge: rgba(25
 .marginalia-pro-note { color: var(--text-accent); }
 
 /* Brand mark: the accent bar follows the theme's accent colour (src/ui/brandMark.ts). */
-.marginalia-brand-mark-accent { fill: var(--interactive-accent, #e0573f); }
 
 /* Model comparison: one task, several models, each in its own tab. */
 .marginalia-compare-task { width: 100%; resize: vertical; }
@@ -7640,3 +7678,37 @@ summary.marginalia-history-group-label.is-folder.has-running .marginalia-history
 @media (prefers-reduced-motion: reduce) {
   .marginalia-move-source, .marginalia-move-layout { transition: none; }
 }
+
+/* Moving notes: the AI sorting panel and the count check table */
+.marginalia-move-ai { border: 1px solid var(--background-modifier-border); border-radius: 8px; padding: 0 12px 8px; margin: 8px 0; }
+.marginalia-move-check { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.marginalia-move-check th, .marginalia-move-check td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--background-modifier-border); }
+.marginalia-move-check tr.is-off td { color: var(--text-error); font-weight: 600; }
+
+
+.marginalia-treemap-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.marginalia-treemap-cell { flex: 1 1 300px; min-width: 0; }
+.marginalia-treemap { width: 100%; height: auto; border: 1px solid var(--background-modifier-border); border-radius: 6px; background: var(--background-secondary); }
+.marginalia-treemap-tile { stroke: var(--background-primary); stroke-width: 1; }
+.marginalia-treemap-d0 { fill-opacity: 0.30; }
+.marginalia-treemap-d1 { fill-opacity: 0.55; }
+.marginalia-treemap-d2 { fill-opacity: 0.8; }
+.marginalia-treemap-c0 { fill: var(--color-blue, #3b82f6); }
+.marginalia-treemap-c1 { fill: var(--color-green, #22c55e); }
+.marginalia-treemap-c2 { fill: var(--color-orange, #f59e0b); }
+.marginalia-treemap-c3 { fill: var(--color-purple, #8b5cf6); }
+.marginalia-treemap-c4 { fill: var(--color-red, #ef4444); }
+.marginalia-treemap-c5 { fill: var(--color-cyan, #06b6d4); }
+.marginalia-treemap-c6 { fill: var(--color-pink, #ec4899); }
+.marginalia-treemap-c7 { fill: var(--color-yellow, #eab308); }
+.marginalia-treemap-label { fill: var(--text-normal); font-size: 11px; pointer-events: none; }
+
+.marginalia-move-more { margin: 6px 0 2px; }
+.marginalia-move-more > summary { cursor: pointer; color: var(--text-muted); font-size: var(--font-ui-small); padding: 4px 0; }
+.marginalia-move-more > summary:hover { color: var(--text-normal); }
+
+.marginalia-health-headline { font-size: var(--font-ui-large); font-weight: 600; margin: 0 0 12px; }
+.marginalia-health-row { border-top: 1px solid var(--background-modifier-border); padding: 8px 0; }
+.marginalia-health-row > summary { cursor: pointer; }
+.marginalia-health-row ul { margin: 6px 0 0 18px; padding: 0; color: var(--text-muted); font-size: var(--font-ui-small); }
+.marginalia-health-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }

@@ -16,15 +16,17 @@ Marginalia needs a model to answer you. The first-run question, **How do you use
 
 An **API key** is a secret issued by an AI provider for metered API use. It is separate from a Claude or ChatGPT subscription. Keep keys in the settings form, not in a chat message or note. A **local model** runs in a program on your own computer; Marginalia still needs that program to be running.
 
-## Claude Code, Codex, and OpenCode
+## Claude Code, Codex, Gemini CLI, and OpenCode
 
-For these three programs, the Free plugin detects an existing installation and offers a **Download** button when one is missing. That button opens the program maker's download page; follow its instructions to install the program. Marginalia does not install it for you. The separate Intel Mac Marginalia installer includes OpenCode.
+For these programs, Marginalia detects an existing installation and offers a download link when one is missing. The Gemini CLI link opens [Google's installation guide](https://geminicli.com/docs/get-started/installation/). The separate Intel Mac Marginalia installer includes OpenCode.
 
-After installing, return to **Settings → Marginalia → Chat runtime → Check again**. If Marginalia cannot find the program, enter its full path under **Program location** (or **OpenCode location**). A Claude Code or Codex sign-in opens that program's own browser flow; OpenCode uses the AI service configured under **API providers**.
+After installing, return to **Settings → Marginalia → Chat runtime → Check again**. If Marginalia cannot find the program, enter its full path under **Program location** (or **OpenCode location**). Claude Code and Codex open their own browser sign-in. Gemini CLI opens a terminal for [Google sign-in](https://geminicli.com/docs/get-started/authentication/). OpenCode uses the AI service configured under **API providers**.
+
+To use Gemini CLI, select **Gemini CLI — Google sign-in** under **Chat runtime**, choose **Sign in**, and finish in the terminal. Return to Marginalia and select **Test connection**. The model runs through Google's service; this is different from running a local model on your computer. Your prompts and any document material you ask Gemini to analyze may be sent to Google. Marginalia routes Gemini's file and connector tools through its access settings and approval cards. Choose a model in Settings or the chat model menu; leave it blank to use Gemini CLI's default.
 
 The **built-in** chat engine needs no separate runtime program. It still needs a connected AI provider or local model. Confirm that setup reports a working model, then send a short hello before your first real task. Changing runtimes starts a new chat; earlier conversations stay in the conversation list.
 
-I have only tested Marginalia with Claude Code and Codex. If you use OpenCode, the built-in engine, another API provider, or a local model, test the connection and a small request before relying on it. [Troubleshooting](troubleshooting.md#using-an-ai-option-other-than-claude-code-or-codex) has the steps. A Pro or Team purchase does not include an AI subscription or guarantee an untested setup.
+I have only tested live Marginalia chats with Claude Code and Codex. Gemini CLI has code-level protocol tests but has not been tested with a signed-in account here. If you use Gemini CLI, OpenCode, the built-in engine, another API provider, or a local model, test the connection and a small request before relying on it. [Troubleshooting](troubleshooting.md#using-an-ai-option-other-than-claude-code-or-codex) has the steps. A Pro or Team purchase does not include an AI subscription or guarantee an untested setup.
 
 Using Azure, Amazon Bedrock, Mistral, an internal server, or a work proxy? See [Your own models and networks](own-models-and-network.md).
 

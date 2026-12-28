@@ -16,7 +16,9 @@ const mode = process.argv[2] === 'watch' ? 'watch' : 'build';
 const edition = readEdition(__dirname);
 checkFontFiles(edition, __dirname);
 console.log(`[marginalia] building the ${edition} edition`);
-bundleKnowledgeWork({ edition });
+if (!bundleKnowledgeWork({ edition })) {
+  throw new Error('Knowledge-work suite is missing. Restore knowledge-work-suite/ beside Marginalia before building.');
+}
 applyStylesFonts();
 const editionPlugins = [fontRedirectPlugin(edition, __dirname)];
 // Free carries none of the Pro and Team code (scripts/paid-modules.mjs).

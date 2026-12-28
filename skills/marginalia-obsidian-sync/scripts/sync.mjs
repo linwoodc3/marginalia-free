@@ -11,7 +11,7 @@ const REQUIRED_DIRECTORIES = ['fonts', 'assets'];
 // Shipped with newer builds (this updater itself); older releases without it still install.
 // The house-style templates are read from the plugin folder at runtime (blankOfficeFiles.ts);
 // scripts/package-handoff.mjs ships exactly this folder, not the rest of examples/.
-const OPTIONAL_DIRECTORIES = ['skills', 'plugins', 'knowledge-work-suite', 'examples/house-style-lab/templates'];
+const OPTIONAL_DIRECTORIES = ['skills', 'plugins', 'examples/house-style-lab/templates'];
 // The MP4 renderer's own files and built dependencies. The browser cache is
 // machine-specific and remains outside this directory.
 const TOOLKIT_FILES = ['render.mjs', 'package.json', 'package-lock.json'];
@@ -210,6 +210,7 @@ function stamp() { return new Date().toISOString().replace(/[-:]/g, '').replace(
 
 async function main() {
   if (options.release && !options.sourceProvided) throw new Error('Release updates require --source with the downloaded release folder or ZIP.');
+  if (options.release && !options.suite) throw new Error('A Marginalia release requires its bundled knowledge-work suite.');
   // A downloaded release ZIP is staged here, in Node, so no Python, unzip or rsync is needed.
   let staged = null;
   if (!options.source) throw new Error(`No Marginalia checkout or release given. Pass --source PATH, set MARGINALIA_CHECKOUT, or put {"source": "..."} in ${SYNC_CONFIG}.`);
@@ -269,15 +270,6 @@ async function install() {
     if (options.release && /^\d+\.\d+\.\d+(?:\.\d+)?$/.test(current.version ?? '') && compare(metadata.version, current.version) < 0 && !options.allowDowngrade) throw new Error('This release is older than the installed plugin. Use --allow-downgrade only when explicitly requested.');
   }
   console.log(`Source: ${source}\nVault: ${vault}\nPlugin: ${destination}`);
-  // Knowledge-work suite first (developer checkouts): its own sync builds a verified
-  // release and installs it everywhere, Marginalia's bundle included, so the build
-  // below ships that release rather than an unchecked working copy.
-  const suiteSync = path.join(source, '..', 'sync_knowledge_work.sh');
-  if (options.suite && !options.release && !options.dryRun && await exists(suiteSync)) {
-    const bash = spawnSync('bash', ['--version'], { stdio: 'ignore' }).status === 0;
-    if (bash) { console.log('Knowledge-work suite: running sync_knowledge_work.sh (release, checks, every target).'); run('bash', [suiteSync], path.dirname(suiteSync)); }
-    else console.log('Knowledge-work suite: bash is not available here; run the suite sync separately (scripts/sync_suite.py).');
-  }
   if (!options.dryRun && !options.noBuild) run('npm', ['run', 'build'], source);
   if (options.dryRun) console.log('Dry run: build skipped; no files will be changed.');
   // Check every source artifact before the first destination write.
@@ -290,12 +282,19 @@ async function install() {
     if (!(await fs.stat(path.join(source, file))).isFile() || (await fs.stat(path.join(source, file))).size === 0) throw new Error(`Missing build file: ${file}`);
     verifiedFiles.push(file);
   }
-  DIRECTORIES = [...REQUIRED_DIRECTORIES];
+  DIRECTORIES = [...REQUIRED_DIRECTORIES, ...(options.suite ? ['knowledge-work-suite'] : [])];
+  if (options.suite && !await exists(path.join(source, 'knowledge-work-suite', 'registry.json'))) {
+    throw new Error('Source is missing knowledge-work-suite/registry.json; restore the bundled suite before syncing.');
+  }
+  if (options.suite && !linkedToSource) {
+    const suiteTarget = path.join(destination, 'knowledge-work-suite');
+    if ((await fs.lstat(suiteTarget).catch(() => null))?.isSymbolicLink()) {
+      throw new Error(`Knowledge-work suite must travel inside Marginalia; remove the destination link before syncing: ${suiteTarget}`);
+    }
+  }
   for (const directory of OPTIONAL_DIRECTORIES) {
     if (!await exists(path.join(source, directory))) continue;
-    // An optional folder the person replaced with a link (for example
-    // knowledge-work-suite -> ~/.claude/knowledge-work-suite) is their
-    // choice: keep the link and skip it, never write through it.
+    // Keep a person's links for optional folders; never write through them.
     const target = path.join(destination, directory);
     if (!linkedToSource && await exists(target) && (await fs.lstat(target)).isSymbolicLink()) {
       console.log(`Kept your link ${directory} -> ${await fs.readlink(target)}; that folder was not synced.`);

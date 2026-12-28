@@ -28,13 +28,29 @@ for (const [entry, outfile] of [
 }
 
 const require = createRequire(import.meta.url);
-const { discoverSkills, resolveSkillAccess, skillSourcesFor } = require(bundles.skills);
+const { discoverSkills, resolveSkillAccess, skillSourcesFor, marginaliaBundledPluginRoots } = require(bundles.skills);
 const { discoverInstalledAgentCapabilities } = require(bundles.capabilities);
 const { buildOpenCodeConfig } = require(bundles.bridge);
 
 test.after(async () => {
   for (const bundle of Object.values(bundles)) await rm(bundle, { force: true });
   await rm(home, { recursive: true, force: true });
+});
+
+test('the Marginalia bundle supplies KW without host skill or plugin installs', async (t) => {
+  const pluginDir = path.resolve('.');
+  const bundledRoots = marginaliaBundledPluginRoots(pluginDir);
+  if (bundledRoots.length === 0) return t.skip('this checkout has no bundled suite');
+  const capabilities = await discoverInstalledAgentCapabilities(home, [], [], bundledRoots);
+  const sources = skillSourcesFor(pluginDir, capabilities, []);
+  const access = await resolveSkillAccess(sources);
+  const names = new Set(access.skills.map((skill) => skill.name));
+  assert.ok(bundledRoots.length >= 9, 'core suite plugins are present');
+  assert.ok(names.has('kw'));
+  assert.ok(names.has('so-what-coach'));
+  assert.ok(names.has('year-notes'));
+  assert.equal(names.has('so-what-trainer'), false);
+  assert.ok(access.skills.every((skill) => skill.path.startsWith(path.join(pluginDir, 'knowledge-work-suite') + path.sep) || skill.path.startsWith(path.join(pluginDir, 'skills') + path.sep)));
 });
 
 async function addSkill(root, folder, frontmatter) {

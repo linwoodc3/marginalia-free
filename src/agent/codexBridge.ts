@@ -28,7 +28,7 @@ function proxySource(endpoint: string): string {
 async function handle(m){if(m.id===undefined)return;if(m.method==='initialize')return send(m.id,{protocolVersion:m.params?.protocolVersion||'2024-11-05',capabilities:{tools:{}},serverInfo:{name:'marginalia-codex-bridge',version:'1.0'}});if(m.method==='ping')return send(m.id,{});if(!['tools/list','tools/call'].includes(m.method))return send(m.id,undefined,'Unsupported method');const r=http.request(${JSON.stringify(endpoint)},{method:'POST'},s=>{let body='';s.on('data',c=>{body+=c;if(body.length>20000000)r.destroy(Error('Response too large'))});s.on('end',()=>{try{const reply=JSON.parse(body);send(m.id,reply.result,reply.error)}catch{send(m.id,undefined,'Invalid bridge response')}})});r.on('error',()=>send(m.id,undefined,'Marginalia tool bridge unavailable'));r.end(JSON.stringify({server:process.argv[2],method:m.method,params:m.params||{}}))}
 const input=globalThis.__marginaliaStdin||process.stdin;input.setEncoding('utf8');input.on('data',c=>{buffer+=c;if(buffer.length>2000000)process.exit(1);for(;;){const n=buffer.indexOf('\\n');if(n<0)break;const line=buffer.slice(0,n);buffer=buffer.slice(n+1);try{handle(JSON.parse(line))}catch{}}});`;
 }
-export async function createCodexBridge(config: AgentSessionConfig, profile: PermissionProfile, emit: AgentEventListener, conversationApprovals: Map<string, Set<string>>, runtimeFor: (provider: import('../types').ProviderConfig) => AgentRuntime | undefined, environment: NodeJS.ProcessEnv, options: { modelLabel?: string; allowDelegation?: boolean } = {}) {
+export async function createCodexBridge(config: AgentSessionConfig, profile: PermissionProfile, emit: AgentEventListener, conversationApprovals: Map<string, Set<string>>, runtimeFor: (provider: import('../types').ProviderConfig) => AgentRuntime | undefined, environment: NodeJS.ProcessEnv, options: { modelLabel?: string; allowDelegation?: boolean; helperRuntime?: 'codex' | 'gemini'; observeTool?: (name: string) => void } = {}) {
 
   // process.execPath is Obsidian's Electron binary in the desktop app.
   // Without Node, Marginalia's servers and this bridge's proxy run in Obsidian's tool host (toolHost.ts).
@@ -49,7 +49,8 @@ export async function createCodexBridge(config: AgentSessionConfig, profile: Per
   /** Connectors that could not start, with a plain reason: the conversation goes on without them. */
   const unavailableConnectors: { name: string; reason: string }[] = [];
   const responses = new Set<ServerResponse>();
-  const helper = {id:'codex-helper',name:'General-purpose helper',purpose:'custom' as const,instructions:'Complete the bounded assignment with inherited protections. Do not delegate further. Return sources, changes, failures and access needed honestly.',providerId:config.provider.id,provider:{...config.provider,runtime:'codex' as const},model:config.model,tools:['read','edit','bash','webfetch'],steps:20};
+  const helperRuntime = options.helperRuntime ?? 'codex';
+  const helper = {id:`${helperRuntime}-helper`,name:'General-purpose helper',purpose:'custom' as const,instructions:'Complete the bounded assignment with inherited protections. Do not delegate further. Return sources, changes, failures and access needed honestly.',providerId:config.provider.id,provider:{...config.provider,runtime:helperRuntime},model:config.model,tools:['read','edit','bash','webfetch'],steps:20};
   const team = {...(config.agentTeam || {decision:'automatic' as const}), agents:[...(config.agentTeam?.agents || []),helper]};
   const delegate = options.allowDelegation !== false && permissionDecision(rules,'task') !== 'deny' ? claudeDelegation({ ...config, permissionProfile:profile,agentTeam:team }, rules, emit, runtimeFor, helper.id) : undefined;
   let closed = false;
@@ -85,6 +86,7 @@ export async function createCodexBridge(config: AgentSessionConfig, profile: Per
           result=await clients.get(name)!.request('tools/call',{name:tool.name,arguments:args}, Number(parity.servers[name]?.timeout)||3660000);
           if(name==='marginalia' && tool.name==='check_capabilities' && !(result as {isError?:boolean})?.isError)host.resetFailures();
         }
+        options.observeTool?.(claudeToolName(toolName));
         return result;
   };
   const server = createServer((req,res) => {
@@ -142,7 +144,7 @@ export async function createCodexBridge(config: AgentSessionConfig, profile: Per
       }));
     }
 
-    if(delegate)catalogs.set('marginalia_team',[{name:'task',description:'Delegate to a configured specialist or general-purpose helper (marginalia-agent-codex-helper). The host enforces inherited permissions, records configured assignments in the coordination forum and preserves model identity. Helpers cannot delegate again.',inputSchema:{type:'object',required:['subagent_type','prompt'],properties:{subagent_type:{type:'string',enum:team.agents.map(agentRuntimeName)},prompt:{type:'string'},description:{type:'string'}},additionalProperties:false}}]);
+    if(delegate)catalogs.set('marginalia_team',[{name:'task',description:`Delegate to a configured specialist or general-purpose helper (marginalia-agent-${helperRuntime}-helper). The host enforces inherited permissions, records configured assignments in the coordination forum and preserves model identity. Helpers cannot delegate again.`,inputSchema:{type:'object',required:['subagent_type','prompt'],properties:{subagent_type:{type:'string',enum:team.agents.map(agentRuntimeName)},prompt:{type:'string'},description:{type:'string'}},additionalProperties:false}}]);
     await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
     const address=server.address();if(!address||typeof address==='string')throw Error('No Codex tool bridge address.');
     const script=path.join(parity.dir,'codex-tools.cjs');await writeFile(script,proxySource(`http://127.0.0.1:${address.port}/${token}`),{mode:0o600});

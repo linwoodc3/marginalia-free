@@ -21,7 +21,7 @@ export type AgentApiType =
 
 export interface ProviderConfig {
   /** Host-generated CLI provider; no API credentials. */
-  runtime?: 'claude' | 'codex';
+  runtime?: 'claude' | 'codex' | 'gemini';
   id: string;
   displayName: string;
   baseUrl: string;
@@ -225,6 +225,8 @@ export const PERMISSION_TOOLTIP: Record<PermissionProfile, string> = {
  * OpenCode's `instructions` config field instead of a system-message prefix.
  */
 export type ProficiencyLevel = 'developing' | 'capable' | 'expert';
+/** The purpose of a conversation: finish a task or practice understanding. */
+export type OperatingMode = 'work' | 'learning';
 
 export type KnowledgeMoveId =
   | 'auto'
@@ -249,7 +251,7 @@ export interface ChatMessage {
 }
 
 export interface AgentRuntimeSettings {
-  selectedRuntime?: 'opencode' | 'claude' | 'codex' | 'builtin';
+  selectedRuntime?: 'opencode' | 'claude' | 'codex' | 'gemini' | 'builtin';
   /** Set once first-run picked the engine already on this computer (main.ts autoPickRuntime); a person's later choice always wins. */
   /** The person chose this engine themselves (Settings, or Use in the engine panel); built-in then stops nudging. */
   runtimeChosenByPerson?: boolean;
@@ -258,12 +260,14 @@ export interface AgentRuntimeSettings {
   runtimeAutoPicked?: boolean;
   claudePathOverride?: string;
   codexPathOverride?: string;
+  geminiPathOverride?: string;
   /** Optional. Blank uses Claude Code's own sign-in. */
   claudeApiKey?: string;
   /** Optional. Blank uses Codex's own sign-in. */
   codexApiKey?: string;
   claudeModel?: string;
   codexModel?: string;
+  geminiModel?: string;
   claudeEffort?: string;
   codexEffort?: string;
   /** User-entered override; empty string means "auto-detect on PATH." Pi is currently unused (OpenCode is the active runtime) but kept for a future switch-back. */
@@ -319,6 +323,8 @@ export interface AgentSessionRecord {
   outsideDestination?: import('./agent/outsideDestination').OutsideDestination;
   /** The knowledge-work move selected when this session started. Undefined means pre-feature history; fall back to current settings. */
   knowledgeMoveId?: KnowledgeMoveId;
+  /** Saved per conversation so resuming does not silently change its purpose. */
+  operatingMode?: OperatingMode;
   /** Replayed as chat bubbles on reopen — separate from the runtime's own session history, which is what actually gives the agent memory via --session. */
   transcript: AgentTranscriptEntry[];
   /** Derived context only; original messages remain authoritative in SQLite. */
@@ -391,6 +397,8 @@ export interface MarginaliaSettings {
   /** File the agent's new documents under Marginalia/Documents when it would drop them in the vault root. */
   organizeFiles: boolean;
   proficiencyLevel: ProficiencyLevel;
+  /** Default for new conversations; an existing conversation keeps its own choice. */
+  operatingMode: OperatingMode;
   knowledgeMoveId: KnowledgeMoveId;
   agentSessions: AgentSessionRecord[];
   /** Defaults to 'roboto-slab' — see ReadingFontId's doc comment. */
@@ -581,6 +589,7 @@ export const DEFAULT_SETTINGS: MarginaliaSettings = {
   disabledConnectorNames: [],
   analytics: { enabled: false, startedAt: null, buckets: [] },
   proficiencyLevel: 'capable',
+  operatingMode: 'work',
   knowledgeMoveId: 'auto',
   agentSessions: [],
   readingFont: 'roboto-slab',

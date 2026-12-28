@@ -1,4 +1,4 @@
-import { workProviders, CLAUDE_CLI_PROVIDER, CODEX_CLI_PROVIDER } from '../agent/workProviders';
+import { workProviders, CLAUDE_CLI_PROVIDER, CODEX_CLI_PROVIDER, GEMINI_CLI_PROVIDER } from '../agent/workProviders';
 import type { MarginaliaSettings, ProviderConfig } from '../types';
 
 /**
@@ -10,8 +10,8 @@ import type { MarginaliaSettings, ProviderConfig } from '../types';
  * skill, since the failure mode and fix are identical everywhere.
  */
 export function requirePrimaryModel(settings: MarginaliaSettings): { provider: ProviderConfig; model: string } {
-  if (settings.agentRuntime?.selectedRuntime === 'claude' || settings.agentRuntime?.selectedRuntime === 'codex') {
-    const provider = workProviders(settings).find(p => p.id === (settings.agentRuntime.selectedRuntime === 'codex' ? CODEX_CLI_PROVIDER : CLAUDE_CLI_PROVIDER))!;
+  if (settings.agentRuntime?.selectedRuntime === 'claude' || settings.agentRuntime?.selectedRuntime === 'codex' || settings.agentRuntime?.selectedRuntime === 'gemini') {
+    const provider = workProviders(settings).find(p => p.id === (settings.agentRuntime.selectedRuntime === 'codex' ? CODEX_CLI_PROVIDER : settings.agentRuntime.selectedRuntime === 'gemini' ? GEMINI_CLI_PROVIDER : CLAUDE_CLI_PROVIDER))!;
     return { provider, model: provider.models[0] };
   }
   const provider = settings.providers.find((p) => p.id === settings.primaryProviderId);

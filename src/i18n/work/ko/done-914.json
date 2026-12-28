@@ -1,0 +1,18 @@
+{
+ "A file for Obsidian Bases that lists them by folder, date and type. Turn on Bases under Core plugins to open it.": "폴더, 날짜, 유형별로 나열하는 Obsidian Bases용 파일입니다. 열려면 코어 플러그인에서 Bases를 켜세요.",
+ "Add a Base and Graph map to a folder": "폴더에 Base와 그래프 맵 추가",
+ "Add a map note to each folder": "각 폴더에 맵 노트 추가",
+ "Add a table of the organized notes": "정리한 노트의 표 추가",
+ "Added {0} files for {1}: a table for Bases and a map note in each folder. Nothing that was there changed. \"Undo a Marginalia move\" removes them.": "{1}에 파일 {0}개를 추가했습니다. Bases용 표와 각 폴더의 맵 노트입니다. 원래 있던 것은 바뀌지 않았습니다. \"Marginalia 이동 되돌리기\"로 삭제할 수 있습니다.",
+ "By folder": "폴더별",
+ "Choose a folder to map, or the whole vault": "맵을 만들 폴더 또는 보관함 전체를 선택하세요",
+ "Each box is a folder. A bigger box holds more notes.": "상자 하나가 폴더 하나입니다. 상자가 클수록 노트가 많습니다.",
+ "Each one links to its notes and subfolders, so Graph view draws your folder tree.": "각 노트는 해당 노트와 하위 폴더로 연결되어 그래프 보기에 폴더 구조가 그려집니다.",
+ "Folder map: {0}": "폴더 맵: {0}",
+ "How your folders look": "폴더가 보이는 모습",
+ "Now": "현재",
+ "Organized notes": "정리된 노트",
+ "Other folders": "기타 폴더",
+ "Planned": "예정",
+ "You changed it after it was added, so it was kept.": "추가한 뒤 직접 수정하셨으므로 그대로 두었습니다."
+}

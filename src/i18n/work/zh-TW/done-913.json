@@ -1,0 +1,15 @@
+{
+ "Choose the shared folder first.": "請先選擇共用資料夾。",
+ "Give the whole path, starting from the top (such as /Volumes/Team/project or \\\\server\\team\\project), or use Browse.": "請輸入從最上層開始的完整路徑（例如 /Volumes/Team/project 或 \\\\server\\team\\project），或使用「瀏覽」。",
+ "Marginalia could not run the Python at {0}.": "Marginalia 無法執行位於 {0} 的 Python。",
+ "Marginalia could not run the R at {0}.": "Marginalia 無法執行位於 {0} 的 R。",
+ "That folder cannot be found. If it is on a network drive, check that you are connected to the network or VPN and that the drive is connected (on Windows, open it once in File Explorer), then check again.": "找不到該資料夾。如果它在網路磁碟機上，請確認您已連上網路或 VPN，且磁碟機已連接（在 Windows 上請先在檔案總管中開啟一次），然後再次檢查。",
+ "That is a file, not a folder. Choose the folder that holds the shared files.": "這是檔案，不是資料夾。請選擇存放共用檔案的資料夾。",
+ "That is a network address, not a folder on this computer. Connect to the share first (on a Mac: Finder, Go, Connect to Server; on Linux: your file manager or mount), then Browse to its folder, for example /Volumes/Team or /mnt/team.": "這是網路位址，不是這台電腦上的資料夾。請先連接共用（Mac：Finder、前往、連接伺服器；Linux：您的檔案管理員或掛載），再用「瀏覽」選到它的資料夾，例如 /Volumes/Team 或 /mnt/team。",
+ "That is a web-style address. Use the Windows form instead: \\\\server\\share\\folder, or a mapped drive such as Z:\\team.": "這是網頁形式的位址。請改用 Windows 的形式：\\\\server\\share\\folder，或像 Z:\\team 這樣的對應磁碟機。",
+ "The folder is there, but this computer cannot read what is inside it. Ask whoever runs the drive for access.": "資料夾存在，但這台電腦無法讀取其中的內容。請向管理磁碟機的人要求存取權。",
+ "This computer is not allowed to open that folder. Ask whoever runs the drive to give you access, then check again.": "這台電腦不被允許開啟該資料夾。請向管理磁碟機的人要求存取權，然後再次檢查。",
+ "This looks like a Windows path, but this computer is not running Windows. Browse to the shared folder on this computer.": "這看起來是 Windows 路徑，但這台電腦不是執行 Windows。請用「瀏覽」選到這台電腦上的共用資料夾。",
+ "Works. You can read this folder and save files in it.": "可以使用。您可以讀取這個資料夾並在其中儲存檔案。",
+ "You can read this folder but not change it. That is fine for reading shared files; to publish files here, ask for write access.": "您可以讀取這個資料夾，但不能變更。讀取共用檔案這樣就夠了；若要在這裡發布檔案，請要求寫入權限。"
+}

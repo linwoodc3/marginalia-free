@@ -26,6 +26,16 @@ For a quick answer, your desktop AI app may be enough. Use Marginalia to compare
 Attach two reports you know. Ask for a one-page brief with points of agreement, conflicts, source passages, and open decisions. Check the passages. If Free covers the work, keep Free; pay for Pro only if its extra tools help with work you repeat.
 </details>
 
+## Council and school board members
+
+If you lack independent research staff, Marginalia can help you examine public records and prepare questions backed by them.
+
+<details>
+<summary>How can I check a claim from an administration?</summary>
+
+Add a budget, agenda packet, or data export. Ask Marginalia to compare a claim with the source, flag gaps, and draft questions. It can help find published records or draft a request for missing ones; it cannot compel their release. Check the originals before relying on the answer. Pro adds deeper research and data analysis; Team supports shared review.
+</details>
+
 ## Languages (everyone)
 
 <details>
